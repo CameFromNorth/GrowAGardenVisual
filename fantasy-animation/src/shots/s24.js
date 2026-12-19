@@ -25,7 +25,7 @@ export default {
     // the hall door / tower windows behind him are HDR-bright; tame them for these close framings (shot-local clones)
     const B = sq.balcony.position; // balcony floor centre (faces -X toward the tree); rail ≈ 1.25 m further -X
     const king = makeCharacter('king').place(B.x + 0.1, B.z + 0.1, -Math.PI / 2, B.y); scene.add(king.root);
-    const flakes = snowfall(ctx, { density: 0.6, nearFlakes: 22, seed: 24 }); scene.add(flakes.object);
+    const flakes = snowfall(ctx, { density: 0.7, nearFlakes: 0, seed: 24 }); // no near-lens flakes: they became big bokeh discs over his face scene.add(flakes.object);
     const br = breath(ctx, { rate: 0.5, seed: 7, size: 0.1 }); scene.add(br.object);
     // crown sits on the hair, not floating above it
     if (king.acc.crown) king.acc.crown.position.y -= 0.1;

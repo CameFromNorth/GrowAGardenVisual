@@ -288,13 +288,14 @@ export function buildCavern(ctx, opts = {}) {
 
   // ---------------- landing debris: snow, ice shards, rubble
   if (o.debris) {
+    const snowCone = o.snowCone !== false;
     const snowM = M.snow({ color: '#8492b2', repeat: [2, 2], emissiveIntensity: 0.04 });
     const iceM = M.ice({ color: '#3a5a7c' });
     // the settled cone of snow under the shaft, where she fell (low, so she still sits on it)
     { const prof = []; for (let i = 0; i <= 16; i++) { const rr = (i / 16) * 3.6; prof.push(new THREE.Vector2(rr, 0.32 * Math.pow(Math.max(0, 1 - rr / 3.6), 1.6) + 0.02)); }
       const cg = new THREE.LatheGeometry(prof.reverse(), 28); const cp = cg.attributes.position;
       for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), z = cp.getZ(i); cp.setY(i, cp.getY(i) * (1 + 0.35 * noise2(x * 1.2, z * 1.2, 31)) + groundY(x, z)); }
-      cg.computeVertexNormals(); const cone = new THREE.Mesh(cg, snowM); cone.receiveShadow = true; cone.position.set(0.2, 0, -0.1); root.add(cone); }
+      cg.computeVertexNormals(); const cone = new THREE.Mesh(cg, snowM); cone.receiveShadow = true; cone.position.set(0.2, 0, -0.1); cone.visible = snowCone; root.add(cone); }
     const sg = new THREE.IcosahedronGeometry(1, 1);
     for (let i = 0; i < 9; i++) {
       const a = r() * TAU, d = 0.6 + r() * 2.6;

@@ -595,14 +595,39 @@ export function well(group, kit, x, z) {
 
 // ------------------------------------------------------------------ soft snow pillows on boughs / roots
 /** Rounded settled snow on the upward-facing tops of curved branch/root centre-lines (tree.paths). */
-export function snowPillows(kit, paths) {
+export function snowPillows(kit, paths, { parent = null, rootClear = 7.2 } = {}) {
   if (!kit.parts.has('snowSoft')) {
     const m = M.snow({ repeat: [1, 1] }).clone(); m.color = new THREE.Color('#bcc6dc'); m.roughness = 0.8;
     kit.def('snowSoft', lumpGeo(), m);
   }
   const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), mm = new THREE.Matrix4();
+  const stripM = (() => { const m = M.snow({ repeat: [1, 1] }).clone(); m.color = new THREE.Color('#8e98b2'); m.roughness = 0.85; return m; })();
   for (const P of paths) {
     const curve = new THREE.CatmullRomCurve3(P.pts);
+    if (P.root) { // one smooth continuous strip on the root top, only well away from the trunk/dais close-up area
+      if (!parent) continue;
+      const S = 48, pts = [], rad = [];
+      for (let i = 0; i <= S; i++) {
+        const u = i / S, p = curve.getPointAt(u);
+        if (Math.hypot(p.x, p.z) < rootClear || p.y < 0.08) continue;
+        const rr = lerp(P.r0, P.r1, Math.pow(u, 0.8));
+        pts.push(p.clone().add(new THREE.Vector3(0, rr * 0.78, 0))); rad.push(rr);
+      }
+      if (pts.length < 4) continue;
+      const c2 = new THREE.CatmullRomCurve3(pts), n = pts.length - 1, radial = 8;
+      const geo = new THREE.TubeGeometry(c2, n, 1, radial, false), pa = geo.attributes.position, v = new THREE.Vector3();
+      for (let i = 0; i <= n; i++) {
+        const c = c2.getPointAt(i / n), k = Math.min(1, Math.sin(Math.PI * i / n) * 2.5); // soft tapered ends
+        for (let j = 0; j <= radial; j++) {
+          const idx = i * (radial + 1) + j; v.fromBufferAttribute(pa, idx).sub(c);
+          v.x *= rad[i] * 0.5 * k; v.z *= rad[i] * 0.5 * k; v.y *= rad[i] * 0.16 * k; // flat, narrow
+          v.add(c); pa.setXYZ(idx, v.x, v.y, v.z);
+        }
+      }
+      geo.computeVertexNormals();
+      const me = new THREE.Mesh(geo, stripM); me.receiveShadow = true; parent.add(me);
+      continue;
+    }
     const L = curve.getLength(), n = Math.max(4, Math.floor(L / 0.28));
     for (let i = 1; i < n; i++) {
       const u = i / n;
@@ -610,7 +635,6 @@ export function snowPillows(kit, paths) {
       if (Math.abs(tg.y) > 0.62) continue;                    // too steep: snow slides off
       const rr = lerp(P.r0, P.r1, Math.pow(u, 0.8));
       const ends = Math.min(1, Math.sin(Math.PI * u) * 2.2);  // tapered soft ends
-      if (P.root && p.y < 0.15) continue;
       X.copy(tg).normalize(); Y.set(0, 1, 0).addScaledVector(X, -X.y).normalize(); Z.crossVectors(X, Y);
       const len = 0.7, wid = rr * 1.45 * ends, hgt = Math.max(0.06, rr * 0.26 * ends);
       mm.makeBasis(X, Y, Z).scale(new THREE.Vector3(len, hgt, Math.max(0.12, wid))).setPosition(p.x, p.y + rr * 0.8, p.z);

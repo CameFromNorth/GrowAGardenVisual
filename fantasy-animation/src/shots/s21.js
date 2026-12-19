@@ -18,7 +18,7 @@ export default {
   id: 's21',
   build(ctx) {
     const scene = new THREE.Scene();
-    const cav = buildCavern(ctx, { scene, heroChain: false, dragonZone: true, crystalExclude: [{ x: 0, z: -4, r: 5 }], shaftRay: 0.15, crystalLights: 3 });
+    const cav = buildCavern(ctx, { scene, debris: false, flakes: false, heroChain: false, dragonZone: true, crystalExclude: [{ x: 0, z: -4, r: 5 }], shaftRay: 0.15, crystalLights: 3 });
     const camera = new THREE.PerspectiveCamera(40, ctx.aspect, 0.05, 3000);
     const dr = makeDragon(ctx, {}); scene.add(dr.group);
     const eye = placeDragonEye(dr, S20_EYE, 0.02, cav.groundY(S20_EYE.x, S20_EYE.z));

@@ -865,7 +865,7 @@ export function buildSquare(ctx, opts = {}) {
       for (const sx of [-1, 1]) kit.add('snow', K, [sx * 15, 24.2, 1], [0, 0, 0], [7.5, 0.3, 7.5]);
     }
   }
-  if (snowOn) SET.snowPillows(kit, tree.paths);
+  if (snowOn) SET.snowPillows(kit, tree.paths, { parent: root });
   if (snowOn) for (let i = 0; i < 40; i++) { const a = (i / 40) * TAU, R = SQUARE.daisRadius - 0.2; kit.add('snow', null, [Math.cos(a) * R, SQUARE.daisTop + 0.1, Math.sin(a) * R], [0, -a + Math.PI / 2, 0], [0.86, 0.09, 0.36]); }
   const kitMeshes = kit.build(root);
   if (detail) applyEnvSafe(scene, { intensity: o.envIntensity ?? 0.3, renderer: ctx.renderer });

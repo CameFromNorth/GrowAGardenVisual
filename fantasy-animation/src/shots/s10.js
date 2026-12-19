@@ -80,9 +80,8 @@ export default {
           const tgt = V3(ELIN_SPOT.x, dT + lerp(1.25, 1.6, k), ELIN_SPOT.z);
           camera.fov = 40;
           aimAt(camera, cpos, tgt, { sx: 0.5, sy: 0.42 });
-          // rack: start on the leaning front-row kids, pull focus to Elin as she lifts
-          const dE = camera.userData.focus || cpos.distanceTo(tgt);
-          ctx.post.dof = { ...(ctx.post.dof || {}), focus: lerp(1.9, dE, ease.inOutCubic(invLerp(0.25, 0.95, t))), aperture: 1.3 };
+          // focus held on Elin from the first frame; the dark front-row kids stay soft foreground shapes
+          ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 1.3 };
         } else {
           // front, low angle, push-in; lantern above her head in frame
           const k = ease.inOutSine(c.p);

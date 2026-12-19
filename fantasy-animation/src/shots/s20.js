@@ -63,9 +63,9 @@ export default {
         const lit = smoothstep(1.95, 2.9, t);
         dr.update(t, {
           eyeOpen, pupil, look: elin.headWorld(V3()), glow: lerp(0.85, 1.0, lit) * (c.index ? 0.78 : 1), eyeLight: 1, saccade: t > 3.3 ? 0.6 : 1.2,
-          scaleGlow: lerp(0.03, 0.17, lit), runeGlow: lerp(0.0, 0.12, smoothstep(2.6, 4.6, t)), breath: 1,
+          scaleGlow: lerp(0.0, 0.17, lit), env: lerp(0.0, 1, smoothstep(1.9, 2.8, t)), runeGlow: lerp(0.0, 0.12, smoothstep(2.6, 4.6, t)), breath: 1,
         });
-        cav.update(t, { ambient: lerp(0.12, 0.45, lit), crystal: lerp(0.18, 0.55, lit), shaft: lerp(0.8, 0.35, lit), dust: lerp(0.5, 0.2, lit), runeGlow: lerp(0, 0.1, lit) });
+        cav.update(t, { ambient: lerp(0.025, 0.45, lit), crystal: lerp(0.18, 0.55, lit), shaft: lerp(0.8, 0.35, lit), dust: lerp(0.5, 0.2, lit), runeGlow: lerp(0, 0.1, lit) });
         gold.update(t); gold.opacity = 0.95 * lit;
         bounce.intensity = 30 * lit;
         ctx.post.exposure = lerp(1.15, 1.0, lit);

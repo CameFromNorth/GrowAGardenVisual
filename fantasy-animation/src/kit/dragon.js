@@ -492,7 +492,7 @@ export function makeDragon(ctx, opts = {}) {
      * blink 0..1 (extra closing), mistT (s since exhale start), mist (strength), eyeLight (mult), glow (iris mult)
      */
     update(t, s = {}) {
-      const S = { headLift: 0, eyeOpen: 1, pupil: 0.6, look: null, headLower: 0, headYaw: 0, headPitch: 0, runeGlow: 0.1, scaleGlow: 0.12, breath: 1, blink: 0, mistT: -10, mist: 1, eyeLight: 1, glow: 1, saccade: 1, ...s };
+      const S = { env: 1, headLift: 0, eyeOpen: 1, pupil: 0.6, look: null, headLower: 0, headYaw: 0, headPitch: 0, runeGlow: 0.1, scaleGlow: 0.12, breath: 1, blink: 0, mistT: -10, mist: 1, eyeLight: 1, glow: 1, saccade: 1, ...s };
       // breathing (slow, huge)
       const br = Math.sin(t * 0.9) * S.breath;
       head.position.set(PIV.x, PIV.y + br * 0.12 - 1.6 * S.headLower + S.headLift, PIV.z + 4.0 * S.headLower);
@@ -527,6 +527,8 @@ export function makeDragon(ctx, opts = {}) {
       eyeHalo.material.opacity = 0.05 * lightK;
       for (const m of skinMats) m.emissiveIntensity = S.scaleGlow;
       if (api_plateM) api_plateM.emissiveIntensity = S.scaleGlow * 0.15;
+      for (const m of skinMats) m.envMapIntensity = 0.9 * S.env; lidM.envMapIntensity = 0.9 * S.env;
+      if (api_plateM) api_plateM.envMapIntensity = 1.1 * S.env;
       lidM.emissiveIntensity = S.scaleGlow;
       cm.rune.emissiveIntensity = 0.12 + 2.6 * S.runeGlow * (0.8 + 0.2 * Math.sin(t * 3.1));
       // mist
