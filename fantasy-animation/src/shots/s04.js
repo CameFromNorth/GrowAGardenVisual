@@ -9,8 +9,14 @@ import { makeFireFox } from '../kit/beasts.js';
 import { ease, lerp, invLerp, clamp, aimAt, V3, smoothstep, subCut, TAU } from '../kit/core.js';
 import { handheld, makeRing, makeParticles } from '../kit/fx.js';
 
-const KID = { x: 0.0, z: 4.95 };
-const LAND = { x: -0.85, z: 5.9 };
+const KID = { x: 0.0, z: 4.6 };
+// cut-B camera bearing from the boy; the fox's lap is an ellipse IN FRONT of him (toward the lens)
+const CAM_ANG = 0.28;
+const FW = { x: Math.sin(CAM_ANG), z: Math.cos(CAM_ANG) }, RT = { x: Math.cos(CAM_ANG), z: -Math.sin(CAM_ANG) };
+const LOOP = { c: 0.9, rx: 0.55, rz: 0.35 };   // centre distance in front of him, lateral & depth radii
+const loopPt = (th) => ({ x: KID.x + FW.x * (LOOP.c + Math.sin(th) * LOOP.rz) + RT.x * Math.cos(th) * LOOP.rx,
+                          z: KID.z + FW.z * (LOOP.c + Math.sin(th) * LOOP.rz) + RT.z * Math.cos(th) * LOOP.rx });
+const LAND = loopPt(Math.PI);
 const T_FLARE = 0.95, T_LAND = 2.07, T_RUN = 2.3, CUT = 1.62;
 const R_CIRC = 1.0, W_CIRC = 3.3; // m, rad/s
 
@@ -30,7 +36,7 @@ export default {
     const camera = new THREE.PerspectiveCamera(46, ctx.aspect, 0.1, 2000);
     sq.lights.warmR.visible = false;
 
-    const kid = makeCharacter('bakerSon').place(KID.x, KID.z, 0.12, dT); scene.add(kid.root);
+    const kid = makeCharacter('bakerSon').place(KID.x, KID.z, CAM_ANG - 0.1, dT); scene.add(kid.root);
     const lan = makeLantern({ light: true, seed: 5, size: 1.3, power: 3, range: 5 }); kid.hand('R').add(lan.group);
     // neighbours on the dais (other chosen children, lanterns lit), out of focus at the edges
     const others = [['dukeDaughter', -2.1, 4.5, -0.35], ['smallBoy', 2.9, 4.1, 0.55], ['richKid2', -3.9, 3.4, -0.75]].map(([n, x, z, yaw], i) => {
@@ -38,7 +44,7 @@ export default {
       const l = makeLantern({ light: false, seed: 10 + i, size: 1.3 }); c.hand('R').add(l.group);
       return { c, l, i };
     });
-    const fox = makeFireFox({ scale: 0.85, seed: 11 }); scene.add(fox.group);
+    const fox = makeFireFox({ scale: 0.95, seed: 11 }); scene.add(fox.group);
     const ring = makeRing(0xff9a40, { radius: 1.6, intensity: 2.2 }); ring.mesh.position.set(LAND.x, dT + 0.03, LAND.z); scene.add(ring.mesh);
     const burst = makeParticles({ kind: 'ember', count: 70, seed: 44, center: [LAND.x, dT, LAND.z], box: [1.4, 1.6, 1.4], colors: [0xffc060, 0xff7a20, 0xffe6a0], size: 0.06, speed: 1.4, amp: 0.8, intensity: 4 });
     scene.add(burst.points);
@@ -55,16 +61,18 @@ export default {
         const land = Math.exp(-Math.max(0, t - T_LAND) * 10) * (t > T_LAND ? 1 : 0);
         return { pos: p, yaw: Math.atan2(KID.x - LAND.x, KID.z - LAND.z) + 1.2 * (1 - k), appear, walk: 0, phase: 0, land, look: [-0.5, -0.1] };
       }
-      const a0 = Math.atan2(LAND.x - KID.x, LAND.z - KID.z);
-      const tt = t - T_RUN, RUN = 1.45, SWEEP = -(TAU - 1.05);
+      // one lap of the ellipse in front of him (never behind), then sit at his side looking up
+      const tt = t - T_RUN, RUN = 1.35;
       const k = clamp(tt / RUN);
-      const a = a0 + SWEEP * ease.inOutSine(k);
-      const rad = lerp(Math.hypot(LAND.x - KID.x, LAND.z - KID.z), R_CIRC, smoothstep(0, 0.4, tt));
-      const pos = V3(KID.x + Math.sin(a) * rad, dT, KID.z + Math.cos(a) * rad);
+      const th = Math.PI - TAU * ease.inOutSine(k);
+      const P = loopPt(th), P2 = loopPt(th - 0.05);
       const sit = smoothstep(RUN - 0.05, RUN + 0.3, tt);
-      const yawRun = a - Math.PI / 2, yawSit = Math.atan2(KID.x - pos.x, KID.z - pos.z);
-      const dist = Math.abs(SWEEP) * rad * (1 - Math.cos(Math.PI * k)) / 2;
-      return { pos, yaw: lerp(yawRun, yawSit + 0.5, sit), appear: 1, walk: smoothstep(0, 0.25, tt) * (1 - smoothstep(RUN - 0.25, RUN, tt)), phase: dist / 0.95, land: 0, sit, look: sit > 0.5 ? [-0.4, -0.45] : [0.2, -0.05] };
+      const sitAt = { x: KID.x + FW.x * 0.55 - RT.x * 0.42, z: KID.z + FW.z * 0.55 - RT.z * 0.42 };
+      const pos = V3(lerp(P.x, sitAt.x, sit), dT, lerp(P.z, sitAt.z, sit));
+      const yawRun = Math.atan2(P2.x - P.x, P2.z - P.z);
+      const yawSit = CAM_ANG + 0.55; // 3/4 to camera; head turns up toward him
+      const dist = TAU * 0.62 * (1 - Math.cos(Math.PI * k)) / 2;
+      return { pos, yaw: lerp(yawRun, yawSit, sit), appear: 1, walk: smoothstep(0, 0.2, tt) * (1 - smoothstep(RUN - 0.25, RUN, tt)), phase: dist / 0.8, land: 0, sit, look: sit > 0.5 ? [0.75, -0.55] : [0.25, -0.05] };
     };
 
     return {
@@ -83,13 +91,13 @@ export default {
         lan.group.getWorldPosition(lanternAt); lanternAt.y -= 0.4;
         const F = foxState(t);
         fox.group.position.copy(F.pos); fox.group.rotation.y = F.yaw;
-        fox.group.scale.set(0.85 * (1 + F.land * 0.18), 0.85 * (1 - F.land * 0.22), 0.85 * (1 + F.land * 0.18));
+        fox.group.scale.set(0.95 * (1 + F.land * 0.18), 0.95 * (1 - F.land * 0.22), 0.95 * (1 + F.land * 0.18));
         fox.update(t, { appear: F.appear, walk: F.walk, phase: F.phase, sit: F.sit || 0, wag: 0.4 + joy * 0.6, look: F.look });
         const foxHead = fox.anchors.head.getWorldPosition(V3());
         if (t < T_FLARE) kid.lookAt(lanternAt.clone().add(V3(0, 0.2, 0)), 0.5 * lift);
-        else kid.lookAt(foxHead, 0.85);
-        const ex = t < 0.5 ? 'determined' : t < T_LAND ? 'awe' : (t < 3.0 ? 'laugh' : 'happy');
-        kid.setExpression(ex, t, { look: t < T_LAND ? [0, -0.6] : [0, 0.4] });
+        else kid.lookAt(foxHead, 0.55);
+        const ex = t < 0.5 ? 'determined' : t < T_LAND ? 'awe' : (t < 3.45 ? 'laugh' : 'happy');
+        kid.setExpression(ex, t, { look: t < T_LAND ? [0, -0.6] : [0, 0.5] });
         keepUpright(lan.group, pendulum(t, 0.05, 0.8), pendulum(t, 0.04, 0.7, 2));
         const flare = t > T_FLARE ? Math.exp(-(t - T_FLARE) * 3) * 2.2 : 0;
         lan.setGlow(0.9 + flare, t);
@@ -112,13 +120,15 @@ export default {
         if (c.index === 0) {
           const k = ease.inOutSine(c.p);
           const pos = V3(lerp(-0.2, -0.45, k), lerp(1.5, 1.65, k), lerp(9.6, 8.7, k)).add(handheld(t, 0.025));
+          camera.fov = 46;
           aimAt(camera, pos, head, { sx: 0.6, sy: lerp(0.42, 0.4, k) });
         } else {
           const k = ease.inOutSine(c.p);
-          const ang = lerp(0.38, 0.2, k);
-          const R = lerp(4.5, 4.0, k);
-          const pos = V3(KID.x + Math.sin(ang) * R, lerp(1.75, 1.6, k), KID.z + Math.cos(ang) * R).add(handheld(t, 0.03, 3));
-          aimAt(camera, pos, V3(KID.x, dT + 0.7, KID.z), { sx: 0.5, sy: 0.56 });
+          const ang = CAM_ANG + lerp(0.08, -0.04, k);
+          const R = lerp(4.6, 4.1, k);
+          const pos = V3(KID.x + Math.sin(ang) * R, dT + lerp(1.25, 1.15, k), KID.z + Math.cos(ang) * R).add(handheld(t, 0.03, 3));
+          camera.fov = 48;
+          aimAt(camera, pos, V3(KID.x + FW.x * 0.5, dT + 0.85, KID.z + FW.z * 0.5), { sx: 0.5, sy: 0.55 });
         }
         // tint the boy with fox light when it lands (warm flare)
         ctx.post.bloomStrength = 0.62 + flare * 0.12;

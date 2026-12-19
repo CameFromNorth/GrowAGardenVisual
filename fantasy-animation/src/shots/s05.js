@@ -1,7 +1,8 @@
 // s05 — "The duke's daughter drew down a hawk made of storm."
-// A: low over-the-shoulder — she lifts her lantern to the sky; storm clouds spiral open over the square, lightning.
-// B: low heroic 3/4 on her — lightning flash on her face, the storm hawk dives out of the sky, flares its wings
-//    and lands on her raised forearm on "storm"; wings half spread, she smirks.
+// She stands in the open square facing the tree; the cameras look up past her to the SOUTHERN sky, where the storm
+// spirals open. A: low front-3/4 hero shot — she lifts her lantern to the sky, wind in her hair and gown, lightning
+// lights her face. B: wider low 3/4 — the storm hawk dives in from the top of frame, flares with wings spread wide
+// against the sky and lands on her raised forearm on "storm", then mantles; she smirks.
 import * as THREE from 'three';
 import { buildSquare } from '../kit/env_square.js';
 import { makeCharacter, Poses } from '../kit/character.js';
@@ -10,9 +11,9 @@ import { makeStormHawk } from '../kit/beasts.js';
 import { ease, lerp, clamp, aimAt, V3, smoothstep, subCut, makeRng, TAU, noise1 } from '../kit/core.js';
 import { handheld, makeLightning, makeParticles, glowSprite } from '../kit/fx.js';
 
-const GIRL = { a: 0.28, r: 5.05 };
-const CUT = 1.2, T_DIVE = 1.3, T_FLARE = 2.0, T_LAND = 2.34;
-const FLASHES = [0.95, 1.55, 2.36];
+const GIRL = { x: 3.0, z: 13.5, yaw: Math.PI - 0.25 };   // facing north-ish (toward the tree)
+const CUT = 1.3, T_DIVE = 1.35, T_FLARE = 1.95, T_LAND = 2.34;
+const FLASHES = [0.75, 1.5, 2.36];
 
 function stormVortex(center, seed = 5) {
   const g = new THREE.Group(); g.position.copy(center);
@@ -59,32 +60,30 @@ export default {
   id: 's05',
   build(ctx) {
     const scene = new THREE.Scene();
-    const sq = buildSquare(ctx, { scene, shadowCenter: [1, 0, 5], shadowRadius: 12 });
-    const dT = sq.daisTop;
+    const sq = buildSquare(ctx, { scene, shadowCenter: [GIRL.x, 0, GIRL.z], shadowRadius: 10 });
     const camera = new THREE.PerspectiveCamera(48, ctx.aspect, 0.1, 2000);
     sq.lights.warmL.visible = false;
-
-    const gx = Math.sin(GIRL.a) * GIRL.r, gz = Math.cos(GIRL.a) * GIRL.r;
-    const girl = makeCharacter('dukeDaughter').place(gx, gz, GIRL.a, dT); scene.add(girl.root);
+    const girl = makeCharacter('dukeDaughter').place(GIRL.x, GIRL.z, GIRL.yaw, 0); scene.add(girl.root);
     const lan = makeLantern({ light: true, seed: 6, size: 1.3, power: 3, range: 5, color: 0xffc070 }); girl.hand('R').add(lan.group);
     const perch = new THREE.Object3D(); perch.position.set(0, 0.03, 0); girl.hand('L').add(perch);
-    const hawk = makeStormHawk({ scale: 0.92, seed: 21 }); scene.add(hawk.group);
-    // storm vortex in the southern sky, over the square
-    const vortex = stormVortex(V3(4, 17, 24)); scene.add(vortex.group);
-    const flashL = new THREE.PointLight(0xb8d8ff, 0, 30, 1); flashL.position.set(gx + 2, 6, gz + 6); scene.add(flashL);
-    const mist = makeParticles({ kind: 'dust', count: 40, seed: 52, center: [gx + 1, 3.2, gz + 1.5], box: [5, 3, 4], colors: [0x8fb0ff, 0xb8d0ff], size: 0.3, amp: 0.4, intensity: 0.5, opacity: 0.2, core: 0.05 });
+    // wind: sway the long back/side hair pieces (shot-local; base rotations captured at build)
+    const headTop = girl.headG.children.find((c) => c.isGroup);
+    const locks = [];
+    headTop?.traverse((o) => { if (o.isMesh && (o.position.z < -0.08 || Math.abs(o.position.x) > 0.3)) locks.push({ o, rx: o.rotation.x, rz: o.rotation.z, ph: locks.length * 0.7 }); });
+    const hawk = makeStormHawk({ scale: 1.1, seed: 21 }); scene.add(hawk.group);
+    const vortex = stormVortex(V3(GIRL.x + 1, 19, GIRL.z + 22)); scene.add(vortex.group);
+    const flashL = new THREE.PointLight(0xb8d8ff, 0, 30, 1); flashL.position.set(GIRL.x + 1.5, 7, GIRL.z + 6); scene.add(flashL);
+    const mist = makeParticles({ kind: 'dust', count: 40, seed: 52, center: [GIRL.x, 3.0, GIRL.z + 1.5], box: [5, 3, 4], colors: [0x8fb0ff, 0xb8d0ff], size: 0.3, amp: 0.6, intensity: 0.5, opacity: 0.2, core: 0.05 });
     scene.add(mist.points);
-    const crowd = sq.populateCrowd({ count: 26, rMin: 9, rMax: 15, a0: -1.6, a1: 1.6, seed: 51, childFrac: 0.35, exclude: [{ x: gx + 1, z: gz + 4.5, r: 3 }] });
-
+    const crowd = sq.populateCrowd({ count: 24, rMin: 8.5, rMax: 15, a0: -1.6, a1: 1.6, seed: 51, childFrac: 0.35, exclude: [{ x: GIRL.x, z: GIRL.z, r: 3.5 }, { x: GIRL.x, z: GIRL.z - 4, r: 4 }] });
+    // camera basis: cameras sit NORTH of her (in front of her face), looking up and south at the storm
+    const F = V3(Math.sin(GIRL.yaw), 0, Math.cos(GIRL.yaw));        // her facing
+    const Rt = V3(-F.z, 0, F.x);                                      // screen-right as seen from her front
     const perchW = V3(), tmp = V3();
-    // cut-B camera basis (fixed) so the dive enters from the upper right of frame
-    const camA = GIRL.a + 0.26; // matches cut B camera
-    const camF = V3(-Math.sin(camA), 0, -Math.cos(camA)), camR = V3(-camF.z, 0, camF.x);
-    // hawk path: dive from the storm, swoop, flare and land on the perch (pure function of t)
-    const path = (t) => {
+    const path = (t) => {                                             // dive from the storm into frame-top, swoop, land
       const P = perchW;
-      const S = P.clone().addScaledVector(camR, 0.5).add(V3(0, 3.2, 0)).addScaledVector(camF, 0.4);
-      const C = P.clone().addScaledVector(camR, 1.1).add(V3(0, 0.0, 0)).addScaledVector(camF, -0.7);
+      const S = P.clone().addScaledVector(Rt, -1.4).add(V3(0, 4.2, 0)).addScaledVector(F, -2.5);
+      const C = P.clone().addScaledVector(Rt, -1.3).add(V3(0, 0.5, 0)).addScaledVector(F, 0.6);
       const k = ease.inOutSine(clamp((t - T_DIVE) / (T_LAND - T_DIVE)));
       const u = 1 - k;
       return S.clone().multiplyScalar(u * u).add(C.clone().multiplyScalar(2 * u * k)).add(P.clone().multiplyScalar(k * k));
@@ -92,78 +91,74 @@ export default {
 
     return {
       scene, camera,
-      post: { exposure: 1.0, bloomStrength: 0.62, vignette: 0.48 },
+      post: { exposure: 1.0, bloomStrength: 0.62, vignette: 0.45 },
       update(t, dur, ctx) {
         sq.update(t);
-        // flashes
         let flash = 0;
-        for (const f of FLASHES) if (t >= f) flash = Math.max(flash, Math.exp(-(t - f) * 7) * (0.7 + 0.3 * Math.sin((t - f) * 60)));
-        const open = smoothstep(0.1, 1.2, t);
+        for (const f of FLASHES) if (t >= f) flash = Math.max(flash, Math.exp(-(t - f) * 6) * (0.7 + 0.3 * Math.sin((t - f) * 60)));
+        const open = smoothstep(0.0, 1.0, t);
         vortex.update(t, open, flash);
-        flashL.intensity = 40 * flash + 3 * open;
+        flashL.intensity = 45 * flash + 3 * open;
         ctx.post.exposure = 1.0 + flash * 0.25;
         sq.setTreeGlow(1 - flash * 0.3);
         mist.update(t);
-        // ---- girl
-        const lift = smoothstep(0.05, 0.6, t) * (1 - smoothstep(T_DIVE - 0.15, T_DIVE + 0.35, t));
+        const wind = 0.6 + 0.4 * open;
+        locks.forEach((l) => { l.o.rotation.x = l.rx - 0.12 * wind - Math.sin(t * 7 + l.ph) * 0.07 * wind; l.o.rotation.z = l.rz + Math.sin(t * 5.3 + l.ph) * 0.06 * wind; });
+        // ---- girl: lantern raised to the sky, then the falconer's forearm
+        const lift = smoothstep(0.05, 0.55, t) * (1 - smoothstep(T_DIVE - 0.1, T_DIVE + 0.35, t));
         let p = Poses.over(Poses.idle(t, { seed: 2 }), Poses.holdLantern(t, { height: 'chest', seed: 2 }));
         p = Poses.over(p, Poses.holdLantern(t, { height: 'high', seed: 2 }), lift);
-        const arm = smoothstep(T_DIVE - 0.2, T_DIVE + 0.35, t);
+        const arm = smoothstep(T_DIVE - 0.2, T_DIVE + 0.3, t);
         const impact = t > T_LAND ? Math.exp(-(t - T_LAND) * 6) * Math.sin((t - T_LAND) * 22) : 0;
-        p = Poses.over(p, { armL: [1.45 - impact * 0.22, 0.95, 0.15, 0.85 + impact * 0.2] }, arm);
-        p.spineX = (p.spineX || 0) - 0.08 * arm; p.headX = lerp(p.headX || 0, -0.18, arm);
+        p = Poses.over(p, { armL: [1.75 - impact * 0.22, 0.75, 0.0, 0.55 + impact * 0.2] }, arm);
+        p.spineX = (p.spineX || 0) - 0.1 * Math.max(lift, arm); p.headX = lerp(p.headX || 0, -0.25, Math.max(lift, arm * 0.6));
+        p.skirt = Math.sin(t * 6.5) * 0.06 * wind + 0.05 * wind;
         girl.setPose(p);
         girl.root.updateMatrixWorld(true);
         perch.getWorldPosition(perchW);
         // ---- hawk
         const landed = t >= T_LAND;
+        const faceCam = GIRL.yaw - Math.PI + 0.55;   // 3/4 toward the lens
         if (!landed) {
-          const pos = path(t); const nxt = path(t + 0.02);
+          const pos = path(t), nxt = path(t + 0.02);
           hawk.group.position.copy(t < T_DIVE ? path(T_DIVE) : pos);
           const v = nxt.sub(pos);
           const yaw = Math.atan2(v.x, v.z), slope = Math.atan2(-v.y, Math.hypot(v.x, v.z));
           const flare = smoothstep(T_FLARE - 0.1, T_LAND - 0.05, t);
-          hawk.group.rotation.set(0, lerp(yaw, girl.root.rotation.y - 0.25, flare), 0);
-          hawk.update(t, { fly: 1, dive: (1 - flare) * smoothstep(T_DIVE, T_DIVE + 0.2, t), spread: lerp(0.35, 1, flare), flap: flare * 0.9, flapRate: 3.2,
-            pitch: (1 - flare) * clamp(slope, -0.6, 1.0) - flare * 0.7, talons: flare, glow: 1.2, lightning: 1.5, appear: smoothstep(T_DIVE - 0.05, T_DIVE + 0.25, t) });
+          hawk.group.rotation.set(0, lerp(yaw, faceCam, flare), 0);
+          hawk.update(t, { fly: 1, dive: (1 - flare) * 0.8, spread: lerp(0.45, 1, flare), flap: flare * 0.7, flapRate: 2.6,
+            pitch: (1 - flare) * clamp(slope, -0.6, 1.0) - flare * 0.55, talons: flare, glow: 1.6, lightning: 2.2, appear: smoothstep(T_DIVE - 0.05, T_DIVE + 0.2, t) });
         } else {
           const tl = t - T_LAND;
           hawk.group.position.copy(perchW).add(V3(0, -impact * 0.04, 0));
-          hawk.group.rotation.set(0, girl.root.rotation.y - 0.25 - tl * 0.12, 0);
-          const settle = smoothstep(0, 0.7, tl);
-          hawk.update(t, { fly: 0, spread: lerp(1, 0.55, settle), flap: Math.exp(-tl * 4) * 0.8, flapRate: 3.0, talons: 0, glow: 1.15, lightning: 1.3,
-            look: [lerp(0.3, -0.75, smoothstep(0.25, 0.6, tl)), 0.05], tailFan: 0.6 });
+          hawk.group.rotation.set(0, faceCam - tl * 0.1, 0);
+          const settle = smoothstep(0.25, 0.85, tl);
+          hawk.update(t, { fly: 0, spread: lerp(1, 0.5, settle), flap: Math.exp(-tl * 3) * 0.6, flapRate: 2.6, talons: 0, glow: lerp(1.6, 1.25, settle), lightning: lerp(2.2, 1.4, settle),
+            look: [lerp(0.2, -0.6, smoothstep(0.4, 0.8, tl)), 0.05], tailFan: 0.7 });
         }
-        // girl looks at the sky, then at her hawk
         hawk.anchors.head.getWorldPosition(tmp);
-        if (t < T_DIVE) girl.lookAt(V3(gx + 2, 14, gz + 12), 0.8);
-        else girl.lookAt(tmp, 0.9);
-        const ex = flash > 0.35 ? 'surprised' : t < T_DIVE ? 'determined' : landed ? 'smirk' : 'awe';
-        girl.setExpression(ex, t, { look: t < T_DIVE ? [0.3, -1] : [0.6, -0.6] });
-        keepUpright(lan.group, pendulum(t, 0.05, 0.8), pendulum(t, 0.05, 0.7, 2));
+        if (t < T_DIVE + 0.2) girl.lookAt(V3(GIRL.x + 1, 16, GIRL.z + 14), 0.9);
+        else girl.lookAt(tmp, 0.85);
+        const ex = flash > 0.45 ? 'awe' : t < T_DIVE ? 'determined' : landed ? 'smirk' : 'awe';
+        girl.setExpression(ex, t, { look: t < T_DIVE ? [0, -1] : [0.5, -0.8] });
+        keepUpright(lan.group, pendulum(t, 0.07, 0.9), pendulum(t, 0.06, 0.8, 2));
         lan.setGlow(0.9 + flash * 0.4, t);
-        crowd.update(t, { mode: landed ? 'gasp' : 'watch', amount: 1, look: [gx, 6, gz + 4] });
-        // ---- camera
+        crowd.update(t, { mode: landed ? 'gasp' : 'watch', amount: 1, look: [GIRL.x, 6, GIRL.z + 4] });
+        // ---- camera (in front of her = north of her, low, looking up south into the storm)
         const c = subCut(t, dur, [0, CUT, dur], true);
         const head = girl.headWorld(V3());
+        const G = V3(GIRL.x, 0, GIRL.z);
         if (c.index === 0) {
-          // low over-the-shoulder, looking up past her to the storm
           const k = ease.inOutSine(c.p);
-          const back = V3(-Math.sin(GIRL.a), 0, -Math.cos(GIRL.a));
-          const side = V3(Math.cos(GIRL.a), 0, -Math.sin(GIRL.a));
-          const pos = V3(gx, 0, gz).addScaledVector(back, lerp(2.6, 2.3, k)).addScaledVector(side, -1.1).add(V3(0, lerp(1.0, 0.95, k), 0)).add(handheld(t, 0.02));
-          const tgt = head.clone().lerp(V3(gx + 3, 12, gz + 16), 0.45);
-          camera.fov = 56;
-          aimAt(camera, pos, tgt, { sx: 0.6, sy: 0.42, roll: lerp(0.07, 0.04, k) });
+          const pos = G.clone().addScaledVector(F, lerp(2.4, 2.0, k)).addScaledVector(Rt, lerp(0.9, 0.75, k)).add(V3(0, lerp(0.45, 0.5, k), 0)).add(handheld(t, 0.02));
+          camera.fov = 52;
+          aimAt(camera, pos, head.clone().add(V3(0, 0.55, 0)), { sx: 0.5, sy: 0.56, roll: lerp(-0.05, -0.03, k) });
         } else {
-          // low heroic 3/4 from the front-left, slow push
           const k = ease.inOutSine(c.p);
-          const ang = GIRL.a + lerp(0.3, 0.22, k);
-          const R = lerp(3.5, 3.05, k);
-          const pos = V3(Math.sin(ang) * (GIRL.r + R), lerp(0.7, 0.8, k), Math.cos(ang) * (GIRL.r + R)).add(handheld(t, 0.025, 4));
-          const tgt = head.clone().lerp(perchW, 0.5).add(V3(0, 0.25, 0));
-          camera.fov = 50;
-          aimAt(camera, pos, tgt, { sx: 0.5, sy: 0.33, roll: -0.03 });
+          const pos = G.clone().addScaledVector(F, lerp(4.1, 3.7, k)).addScaledVector(Rt, lerp(1.5, 1.3, k)).add(V3(0, lerp(0.55, 0.6, k), 0)).add(handheld(t, 0.025, 4));
+          camera.fov = 54;
+          const tgt = head.clone().lerp(perchW, 0.5).add(V3(0, 0.55, 0));
+          aimAt(camera, pos, tgt, { sx: 0.5, sy: 0.42, roll: -0.03 });
         }
       },
     };

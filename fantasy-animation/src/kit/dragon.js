@@ -206,7 +206,7 @@ export function makeDragon(ctx, opts = {}) {
     return new THREE.MeshStandardMaterial({
       color: 0xffffff, map: clone(sMap), normalMap: clone(sN), normalScale: new THREE.Vector2(0.7, 0.7),
       emissive: 0xffa040, emissiveMap: clone(sEm), emissiveIntensity: 0.12,
-      roughness: 0.5, metalness: 0.35, flatShading: true,
+      roughness: 0.5, metalness: 0.35, flatShading: true, side: THREE.DoubleSide,
     });
   };
   const headM = skinFor([1.8, 2.6]);
@@ -452,10 +452,10 @@ export function makeDragon(ctx, opts = {}) {
      * blink 0..1 (extra closing), mistT (s since exhale start), mist (strength), eyeLight (mult), glow (iris mult)
      */
     update(t, s = {}) {
-      const S = { eyeOpen: 1, pupil: 0.6, look: null, headLower: 0, headYaw: 0, headPitch: 0, runeGlow: 0.1, scaleGlow: 0.12, breath: 1, blink: 0, mistT: -10, mist: 1, eyeLight: 1, glow: 1, saccade: 1, ...s };
+      const S = { headLift: 0, eyeOpen: 1, pupil: 0.6, look: null, headLower: 0, headYaw: 0, headPitch: 0, runeGlow: 0.1, scaleGlow: 0.12, breath: 1, blink: 0, mistT: -10, mist: 1, eyeLight: 1, glow: 1, saccade: 1, ...s };
       // breathing (slow, huge)
       const br = Math.sin(t * 0.9) * S.breath;
-      head.position.set(PIV.x, PIV.y + br * 0.12 - 1.6 * S.headLower, PIV.z + 4.0 * S.headLower);
+      head.position.set(PIV.x, PIV.y + br * 0.12 - 1.6 * S.headLower + S.headLift, PIV.z + 4.0 * S.headLower);
       head.rotation.set(0.12 * S.headLower + S.headPitch + br * 0.004, S.headYaw, 0);
       body.scale.set(1, 1 + br * 0.004, 1);
       // eyelids

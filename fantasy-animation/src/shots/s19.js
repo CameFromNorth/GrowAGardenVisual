@@ -12,7 +12,8 @@ import { makeLantern, keepUpright, pendulum } from '../kit/props.js';
 import { ease, lerp, invLerp, clamp, aimAt, V3, smoothstep, subCut } from '../kit/core.js';
 import { handheld } from '../kit/fx.js';
 
-const CUT = 1.55; // "ran" at 1.59
+const CUT = 1.55;
+const reachPose = (r) => ({ armL: [lerp(0.1, 0.55, r), lerp(0.05, 1.45, r), 0, lerp(0.2, 0.12, r)], spineX: 0.03 * r, spineZ: -0.06 * r, headX: lerp(0.0, -0.3, r), headY: 0.35 * r }); // "ran" at 1.59
 const HUB = new THREE.Vector3(14, 16, -128);
 
 export default {
@@ -41,6 +42,9 @@ export default {
     elin.place(ex, ez, -0.55, cav.groundY(ex, ez));
     elin.root.traverse((m) => { if (m.isMesh) m.castShadow = true; });
     const lan = makeLantern({ light: false, size: 1.35, seed: 4 }); elin.hand('R').add(lan.group);
+    // slide her so that, at full reach, her left hand rests on the link's surface
+    elin.setPose(Poses.over(Poses.idle(1.5, { seed: 5, amp: 0.5 }), reachPose(1)));
+    { const hw = elin.hand('L').getWorldPosition(V3()); elin.root.position.x += (L.x - dims.rb - 0.08) - hw.x; }
     const side = V3(endDir.z, 0, -endDir.x); if (side.x > 0) side.negate();   // perpendicular, toward -X
     // lights: cool key from the camera side & above, rim from behind the link, face fill
     const key = new THREE.PointLight(0xa8c4ff, 160, 40, 1.3); key.position.copy(L).addScaledVector(side, 7).add(V3(0, 10, 0)).addScaledVector(endDir, -6); scene.add(key);
@@ -58,21 +62,21 @@ export default {
         cav.update(t, { runeGlow: 0.02, ambient: 1.15, crystal: c.index === 0 ? 0.6 : 1.2 });
         const br = Math.sin(t * 1.4);
         ridge.position.y = br * 0.8; ridge.scale.y = 1 + br * 0.015;
-        massM.emissiveIntensity = 0.6 * smoothstep(1.9, 3.0, t);
+        massM.emissiveIntensity = 1.1 * smoothstep(1.9, 3.0, t);
         const reach = ease.inOutCubic(invLerp(0.05, 0.8, t));
         let p = Poses.over(Poses.idle(t, { seed: 5, amp: 0.5 }), Poses.holdLantern(t, { hand: 'R', height: 'low' }));
-        p = Poses.over(p, { armL: [lerp(0.1, 1.3, reach), lerp(0.05, 1.1, reach), 0, lerp(0.2, 0.1, reach)], spineX: 0.03 * reach, spineY: 0.2 * reach, headX: lerp(0.0, -0.25, reach), headY: 0.25 * reach });
+        p = Poses.over(p, reachPose(reach));
         elin.setPose(p);
         elin.setExpression(reach > 0.55 ? 'awe' : 'scared', t, { look: [0, -0.9] });
         keepUpright(lan.group, pendulum(t, 0.04, 0.8), pendulum(t, 0.03, 0.7, 1)); lan.setGlow(0, t);
         if (c.index === 0) {
           const k = ease.inOutSine(c.p);
           const head = elin.headWorld(V3());
-          const pos = head.clone().add(V3(lerp(-2.9, -2.4, k), 0, lerp(4.4, 3.7, k))); pos.y = lerp(0.5, 0.7, k);
+          const pos = head.clone().add(V3(lerp(-3.0, -2.6, k), 0, lerp(4.6, 4.0, k))); pos.y = lerp(0.25, 0.4, k);
           pos.add(handheld(t, 0.02));
           camera.fov = 64; camera.updateProjectionMatrix();
           travel.intensity = 0;
-          aimAt(camera, pos, head, { sy: 0.45, sx: 0.36, roll: 0.02 });
+          aimAt(camera, pos, head, { sy: 0.79, sx: 0.4, roll: 0.02 });
         } else {
           const k = ease.inOutCubic(c.p);
           const u = lerp(u0 - 0.02, 0.62, k);
@@ -80,7 +84,7 @@ export default {
           const ahead = curve.getPointAt(Math.min(1, u + 0.2)).lerp(HUB, smoothstep(0.3, 1, k));
           const pos = P.clone().add(V3(-12, 7 + 8 * k, 8)).add(handheld(t, 0.08));
           camera.fov = lerp(54, 46, k); camera.updateProjectionMatrix();
-          travel.position.copy(pos).add(V3(5, 4, -10)); travel.intensity = 260;
+          travel.position.copy(pos).add(V3(5, 4, -10)); travel.intensity = 600;
           aimAt(camera, pos, ahead, { sy: lerp(0.5, 0.45, k), sx: 0.55, roll: lerp(-0.05, 0.03, k) });
         }
       },

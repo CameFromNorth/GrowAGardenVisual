@@ -39,6 +39,10 @@ export default {
     dr.setTetherAnchors([dr.group.localToWorld(V3(36, -6, 44)), dr.group.localToWorld(V3(-36, -6, 40))]);
     const elin = makeCharacter('elin'); elin.place(0, 0, Math.PI, cav.groundY(0, 0)); scene.add(elin.root);
     elin.root.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+    // seen only from behind here: hide the painted face so the eye light can't glint through the hair gaps
+    elin.root.traverse((m) => { if (m.isMesh && m.material === elin.faceM) m.visible = false; });
+    // plug the small gap between torso and head (the eye light leaked through it as a glint)
+    const plug = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.5), new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 1 })); plug.position.y = 0.03; elin.neck.add(plug);
     const lan = makeLantern({ light: false, size: 1.35, seed: 4 }); elin.hand('R').add(lan.group);
     // gold dust motes between her and the eye (blaze when it opens)
     const gold = makeParticles({ kind: 'dust', count: 420, seed: 77, center: [0, 6, -10], box: [26, 16, 30], colors: [0xffc060, 0xffa030, 0xffe0a0], size: 0.09, sizeVar: 0.7, amp: 1.4, intensity: 3.2, opacity: 0 });
@@ -51,7 +55,7 @@ export default {
       update(t, dur, ctx) {
         const c = subCut(t, dur, [0, CUT, dur], true);
         // ---- eye performance (pure functions of t)
-        const slit = keyframes([[0, 0], [0.55, 0], [1.25, 0.035, 'outCubic'], [1.6, 0.03], [1.95, 0.045]], t);
+        const slit = keyframes([[0, 0], [0.55, 0], [1.25, 0.07, 'outCubic'], [1.6, 0.06], [1.95, 0.08]], t);
         const openK = ease.outCubic(invLerp(1.95, 2.95, t));
         const eyeOpen = lerp(slit, 1, openK) * (1 - 0.0);
         const pupil = keyframes([[0, 0.9], [3.3, 0.85], [3.95, 0.07, 'outCubic'], [5, 0.1]], t);

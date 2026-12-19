@@ -24,7 +24,7 @@ export default {
     const eye = placeDragonEye(dr, S20_EYE, 0.02, cav.groundY(S20_EYE.x, S20_EYE.z));
     dr.setTetherAnchors([dr.group.localToWorld(V3(36, -6, 44)), dr.group.localToWorld(V3(-36, -6, 40))]);
     const elin = makeCharacter('elin'); elin.place(0, 0, Math.PI, cav.groundY(0, 0)); scene.add(elin.root);
-    const lan = makeLantern({ light: true, size: 1.35, seed: 4, range: 5, power: 1.6, color: 0xffb040 });
+    const lan = makeLantern({ light: true, size: 1.35, seed: 4, range: 5, power: 2.6, color: 0xffb040 });
     elin.hand('R').add(lan.group);
     const burst = makeParticles({ kind: 'sparkle', count: 70, seed: 9, center: [0, 0, 0], box: [0.9, 0.9, 0.9], colors: [0xffe6a0, 0xffc050], size: 0.05, intensity: 5, amp: 1 });
     const rise = makeParticles({ kind: 'rise', count: 50, seed: 10, center: [0, 0, 0], box: [0.6, 1.6, 0.6], colors: [0xffd080, 0xffb040], size: 0.035, speed: 0.7, amp: 0.25, intensity: 4 });
@@ -55,7 +55,7 @@ export default {
         keepUpright(lan.group, pendulum(t, 0.03, 0.8), pendulum(t, 0.02, 0.7, 1));
         const blaze = smoothstep(BLAZE, BLAZE + 0.35, t);
         const pop = Math.exp(-Math.max(0, t - BLAZE) * 4) * (t > BLAZE ? 1 : 0);
-        lan.setGlow(blaze * 0.9 + pop * 0.7, t);
+        lan.setGlow(blaze * 0.55 + pop * 0.45, t);
         lan.group.updateMatrixWorld(true);
         const lp = lan.glass.getWorldPosition(V3());
         burst.points.position.copy(lp); rise.points.position.copy(lp).add(V3(0, -0.3, 0));

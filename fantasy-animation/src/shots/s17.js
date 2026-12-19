@@ -23,7 +23,7 @@ function fallPose(t, k = 1) {
     armL: [2.4 + Math.sin(t * 3.1) * 0.35, 0.6 + Math.sin(t * 2.3) * 0.25, Math.sin(t * 1.7) * 0.3, 0.3 + 0.3 * Math.sin(t * 2.7)],
     armR: [2.2 + Math.sin(t * 3.4 + 1) * 0.35, 0.75 + Math.sin(t * 2.0 + 2) * 0.25, Math.sin(t * 1.9 + 1) * 0.3, 0.4 + 0.3 * Math.sin(t * 3.1 + 1)],
     legL: [0.35 + Math.sin(t * 2.6) * 0.3, 0.15 + Math.sin(t * 1.3) * 0.1, 0.6 + 0.3 * Math.sin(t * 2.2)], legR: [-0.2 + Math.sin(t * 2.9 + 1) * 0.3, 0.15, 0.35 + 0.3 * Math.sin(t * 2.5 + 2)],
-    cape: 0.6, capeUp: k, capeFlutter: 0.7, capePhase: t * 15, capeCurl: 0.2,
+    cape: 0.5, capeUp: k, capeFlutter: 1.0, capePhase: t * 16, capeCurl: 1.0,
   };
 }
 
@@ -59,7 +59,7 @@ export default {
         const drift = Math.min(T, 3) * 0.12;
         elin.place(drift, drift * 0.4, Math.PI + T * 0.25, yE);
         const kf = smoothstep(0.05, 0.4, s);
-        let p = Poses.mix(Poses.add(kneelOverLantern(t, 0.2, 2), { spineX: -0.1, headX: -0.1 }), fallPose(t), kf);
+        let p = Poses.mix(Poses.add(kneelOverLantern(t, 0.2, 2), { spineX: -0.1, headX: -0.1 }), fallPose(t, smoothstep(0.35, 1.3, s)), kf);
         if (s < 0.1) p = Poses.add(p, Poses.tremble(t, { amp: 2 }));
         elin.setPose(p);
         elin.setExpression(c.index === 2 && c.t > 0.5 ? 'x_closedSad' : 'scared', t, { look: [0, -0.6], blink: false });
@@ -75,7 +75,7 @@ export default {
         if (c.index === 0) {
           // A: low front-right three-quarter, ice at her feet; violent shake on the split
           const k = ease.inOutSine(c.p);
-          const pos = V3(lerp(2.6, 2.9, k), lerp(1.9, 2.2, k), lerp(-5.4, -5.9, k));
+          const pos = V3(lerp(4.0, 4.4, k), lerp(2.4, 2.7, k), lerp(-3.4, -3.7, k));
           const amp = (s < 0 ? 0.03 + 0.04 * pre : 0.16 * Math.exp(-s * 1.5) + 0.03);
           const sk = shake(t, amp, 13, 4); pos.x += sk.x; pos.y += sk.y; pos.z += sk.z;
           camera.fov = 48; camera.updateProjectionMatrix();

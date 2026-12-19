@@ -10,8 +10,8 @@ export function audioGraph(from, to, firstInputIndex = 1) {
   const b = (f) => path.join(ROOT, 'build', f);
   const srcs = [];
   if (fs.existsSync(b('narration.wav'))) srcs.push({ f: b('narration.wav'), gain: 0, kind: 'nar' });
-  if (fs.existsSync(b('music.wav'))) srcs.push({ f: b('music.wav'), gain: -16, kind: 'mus' });
-  if (fs.existsSync(b('sfx.wav'))) srcs.push({ f: b('sfx.wav'), gain: -8, kind: 'sfx' });
+  if (fs.existsSync(b('music.wav'))) srcs.push({ f: b('music.wav'), gain: -8, kind: 'mus' });
+  if (fs.existsSync(b('sfx.wav'))) srcs.push({ f: b('sfx.wav'), gain: -4, kind: 'sfx' });
   if (!srcs.length) return null;
   const inputs = [];
   const parts = [];
@@ -23,7 +23,7 @@ export function audioGraph(from, to, firstInputIndex = 1) {
   const has = (k) => srcs.some((s) => s.kind === k);
   let mixIn = [];
   if (has('mus') && has('nar')) {
-    // duck music further under the voice (sidechain) on top of the static -16 dB
+    // duck music further under the voice (sidechain) on top of the static -8 dB
     parts.push(`[nar]asplit=2[nar1][narsc]`);
     parts.push(`[mus][narsc]sidechaincompress=threshold=0.04:ratio=4:attack=30:release=400[musd]`);
     mixIn = ['[nar1]', '[musd]'];

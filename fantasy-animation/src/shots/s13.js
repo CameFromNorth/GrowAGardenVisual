@@ -82,15 +82,15 @@ export default {
         p = Poses.add(p, breathe(t, 2.6, 0.6)); // shaky, sobbing breath
         p = Poses.add(p, shiver(t, { amp: 0.35 }));
         p.headX = lerp(0.22, 0.05, smoothstep(CUT, CUT + 0.4, t)) + turn * 0.2 + Math.sin(t * 9.5) * 0.006 * smoothstep(2.6, 3.0, t); // little sob hitch
-        p.headY = -turn * 0.7;
-        p.spineY = -turn * 0.3;
+        p.headY = turn * 0.5;
+        p.spineY = turn * 0.25;
         elin.setPose(p);
-        elin.place(ELIN_SPOT.x, ELIN_SPOT.z, -turn * 0.45, dT);
+        elin.place(ELIN_SPOT.x, ELIN_SPOT.z, turn * 0.3, dT);
         let ex = 'hurt', look = [0, 0.4];
         if (t > 2.55) { ex = 'welling'; look = [0, 0]; }
-        if (t > 3.45) { ex = 'tearful'; look = [-1, 0.5]; }
+        if (t > 3.45) { ex = 'tearful'; look = [1, 0.5]; }
         elin.setExpression(ex, t, { look, blink: t < 2.4 || t > 3.9 });
-        tear.update(smoothstep(2.75, 3.75, t));
+        tear.update(smoothstep(2.75, 4.35, t));
         keepUpright(lantern.group, pendulum(t, 0.02, 0.8), pendulum(t, 0.02, 0.7, 1));
         lantern.setGlow(0, t);
         cast.updateOwners(t, { smirk: 1, lookAtElin: 1 });
@@ -107,9 +107,9 @@ export default {
           // her close-up; slow push; follows her turn a little
           const k = ease.inOutSine(c.p);
           const eh = elin.headWorld(V3());
-          const cpos = V3(ELIN_SPOT.x + lerp(0.2, 0.05, k) - turn * 0.3, eh.y + lerp(-0.12, -0.08, k), ELIN_SPOT.z + lerp(2.5, 2.1, k) + turn * 0.9).add(handheld(t, 0.006));
+          const cpos = V3(ELIN_SPOT.x + lerp(0.2, 0.05, k) + turn * 1.0, eh.y + lerp(-0.12, -0.08, k), ELIN_SPOT.z + lerp(2.5, 2.1, k) + turn * 0.3).add(handheld(t, 0.006));
           camera.fov = 40;
-          aimAt(camera, cpos, eh, { sx: 0.5 - turn * 0.04, sy: 0.4 });
+          aimAt(camera, cpos, eh, { sx: 0.5 - turn * 0.04, sy: 0.34 });
           ctx.post.saturation = 0.85; ctx.post.shadowTint = [0.0, 0.01, 0.09]; ctx.post.highlightTint = [-0.01, 0.0, 0.04];
           ctx.post.vignette = 0.72;
         }

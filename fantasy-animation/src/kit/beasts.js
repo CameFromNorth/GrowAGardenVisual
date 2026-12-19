@@ -252,7 +252,7 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
   const rig = new THREE.Group(); group.add(rig);
   const R = makeRng(hash('hawk' + seed));
   const cloudD = stdMat('#3a4560', '#1a2448', 0.45, { roughness: 0.95 });
-  const cloud = stdMat('#58668a', '#24345e', 0.45, { roughness: 0.95 });
+  const cloud = stdMat('#58668a', '#2a3c70', 0.55, { roughness: 0.95 });
   const cloudL = stdMat('#a4b2cc', '#3a5080', 0.4, { roughness: 0.95 });
   const dark = stdMat('#232a3c', '#0a1024', 0.3, { roughness: 0.9 });
   const beakM = stdMat('#e2e8f2', '#000000', 0, { roughness: 0.35, metalness: 0.2 });
@@ -264,7 +264,7 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
   const B = (w, h, d, m, x, y, z, parent, r = 0.05) => { const b = mesh(rbox(w, h, d, Math.min(r, w * 0.45, h * 0.45, d * 0.45)), m); b.position.set(x, y, z); parent.add(b); return b; };
 
   // torso: local +Z = head direction. Pivot just above the feet.
-  const PIV = 0.3;
+  const PIV = 0.24;
   const torso = new THREE.Group(); torso.position.y = PIV; rig.add(torso);
   B(0.34, 0.34, 0.36, cloud, 0, 0.0, 0.12, torso, 0.13);          // chest
   B(0.36, 0.2, 0.46, cloudD, 0, 0.1, -0.02, torso, 0.09);          // mantle
@@ -345,10 +345,10 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
   // legs (rig level, pivot at hip) — feathered trousers, yellow tarsi, talons
   const legs = [];
   for (const s of [-1, 1]) {
-    const hip = new THREE.Group(); hip.position.set(s * 0.085, 0.27, 0.0); rig.add(hip);
-    B(0.12, 0.14, 0.13, cloudL, 0, -0.04, 0, hip, 0.05);
-    B(0.045, 0.17, 0.045, yellow, 0, -0.17, 0.01, hip, 0.015);
-    const foot = new THREE.Group(); foot.position.set(0, -0.255, 0.01); hip.add(foot);
+    const hip = new THREE.Group(); hip.position.set(s * 0.085, 0.2, 0.0); rig.add(hip);
+    B(0.13, 0.15, 0.14, cloudL, 0, -0.04, 0, hip, 0.05);
+    B(0.045, 0.1, 0.045, yellow, 0, -0.13, 0.01, hip, 0.015);
+    const foot = new THREE.Group(); foot.position.set(0, -0.185, 0.01); hip.add(foot);
     const toes = [];
     for (const [ya, len] of [[-0.35, 0.09], [0, 0.1], [0.35, 0.09], [Math.PI, 0.07]]) {
       const tg = new THREE.Group(); tg.rotation.y = ya; foot.add(tg);
@@ -416,7 +416,7 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
       const tuck = fly * (1 - talons);
       legs.forEach((L) => {
         L.hip.rotation.x = -tuck * 1.3 + talons * 0.9 - pitch * (1 - fly) * 0 ;
-        L.hip.position.y = 0.27 + tuck * 0.06;
+        L.hip.position.y = 0.2 + tuck * 0.06;
         L.foot.rotation.x = -talons * 0.6;
         const open = talons * (0.6 + 0.4 * Math.sin(t * 9));
         L.toes.forEach((c, i) => { c.rotation.x = lerp(0.9, -0.3, open); });

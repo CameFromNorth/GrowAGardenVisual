@@ -38,7 +38,7 @@ export default {
         let p = Poses.run(runT, { speed: 2.55, amp: 1 });
         // lantern arm: hold it out a bit (less pumping), cloak flutter
         p.armR = [0.35 + Math.sin(runT * 2.55 * 6.283) * 0.35, 0.18, 0, 0.9];
-        p.cape = 0.22 + noise1(t * 3, 4) * 0.06; p.capeCurl = 0.5; p.capeFlutter = 0.85; p.capePhase = t * 13;
+        p.cape = 0.12 + noise1(t * 3, 4) * 0.05; p.capeCurl = 0.7; p.capeFlutter = 1.0; p.spineX = 0.16; p.capePhase = t * 13;
         p.headX = t < cutB ? -0.05 : -0.15;
         elin.setPose(p);
         elin.setExpression('tearful', t + 2, { look: [0.1, 0.1] });
@@ -66,11 +66,11 @@ export default {
           // B: behind her, camera decelerates and rises as she runs out through the gate into the dark
           const k = c.t, kk = c.p;
           const camZ = -30.8 - 2.4 * ease.outQuad(kk);
-          const pos = V3(-0.6 + 0.35 * kk, 1.05 + 0.9 * ease.inOutSine(kk), camZ).add(handheld(t, 0.035));
+          const pos = V3(-1.35 + 0.5 * kk, 1.05 + 0.9 * ease.inOutSine(kk), camZ).add(handheld(t, 0.035));
           camera.fov = lerp(44, 41, kk); camera.updateProjectionMatrix();
           // aim: blend from her head toward the arch centre, so the gate frames her as she runs out
           const arch = V3(0, 3.0, STREET.gateZ);
-          const target = head.clone().lerp(arch, lerp(0.55, 0.8, smoothstep(0.2, 1, kk)));
+          const target = head.clone().lerp(arch, lerp(0.35, 0.7, smoothstep(0.2, 1, kk)));
           aimAt(camera, pos, target, { sx: 0.5, sy: 0.4, roll: 0.015 + noise1(t * 0.7, 5) * 0.012 });
           faceFill.position.copy(head).add(V3(0, 1.0, 1.5)); faceFill.intensity = 2.5 * (1 - smoothstep(0.4, 1, kk));
           rim.position.copy(head).add(V3(0.6, 0.8, 1.8)); rim.intensity = 10 * (1 - smoothstep(0.2, 0.8, kk));

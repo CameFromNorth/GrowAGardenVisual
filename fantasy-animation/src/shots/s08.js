@@ -5,7 +5,7 @@
 //   lantern's handle; the lantern rattles; her worried face looks down at it from the top of frame.
 import * as THREE from 'three';
 import { buildSquare } from '../kit/env_square.js';
-import { Poses } from '../kit/character.js';
+import { Poses, gripProp } from '../kit/character.js';
 import { keepUpright } from '../kit/props.js';
 import { ease, lerp, invLerp, aimAt, V3, smoothstep, subCut, clamp } from '../kit/core.js';
 import { handheld } from '../kit/fx.js';
@@ -37,7 +37,7 @@ export default {
         elin.place(POS.x, POS.z, Math.PI, 0);
         // pose: hands together in front, gripping the lantern handle; trembling
         let p = Poses.over(Poses.idle(t, { seed: 3, amp: 0.5 }), Poses.holdLantern(t, { height: 'both' }));
-        p.armL = [0.78, -0.06, -1.15, 1.75]; p.armR = [0.78, -0.06, -1.15, 1.75];
+        p.armL = [0.78, -0.06, -1.15, 1.75]; p.armR = [0.78, -0.06, -1.15, 1.75]; p.grip = 1;
         p = Poses.add(p, breathe(t, 2.2, 0.55));
         const shake = c.index === 0 ? 0.5 : 1.25 + 0.25 * Math.sin(t * 3.1);
         p = Poses.add(p, shiver(t, { amp: shake }));
@@ -45,7 +45,8 @@ export default {
         if (c.index === 0) p.headY = -0.35 * smoothstep(0.5, 1.3, c.t); // glances back over her shoulder
         elin.setPose(p);
         const rr = rattle(t, { amp: c.index === 0 ? 0.4 : 1.1 });
-        keepUpright(lantern.group, rr[0], rr[1]);
+        gripProp(elin, lantern.group, { hands: 'both', mode: 'hang' });
+        lantern.group.rotateX(rr[0]); lantern.group.rotateZ(rr[1]);
         lantern.setGlow(0, t);
         // swallow / mouth tremble: alternate nervous mouth shapes in B
         const ex = c.index === 1 && Math.floor(c.t * 4.5) % 3 === 2 ? 'sad' : 'nervous';
@@ -67,9 +68,9 @@ export default {
           const k = ease.inOutSine(c.p);
           elin.root.updateMatrixWorld(true);
           const hand = elin.hand('R').getWorldPosition(V3());
-          const cpos = V3(POS.x + lerp(2.05, 1.8, k), lerp(0.95, 1.02, k), POS.z - lerp(2.1, 1.85, k)).add(handheld(t, 0.01));
-          camera.fov = 44;
-          aimAt(camera, cpos, hand.add(V3(0, 0.2, 0)), { sx: 0.5, sy: 0.43 });
+          const cpos = V3(POS.x + lerp(2.75, 2.55, k), lerp(1.4, 1.42, k), POS.z - lerp(2.3, 2.05, k)).add(handheld(t, 0.01));
+          camera.fov = 40;
+          aimAt(camera, cpos, hand.add(V3(0, -0.2, 0)), { sx: 0.5, sy: 0.42 });
         }
       },
     };

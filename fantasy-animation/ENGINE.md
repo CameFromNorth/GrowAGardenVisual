@@ -211,15 +211,38 @@ hub, extraPillars:[[x,z,r]], crystalExclude:[{x,z,r}] (also clears stalagmites),
 Landing spot = origin (snow/ice/rubble under a cold shaft from y≈160); the dragon zone (flat floor) is around (0,−45).
 `cav.groundY(x,z)`, `cav.hero` (hero chain: `curve`, `transforms`, `touchLink` = vertical link nearest the origin, `dims`),
 `cav.lights {hemi, rim, front, shaft, crystal[]}`. Per frame `cav.update(t, { ambient, crystal, shaft, dust, runeGlow,
-wave:{t0, speed, origin, from} })` — `wave` ignites crystals outward from `origin` at `speed` m/s.
+wave:{t0, speed, origin, from} })` (`ambient` scales hemi/rim/front fill) — `wave` ignites crystals outward from `origin` at `speed` m/s.
 Chains: `chainTransforms(curve,{scale})` + `buildChainMeshes(lists, chainMaterials(), {scale, runeEvery})`; scale 1 link
 = 8.5 m long, 5.3 m wide; even link indices stand vertical.
 
 `const dr = makeDragon(ctx, { body, chains, eyeLight, lightPower })` → head + neck + coils, both eyes, muzzle/neck chain
 loops, two dynamic muzzle tethers (`dr.setTetherAnchors([v1, v2])`). Local frame: jaw line y=0 (put group at y≈6.3 so it
 rests on the floor), snout +Z (tip z≈40), eyes at (±7.9, 5.4, 13), eyeball R 4.2 (opening ≈ 8 m × 5 m).
-`dr.update(t, { eyeOpen 0..1, pupil 0..1 (0 = razor slit), look: Vector3, headLower 0..1, headPitch, headYaw, runeGlow,
+`dr.update(t, { eyeOpen 0..1, pupil 0..1 (0 = razor slit), look: Vector3, headLower 0..1, headLift (m), headPitch, headYaw, runeGlow,
 scaleGlow (gold scale-edge emissive), glow (iris), eyeLight, blink, saccade, breath, mistT (s since exhale), mist })`.
 Helpers: `eyeWorld()`, `eyeDirWorld()`, `eyeFrontWorld()`, `snoutWorld()`, `nostrilWorld()`. The main (+X) eye owns a gold
 SpotLight pointing along its gaze (lights what it looks at, not its own face). `placeDragonEye(dr, eyePos, gazeYaw)` in
 `shots/s20.js` puts the eye at a world point facing a yaw. Test rig: `--test test_dragon --tl 0..6`.
+
+## Beasts v2 (`kit/beasts.js`)
+All three keep the v1 signature `makeX({scale, light, seed}) → { group, rig, update(t, state), height, anchors.head }`
+(origin at the feet, facing +Z). `update` is a pure function of `(t, state)`; omitted state = calm idle (breathing,
+blinking flames, head glances). Each beast owns ≤ 1 PointLight (decay 1 — no near-field blowout; pass `light:false`
+for extras). `rig` is the animated root (scaled by appear/assemble) — parent nothing to it.
+- **Fire fox** (~1.05 m × scale): legs are 2-bone IK (paws stay planted). state: `appear 0..1` (flame-swirl
+  materialize: additive flame streaks spiral in, body pops in at 0.42–0.82 with a white-hot flash; move `group` along
+  an arc meanwhile for a "comet"), `walk 0..1` + `phase` (gait cycles — drive from distance/0.6–0.95 m for no foot
+  slide; default `t*speed`), `sit 0..1`, `bow 0..1` (play-bow: chest down, forelegs forward, head low, ears back),
+  `look:[yaw,pitch]`, `wag 0..1`, `ears 0..1` (flatten), `glow`.
+- **Storm hawk** (~0.9 m perched, span ~2.5 m): `spread 0..1` (0 folded along the flanks, ~0.5 mantled/half-open
+  — the "landed on an arm" pose, 1 fully open), `fly 0..1` (body horizontal, legs tucked), `flap 0..1` + `flapRate`,
+  `dive 0..1` (wings swept back, nose down), `pitch` (extra, + = nose down; use path slope), `talons 0..1` (legs reach
+  forward, toes open — landing), `bow 0..1` (head dips, wings droop, tail fans), `tailFan`, `lightning 0..1+` (arcs
+  crawling along the wings), `look`, `appear`, `glow`. Head is stabilised against body pitch. Perch: put `group` at a
+  hand-grip world position (`char.hand('L')` + child Object3D), set yaw explicitly.
+- **Stone bear** (2.6 m × scale; use scale ≈1.25 next to smallBoy): `assemble 0..1` (blocks rise from under the
+  cobbles low-to-high, spin and lock in with overshoot; cobble debris swirls up; runes/eyes ignite in the last 25 %),
+  `sinceAssembled` (s, optional: rune flash on completion), `headDown 0..1`, `bow 0..1` (front legs fold, head to the
+  ground), `look`, `tilt` (head roll), `breathe`, `walk`/`phase`, `glow`.
+- Test sheet: `npm run still -- --test test_beasts --dur N` (N = 10 fox / 11 hawk / 12 bear state grids,
+  13 fox close-up, 14 hawk perched, 15 hawk spread, 16 bear + boy).

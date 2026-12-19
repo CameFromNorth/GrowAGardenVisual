@@ -70,14 +70,15 @@ export default {
         if (c.index === 0) {
           const k = ease.inOutSine(c.p);
           const pos = V3(BOY.x + lerp(0.35, 0.25, k), lerp(0.95, 0.9, k), BOY.z + lerp(2.6, 2.2, k)).add(handheld(t, 0.02)).add(V3(sh.x, sh.y, sh.z));
+          camera.fov = 50;
           aimAt(camera, pos, head, { sx: 0.5, sy: lerp(0.5, 0.48, k), roll: sh.roll });
         } else {
           const k = ease.inOutSine(c.p);
           // low 3/4 front: tiny boy at the bottom of frame, the bear towering over him from behind
-          const pos = V3(BOY.x + lerp(1.25, 1.05, k), lerp(0.45, 0.5, k), BOY.z + lerp(2.7, 2.35, k)).add(handheld(t, 0.025, 5)).add(V3(sh.x, sh.y, sh.z));
-          const tgt = V3(BEAR.x - 0.1, lerp(2.9, 2.6, k), BEAR.z + 1.6);
+          const pos = V3(BOY.x + lerp(1.5, 1.3, k), lerp(1.0, 1.05, k), BOY.z + lerp(3.4, 3.0, k)).add(handheld(t, 0.025, 5)).add(V3(sh.x, sh.y, sh.z));
+          const tgt = V3(BEAR.x - 0.1, lerp(2.6, 2.3, k), BEAR.z + 1.8);
           camera.fov = 62;
-          aimAt(camera, pos, tgt, { sx: 0.6, sy: 0.24, roll: sh.roll - 0.02 });
+          aimAt(camera, pos, tgt, { sx: 0.6, sy: 0.3, roll: sh.roll - 0.02 });
         }
       },
     };

@@ -6,7 +6,7 @@
 //   face; fireflies drift in toward it; slow push-in.
 import * as THREE from 'three';
 import { buildSquare } from '../kit/env_square.js';
-import { Poses, randomTownsperson } from '../kit/character.js';
+import { Poses, randomTownsperson, gripProp } from '../kit/character.js';
 import { keepUpright, pendulum } from '../kit/props.js';
 import { ease, lerp, invLerp, aimAt, V3, smoothstep, subCut, noise1 } from '../kit/core.js';
 import { handheld, makeParticles } from '../kit/fx.js';
@@ -48,16 +48,19 @@ export default {
         // ---- Elin: lift (0.35–1.25 s), then hold high, eyes shut, whispering
         const up = ease.inOutCubic(invLerp(0.35, 1.25, t));
         let p = Poses.over(Poses.idle(t, { seed: 3, amp: 0.5 }), Poses.holdLantern(t, { height: 'both' }));
-        p = Poses.over(p, { armL: ALOFT_ARMS, armR: ALOFT_ARMS.slice(), shoulderUp: 1, armStretch: 0.12, spineX: -0.08 }, up);
+        p = Poses.over(p, Poses.holdLantern(t, { height: 'bothHigh' }), up);
+        p.grip = 1;
         p = Poses.add(p, breathe(t, 1.5, 0.4));
         p = Poses.add(p, shiver(t, { amp: 0.35 }));
-        p.headX = lerp(0.25, -0.12, up) + Math.sin(t * 2.2) * 0.015;
+        p.headX = lerp(0.25, -0.18, up) + Math.sin(t * 2.2) * 0.015;
         elin.setPose(p);
         const whisperOn = t > 1.75 && t < 2.75;
         const syl = noise1(t * 9, 4) + 0.35 * Math.sin(t * 23);
         if (up < 0.6) elin.setExpression('nervous', t, { look: [0, -0.5] });
         else elin.setExpression(whisperOn && syl > 0.05 ? 'whisper' : 'whisperShut', t, { blink: false });
-        placeLantern(lantern, elin, smoothstep(0.55, 1.15, t), { lift: 0.6, swing: [pendulum(t, 0.05, 0.8), pendulum(t, 0.04, 0.7, 1)] });
+        lantern.group.scale.setScalar(0.8);
+        gripProp(elin, lantern.group, { hands: 'both', mode: 'aloft', lift: lerp(0.06, 0.56, smoothstep(0.5, 1.2, t)) });
+        lantern.group.rotateX(pendulum(t, 0.04, 0.8)); lantern.group.rotateZ(pendulum(t, 0.03, 0.7, 1));
         const glow = lanternKindle(t);
         lantern.setGlow(glow, t);
         ff.update(t); ff.opacity = smoothstep(1.9, 2.8, t); ff.material.uniforms.uAmp.value = lerp(1.1, 0.55, smoothstep(1.9, 3.2, t));
@@ -78,8 +81,8 @@ export default {
         } else {
           // front, low angle, push-in; lantern above her head in frame
           const k = ease.inOutSine(c.p);
-          const cpos = V3(ELIN_SPOT.x + lerp(0.85, 0.65, k), dT + lerp(0.85, 0.95, k), ELIN_SPOT.z + lerp(2.9, 2.3, k)).add(handheld(t, 0.01));
-          camera.fov = 46;
+          const cpos = V3(ELIN_SPOT.x + lerp(0.95, 0.75, k), dT + lerp(0.8, 0.9, k), ELIN_SPOT.z + lerp(3.6, 3.0, k)).add(handheld(t, 0.01));
+          camera.fov = 50;
           aimAt(camera, cpos, eh, { sx: 0.5, sy: 0.45 });
         }
       },

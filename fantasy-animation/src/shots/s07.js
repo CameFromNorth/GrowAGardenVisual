@@ -1,10 +1,10 @@
 // s07 — "Then came Elin, the girl who swept the temple floors."
 // A (0 – 2.12 s): Elin steps out of the crowd toward the dais, clutching her dark lantern, small and
 //   nervous; camera backs away in front of her; the rich kids in the front row glance sideways and smirk.
-// B (2.12 s – end, on "swept"): insert — Elin sweeping the temple steps at dusk (warm low sun, dust).
+// B (2.12 s – end, on "swept"): insert — Elin sweeping the temple steps at dawn (cool grey-pink low sun, long shadows, dust).
 import * as THREE from 'three';
 import { buildSquare } from '../kit/env_square.js';
-import { Poses } from '../kit/character.js';
+import { Poses, gripProp } from '../kit/character.js';
 import { makeBroom, keepUpright, pendulum } from '../kit/props.js';
 import { ease, lerp, invLerp, aimAt, V3, smoothstep, subCut, clamp } from '../kit/core.js';
 import { handheld, makeParticles } from '../kit/fx.js';
@@ -26,14 +26,22 @@ export default {
     // soft key on Elin's face while she walks toward the tree (from the dais side)
     const key = new THREE.PointLight(0xffd2a0, 9, 8, 1.6); scene.add(key);
 
-    // ---- insert set: broom + dust; dusk lighting is applied per frame on the square's own lights
+    // ---- insert set: broom + dust; dawn lighting is applied per frame on the square's own lights
     const broom = makeBroom(); scene.add(broom); broom.visible = false;
     const _hp = V3(), _dir = V3(), _up = V3(0, 1, 0);
     const dust = makeParticles({ kind: 'dust', count: 70, seed: 17, center: [3.2, STEP.y + 0.35, STEP.z + 0.5], box: [2.4, 0.7, 1.2], colors: [0xffd9a0, 0xffc890], size: 0.035, amp: 0.35, intensity: 1.6, opacity: 0.0 });
     scene.add(dust.points);
     const sunPos = V3();
     
-    const dusk = { bg: new THREE.Color(0x8a5a5a), fog: new THREE.Color(0x7a5560) };
+    const dawn = { bg: new THREE.Color(0xc9a9bd), fog: new THREE.Color(0xb39fb5) };
+    // night-only glows on the temple (torch flames + halos, warm doorway) are hidden / cooled in the dawn insert
+    const nightGlows = [], door = [];
+    sq.templeGroup.traverse((o) => {
+      if (o.isSprite) nightGlows.push(o);
+      else if (o.isMesh && o.material && o.material.isMeshBasicMaterial && o.material.color.r > 2) (o.geometry.type === 'ShapeGeometry' ? door : nightGlows).push(o);
+    });
+    const doorNight = door.map((o) => o.material), doorDawn = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.5, 0.62) });
+    const fill0 = sq.lights.fill ? sq.lights.fill.intensity : 0;
     const moonCol = sq.lights.moon.color.clone(), hemiSky = sq.lights.hemi.color.clone(), hemiGround = sq.lights.hemi.groundColor.clone();
     const base = { moon: sq.lights.moon.intensity, hemi: sq.lights.hemi.intensity, warmL: sq.lights.warmL.intensity, templeL: sq.lights.templeL.intensity, fog: scene.fog.density, bg: scene.background.clone(), fogC: scene.fog.color.clone() };
 
@@ -54,15 +62,19 @@ export default {
     function L(insert) {
       const l = sq.lights;
       if (insert) {
-        scene.background = dusk.bg; scene.fog.color.copy(dusk.fog); scene.fog.density = 0.012;
-        l.moon.color.set(0xffb070); l.moon.intensity = 1.7;
-        sunPos.set(0, 0, STEP.z).add(V3(-0.78, 0.3, 0.55).multiplyScalar(60));
-        l.moon.position.copy(sunPos); l.moon.target.position.set(0, 0, STEP.z); l.moon.target.updateMatrixWorld();
+        // cool grey-pink dawn: low sun from the east raking across the steps (long shadows), no night glows
+        scene.background = dawn.bg; scene.fog.color.copy(dawn.fog); scene.fog.density = 0.011;
+        l.moon.color.set(0xffc4c4); l.moon.intensity = 3.6;
+        sunPos.set(1.5, 0, STEP.z).add(V3(0.66, 0.42, 0.62).multiplyScalar(60));
+        l.moon.position.copy(sunPos); l.moon.target.position.set(1.5, 0, STEP.z); l.moon.target.updateMatrixWorld();
         const sc = l.moon.shadow.camera; sc.left = -9; sc.right = 9; sc.top = 9; sc.bottom = -9; sc.updateProjectionMatrix();
-        l.hemi.color.set(0xffc7a8); l.hemi.groundColor.set(0x5a3a3a); l.hemi.intensity = 0.55;
-        l.treeTeal.intensity = 0; l.treeGold.intensity = 0; l.warmL.intensity = 0; l.templeL.intensity = 60;
+        l.hemi.color.set(0xc4b8dc); l.hemi.groundColor.set(0x6a5860); l.hemi.intensity = 1.35;
+        l.treeTeal.intensity = 0; l.treeGold.intensity = 0; l.warmL.intensity = 0; l.templeL.intensity = 0;
+        if (l.fill) l.fill.intensity = 0;
         key.intensity = 0;
         sq.fx.forEach((f) => { f.opacity = 0; });
+        nightGlows.forEach((o) => { o.visible = false; });
+        door.forEach((o) => { o.material = doorDawn; });
         dust.opacity = 1;
       } else {
         scene.background = base.bg; scene.fog.color.copy(base.fogC); scene.fog.density = base.fog;
@@ -71,6 +83,9 @@ export default {
         sq.setShadowFocus([0, 0, 8], 14);
         l.hemi.color.copy(hemiSky); l.hemi.groundColor.copy(hemiGround); l.hemi.intensity = base.hemi;
         sq.fx.forEach((f) => { f.opacity = 1; });
+        nightGlows.forEach((o) => { o.visible = true; });
+        door.forEach((o, i) => { o.material = doorNight[i]; });
+        if (l.fill) l.fill.intensity = fill0;
         dust.opacity = 0;
       }
     }
@@ -119,28 +134,24 @@ export default {
     }
 
     function shotB(t, d) {
-      // Elin sweeping on the second temple step, sideways to camera, warm dusk light
+      // Elin sweeping on the second temple step, sideways to camera, cool dawn light
       elin.place(3.0, STEP.z, -0.55, STEP.y);
       const s = Math.sin(t * 1.75 * Math.PI * 2);
       const p = Poses.idle(t, { seed: 3, amp: 0.4 });
-      p.spineX = 0.28; p.spineY = s * 0.16; p.headX = 0.3; p.headY = -s * 0.05;
-      p.armR = [0.45 + s * 0.15, 0.25, 0, 0.3];
-      p.armL = [0.95 + s * 0.12, -0.25, -0.9, 0.9];
+      p.spineX = 0.22; p.spineY = s * 0.18; p.headX = 0.3; p.headY = -s * 0.05;
+      p.armL = [1.15 + s * 0.1, -0.15, -1.2, 1.3]; p.armR = [0.25 + s * 0.15, 0.12, -0.3, 0.35]; p.grip = 1;
       p.legL = [0.12, 0.08, 0.05]; p.legR = [-0.12, 0.06, 0.12];
       p.bodyY = -0.02;
       elin.setPose(p);
       elin.setExpression(t < 1.0 ? 'neutral' : 'sad', t + 3, { look: [0, 0.8] });
-      // broom along the forearm, bristles brushing the step
-      elin.root.updateMatrixWorld(true);
-      elin.hand('R').getWorldPosition(_hp);
-      const yaw = elin.root.rotation.y;
-      const fwd = 0.42 + s * 0.3, right = 0.5;
-      const tgt = V3(_hp.x + Math.sin(yaw) * fwd - Math.cos(yaw) * right, STEP.y + 0.02, _hp.z + Math.cos(yaw) * fwd + Math.sin(yaw) * right);
-      _dir.copy(tgt).sub(_hp).normalize();
-      const len = Math.max(0.6, tgt.distanceTo(_hp) / 1.41);
-      broom.position.copy(_hp);
-      broom.quaternion.setFromUnitVectors(_up.set(0, -1, 0), _dir);
-      broom.scale.set(1, len, 1);
+      // broom shaft through both fists; slide it so the bristles brush the step
+      broom.scale.set(1, 1, 1);
+      gripProp(elin, broom, { hands: 'both', mode: 'shaft' });
+      _dir.set(0, 1, 0).applyQuaternion(broom.quaternion);
+      if (_dir.y > 0.2) {
+        const bottomY = broom.position.y - 1.41 * _dir.y;
+        gripProp(elin, broom, { hands: 'both', mode: 'shaft', slide: -(bottomY - (STEP.y + 0.02)) / _dir.y });
+      }
       dust.update(t);
       cast.updateOwners(t, {});
       crowd.update(t, { mode: 'idle' });
@@ -151,10 +162,10 @@ export default {
       const subj = elin.headWorld(V3()).add(V3(0, -0.35, 0));
       aimAt(camera, cpos, subj, { sx: 0.6, sy: 0.4 });
       camera.fov = 44; camera.updateProjectionMatrix();
-      // warm, slightly faded "memory insert" grade
-      ctx.post.highlightTint = [0.06, 0.03, -0.03];
-      ctx.post.shadowTint = [0.04, 0.0, 0.02];
-      ctx.post.saturation = 1.0; ctx.post.lift = 0.03; ctx.post.vignette = 0.6; ctx.post.exposure = 0.85;
+      // cool grey-pink dawn grade
+      ctx.post.highlightTint = [0.04, 0.015, 0.035];
+      ctx.post.shadowTint = [0.0, 0.01, 0.06];
+      ctx.post.saturation = 0.82; ctx.post.lift = 0.04; ctx.post.vignette = 0.5; ctx.post.exposure = 1.05; ctx.post.bloomStrength = 0.35;
     }
   },
 };

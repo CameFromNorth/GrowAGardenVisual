@@ -16,7 +16,7 @@ const T_TURN = 1.9, T_BOW = 3.15, CUTS = [0, 1.55, 3.0, 99];
 // They all turn to face WEST and bow — i.e. almost straight toward the payoff lens.
 const CAM_C = { x: -7.2, z: 15.6 }, FWD = { x: 0.97, z: -0.24 };
 const at = (d, u) => { const l = Math.hypot(FWD.x, FWD.z), fx = FWD.x / l, fz = FWD.z / l; return [CAM_C.x + fx * d - fz * u, CAM_C.z + fz * d + fx * u]; };
-const POS = { fox: at(6.2, -0.1), baker: at(6.9, -1.35), duke: at(9.2, 0.95), boy: at(11.6, 1.9), bear: at(14.4, -0.45) };
+const POS = { fox: at(6.2, -0.1), baker: at(7.2, -1.05), duke: at(9.4, 0.75), boy: at(11.8, 1.75), bear: at(14.4, -0.45) };
 
 export default {
   id: 's23',
@@ -31,7 +31,7 @@ export default {
     const boy = makeCharacter('smallBoy').place(...POS.boy, -1.3); scene.add(boy.root);
     const lans = [[baker, 'R'], [duke, 'R'], [boy, 'R']].map(([c, h], i) => { const l = makeLantern({ light: false, seed: 30 + i, size: i === 2 ? 1.5 : 1.3 }); c.hand(h).add(l.group); return l; });
     const fox = makeFireFox({ scale: 0.85, seed: 12 }); fox.group.position.set(POS.fox[0], 0, POS.fox[1]); scene.add(fox.group);
-    const hawk = makeStormHawk({ scale: 0.85, seed: 22 }); scene.add(hawk.group);
+    const hawk = makeStormHawk({ scale: 1.0, seed: 22 }); scene.add(hawk.group);
     const perch = new THREE.Object3D(); perch.position.set(0, 0.03, 0); duke.hand('L').add(perch);
     const bear = makeStoneBear({ scale: 0.92, seed: 33 }); bear.group.position.set(POS.bear[0], 0, POS.bear[1]); scene.add(bear.group);
     const dust = makeParticles({ kind: 'dust', count: 120, seed: 71, center: [1, 0.4, 13], box: [12, 0.8, 8], colors: [0x9a9488, 0x7a7670], size: 0.3, amp: 0.3, intensity: 0.45, opacity: 0, core: 0.05 });
@@ -113,10 +113,10 @@ export default {
           const k = ease.inOutSine(c.p);
           // from the WEST, low: all three bow straight toward the lens
           const back = lerp(0.9, 0, k);
-          const pos = V3(CAM_C.x - back * 0.97, lerp(2.3, 2.1, k), CAM_C.z + back * 0.24).add(handheld(t, 0.025, 5)).add(S);
-          camera.fov = 46;
+          const pos = V3(CAM_C.x - back * 0.97, lerp(1.6, 1.45, k), CAM_C.z + back * 0.24).add(handheld(t, 0.025, 5)).add(S);
+          camera.fov = 42;
           const look = at(10, 0);
-          aimAt(camera, pos, V3(look[0], 1.05, look[1]), { sx: 0.5, sy: 0.5, roll: sh.roll });
+          aimAt(camera, pos, V3(look[0], 1.2, look[1]), { sx: 0.5, sy: 0.6, roll: sh.roll });
         }
       },
     };
