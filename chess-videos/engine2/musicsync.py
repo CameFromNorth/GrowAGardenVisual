@@ -195,8 +195,13 @@ def beat_map(an, script, start_sec=None, fps=30, drop_sec=None):
         an["downbeat_phase"] = an["drop"] % 4
     drops = [b for b, k, _ in pts if k == "drop"]
     if start_sec is not None:
-        k = int(np.argmin(np.abs(an["beats"] - float(start_sec))))
-        return BeatMap(an["beats"], k), {"mode": "manual", "start_beat": k}
+        # manual: song time start_sec plays at video t=0 exactly (no frame nudge: the audio can be
+        # dropped in at 0 in any editor); script beat 0 = the first song beat at/after start_sec
+        k = int(np.searchsorted(an["beats"], float(start_sec) - 1e-6))
+        bm = BeatMap(an["beats"], k)
+        bm.t_start = float(start_sec)
+        return bm, {"mode": f"manual: song {start_sec:.3f}s at video 0, script beat 0 = song beat {k}",
+                    "start_beat": k}
     if not drops or an["drop"] is None:
         return BeatMap(an["beats"], 0), {"mode": "from start (no drop cue / no drop found)", "start_beat": 0}
     sd = drops[0]

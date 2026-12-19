@@ -256,7 +256,7 @@ def script_beats(sc: dict) -> float:
     return sum(float(s.get("dur", 0)) for s in sc["shots"])
 
 
-def compile_script(sc: dict, fps: int = 30, beat_time=None) -> Timeline:
+def compile_script(sc: dict, fps: int = 30, beat_time=None, t_end=None) -> Timeline:
     """beat_time: optional callable script-beat -> seconds (music sync: maps the script's beat grid
     onto a real track's detected beats). Default: constant bpm."""
     flip = sc.get("orientation", "white") == "black"
@@ -348,6 +348,16 @@ def compile_script(sc: dict, fps: int = 30, beat_time=None) -> Timeline:
             events.append((te_, si, ci, cue, bp if bp is not None else (te_ / unit)))
         t = t1
         tb += float(shot.get("dur", 0))
+    # music sync: the first song beat may come after video t=0 -> the first shot starts at 0 anyway;
+    # t_end (e.g. the end of an edit-template audio) stretches the last shot to that exact length
+    if shots and shots[0].t0 > 0:
+        shots[0].t0 = 0.0
+        for kk in (shots[0].keys, shots[0].keys_v or []):
+            if kk:
+                kk[0]["t"] = 0.0
+    if t_end is not None and shots:
+        shots[-1].t1 = float(t_end)
+        t = float(t_end)
     duration = t
     events.sort(key=lambda e: (e[0], e[1], e[2]))
     if not bpm:

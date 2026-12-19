@@ -31,12 +31,12 @@ FORMATS = {"square": (1080, 1080), "vertical": (1080, 1920)}
 _R = None
 
 
-def _init(script, W, H, fps, grain, mblur, bm=None):
+def _init(script, W, H, fps, grain, mblur, bm=None, t_end=None):
     global _R
     import cv2
     cv2.setNumThreads(1)
     from engine2.render import Renderer
-    tl = T.compile_script(script, fps, beat_time=bm)
+    tl = T.compile_script(script, fps, beat_time=bm, t_end=t_end)
     _R = Renderer(tl, W, H, grain=grain, mblur=mblur)
 
 
@@ -46,7 +46,8 @@ def _frame(i):
 
 def render_video(script: dict, out: Path, W: int, H: int, fps: int, audio: str, draft: bool, workers: int,
                  bm=None, music=None):
-    tl = T.compile_script(script, fps, beat_time=bm)
+    t_end = music.get("t_end") if music else None
+    tl = T.compile_script(script, fps, beat_time=bm, t_end=t_end)
     n = int(round(tl.duration * fps))
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".partial.mp4")
@@ -55,7 +56,8 @@ def render_video(script: dict, out: Path, W: int, H: int, fps: int, audio: str, 
         from engine2 import audio as A
         wav = out.with_suffix(".wav")
         if music:
-            stats = A.build_music(tl, wav, music["path"], bm.song_offset, music.get("gain", 0.0))
+            stats = A.build_music(tl, wav, music["path"], bm.song_offset, music.get("gain", 0.0),
+                                  sparse=music.get("sparse", False), normalize=music.get("normalize", True))
         else:
             stats = A.build(tl, wav, mode=audio)
         print(f"  audio: {stats}")
@@ -71,7 +73,7 @@ def render_video(script: dict, out: Path, W: int, H: int, fps: int, audio: str, 
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     t0 = time.time()
     grain = not draft
-    with mp.Pool(workers, initializer=_init, initargs=(script, W, H, fps, grain, not draft, bm)) as pool:
+    with mp.Pool(workers, initializer=_init, initargs=(script, W, H, fps, grain, not draft, bm, t_end)) as pool:
         for k, (i, buf) in enumerate(pool.imap(_frame, range(n), chunksize=2)):
             p.stdin.write(buf)
             if k % 60 == 0:
@@ -123,13 +125,19 @@ def main():
     bm = None
     music = None
     outdir = Path(a.out) if a.out else ROOT / "out2"
+    t_end = None
     if a.music:
         from engine2 import musicsync as MS
+        mf = script.get("music_fit", {})        # per-script defaults for an edit template
         an = MS.analyse(a.music)
-        bm, info = MS.beat_map(an, script, None if a.music_start == "auto" else float(a.music_start), a.fps, a.music_drop)
+        m_start = float(a.music_start) if a.music_start != "auto" else mf.get("start")
+        m_drop = a.music_drop if a.music_drop is not None else mf.get("drop")
+        bm, info = MS.beat_map(an, script, m_start, a.fps, m_drop)
+        if mf.get("to_end"):
+            t_end = an["duration"] - bm.song_offset     # the video ends exactly with the audio
         print(f"music: {Path(a.music).name}  tempo {an['tempo']:.2f} bpm  drop beat {an['drop']} @ {an['drop_time']:.3f}s"
               f"  downbeat phase {an['downbeat_phase']}  segment starts at {bm.song_offset:.3f}s ({info['mode']}, music delayed {bm.audio_shift*1000:.1f} ms to the frame grid)")
-        tl_m = T.compile_script(script, a.fps, beat_time=bm)
+        tl_m = T.compile_script(script, a.fps, beat_time=bm, t_end=t_end)
         rows, fails = MS.sync_report(tl_m, bm, a.fps, an)
         rep_lines = [f"{sid} with {Path(a.music).name}: tempo {an['tempo']:.3f}, drop @ {an['drop_time']:.3f}s,"
                      f" song start {bm.song_offset:.3f}s, video {tl_m.duration:.3f}s, fps {a.fps}"]
@@ -144,13 +152,14 @@ def main():
         (ROOT / "build" / "style2" / f"sync_{sid}_{Path(a.music).stem}.txt").write_text("\n".join(rep_lines) + "\n")
         if fails and not a.skip_check:
             raise SystemExit(f"{len(fails)} sync cue(s) more than 1 frame off a beat (see report)")
-        music = {"path": a.music, "gain": a.music_gain}
+        music = {"path": a.music, "gain": a.music_gain, "t_end": t_end, "sparse": bool(mf.get("sparse_sfx")),
+                 "normalize": not mf.get("as_mastered", False)}
         # third-party songs never land in the committed output folder
         if not a.out and (ROOT / "assets2" / "music") not in Path(a.music).resolve().parents:
             outdir = ROOT / "out2" / "private"
     if not a.frames and not a.skip_check:
         from engine2 import validate
-        errs, _ = validate.check(T.compile_script(script, a.fps, beat_time=bm))
+        errs, _ = validate.check(T.compile_script(script, a.fps, beat_time=bm, t_end=t_end))
         if errs:
             for e in errs:
                 print("ERR", e)
@@ -161,7 +170,7 @@ def main():
     if a.remux_audio:
         # rebuild only the sound track and swap it into the already rendered videos
         from engine2 import audio as A
-        tl = T.compile_script(script, a.fps, beat_time=bm)
+        tl = T.compile_script(script, a.fps, beat_time=bm, t_end=t_end)
         for f in fmts:
             W, H = FORMATS[f]
             vid = outdir / f"{sid}_{W}x{H}.mp4"
@@ -169,7 +178,7 @@ def main():
                 continue
             wav = vid.with_suffix(".wav")
             if music:
-                print(f"  audio: {A.build_music(tl, wav, music['path'], bm.song_offset, music['gain'])}")
+                print(f"  audio: {A.build_music(tl, wav, music['path'], bm.song_offset, music['gain'], sparse=music['sparse'], normalize=music['normalize'])}")
             else:
                 print(f"  audio: {A.build(tl, wav, mode=audio)}")
             tmp = vid.with_suffix(".remux.mp4")
@@ -182,7 +191,7 @@ def main():
         return
 
     if a.frames:
-        tl = T.compile_script(script, a.fps, beat_time=bm)
+        tl = T.compile_script(script, a.fps, beat_time=bm, t_end=t_end)
         from engine2.render import Renderer
         fd = ROOT / "build" / "style2" / "frames"
         fd.mkdir(parents=True, exist_ok=True)
@@ -203,7 +212,7 @@ def main():
         W, H = FORMATS[f]
         if a.draft:
             W, H = W // 2, H // 2
-        out = outdir / (f"{sid}_{W}x{H}" + ("_draft" if a.draft else "") + ".mp4")
+        out = outdir / (f"{sid}_{W}x{H}" + ("_draft" if a.draft else "") + ("_silent" if a.no_audio else "") + ".mp4")
         print(f"render {sid} {f} {W}x{H}@{a.fps} audio={audio}")
         render_video(script, out, W, H, a.fps, audio, a.draft, a.workers, bm=bm, music=music)
 

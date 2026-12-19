@@ -379,7 +379,8 @@ def _limit(x, ceil_db):
 
 
 # ----------------------------------------------------------------- music edit mode
-def build_music(tl: Timeline, path, music_path, t_start, gain_db=0.0, target_lufs=-14.0, seed=5):
+def build_music(tl: Timeline, path, music_path, t_start, gain_db=0.0, target_lufs=-14.0, seed=5,
+                sparse=False, normalize=True):
     """Music is the lead: the song segment from t_start (song time at video t=0), plus only the
     impact SFX (landings, captures, flash swells, shatter, mate), with the music ducked 3 dB under the
     big hits. Ends on the video's last frame (a beat) with a 60 ms fade. -14 LUFS, <= -1 dBTP."""
@@ -412,20 +413,22 @@ def build_music(tl: Timeline, path, music_path, t_start, gain_db=0.0, target_luf
             _place(sfx, s_impact(rng, 1.0), t, 0.9)
             _place(sfx, s_tock(rng, True), t, 0.8)
             duck_t.append(t)
-        elif kind == "flash":
+        elif kind == "flash" and not sparse:
             _place(sfx, s_preswell(rng, 0.3), t - 0.3, 0.6)
             _place(sfx, s_air_burst(rng, p.get("red")), t, 0.9)
-        elif kind == "shatter":
+        elif kind == "shatter" and not sparse:
             _place(sfx, s_shatter(rng), t, 1.0)
         elif kind == "mate":
             _place(sfx, s_mate(rng), t, 0.8)
             duck_t.append(t)
     for (t, s_) in tl.kicks:
+        if sparse and s_ < 1.0:
+            continue                                  # template mode: only the big hit(s)
         _place(sfx, s_impact(rng, 0.45 * s_), t, 0.8)
         duck_t.append(t)
     # sidechain-style duck of the music under the big hits (3 dB, 10 ms attack, 250 ms release)
     g = np.ones(n)
-    d = 1 - 10 ** (-3.0 / 20)
+    d = 1 - 10 ** (-(2.0 if sparse else 3.0) / 20)
     m = int(0.9 * SR)
     k = np.arange(m) / SR
     shape = 1 - d * np.minimum(1, k / 0.010) * np.exp(-np.maximum(0, k - 0.010) / 0.25)
@@ -434,10 +437,19 @@ def build_music(tl: Timeline, path, music_path, t_start, gain_db=0.0, target_luf
         e = min(n, i + m)
         if 0 <= i < n:
             g[i:e] = np.minimum(g[i:e], shape[:e - i])
-    st = mus * g[:, None] + 0.55 * sfx[:, None]
+    st = mus * g[:, None] + (0.30 if sparse else 0.55) * sfx[:, None]
+    meter = pyln.Meter(SR)
+    if not normalize:
+        # an already-mastered song/template: keep it as is, no limiter; only lower everything if the
+        # added SFX would push the true peak over the ceiling
+        tp = _true_peak_db(st)
+        if tp > CEIL_DBTP:
+            st *= 10 ** ((CEIL_DBTP - 0.1 - tp) / 20)
+        sf.write(str(path), st.astype(np.float32), SR, subtype="PCM_24")
+        return {"lufs": round(float(meter.integrated_loudness(st)), 2), "true_peak_dbtp": round(float(_true_peak_db(st)), 2),
+                "mode": "music (as mastered, sparse sfx)", "song_start": round(float(t_start), 3)}
     f = int(0.06 * SR)
     st[-f:] *= np.linspace(1, 0, f)[:, None]
-    meter = pyln.Meter(SR)
     for _ in range(4):
         lufs = meter.integrated_loudness(st)
         st = st * 10 ** ((target_lufs - lufs) / 20)
