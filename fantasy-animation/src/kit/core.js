@@ -272,6 +272,17 @@ export function aimAt(cam, pos, subject, { sx = 0.5, sy = 0.4, roll = 0 } = {}) 
   cam.rotateX(-ay);
   if (roll) cam.rotateZ(roll);
   cam.updateMatrixWorld();
+  // autofocus: record the subject's view depth; post.js focuses there unless the shot sets post.dof.focus
+  const vz = -_af.copy(subject).applyMatrix4(cam.matrixWorldInverse).z;
+  if (vz > 0) cam.userData.focus = vz;
+}
+const _af = new THREE.Vector3();
+/** Set the camera's autofocus distance to a world point (view depth) without moving the camera. */
+export function focusOn(cam, point) {
+  cam.updateMatrixWorld();
+  const vz = -_af.copy(point).applyMatrix4(cam.matrixWorldInverse).z;
+  if (vz > 0) cam.userData.focus = vz;
+  return vz;
 }
 
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);

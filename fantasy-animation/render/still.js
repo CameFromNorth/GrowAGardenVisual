@@ -7,7 +7,7 @@ const a = parseArgs();
 const tl = loadTimeline();
 if (a.test) { // --test test_faces --tl 1.0 : render a non-timeline test module
   const eng = await openEngine({ scale: parseFloat(a.scale || 1), msaa: parseInt(a.msaa || 4) });
-  const out = path.join(ROOT, a.out || `build/stills/${a.test}.png`);
+  const out = path.resolve(ROOT, a.out || `build/stills/${a.test}.png`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const t0 = Date.now();
   fs.writeFileSync(out, await eng.captureShot(a.test, parseFloat(a.tl || 0), parseFloat(a.dur || 4)));

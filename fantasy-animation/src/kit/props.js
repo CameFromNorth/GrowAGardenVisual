@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { rbox, mat, mesh, glowMat, canvasTex, makeRng, hash, TAU, noise1, clamp, lerp } from './core.js';
 import { glowSprite } from './fx.js';
+import { mat as PBR } from './materials.js';
 
-const iron = () => mat('#2c2a2e', { metalness: 0.6, roughness: 0.45 });
+const iron = () => PBR.iron({ color: '#2c2a2e', metal: 0.6, rough: 0.45 });
 
 /**
  * makeLantern({ light=true, color=0xffb050, size=1, range=6, power=1, glowSize })
@@ -23,6 +24,7 @@ export function makeLantern({ light = true, color = 0xffb050, size = 1, range = 
   const capRim = mesh(rbox(0.2 * s, 0.035 * s, 0.2 * s, 0.01), ir); capRim.position.y = -0.2 * s; body.add(capRim);
   // glass
   const glassMat = new THREE.MeshStandardMaterial({ color: 0x302820, emissive: new THREE.Color(color), emissiveIntensity: 0, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.92 });
+  glassMat.emissiveMap = PBR.textures('glassWarm').map; // soft inner gradient: hot centre, dimmer frame edges
   const glass = new THREE.Mesh(rbox(0.16 * s, 0.2 * s, 0.16 * s, 0.01), glassMat); glass.position.y = -0.32 * s; body.add(glass);
   // flame core
   const flameMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe2a0) });
@@ -81,7 +83,7 @@ export const pendulum = (t, amp = 0.08, freq = 0.9, seed = 0) => amp * Math.sin(
 /** Broom ~1.5 long, origin at the grip point (1/3 from top). */
 export function makeBroom() {
   const g = new THREE.Group();
-  const stick = mesh(rbox(0.05, 1.5, 0.05, 0.015), mat('#8a6236')); stick.position.y = -0.25; g.add(stick);
+  const stick = mesh(rbox(0.05, 1.5, 0.05, 0.015), PBR.wood({ color: '#8a6236' })); stick.position.y = -0.25; g.add(stick);
   const bind = mesh(rbox(0.12, 0.08, 0.12, 0.02), mat('#6b3a2a')); bind.position.y = -0.98; g.add(bind);
   const bristles = mesh(new THREE.CylinderGeometry(0.07, 0.2, 0.42, 6), mat('#c9a95a', { roughness: 1 })); bristles.position.y = -1.2; g.add(bristles);
   return g;
@@ -90,8 +92,8 @@ export function makeBroom() {
 /** Tall priest staff (~2.4), origin at grip. Gold headpiece with glowing gem. */
 export function makeStaff({ gem = 0x9fe8ff } = {}) {
   const g = new THREE.Group();
-  const gold = mat('#d9a93e', { metalness: 0.85, roughness: 0.3 });
-  const shaft = mesh(rbox(0.06, 2.3, 0.06, 0.02), mat('#f2eee2', { roughness: 0.5 })); shaft.position.y = -0.55; g.add(shaft);
+  const gold = PBR.gold({ color: '#d9a93e', metal: 0.85, rough: 0.3 });
+  const shaft = mesh(rbox(0.06, 2.3, 0.06, 0.02), PBR.wood({ color: '#f2eee2', rough: 0.5, bump: 0.5 })); shaft.position.y = -0.55; g.add(shaft);
   const head = new THREE.Group(); head.position.y = 0.68; g.add(head);
   const ring = mesh(new THREE.TorusGeometry(0.16, 0.03, 6, 20), gold); ring.position.y = 0.12; head.add(ring);
   const collar = mesh(rbox(0.12, 0.1, 0.12, 0.02), gold); head.add(collar);
@@ -105,7 +107,7 @@ export function makeStaff({ gem = 0x9fe8ff } = {}) {
 /** Wall/stand torch with flame + light. Returns {group, update(t)} */
 export function makeTorch({ light = true, range = 7, seed = 2 } = {}) {
   const g = new THREE.Group();
-  const stick = mesh(rbox(0.08, 0.6, 0.08, 0.02), mat('#5a3a22')); stick.position.y = 0.3; g.add(stick);
+  const stick = mesh(rbox(0.08, 0.6, 0.08, 0.02), PBR.wood({ color: '#5a3a22' })); stick.position.y = 0.3; g.add(stick);
   const cup = mesh(new THREE.CylinderGeometry(0.12, 0.07, 0.14, 6), iron()); cup.position.y = 0.62; g.add(cup);
   const fm = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2, 0.6) });
   const f1 = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 5), fm); f1.position.y = 0.84; g.add(f1);
@@ -194,7 +196,7 @@ export function makeBanner({ color = '#8e1b2a', emblem = '#e0b44c', w = 1.2, h =
   const m = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5, roughness: 0.9 });
   const geo = new THREE.PlaneGeometry(w, h, 1, 6); geo.translate(0, -h / 2, 0);
   const cloth = new THREE.Mesh(geo, m); cloth.castShadow = true; cloth.receiveShadow = true; g.add(cloth);
-  const rod = mesh(rbox(w + 0.25, 0.08, 0.08, 0.02), mat('#c9a04a', { metalness: 0.7, roughness: 0.35 })); g.add(rod);
+  const rod = mesh(rbox(w + 0.25, 0.08, 0.08, 0.02), PBR.gold({ color: '#c9a04a', metal: 0.7, rough: 0.35 })); g.add(rod);
   return { group: g, update(t) { cloth.rotation.x = Math.sin(t * 0.9 + seed) * 0.05; } };
 }
 

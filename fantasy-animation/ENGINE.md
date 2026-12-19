@@ -151,7 +151,28 @@ Core: `ease.*`, `tween`, `keyframes([[t,v,'ease'],...], t)`, `spring(t)`, `subCu
 
 ## Square (`kit/env_square.js`)
 `const sq = buildSquare(ctx, { scene, shadowCenter, shadowRadius, houses, mountains, temple, keep, bunting, lamps, fireflies,
-treeLanterns, leavesPerCluster })` — sets fog, background, sky, lights. Per frame: `sq.update(t)`.
+treeLanterns, leavesPerCluster, detail, snow, snowfall, market, cobbles, fairyLights, envIntensity })` — sets fog, background,
+sky, lights. Per frame: `sq.update(t)`.
+**Winter-festival set (default on):** modelled timber-frame houses (protruding beams, framed windows with mullions, sills,
+shutters, glassWarm panes with interior silhouettes, plank doors with iron straps, jettied floors, shingle eaves, snow-blanketed
+roofs with lips + icicles, dormers, chimneys with smoke); ~15k individual instanced cobbles (r 7.7–26, concentric rings, dusted
+with snow by coverage); a ground snow sheet (alpha-masked, 1.2 cm, *below* the stone tops — feet never sink); drifts at the
+walls; 4 market stalls (`sq.stalls`, at r≈27.6, angles −0.75, 0.9, −1.62, −2.35 rad) with wares, garlands and fairy lights;
+barrels, crates, sacks, 4 benches (r 24.2), a lit fence beside the east stall, a roofed well at (16.9, 0, 4.5); ~3000 fairy-light
+bulbs (house-to-house, lamp-to-house, tree spokes, dais rim + lower step, a spiral up the trunk, stall eaves/counters);
+snow on boughs, roots, dais rim, lamps, temple ledges, keep crenellations/balcony; haze cones under lamps; falling snow,
+chimney smoke and low mist; fireflies are subtler. Materials come from `materials.js` (via `x_square_mats.js`, which falls
+back to local canvas materials) and `applyEnv` is applied to the scene.
+Options: `detail:false` → the old simple houses/flat ground (fast); `snow:false` → no ground/roof/bough snow, no snowfall;
+`snowfall:false` → keep settled snow but no falling flakes; `market:false` → no stalls/props/well; `cobbles:false`;
+`fairyLights:false`; `envIntensity` (0.3).
+New handles: `sq.stalls[i].{group,front}`, `sq.obstacles` (keep-out circles {x,z,r} — `populateCrowd` now avoids them unless
+`avoidProps:false`), `sq.kit` (InstancedMeshes by part name, e.g. `sq.kit.snow`, `sq.kit.icicle`), `sq.cobbles.mesh`,
+`sq.groundSnow`, `sq.fairy.{bulbs,glow,wires,positions}`, `sq.weather.{snowNear,snowFar,smoke,mist}` (snow/smoke are also
+in `sq.fx`, so `sq.fx.forEach(f => f.opacity = 0)` hides them too), `sq.coverage(x,z)` → ground snow 0..1, `sq.hazes`.
+Budget: a square shot now costs ~2 s/frame single page, ~0.5–0.7 s/frame wall with 4 workers (first frame ~8 s to build).
+Keep cameras ≥ 0.5 m from bulb strings (the closest ones become large bokeh balls) and don't place cameras inside r 26–29
+in the stall sectors.
 Lighting intent: warm amber (tree gold + lanterns + windows) vs deep blue-violet night (moon, hemi, fog); teal only as an
 accent on the leaves (`treeTeal` is weak; `treeGold` is the main tree light, high under the canopy). `lights.fill` is a soft
 warm south directional (no shadows) so crowds read from the camera side.

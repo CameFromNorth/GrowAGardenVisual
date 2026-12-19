@@ -12,6 +12,8 @@ import { rbox, mat, mesh, canvasTex, normalTexFromHeight, makeRng, hash, TAU, sh
 import { makeParticles, makeGlowPoints, glowSprite, makeGodRay } from './fx.js';
 import { makeBunting, makeStreetLamp, makeBanner, makeTorch, pendulum } from './props.js';
 import { randomTownsperson, Poses } from './character.js';
+import { M as SM, applyEnvSafe } from './x_square_mats.js';
+import * as SET from './x_square_set.js';
 
 export const SQUARE = {
   daisTop: 0.55, daisRadius: 6.2, trunkRadius: 2.3, squareRadius: 31,
@@ -280,6 +282,7 @@ function buildTree(r, opts) {
   }
   trunkGeo.computeVertexNormals();
   const trunk = mesh(trunkGeo, bark); g.add(trunk);
+  const paths = []; // bough + root centre-lines (for snow caps / fairy lights)
   // roots
   const nRoots = 9;
   for (let i = 0; i < nRoots; i++) {
@@ -295,6 +298,7 @@ function buildTree(r, opts) {
     const front = Math.cos(a - Math.PI / 2) > 0.75;
     if (front) { pts[2].multiplyScalar(0.78); pts[2].y = SQUARE.daisTop + 0.1; pts[3].multiplyScalar(0.7); pts[3].y = 0.2; }
     g.add(mesh(taperedTube(pts, 0.85, 0.12, 9, 20, 0.07, i), bark));
+    paths.push({ pts, r0: 0.85, r1: 0.12, root: true });
   }
   // Architecture: 7 thick boughs spread from the trunk, each carrying one distinct rounded canopy mass at
   // its tip (+ a smaller secondary mass on alternate boughs) and a modest crown mass; dark sky gaps between.
@@ -313,6 +317,7 @@ function buildTree(r, opts) {
       new THREE.Vector3(Math.cos(a + 0.12) * len, y0 + rise, Math.sin(a + 0.12) * len),
     ];
     g.add(mesh(taperedTube(pts, 1.05, 0.28, 8, 18, 0.1, 20 + i), bark));
+    paths.push({ pts, r0: 1.05, r1: 0.28 });
     branchTips.push(pts[3]);
     clusters.push(pts[3].clone().add(new THREE.Vector3(0, 1.3, 0))); radii.push(3.4 + r() * 0.6);
     if (i % 2 === 0) { // secondary branch + smaller mass between boughs
@@ -404,9 +409,19 @@ function buildTree(r, opts) {
   g.add(sparkles.points);
   g.traverse((o) => { if (o.isMesh && o !== leaves && !o.isInstancedMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
+  if (opts.snow !== false) { // snow lying along the tops of boughs and roots
+    const snowM = SM.snow({ repeat: [2, 1] });
+    for (const P of paths) {
+      const n = P.pts.length;
+      const sp = P.pts.map((p, i) => { const u = i / (n - 1); const rr = lerp(P.r0, P.r1, Math.pow(u, 0.8)); return p.clone().add(new THREE.Vector3(0, rr * (P.root ? 0.5 : 0.72), 0)); });
+      if (P.root) sp[n - 1].y = Math.max(sp[n - 1].y, 0.05);
+      const tube = new THREE.Mesh(taperedTube(sp, P.r0 * (P.root ? 0.66 : 0.58), P.r1 * (P.root ? 0.6 : 0.5), 8, 16, 0.12, 77), snowM);
+      tube.scale.set(1, 1, 1); tube.receiveShadow = true; g.add(tube);
+    }
+  }
   const gp = lanternGlow.points.geometry.attributes.position;
   return {
-    group: g, clusters, leafUniform, halos, hangs,
+    group: g, clusters, leafUniform, halos, hangs, trunk, paths,
     update(t, { glow = 1, swing = 1 } = {}) {
       leafUniform.value = glow * (0.92 + 0.08 * Math.sin(t * 0.8));
       halos.forEach((h, i) => { h.material.opacity = 0.07 * glow * (0.85 + 0.15 * Math.sin(t * 0.6 + i)); });
@@ -670,21 +685,42 @@ export function buildSquare(ctx, opts = {}) {
   let keep = null;
   if (o.keep) { keep = buildKeep(r); keep.group.position.set(SQUARE.keepX, 0, 0); keep.group.rotation.y = -Math.PI / 2; root.add(keep.group); }
 
+  // ---------------- detailed set (modelled houses, cobbles, market, snow, fairy lights) — see x_square_set.js
+  const detail = o.detail !== false, snowOn = o.snow !== false, market = o.market !== false && detail;
+  const kit = SET.makeSquareKit();
+  const fairy = o.fairyLights !== false ? new SET.FairyLights(11) : null;
+  const obstacles = [];  // {x,z,r} keep-out circles for crowds (stalls, well, benches)
+  const lampPos = [];
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + 0.26; const x = Math.sin(a) * 22, z = Math.cos(a) * 22; if (z < -20) continue; lampPos.push({ x, z, a }); }
+  const STALLS = [{ a: -0.75 }, { a: 0.9 }, { a: -1.62 }, { a: -2.35 }].map((st, i) => ({ ...st, x: Math.sin(st.a) * 27.6, z: Math.cos(st.a) * 27.6, yaw: st.a + Math.PI, seed: i + 1 }));
+  const WELL = { x: Math.sin(1.32) * 17.5, z: Math.cos(1.32) * 17.5 };
+  const bare = [...lampPos.map((l) => ({ x: l.x, z: l.z, r: 3.2 })), ...STALLS.map((st) => ({ x: Math.sin(st.a) * 25, z: Math.cos(st.a) * 25, r: 3.4 })), { x: WELL.x, z: WELL.z, r: 2.6 }];
+  const cov = SET.makeCoverage(snowOn ? bare : []);
+  const covFn = snowOn ? cov : () => 0;
+  if (market) { STALLS.forEach((st) => obstacles.push({ x: st.x, z: st.z, r: 2.6 }, { x: Math.sin(st.a) * 25.6, z: Math.cos(st.a) * 25.6, r: 1.4 })); obstacles.push({ x: WELL.x, z: WELL.z, r: 2.2 }); }
+  let cobbles = null, groundSnow = null;
+  if (detail && o.cobbles !== false) cobbles = SET.buildCobbles(root, { rIn: 7.7, rOut: 26, cov: covFn, exclude: market ? [{ x: WELL.x, z: WELL.z, r: 1.45 }] : [] });
+  if (snowOn) {
+    const trails = [[[-24, 8], [-15, 9], [-9, 12]], [[20, -6], [14, -3], [10.5, 2]], [[-6, -24], [-4, -16], [-3, -11]], [[6, 26], [3, 20], [1.5, 14]]];
+    groundSnow = SET.buildGroundSnow(root, cov, { footprints: trails });
+  }
+
   // houses ring (skip temple & keep sectors)
   const houses = [];
+  const chimneys = [];
+  const frontHouses = [];
   if (o.houses) {
     let v = 0;
     for (let a = 0; a < TAU; a += 0.0) {
-      const deg = (a * 180) / Math.PI;
-      const azDeg = ((90 - deg) % 360 + 360) % 360; // unused helper
       const x = Math.sin(a), z = Math.cos(a);
       const nearTemple = z < -0.82, nearKeep = x > 0.78;
       if (!nearTemple && !nearKeep) {
-        const h = buildHouse(v++, r);
         const rad = 35 + r() * 3;
-        h.position.set(x * rad, 0, z * rad);
-        h.rotation.y = a + Math.PI; // face centre (+Z local of the box faces outward otherwise; boxes are symmetric)
+        let h;
+        if (detail) { h = SET.buildHouseDetailed(v++, r, kit, fairy, { x: x * rad, z: z * rad, yaw: a + Math.PI }); frontHouses.push(h); }
+        else { h = buildHouse(v++, r); h.position.set(x * rad, 0, z * rad); h.rotation.y = a + Math.PI; }
         root.add(h); houses.push(h);
+        if (h.userData.chimneyTop) chimneys.push(h.userData.chimneyTop);
         a += (h.userData.w + 0.6) / rad;
       } else a += 0.12;
     }
@@ -693,7 +729,11 @@ export function buildSquare(ctx, opts = {}) {
       const a = (i / 26) * TAU + 0.05;
       const x = Math.sin(a), z = Math.cos(a);
       if (z < -0.75 || x > 0.7) continue;
-      const h = buildHouse(100 + i, r); h.scale.setScalar(1.1); h.position.set(x * 47, 0, z * 47); h.rotation.y = a + Math.PI; root.add(h);
+      let h;
+      if (detail) h = SET.buildHouseDetailed(100 + i, r, kit, null, { x: x * 47, z: z * 47, yaw: a + Math.PI }, { lod: 1 });
+      else { h = buildHouse(100 + i, r); h.scale.setScalar(1.1); h.position.set(x * 47, 0, z * 47); h.rotation.y = a + Math.PI; }
+      root.add(h);
+      if (h.userData.chimneyTop) chimneys.push(h.userData.chimneyTop);
     }
   }
   // mountains
@@ -701,23 +741,26 @@ export function buildSquare(ctx, opts = {}) {
 
   // street lamps ring
   const lamps = [];
+  const hazes = [];
   if (o.lamps) {
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * TAU + 0.26;
-      const x = Math.sin(a) * 22, z = Math.cos(a) * 22;
-      if (z < -20) continue;
-      const L = makeStreetLamp({ light: false }); L.group.position.set(x, 0, z); L.group.rotation.y = a + Math.PI / 2; root.add(L.group); lamps.push(L);
+    for (const lp of lampPos) {
+      const L = makeStreetLamp({ light: false }); L.group.position.set(lp.x, 0, lp.z); L.group.rotation.y = lp.a + Math.PI / 2; root.add(L.group); lamps.push(L);
+      L.group.updateMatrixWorld(true);
+      const head = new THREE.Vector3(0.5, 3.12, 0).applyMatrix4(L.group.matrixWorld);
+      if (snowOn) { kit.add('snow', null, [head.x, head.y + 0.08, head.z], [0, lp.a, 0], [0.42, 0.14, 0.42]); kit.add('snow', null, [lp.x, 3.27, lp.z], [0, 0, 0], [0.2, 0.08, 0.2]); kit.bar('snow', null, [lp.x, 3.2, lp.z], [head.x, 3.2, head.z], 0.1, 0.07); }
+      if (detail) { const hz = makeGodRay({ from: [head.x, head.y - 0.2, head.z], to: [head.x, 0, head.z], r0: 0.18, r1: 2.0, color: 0xffc888, intensity: 0.16, seed: lp.a }); root.add(hz.mesh); hazes.push(hz); }
     }
   }
   // bunting: spokes from tree branches to houses + ring between lamps
   let bunting = null;
+  const spokes = [];
   if (o.bunting) {
     const lines = [];
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * TAU + 0.11;
       const x = Math.sin(a), z = Math.cos(a);
       if (z < -0.8 || x > 0.8) continue;
-      lines.push([[x * 9, 10.5, z * 9], [x * 33.5, 8.5, z * 33.5]]);
+      lines.push([[x * 9, 10.5, z * 9], [x * 33.5, 8.5, z * 33.5]]); spokes.push(lines[lines.length - 1]);
     }
     for (let i = 0; i < lamps.length - 1; i++) {
       const A = lamps[i].group.position, B = lamps[i + 1].group.position;
@@ -727,13 +770,109 @@ export function buildSquare(ctx, opts = {}) {
     root.add(bunting.group);
   }
 
+  // ---------------- market stalls, props
+  const stalls = [];
+  if (market) {
+    for (const st of STALLS) { const S = SET.buildStall(kit, fairy, st, st.seed); root.add(S.group); stalls.push(S); }
+    const rr = makeRng(hash('dress'));
+    STALLS.forEach((st, i) => {
+      const side = (k, dist) => { const a = st.a + k * 0.085; return [Math.sin(a) * dist, Math.cos(a) * dist]; };
+      let [x, z] = side(1, 27.6); SET.barrel(kit, x, z, rr() * 3); [x, z] = side(1.35, 27.2); SET.barrel(kit, x, z, rr() * 3, 0.85);
+      [x, z] = side(-1, 27.5); SET.crate(kit, x, z, rr()); SET.crate(kit, x, z, rr() + 0.4, 0.45, 0.6);
+      [x, z] = side(-1.3, 27.0); SET.sack(kit, x, z, rr() * 3);
+      obstacles.push({ x: Math.sin(st.a + 0.1) * 27.4, z: Math.cos(st.a + 0.1) * 27.4, r: 1.2 }, { x: Math.sin(st.a - 0.1) * 27.4, z: Math.cos(st.a - 0.1) * 27.4, r: 1.2 });
+    });
+    // benches facing the tree
+    for (const a of [-1.15, 1.25, -2.0, 2.3]) { const x = Math.sin(a) * 24.2, z = Math.cos(a) * 24.2; SET.bench(kit, x, z, a); obstacles.push({ x, z, r: 1.2 }); }
+    // low fence with fairy lights beside the east stall
+    const fa = 0.9 + 0.16, fb = 0.9 + 0.34;
+    SET.fence(kit, fairy, [Math.sin(fa) * 25.2, 0, Math.cos(fa) * 25.2], [Math.sin(fb) * 25.2, 0, Math.cos(fb) * 25.2], { posts: 5 });
+    obstacles.push({ x: Math.sin(0.9 + 0.25) * 25.2, z: Math.cos(0.9 + 0.25) * 25.2, r: 2.6 });
+    SET.well(root, kit, WELL.x, WELL.z);
+  }
+
+  // ---------------- fairy lights
+  let fairyH = null;
+  if (fairy) {
+    for (let i = 0; i < frontHouses.length - 1; i++) {
+      const A = frontHouses[i].userData.corners[1], B = frontHouses[i + 1].userData.corners[0];
+      if (A.distanceTo(B) < 9) fairy.catenary(A.toArray(), B.toArray(), 0.5, 0.32);
+    }
+    // lamp posts -> nearest house front (zig-zag canopy of lights)
+    for (const lp of lampPos) {
+      let best = null, bd = 1e9;
+      for (const h of frontHouses) { const d = h.userData.frontMid.distanceTo(new THREE.Vector3(lp.x, 0, lp.z)); if (d < bd) { bd = d; best = h; } }
+      if (best && bd < 16) fairy.catenary([lp.x, 3.25, lp.z], best.userData.frontMid.toArray(), 0.9, 0.34);
+    }
+    for (const sp of spokes) fairy.catenary(sp[0], sp[1], 0.9 * Math.hypot(sp[1][0] - sp[0][0], sp[1][2] - sp[0][2]) / 10 * 0.9, 0.42);
+    // dais rim rings
+    const R = SQUARE.daisRadius, dt = SQUARE.daisTop;
+    const ring = (rad, y, n) => { const pts = []; for (let i = 0; i <= n; i++) { const a = (i / n) * TAU; pts.push([Math.cos(a) * rad, y + 0.04 * Math.sin(i * 1.7), Math.sin(a) * rad]); } return pts; };
+    fairy.line(ring(R + 0.03, dt - 0.02, 160), 0.24);
+    fairy.line(ring(R + 1.33, dt * 0.5 - 0.02, 190), 0.26);
+    // spiral up the lower trunk (raycast onto the bark so bulbs sit on it)
+    const rc = new THREE.Raycaster(); const sp = [];
+    tree.trunk.updateMatrixWorld(true);
+    for (let i = 0; i <= 220; i++) {
+      const u = i / 220, y = 1.2 + u * 6.2, ang = u * TAU * 3.2 + 0.4;
+      const dir = new THREE.Vector3(-Math.cos(ang), 0, -Math.sin(ang));
+      rc.set(new THREE.Vector3(Math.cos(ang) * 8, y, Math.sin(ang) * 8), dir);
+      const hit = rc.intersectObject(tree.trunk, false)[0];
+      if (hit) sp.push(hit.point.clone().addScaledVector(dir, -0.06).toArray());
+    }
+    fairy.line(sp, 0.22);
+    fairyH = fairy.build(root, { bulbSize: 0.045, glowSize: 0.2 });
+  }
+
+  // ---------------- temple & keep dressing (buttresses, corbels, snow ledges)
+  if (detail) {
+    const TZ = SQUARE.templeZ;
+    if (temple) {
+      for (const x of [-6.6, 6.6]) for (let k = 0; k < 3; k++) kit.add('stoneBlock', null, [x, 2.2 + k * 3.4, TZ + 1.5 + 0.8 - k * 0.25], [0, 0, 0], [1.1 - k * 0.15, 3.4, 1.6 - k * 0.5], '#8a8492');
+      for (const x of [-6.6, 6.6]) for (let k = 0; k < 3; k++) kit.add('snow', null, [x, 3.95 + k * 3.4, TZ + 1.5 + 0.8 - k * 0.25], [0, 0, 0], [1.1 - k * 0.15, 0.2, 1.6 - k * 0.5]);
+      kit.add('snow', null, [0, 17.1, TZ], [0, 0, 0], [22.2, 0.28, 3.2]);
+      for (let i = 0; i < 4; i++) kit.add('snow', null, [0, 0.3 + i * 0.28, TZ + 1.5 + 4.2 - i * 1.0], [0, 0, 0], [10 - i * 0.8 - 0.3, 0.06, 0.35]);
+      for (const x of [-11 - 2, 11 + 2]) kit.add('snow', null, [x, 26.1, TZ + 0.5], [0, 0, 0], [6.2, 0.3, 6.2]);
+      // moulded arch rings around the door
+      for (let k = 1; k <= 3; k++) { const t = new THREE.Mesh(new THREE.TorusGeometry(2.45 + k * 0.32, 0.13, 6, 24, Math.PI), SM.stone({ color: '#9a94a0' })); t.position.set(0, 4, TZ + 1.5 + 0.12 + k * 0.02); root.add(t); }
+    }
+    if (keep) {
+      keep.group.updateMatrixWorld(true); const K = keep.group.matrixWorld;
+      for (let i = 0; i < 12; i++) { const x = -14 + 1 + i * (28 - 2) / 11; kit.add('stoneBlock', K, [x, 16 - 0.25, 3.1], [0, 0, 0], [0.5, 0.5, 0.4], '#857f8c'); kit.add('snow', K, [x, 17.25, 0], [0, 0, 0], [1.3, 0.18, 6.1]); }
+      for (let i = 0; i < 5; i++) kit.add('stoneBlock', K, [-3 + i * 1.5, SQUARE.balconyY - 0.75, 3 + 0.4], [0.5, 0, 0], [0.4, 0.8, 0.5], '#8a8490');
+      kit.add('snow', K, [0, SQUARE.balconyY + 1.17, 3 + 2.85], [0, 0, 0], [7.1, 0.12, 0.34]);
+      for (const sx of [-1, 1]) kit.add('snow', K, [sx * 15, 24.2, 1], [0, 0, 0], [7.5, 0.3, 7.5]);
+    }
+  }
+  if (snowOn) for (let i = 0; i < 40; i++) { const a = (i / 40) * TAU, R = SQUARE.daisRadius - 0.2; kit.add('snow', null, [Math.cos(a) * R, SQUARE.daisTop + 0.1, Math.sin(a) * R], [0, -a + Math.PI / 2, 0], [0.86, 0.09, 0.36]); }
+  const kitMeshes = kit.build(root);
+  if (detail) applyEnvSafe(scene, { intensity: o.envIntensity ?? 0.3, renderer: ctx.renderer });
+
   // fireflies & ambient magic
   const fx = [];
   if (o.fireflies) {
-    const ff = makeParticles({ kind: 'firefly', count: 260, seed: 5, center: [0, 6, 0], box: [36, 12, 36], colors: [0xfff0a0, 0xc8ff9a, 0xffd070], size: 0.16, amp: 1.2, intensity: 4 });
-    const ff2 = makeParticles({ kind: 'firefly', count: 140, seed: 6, center: [0, 13, 0], box: [26, 10, 26], colors: [0x9ffff0, 0xfff0a0], size: 0.2, amp: 1.6, intensity: 4 });
+    const ff = makeParticles({ kind: 'firefly', count: 160, seed: 5, center: [0, 6, 0], box: [36, 12, 36], colors: [0xfff0a0, 0xc8ff9a, 0xffd070], size: 0.13, amp: 1.2, intensity: 2.4 });
+    const ff2 = makeParticles({ kind: 'firefly', count: 90, seed: 6, center: [0, 13, 0], box: [26, 10, 26], colors: [0x9ffff0, 0xfff0a0], size: 0.16, amp: 1.6, intensity: 2.4 });
     const motes = makeParticles({ kind: 'rise', count: 120, seed: 8, center: [0, 0.6, 0], box: [16, 14, 16], colors: [0x9ffff0, 0xffe6a0], size: 0.09, speed: 0.6, amp: 0.4, intensity: 3 });
     fx.push(ff, ff2, motes); root.add(ff.points, ff2.points, motes.points);
+  }
+  // ---------------- weather: falling snow, chimney smoke, low mist (all stateless)
+  const weather = {};
+  if (snowOn && o.snowfall !== false) {
+    weather.snowNear = makeParticles({ kind: 'snow', count: 5000, seed: 31, center: [0, 11, 6], box: [64, 22, 64], colors: [0xffffff, 0xdfe8ff], size: 0.045, sizeVar: 0.5, speed: 1.1, amp: 1.2, intensity: 1.15, core: 0.75 });
+    weather.snowFar = makeParticles({ kind: 'snow', count: 2500, seed: 32, center: [0, 22, 0], box: [150, 44, 150], colors: [0xdfe8ff], size: 0.12, speed: 1.4, amp: 2, intensity: 0.6, core: 0.5 });
+    root.add(weather.snowNear.points, weather.snowFar.points); fx.push(weather.snowNear, weather.snowFar);
+  }
+  if (detail && chimneys.length) {
+    const pos = []; chimneys.forEach((c) => { for (let k = 0; k < 14; k++) pos.push([c.x, c.y, c.z]); });
+    weather.smoke = makeParticles({ kind: 'rise', positions: pos, colors: [0x8a90a8, 0x6a7088], size: 1.1, sizeVar: 0.4, speed: 0.7, amp: 0.8, intensity: 0.16, core: 0, box: [1, 6, 1] });
+    root.add(weather.smoke.points); fx.push(weather.smoke);
+  }
+  if (detail) {
+    const mist = new THREE.Group();
+    const rm = makeRng(hash('mist'));
+    for (let i = 0; i < 26; i++) { const a = rm() * TAU, rad = 30 + rm() * 22; const sp = glowSprite(0x6a78b8, 14 + rm() * 10, 0.05); sp.position.set(Math.sin(a) * rad, 1.2 + rm(), Math.cos(a) * rad); mist.add(sp); }
+    root.add(mist); weather.mist = mist;
   }
 
   // ---------------- lights
@@ -772,6 +911,7 @@ export function buildSquare(ctx, opts = {}) {
   let treeGlow = 1, swing = 1;
   const api = {
     root, scene, tree, dais, temple, keep, houses, lamps, bunting, fx, sky,
+    kit: kitMeshes, stalls, obstacles, cobbles, groundSnow, fairy: fairyH, weather, coverage: cov, hazes,
     lights: { hemi, moon, treeTeal, treeGold, warmL, warmR, templeL, fill },
     daisTop: SQUARE.daisTop, daisRadius: SQUARE.daisRadius, trunkRadius: SQUARE.trunkRadius,
     balcony, temple: templeAnchor, templeGroup: temple?.group,
@@ -807,6 +947,7 @@ export function buildSquare(ctx, opts = {}) {
         const x = Math.sin(a) * rad, z = Math.cos(a) * rad;
         if (members.some((m) => Math.hypot(m.x - x, m.z - z) < 1.15)) continue;
         if (c.exclude.some((e) => Math.hypot(e.x - x, e.z - z) < e.r)) continue;
+        if (c.avoidProps !== false && obstacles.some((e) => Math.hypot(e.x - x, e.z - z) < e.r)) continue;
         const sd = c.seed * 1000 + members.length;
         const ch = randomTownsperson(sd, { child: rr() < c.childFrac, rich: rr() < c.richFrac });
         const yaw = Math.atan2(c.face[0] - x, c.face[1] - z) + (rr() - 0.5) * 0.3;
@@ -842,6 +983,8 @@ export function buildSquare(ctx, opts = {}) {
       if (bunting) bunting.update(t, 1);
       temple?.torches.forEach((x) => x.update(t));
       keep?.banners.forEach((b) => b.update(t)); keep?.torches.forEach((x) => x.update(t));
+      if (fairyH?.glow) fairyH.glow.update(t);
+      hazes.forEach((h) => h.update(t));
     },
   };
   api.update(0);

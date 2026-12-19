@@ -5,8 +5,9 @@
 //   window.timeline               the loaded build/timeline.json
 // URL params: ?scale=0.5 (render scale), ?msaa=4, ?shotsOnly=s01,s02 (other shots render placeholders)
 import * as THREE from 'three';
-import { makePost, POST_DEFAULTS } from './kit/post.js';
+import { makePost, POST_DEFAULTS, DOF_DEFAULTS } from './kit/post.js';
 import { fxUniforms } from './kit/fx.js';
+import { setEnvRenderer } from './kit/materials.js';
 import { buildCaptionTokens, drawCaptions, drawHook, drawEndCard, drawPlaceholder } from './overlay.js';
 
 const params = new URLSearchParams(location.search);
@@ -29,6 +30,7 @@ async function init() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  setEnvRenderer(renderer);
   const post = makePost(renderer, W, H, { msaa: MSAA });
 
   const out = document.getElementById('out');
@@ -75,6 +77,10 @@ async function init() {
     const tl = t - entry.start;
     ctx.shot = entry; ctx.t = t; ctx.frame = Math.round(t * timeline.fps);
     ctx.post = { ...POST_DEFAULTS, ...(inst.post || {}) };
+    // fresh per-frame DOF object (update() may set ctx.post.dof.focus for rack focus, or ctx.post.dof = false)
+    const sd = inst.post && inst.post.dof;
+    ctx.post.dof = sd === false ? false : { ...DOF_DEFAULTS, ...(sd || {}) };
+    if (inst.camera && inst.camera.userData) delete inst.camera.userData.focus; // aimAt() re-records it every frame
     inst.update(tl, dur, ctx);
     const cam = inst.camera;
     if (cam.isPerspectiveCamera) { cam.aspect = W / H; cam.updateProjectionMatrix(); }
@@ -83,6 +89,8 @@ async function init() {
     const dbg = window.__dbg || {};
     if (dbg.noShadow) renderer.shadowMap.enabled = false;
     if (dbg.noBloom) ctx.post.bloomStrength = 0;
+    if (dbg.noDof) ctx.post.dof = false;
+    if (dbg.dof) ctx.post.dof = ctx.post.dof && { ...ctx.post.dof, ...dbg.dof };
     if (dbg.noLights) inst.scene.traverse((o) => { if (o.isPointLight) o.intensity = 0; });
     if (dbg.timing) { const t0 = performance.now(); post.render(inst.scene, cam, ctx.post, ctx.frame); renderer.getContext().finish(); dbg.ms = performance.now() - t0; }
     else post.render(inst.scene, cam, ctx.post, ctx.frame);
@@ -109,6 +117,7 @@ async function init() {
     await renderFrame(-1000 + tl, entry);
     return out.toDataURL(type === 'png' ? 'image/png' : 'image/jpeg', quality);
   };
+  window.postStats = () => post.stats;
   window.engineInfo = () => ({ W, H, SCALE, MSAA, renderer: renderer.info.render, memory: renderer.info.memory, programs: renderer.info.programs?.length });
 }
 
