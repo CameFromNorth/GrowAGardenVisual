@@ -331,7 +331,7 @@ def compile_script(sc: dict, fps: int = 30, beat_time=None, t_end=None) -> Timel
         dims.append((t0, sh.dim, D(tb, float(shot.get("dim_fade", 0.25))) if bpm else float(shot.get("dim_fade", 0.25))))
         tr = shot.get("transition", "cut")
         if tr in ("flash", "white"):
-            flashes.append((t0, COLORS["white"], float(shot.get("flash", 0.9)), 0.16, 0.0))
+            flashes.append((t0, COLORS["white"], float(shot.get("flash", 0.9)), float(shot.get("flash_tau", 0.16)), 0.0))
             sfx.append((t0, "flash", {}))
         elif tr in ("red", "red_flash"):
             flashes.append((t0, COLORS["red"], float(shot.get("flash", 0.85)), 0.20, 0.0))
