@@ -1,0 +1,117 @@
+{
+  "id": "00-demo",
+  "title": "Arka Yatay Tuzağı: Piyon Kapmanın Bedeli",
+  "description": "Siyah bir piyon kaparken arka yatayı unutuyor ve beyaz iki hamlede mat ediyor. Doğru savunma neydi?",
+  "hashtags": ["#satranç", "#chess", "#satrançtaktikleri", "#shorts"],
+  "orientation": "white",
+  "start_fen": "2r1r1k1/p4ppp/1q6/8/Q7/5B1P/PP3PP1/4R1K1 b - - 0 1",
+  "beats": [
+    {
+      "caption": "SİYAH OYNAR. AMA DİKKAT, BEYAZIN BİR TEHDİDİ VAR!",
+      "say": "Siyah oynar. Ama dikkat, beyazın bir tehdidi var!",
+      "actions": [
+        {"type": "arrow", "from": "e1", "to": "e8", "color": "red", "at": 0.35},
+        {"type": "arrow", "from": "a4", "to": "e8", "color": "red"},
+        {"type": "highlight", "squares": ["e8"], "color": "red"}
+      ]
+    },
+    {
+      "caption": "SİYAH İSE PİYON KAPMAK İSTİYOR:",
+      "say": "Ama siyah, bir piyon kapmak istiyor.",
+      "actions": [
+        {"type": "clear"},
+        {"type": "arrow", "from": "b6", "to": "b2", "color": "yellow", "at": 0.3}
+      ]
+    },
+    {
+      "caption": "Vxb2??",
+      "say": "Ve vezir, be ikideki piyonu alıyor!",
+      "actions": [
+        {"type": "move", "uci": "b6b2", "badge": "blunder"}
+      ]
+    },
+    {
+      "caption": "ŞİMDİ BEYAZ NE OYNAMALI?",
+      "say": "Şimdi beyaz ne oynamalı?",
+      "actions": []
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {"type": "countdown", "seconds": 3}
+      ]
+    },
+    {
+      "caption": "Kxe8+!!",
+      "say": "Kale, e sekizdeki kaleyi alır. Şah!",
+      "actions": [
+        {"type": "move", "uci": "e1e8", "badge": "brilliant"}
+      ]
+    },
+    {
+      "caption": "SİYAH GERİ ALMAK ZORUNDA.",
+      "say": "Siyah geri almak zorunda.",
+      "actions": [
+        {"type": "move", "uci": "c8e8", "at": 0.25}
+      ]
+    },
+    {
+      "caption": "Vxe8# VE MAT!",
+      "say": "Vezir e sekizi alır ve mat!",
+      "expression": "happy",
+      "actions": [
+        {"type": "move", "uci": "a4e8", "badge": "mate"},
+        {"type": "highlight", "squares": ["f7", "g7", "h7"], "color": "red", "at": 0.55}
+      ]
+    },
+    {
+      "caption": "PEKİ SİYAH NE OYNAMALIYDI? GERİ DÖNELİM.",
+      "say": "Peki, siyah ne oynamalıydı? Geri dönelim.",
+      "actions": [
+        {"type": "set_position", "fen": "2r1r1k1/p4ppp/1q6/8/Q7/5B1P/PP3PP1/4R1K1 b - - 0 1", "at": 0.5}
+      ]
+    },
+    {
+      "caption": "h6? YETMİYOR.",
+      "say": "He altı mı? Yetmiyor.",
+      "actions": [
+        {"type": "move", "uci": "h7h6", "badge": "mistake"},
+        {"type": "highlight", "squares": ["h7"], "color": "green", "at": 0.5}
+      ]
+    },
+    {
+      "caption": "Kxe8+ VE Vxe8+ İLE BEYAZ BİR KALE KAZANIR.",
+      "say": "Önce kale, sonra vezir e sekizi alır ve beyaz bir kale kazanır.",
+      "actions": [
+        {"type": "move", "uci": "e1e8"},
+        {"type": "move", "uci": "c8e8"},
+        {"type": "move", "uci": "a4e8"}
+      ]
+    },
+    {
+      "caption": "DOĞRUSU: Kxe1+!",
+      "say": "Doğrusu, kale e biri alır, şah!",
+      "actions": [
+        {"type": "set_position", "fen": "2r1r1k1/p4ppp/1q6/8/Q7/5B1P/PP3PP1/4R1K1 b - - 0 1"},
+        {"type": "move", "uci": "e8e1", "badge": "best", "at": 0.3}
+      ]
+    },
+    {
+      "caption": "Şh2 Vxf2! VE SİYAH ÜSTÜN.",
+      "say": "Şah he ikiye kaçar, vezir fe ikiyi alır ve siyah üstün.",
+      "actions": [
+        {"type": "move", "uci": "g1h2"},
+        {"type": "move", "uci": "b6f2", "badge": "great"},
+        {"type": "arrow", "from": "f2", "to": "g1", "color": "yellow"}
+      ]
+    },
+    {
+      "caption": "ARKA YATAYI ASLA UNUTMA!",
+      "say": "Arka yatayı asla unutma! Takipte kal.",
+      "expression": "wink",
+      "hold": 0.6,
+      "actions": []
+    }
+  ]
+}
