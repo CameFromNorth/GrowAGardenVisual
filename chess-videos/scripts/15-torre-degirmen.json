@@ -1,0 +1,350 @@
+{
+  "id": "15-torre-degirmen",
+  "title": "Vezirini Bıraktı, Her Şeyi Aldı: Değirmen!",
+  "description": "Torre–Lasker, Moskova 1925. Torre vezirini bırakıyor ve kale ile fil bir değirmen gibi dönerek siyahın taşlarını tek tek topluyor. Ders: açarak şah veren kale ve fil, her turda yeni bir taş kazanır.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#değirmen",
+    "#windmill",
+    "#torre",
+    "#lasker",
+    "#ünlüoyunlar",
+    "#satrançtaktikleri",
+    "#açarakşah",
+    "#chesstactics"
+  ],
+  "orientation": "white",
+  "start_fen": "r3rnk1/pb3pp1/3pp2p/1q4BQ/1P1P4/4N1R1/P4PPP/4R1K1 w - - 4 25",
+  "notes": "Alternative hooks: (1) 'Vezirini bırakıp karşılığında her şeyi alan oyuncu.' (2) 'Satranç tarihinin en ünlü değirmeni.' (3) 'Filin kaçarsa vezirin gider. Peki ya fil kaçmazsa?' Delivers: entertainment (famous game, spectacular windmill) + education (discovered check). Black moves narrated as 'oyunda' (game moves, not forced). Verified beyond plan: after 25...Qd7 26.Qxh6 every black reply allows mate in one (python-chess). The final position (after 34.Rxh6+) is actually three pawns up for White (6 vs 3 pawns, R+R+N each) - counted on the board; the plan prose said 'a pawn up'.",
+  "beats": [
+    {
+      "caption": "FİLİMİZ SALDIRI ALTINDA.",
+      "say": "Filimiz saldırı altında.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "h6",
+          "to": "g5",
+          "color": "red",
+          "at": 0.3
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "g5"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "AMA FİL KAÇARSA VEZİRİMİZ GİDER.",
+      "say": "Ama fil kaçarsa, siyah vezir bizim veziri alır.",
+      "actions": [
+        {
+          "type": "clear"
+        },
+        {
+          "type": "arrow",
+          "from": "b5",
+          "to": "h5",
+          "color": "red",
+          "at": 0.4
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "h5"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "TORRE–LASKER, MOSKOVA 1925.",
+      "say": "Torre, Lasker'e karşı. Moskova, bin dokuz yüz yirmi beş.",
+      "actions": [
+        {
+          "type": "clear"
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRİ BIRAKIRSAK NE KAZANIRIZ? DÜŞÜN...",
+      "say": "Peki, veziri bırakırsak ne kazanırız? Düşün.",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "h5"
+          ],
+          "color": "yellow",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "caption": "Ff6!!",
+      "say": "Fil fe altıya! Vezirimizi kaderine bırakıyoruz.",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "clear"
+        },
+        {
+          "type": "move",
+          "uci": "g5f6",
+          "badge": "brilliant"
+        }
+      ]
+    },
+    {
+      "caption": "g7 PİYONU AÇMAZDA, FİLİ ALAMAZ.",
+      "say": "Ge yedideki piyon açmazda, fili alamaz.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "g3",
+          "to": "g8",
+          "color": "red",
+          "at": 0.3
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "g7"
+          ],
+          "color": "yellow"
+        }
+      ]
+    },
+    {
+      "caption": "VEZİR KAÇARSA: Vxh6 VE MAT KAÇINILMAZ.",
+      "say": "Siyah vezirini kaçırırsa, vezir he altıyı alır ve mat kaçınılmaz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b5d7"
+        },
+        {
+          "type": "move",
+          "uci": "h5h6"
+        },
+        {
+          "type": "arrow",
+          "from": "h6",
+          "to": "g7",
+          "color": "red"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "g7"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "OYUNDA LASKER VEZİRİ ALDI: Vxh5.",
+      "say": "Oyunda Lasker, veziri aldı.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "r3rnk1/pb3pp1/3ppB1p/1q5Q/1P1P4/4N1R1/P4PPP/4R1K1 b - - 5 25",
+          "last_move": "g5f6"
+        },
+        {
+          "type": "move",
+          "uci": "b5h5",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "ŞİMDİ DEĞİRMEN DÖNÜYOR! Kxg7+",
+      "say": "Ve şimdi değirmen dönüyor! Kale ge yediyi alır, şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g3g7",
+          "at": 0.45,
+          "badge": "great"
+        }
+      ]
+    },
+    {
+      "caption": "Şh8. Kxf7+! AÇARAK ŞAH.",
+      "say": "Şah köşeye kaçar. Kale fe yediyi alır, fil şah çeker!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g8h8"
+        },
+        {
+          "type": "move",
+          "uci": "g7f7"
+        },
+        {
+          "type": "arrow",
+          "from": "f6",
+          "to": "h8",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "Şg8, Kg7+ Şh8. KALE GERİ DÖNER.",
+      "say": "Şah çıkar, kale geri döner, şah yine köşeye.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8g8"
+        },
+        {
+          "type": "move",
+          "uci": "f7g7"
+        },
+        {
+          "type": "move",
+          "uci": "g8h8"
+        }
+      ]
+    },
+    {
+      "caption": "Kxb7+! FİL DE GİTTİ.",
+      "say": "Şimdi kale be yedideki fili alır. Yine açarak şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g7b7",
+          "badge": "great"
+        },
+        {
+          "type": "arrow",
+          "from": "f6",
+          "to": "h8",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "Şg8, Kg7+ Şh8. DEĞİRMEN DÖNMEYE DEVAM.",
+      "say": "Şah çıkar, kale geri döner. Değirmen hiç durmuyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8g8"
+        },
+        {
+          "type": "move",
+          "uci": "b7g7"
+        },
+        {
+          "type": "move",
+          "uci": "g8h8"
+        }
+      ]
+    },
+    {
+      "caption": "Kg5+! ŞİMDİ SIRA VEZİRDE.",
+      "say": "Kale ge beşe, açarak şah. Şimdi sıra vezirde!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g7g5"
+        },
+        {
+          "type": "arrow",
+          "from": "g5",
+          "to": "h5",
+          "color": "orange"
+        }
+      ]
+    },
+    {
+      "caption": "Şh7, Kxh5. VEZİRİ GERİ ALDIK!",
+      "say": "Şah he yediye kaçar ve kale, siyahın vezirini alır!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8h7"
+        },
+        {
+          "type": "move",
+          "uci": "g5h5",
+          "badge": "great"
+        }
+      ]
+    },
+    {
+      "caption": "Şg6 Kh3 Şxf6 Kxh6+.",
+      "say": "Oyunda siyah fili geri alır, ama biz de he altıyı alırız.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h7g6"
+        },
+        {
+          "type": "move",
+          "uci": "h5h3"
+        },
+        {
+          "type": "move",
+          "uci": "g6f6"
+        },
+        {
+          "type": "move",
+          "uci": "h3h6"
+        }
+      ]
+    },
+    {
+      "caption": "SONUÇ: 6 PİYONA KARŞI 3. KAZANILMIŞ OYUNSONU.",
+      "say": "Sonuçta bizim altı piyonumuz var, siyahın sadece üç. Kazanılmış bir oyunsonu!",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "a2",
+            "b4",
+            "d4",
+            "f2",
+            "g2",
+            "h2"
+          ],
+          "color": "green",
+          "at": 0.3
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "a7",
+            "d6",
+            "e6"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "KALE VE FİL BİR DEĞİRMEN: HER TURDA BİR TAŞ!",
+      "say": "Kale ve fil bir değirmen gibi döner. Her turda bir taş kazanır!",
+      "expression": "wink",
+      "hold": 0.6
+    }
+  ]
+}

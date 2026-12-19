@@ -1,0 +1,192 @@
+{
+  "id": "14-boden-mati",
+  "title": "Vezirini Ver, İki Fille Mat Et! Boden Matı",
+  "description": "Beyaz uzun rok atmış ve şahı c1'de güvende sanıyor. Ama iki filimiz çapraz çizgilerden şaha nişan almış: vezir fedası b2 piyonunu yerinden söküyor ve Fa3 mat! Ders: uzun rok atmış bir şahın önü açılırsa, çapraz duran iki fil tek başına mat edebilir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#bodenmatı",
+    "#matkalıpları",
+    "#vezirfedası",
+    "#ikifil",
+    "#satrançtaktikleri",
+    "#mat",
+    "#satrançbulmacası"
+  ],
+  "orientation": "black",
+  "start_fen": "2k1rb1r/ppp3pp/2n2q2/3B1b2/5P2/2P1BQ2/PP1N1P1P/2KR3R b - - 0 14",
+  "notes": "Arc: hook (White castled long - is there a mate with our two bishops?) -> story (London 1853, traditionally attributed to Boden; minimal) -> Ff5 already covers b1 and c2 -> the other bishop wants a3 but b2 guards it -> think + countdown -> Vxc3+!! -> bxc3 (only legal move) -> Fa3# -> why: escape squares covered by the two bishops -> name the pattern -> takeaway. Checked with python-chess: bxc3 is White's only legal reply; I deliberately did NOT use 'Fa3 at once' as a failed try because after Fa3 bxa3? Vxc3 is also mate (engine: Fa3 is only about -0.9 because White would not take). Alt hooks: (1) 'Vezirini ver, iki fille mat et!' (2) 'Uzun rok attın, güvendesin sanıyorsun. Sonra bu oluyor.' (3) 'İki fil çarpı işareti gibi: bu mata ne denir?' Delivers: education (named mating pattern) + entertainment (queen sac).",
+  "beats": [
+    {
+      "caption": "BEYAZ UZUN ROK ATTI. İKİ FİLİMİZLE MAT VAR MI?",
+      "say": "Beyaz uzun rok attı. Peki iki filimizle mat var mı?",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "c1"
+          ],
+          "color": "red",
+          "at": 0.15
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "f5",
+            "f8"
+          ],
+          "color": "yellow",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "LONDRA, 1853. BU OYUN GELENEKSEL OLARAK BODEN'E ATFEDİLİR.",
+      "say": "Yıl bin sekiz yüz elli üç, şehir Londra. Bu oyun, geleneksel olarak Samuel Boden'in oyunu olarak bilinir.",
+      "actions": [
+        {
+          "type": "clear"
+        }
+      ]
+    },
+    {
+      "caption": "Ff5 ŞİMDİDEN b1 VE c2'Yİ TUTUYOR.",
+      "say": "Fe beşteki filimiz, şimdiden be bir ve ce iki karelerini tutuyor.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "f5",
+          "to": "b1",
+          "color": "orange",
+          "at": 0.25
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "b1",
+            "c2"
+          ],
+          "color": "red",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "caption": "DİĞER FİL a3'E GELMEK İSTİYOR. AMA b2 PİYONU ENGEL.",
+      "say": "Öteki filimiz de a üç karesine gelmek istiyor. Ama be ikideki piyon orayı koruyor.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "f8",
+          "to": "a3",
+          "color": "yellow",
+          "at": 0.2
+        },
+        {
+          "type": "arrow",
+          "from": "b2",
+          "to": "a3",
+          "color": "red",
+          "at": 0.65
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
+      "say": "Peki şimdi sen ne yaparsın?"
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "caption": "Vxc3+!! VEZİR FEDASI!",
+      "say": "Vezir ce üçü alır, şah! Vezirimizi feda ediyoruz!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f6c3",
+          "badge": "brilliant"
+        }
+      ]
+    },
+    {
+      "caption": "bxc3. BEYAZIN TEK HAMLESİ. AMA b2 BOŞALDI!",
+      "say": "Beyazın tek hamlesi, piyonla almak. Ama artık be iki karesi boş!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b2c3"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "b2"
+          ],
+          "color": "yellow",
+          "at": 0.7
+        }
+      ]
+    },
+    {
+      "caption": "Fa3# MAT!",
+      "say": "Şimdi fil a üç karesine gelir ve mat!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f8a3",
+          "badge": "mate"
+        },
+        {
+          "type": "arrow",
+          "from": "a3",
+          "to": "c1",
+          "color": "red",
+          "at": 0.5
+        },
+        {
+          "type": "arrow",
+          "from": "f5",
+          "to": "b1",
+          "color": "red",
+          "at": 0.7
+        }
+      ]
+    },
+    {
+      "caption": "ŞAHIN KAÇACAK HİÇBİR KARESİ YOK.",
+      "say": "Şahın kaçacak hiçbir karesi yok. Bir fil şah çekiyor, diğeri kaçışı kesiyor.",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "b1",
+            "c2",
+            "b2"
+          ],
+          "color": "red",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "ÇAPRAZ DURAN İKİ FİL: BODEN MATI!",
+      "say": "İki filin çarpı gibi kesiştiği bu mata, Boden matı denir.",
+      "expression": "happy"
+    },
+    {
+      "caption": "ŞAHIN ÖNÜNÜ AÇ, İKİ FİL YETER!",
+      "say": "Uzun rok atan şahın önünü açarsan, iki fil mat için yeter!",
+      "expression": "happy",
+      "hold": 0.5
+    }
+  ]
+}

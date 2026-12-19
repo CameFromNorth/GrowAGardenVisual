@@ -1,0 +1,298 @@
+{
+  "id": "18-nuh-un-gemisi",
+  "title": "Fil Hapse Düştü! Nuh'un Gemisi Tuzağı",
+  "description": "İspanyol açılışında beyaz d4'teki piyonu veziriyle alırsa, üç piyonla b3'teki file kafes kuruyoruz: c5, Fe6 ve c4! Fil nereye kaçarsa kaçsın piyon onu alıyor. Ders: a6-b5-c4 piyon zinciri b3'teki fili hapseder; açılışta piyon kaparken fillerinin kaçış yolunu kontrol et.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#nuhungemisi",
+    "#açılıştuzağı",
+    "#ispanyolaçılışı",
+    "#ruylopez",
+    "#satrançtuzakları",
+    "#satrançtaktikleri",
+    "#satrançöğreniyorum"
+  ],
+  "orientation": "black",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Arc: hook over the opening blitz (White will grab a pawn with the queen - and lose a bishop) -> Ruy Lopez moves e4 e5 Af3 Ac6 Fb5 a6 Fa4 d6 d4 b5 Fb3 Axd4 Axd4 exd4 (verified to reach the plan start FEN exactly) -> Vxd4?? the trap move -> think + countdown -> c5! tempo -> Vd5 hits a8 -> failed try c4? Vxa8 -> Fe6! Vc6+ Fd7 Vd5 c4! -> the cage (a6-b5-c4), Fxc4/Fa4 both get captured; at best a piece for two pawns (Fxc4 bxc4 Vxc4) -> takeaway. Alt hooks: (1) 'Bu fil 3 piyonla hapsedildi.' (2) 'Rakip piyon kaptı, biz fil kaptık. Nuh'un Gemisi!' (3) 'İspanyol açılışında 11 hamlede fil kazanmanın yolu.' Delivers: education (opening trap, pawn cage) + entertainment.",
+  "beats": [
+    {
+      "caption": "RAKİP BİR PİYON KAPACAK. KARŞILIĞINDA FİLİNİ KAYBEDECEK!",
+      "say": "Rakip bir piyon kapacak. Ama karşılığında filini kaybedecek!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e2e4",
+          "at": 0.05
+        },
+        {
+          "type": "move",
+          "uci": "e7e5"
+        },
+        {
+          "type": "move",
+          "uci": "g1f3"
+        },
+        {
+          "type": "move",
+          "uci": "b8c6"
+        }
+      ]
+    },
+    {
+      "caption": "İSPANYOL AÇILIŞI: Fb5 a6 Fa4 d6",
+      "say": "İspanyol açılışı. Fil be beşe, biz a altı ve de altı oynuyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f1b5"
+        },
+        {
+          "type": "move",
+          "uci": "a7a6"
+        },
+        {
+          "type": "move",
+          "uci": "b5a4"
+        },
+        {
+          "type": "move",
+          "uci": "d7d6"
+        }
+      ]
+    },
+    {
+      "caption": "d4 b5 Fb3. FİL b3'E ÇEKİLİYOR.",
+      "say": "Beyaz de dört oynuyor, biz be beşle fili kovalıyoruz. Fil be üçe çekiliyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d2d4"
+        },
+        {
+          "type": "move",
+          "uci": "b7b5"
+        },
+        {
+          "type": "move",
+          "uci": "a4b3"
+        }
+      ]
+    },
+    {
+      "caption": "Axd4 Axd4 exd4",
+      "say": "Atlar değişiyor ve piyonla geri alıyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c6d4"
+        },
+        {
+          "type": "move",
+          "uci": "f3d4"
+        },
+        {
+          "type": "move",
+          "uci": "e5d4"
+        }
+      ]
+    },
+    {
+      "caption": "Vxd4?? BEYAZ PİYONU VEZİRLE ALIYOR.",
+      "say": "Beyaz, piyonu veziriyle alıyor. İşte tuzağa düştüğü an bu!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d1d4",
+          "badge": "blunder"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "b3"
+          ],
+          "color": "yellow",
+          "at": 0.7
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
+      "say": "Peki şimdi sen ne yaparsın?"
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "caption": "c5! VEZİRE SALDIRIYORUZ.",
+      "say": "Piyon ce beşe! Önce vezire saldırıyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c7c5",
+          "badge": "great"
+        },
+        {
+          "type": "arrow",
+          "from": "c5",
+          "to": "d4",
+          "color": "red",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "Vd5. VEZİR a8'DEKİ KALEMİZE BAKIYOR.",
+      "say": "Vezir de beşe kaçıyor ve a sekizdeki kalemize bakıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d4d5"
+        },
+        {
+          "type": "arrow",
+          "from": "d5",
+          "to": "a8",
+          "color": "red",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "HEMEN c4? OYNARSAK...",
+      "say": "Hemen ce dört oynarsak ne olur?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c5c4",
+          "badge": "mistake"
+        }
+      ]
+    },
+    {
+      "caption": "Vxa8! KALEMİZ GİDER.",
+      "say": "Vezir a sekizdeki kalemizi alır. Önce veziri kovalamalıyız.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d5a8"
+        }
+      ]
+    },
+    {
+      "caption": "GERİ DÖNELİM. Fe6! YİNE TEMPO.",
+      "say": "Geri dönelim. Fil e altıya, vezire yine saldırıyoruz!",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "r1bqkbnr/5ppp/p2p4/1ppQ4/4P3/1B6/PPP2PPP/RNB1K2R b KQkq - 1 9",
+          "last_move": "d4d5"
+        },
+        {
+          "type": "move",
+          "uci": "c8e6",
+          "badge": "great",
+          "at": 0.35
+        },
+        {
+          "type": "arrow",
+          "from": "e6",
+          "to": "d5",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "Vc6+ Fd7 Vd5",
+      "say": "Vezir ce altıdan şah çeker, filimizle kapatırız. Vezir de beşe geri döner.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d5c6"
+        },
+        {
+          "type": "move",
+          "uci": "e6d7"
+        },
+        {
+          "type": "move",
+          "uci": "c6d5"
+        }
+      ]
+    },
+    {
+      "caption": "VE ŞİMDİ: c4! KAPI KAPANDI!",
+      "say": "Ve şimdi piyon ce dörde! Kapı kapandı!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c5c4",
+          "badge": "great",
+          "at": 0.3
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "b3"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "Fa4 YA DA Fxc4: b5 PİYONU ALIR.",
+      "say": "Fil a dörde gitse de, ce dördü alsa da, be beşteki piyonumuz fili alır.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "b5",
+          "to": "a4",
+          "color": "red",
+          "at": 0.3
+        },
+        {
+          "type": "arrow",
+          "from": "b5",
+          "to": "c4",
+          "color": "red",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "FİL KURTULAMIYOR. EN FAZLA İKİ PİYON ALABİLİR.",
+      "say": "Fil kurtulamıyor. Beyaz onu en fazla iki piyon karşılığında verebilir.",
+      "actions": [
+        {
+          "type": "clear",
+          "what": "arrows"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "a6",
+            "b5",
+            "c4"
+          ],
+          "color": "green",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "a6-b5-c4: NUH'UN GEMİSİ! FİL HAPİSTE.",
+      "say": "A altı, be beş, ce dört. Bu piyon kafesine Nuh'un Gemisi denir!",
+      "expression": "happy",
+      "hold": 0.5
+    }
+  ]
+}

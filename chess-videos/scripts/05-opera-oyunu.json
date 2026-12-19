@@ -1,0 +1,161 @@
+{
+  "id": "05-opera-oyunu",
+  "title": "Morphy'nin Opera Oyunu: Veziri Ver, Kaleyle Mat Et",
+  "description": "Paris Operası, 1858: Paul Morphy bir dük ve bir kontla oynuyor. Açmazları canlı tutmak için önce kaleyi, sonra veziri feda ediyor ve oyunu kaleyle mat ederek bitiriyor. Ders: malzemeden önce açmazlar ve tempo gelir.",
+  "hashtags": ["#satranç", "#chess", "#shorts", "#morphy", "#operaoyunu", "#satrançtarihi", "#vezirfedası", "#açmaz", "#satrançdersi", "#chesstactics"],
+  "orientation": "white",
+  "start_fen": "3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13",
+  "notes": "Alt hooks: (1) 'Bu oyun bir operada, sahne arasında oynandı ve 160 yıldır anlatılıyor.' (2) 'Kale ver, vezir ver… ve yine de kazan!' (3) 'Siyahın bütün taşları kilitli. Bu kilidi nasıl açarız?' Delivers: entertainment + education (famous story, double sacrifice).",
+  "beats": [
+    {
+      "caption": "TÜM TAŞLARIMIZ SALDIRIDA. HÜCUMU NASIL BİTİRİRİZ?",
+      "say": "Bütün taşlarımız saldırıda. Peki bu hücumu nasıl bitiririz?",
+      "actions": [
+        {"type": "arrow", "from": "b5", "to": "e8", "color": "red", "at": 0.3},
+        {"type": "arrow", "from": "d1", "to": "d7", "color": "red", "at": 0.45},
+        {"type": "arrow", "from": "g5", "to": "e7", "color": "orange", "at": 0.6}
+      ]
+    },
+    {
+      "caption": "PARİS OPERASI, 1858. BEYAZDA PAUL MORPHY.",
+      "say": "Paris operası, bin sekiz yüz elli sekiz. Beyazda efsane oyuncu Morfi var.",
+      "actions": []
+    },
+    {
+      "caption": "d7'deki AT ŞAHA KARŞI AÇMAZDA,",
+      "say": "De yedideki at, şaha karşı açmazda,",
+      "actions": [
+        {"type": "clear"},
+        {"type": "arrow", "from": "b5", "to": "e8", "color": "red", "at": 0.2},
+        {"type": "highlight", "squares": ["d7"], "color": "red", "at": 0.2}
+      ]
+    },
+    {
+      "caption": "f6'daki AT DA VEZİRE BAĞLI.",
+      "say": "fe altıdaki at da vezire bağlı.",
+      "actions": [
+        {"type": "arrow", "from": "g5", "to": "e7", "color": "orange", "at": 0.2},
+        {"type": "highlight", "squares": ["f6"], "color": "yellow", "at": 0.2}
+      ]
+    },
+    {
+      "caption": "Kxd7! KALEMİZİ VERİYORUZ.",
+      "say": "Kale de yediyi alır! Kalemizi veriyoruz.",
+      "actions": [
+        {"type": "move", "uci": "d1d7", "badge": "great", "at": 0.0}
+      ]
+    },
+    {
+      "caption": "SİYAH ATLA ALIRSA: Axd7?",
+      "say": "Siyah atla geri alırsa ne olur?",
+      "actions": [
+        {"type": "move", "uci": "f6d7", "badge": "mistake", "at": 0.4}
+      ]
+    },
+    {
+      "caption": "Fxe7! FİL VEZİRİ ALIR.",
+      "say": "Fe altıdaki at yerinden çıktı, fil de veziri alır!",
+      "actions": [
+        {"type": "arrow", "from": "g5", "to": "e7", "color": "red", "at": 0.1},
+        {"type": "move", "uci": "g5e7", "at": 0.6}
+      ]
+    },
+    {
+      "caption": "OYUNDA İSE SİYAH KALEYLE ALDI: Kxd7.",
+      "say": "Geri dönelim. Oyunda siyah, kaleyle geri aldı.",
+      "actions": [
+        {"type": "set_position", "fen": "3rkb1r/p2Rqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2K4R b k - 0 13", "last_move": "d1d7", "at": 0.0},
+        {"type": "move", "uci": "d8d7", "at": 0.6}
+      ]
+    },
+    {
+      "caption": "Kd1! İKİNCİ KALE DE AÇMAZA YÜKLENİYOR.",
+      "say": "Kale de bire! İkinci kalemiz de açmaza yükleniyor.",
+      "actions": [
+        {"type": "move", "uci": "h1d1", "badge": "great", "at": 0.0},
+        {"type": "arrow", "from": "d1", "to": "d7", "color": "red", "at": 0.5},
+        {"type": "arrow", "from": "b5", "to": "d7", "color": "red", "at": 0.5}
+      ]
+    },
+    {
+      "caption": "OYUNDA SİYAH Ve6 İLE d7'yi KORUDU.",
+      "say": "Oyunda siyah, veziri e altıya getirip de yediyi korudu.",
+      "actions": [
+        {"type": "move", "uci": "e7e6", "at": 0.3},
+        {"type": "arrow", "from": "e6", "to": "d7", "color": "green"}
+      ]
+    },
+    {
+      "caption": "Fxd7+ KALEYİ ŞAHLA ALIYORUZ.",
+      "say": "Fil de yediyi alır, şah!",
+      "actions": [
+        {"type": "move", "uci": "b5d7", "at": 0.0}
+      ]
+    },
+    {
+      "caption": "SİYAH ATLA GERİ ALDI: Axd7.",
+      "say": "Siyah, atla geri aldı.",
+      "actions": [
+        {"type": "move", "uci": "f6d7", "at": 0.1}
+      ]
+    },
+    {
+      "caption": "d8 FİLİMİZLE KORUNUYOR. AMA ÖNÜNDE AT VAR.",
+      "say": "De sekiz karesini filimiz koruyor. Ama kalemizin önünde at duruyor.",
+      "actions": [
+        {"type": "arrow", "from": "g5", "to": "d8", "color": "yellow", "at": 0.1},
+        {"type": "highlight", "squares": ["d8"], "color": "yellow", "at": 0.1},
+        {"type": "highlight", "squares": ["d7"], "color": "red", "at": 0.6}
+      ]
+    },
+    {
+      "caption": "ŞİMDİ SIRA SENDE. NE YAPARSIN?",
+      "say": "Şimdi sıra sende. Ne yaparsın?",
+      "actions": []
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {"type": "countdown", "seconds": 3}
+      ]
+    },
+    {
+      "caption": "Vb8+!! VEZİRİ VERİYORUZ!",
+      "say": "Vezir be sekize, şah! Vezirimizi veriyoruz!",
+      "actions": [
+        {"type": "move", "uci": "b3b8", "badge": "brilliant", "at": 0.0}
+      ]
+    },
+    {
+      "caption": "SİYAH ALMAK ZORUNDA: Axb8.",
+      "say": "Siyah almak zorunda. At, be sekizi alır.",
+      "actions": [
+        {"type": "move", "uci": "d7b8", "at": 0.2}
+      ]
+    },
+    {
+      "caption": "KALEMİZİN ÖNÜ AÇILDI…",
+      "say": "Ve kalemizin önü açıldı.",
+      "actions": [
+        {"type": "arrow", "from": "d1", "to": "d8", "color": "orange", "at": 0.2}
+      ]
+    },
+    {
+      "caption": "Kd8# VE MAT!",
+      "say": "Kalemiz de sekize gider. Ve mat!",
+      "expression": "happy",
+      "actions": [
+        {"type": "move", "uci": "d1d8", "badge": "mate", "at": 0.0},
+        {"type": "arrow", "from": "g5", "to": "d8", "color": "green", "at": 0.6}
+      ]
+    },
+    {
+      "caption": "KALE VERDİK, VEZİR VERDİK, AÇMAZLAR KAZANDI!",
+      "say": "Kale verdik, vezir verdik. Ama açmazlar oyunu kazandı!",
+      "expression": "happy",
+      "hold": 0.6,
+      "actions": []
+    }
+  ]
+}

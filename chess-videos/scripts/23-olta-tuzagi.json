@@ -1,0 +1,291 @@
+{
+  "id": "23-olta-tuzagi",
+  "title": "Olta Tuzağı: Atını Yem Yap, Rakibi Mat Et!",
+  "description": "İspanyol Açılışı'nın Berlin savunmasında atımızı g4'te yem olarak bırakıyoruz. Beyaz oltaya takılıp atı alırsa, hxg4 ile h sütunu açılıyor ve vezirimiz h4'ten mat saldırısına geçiyor. Ders: h sütununu açmak, kaybedilen bir atı mat saldırısına çevirebilir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#oltatuzağı",
+    "#fishingpoletrap",
+    "#satrançtuzakları",
+    "#ispanyolaçılışı",
+    "#chesstraps",
+    "#satrançaçılışları",
+    "#mat"
+  ],
+  "orientation": "black",
+  "start_fen": "r1bqkb1r/pppp1pp1/2n5/1B2p2p/4P1P1/5N2/PPPP1PP1/RNBQ1RK1 b kq - 0 6",
+  "notes": "Alt hooks: (1) 'Atımızı bedavaya verdik. Ya da öyle mi görünüyor?' (2) 'Bu yemi yutan rakip birkaç hamle içinde mat oluyor.' (3) 'Olta tuzağı: Rakibin açgözlülüğünü cezalandır.' — Delivers: entertainment + education (opening trap). Story: hook (our knight was taken) -> back to move 1, blitz 1.e4 e5 2.Af3 Ac6 3.Fb5 Af6 4.O-O Ag4 5.h3 h5 6.hxg4 (the bait is taken) -> countdown -> hxg4!! opens the h-file, attacks Af3 -> Axe5 Vh4 (mate follows) / Ae1 Vh4 f3 g3 (Vh1# next) -> natural Ah2 Vh4: threat Vxh2# -> takeaway. Wording: after 7.Ah2 Vh4 almost every White move is mated at once, but Ke1/f3/f4 only delay it at a huge cost (Stockfish -9 to -12) — so the script says 'only delay with heavy losses', not 'mate cannot be stopped'. Writer-verified: move order reaches the plan FEN exactly.",
+  "beats": [
+    {
+      "caption": "ATIMIZ ALINDI. BU BİR HATA MI, YOKSA YEM Mİ?",
+      "say": "Atımız alındı. Bu bir hata mı, yoksa bir yem mi?",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "g4"
+          ],
+          "color": "red",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "caption": "BAŞA DÖNELİM: İSPANYOL AÇILIŞI.",
+      "say": "Başa dönelim. İspanyol açılışı, biz de Berlin savunmasıyla karşılık veriyoruz.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "at": 0.05
+        },
+        {
+          "type": "move",
+          "san": "e4",
+          "at": 0.2
+        },
+        {
+          "type": "move",
+          "san": "e5"
+        },
+        {
+          "type": "move",
+          "san": "Nf3"
+        },
+        {
+          "type": "move",
+          "san": "Nc6"
+        },
+        {
+          "type": "move",
+          "san": "Bb5"
+        },
+        {
+          "type": "move",
+          "san": "Nf6"
+        }
+      ]
+    },
+    {
+      "caption": "O-O Ag4 VE h3.",
+      "say": "Beyaz rok atar. Atımız ge dörde sıçrar, beyaz da onu kovalar.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "O-O"
+        },
+        {
+          "type": "move",
+          "san": "Ng4"
+        },
+        {
+          "type": "move",
+          "san": "h3"
+        }
+      ]
+    },
+    {
+      "caption": "ATI KAÇIRMIYORUZ: h5!? İŞTE OLTA.",
+      "say": "Ama atı kaçırmıyoruz. He beş! İşte oltamız hazır.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "h5",
+          "at": 0.35
+        }
+      ]
+    },
+    {
+      "caption": "RAKİP YEMİ YUTARSA: hxg4?",
+      "say": "Rakip yemi yutar ve atı alırsa?",
+      "actions": [
+        {
+          "type": "move",
+          "san": "hxg4",
+          "badge": "mistake",
+          "at": 0.45
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
+      "say": "Bir taş gerideyiz. Peki şimdi ne yaparsın?"
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "caption": "hxg4!!",
+      "say": "Piyonumuzla, atı geri alıyoruz: he piyonu ge dördü alır!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h5g4",
+          "badge": "brilliant"
+        }
+      ]
+    },
+    {
+      "caption": "H SÜTUNU AÇILDI VE f3'teki AT SALDIRI ALTINDA!",
+      "say": "He sütunu açıldı, kalemiz he ikiye bakıyor. Üstelik ef üçteki at saldırı altında!",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "h8",
+          "to": "h2",
+          "color": "red",
+          "at": 0.15
+        },
+        {
+          "type": "arrow",
+          "from": "g4",
+          "to": "f3",
+          "color": "red",
+          "at": 0.6
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "f3"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "Axe5 OLURSA: Vh4! VE MAT YOLDA.",
+      "say": "At e beşi alırsa, vezir he dört! Beyaz birkaç hamlede mat olur.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f3e5",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "d8h4",
+          "badge": "great"
+        },
+        {
+          "type": "arrow",
+          "from": "h4",
+          "to": "h2",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "Ae1 OLURSA: Vh4, f3 g3 VE Vh1# GELİYOR.",
+      "say": "At e bire kaçarsa da vezirimiz he dörde gelir. Fe üç, ge üç, ve sıradaki hamlede vezir he birde mat eder.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "r1bqkb1r/pppp1pp1/2n5/1B2p3/4P1p1/5N2/PPPP1PP1/RNBQ1RK1 w kq - 0 7",
+          "last_move": "h5g4"
+        },
+        {
+          "type": "move",
+          "uci": "f3e1",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "d8h4"
+        },
+        {
+          "type": "move",
+          "uci": "f2f3"
+        },
+        {
+          "type": "move",
+          "uci": "g4g3"
+        },
+        {
+          "type": "arrow",
+          "from": "h4",
+          "to": "h1",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "EN DOĞALI Ah2. AMA Vh4!",
+      "say": "En doğal kaçış, at he iki. Ama vezir yine he dörde gelir!",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "r1bqkb1r/pppp1pp1/2n5/1B2p3/4P1p1/5N2/PPPP1PP1/RNBQ1RK1 w kq - 0 7",
+          "last_move": "h5g4"
+        },
+        {
+          "type": "move",
+          "uci": "f3h2",
+          "at": 0.15
+        },
+        {
+          "type": "move",
+          "uci": "d8h4",
+          "badge": "great",
+          "at": 0.7
+        }
+      ]
+    },
+    {
+      "caption": "TEHDİT: Vxh2# — KALE VE VEZİR BİRLİKTE!",
+      "say": "Tehdit, vezir he ikiyi alır ve mat! Kale ile vezir aynı hatta.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "h4",
+          "to": "h2",
+          "color": "red",
+          "at": 0.15
+        },
+        {
+          "type": "arrow",
+          "from": "h8",
+          "to": "h5",
+          "color": "orange",
+          "at": 0.6
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "h2"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "BEYAZ MATI ANCAK AĞIR KAYIPLARLA GECİKTİREBİLİR.",
+      "say": "Beyaz bu matı ancak çok ağır kayıplarla geciktirebilir. Yem işe yaradı!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "g1"
+          ],
+          "color": "red",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "H SÜTUNUNU AÇ: KAYIP AT, MAT SALDIRISINA DÖNÜŞÜR!",
+      "say": "He sütununu açarsan, kaybettiğin at bir mat saldırısına dönüşür!",
+      "expression": "happy",
+      "hold": 0.6
+    }
+  ]
+}

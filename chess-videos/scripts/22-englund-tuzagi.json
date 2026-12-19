@@ -1,0 +1,319 @@
+{
+  "id": "22-englund-tuzagi",
+  "title": "Englund Tuzağı: Beyaz Bu Hamleyi Yaparsa Mat!",
+  "description": "Englund Gambiti'nde vezirimiz b2'deki piyonu aldı ve beyaz filiyle saldırıyor. Fb4! ile o fili açmaza alıyoruz; beyaz en iyi savunmayı bulsa bile kalesini kaybediyor, doğal görünen Vd2 ise Vc1 matıyla bitiyor. Ders: koruyucuyu önce açmaza al, sonra ortadan kaldır.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#englundgambiti",
+    "#satrançtuzakları",
+    "#chesstraps",
+    "#açmaz",
+    "#mat",
+    "#satrançaçılışları",
+    "#satrançtaktikleri"
+  ],
+  "orientation": "black",
+  "start_fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/2B2N2/PqP1PPPP/RN1QKB1R b KQkq - 1 6",
+  "notes": "Alt hooks: (1) 'Vezirimiz tehlikede ama mat bizim elimizde. Görebiliyor musun?' (2) '1.d4'e karşı tuzak: Englund Gambiti ile 9 hamlede mat.' (3) 'Beyaz veziri kovaladığını sanıyor. Aslında kendi şahını kovalıyor.' — Delivers: education + entertainment (opening trap). Story: hook (queen attacked, a1 rook in sight) -> back to move 1, blitz 1.d4 e5 2.dxe5 Ac6 3.Af3 Ve7 4.Ff4 Vb4+ 5.Fd2 Vxb2 6.Fc3 -> tempting Vxa1? fails to Fxa1, retreating gives up the edge -> countdown -> Fb4!! pin -> best defence Fd2 still loses the rook (Vxa1) -> natural Vd2 -> Fxc3 -> Axc3 loses the rook to Vxa1+, Vxc3?? Vc1# -> takeaway. Writer-verified extras: move order reaches exactly the plan FEN; 6...Vxa1? 7.Fxa1 is legal (we lose the queen for a rook); Vc1# confirmed as checkmate by python-chess. Retreating (6...Vb6) evaluated ~equal per plan's top-3.",
+  "beats": [
+    {
+      "caption": "BEYAZ FİLİNİ c3'e GETİRDİ. KALEYİ NASIL ALIRIZ, HATTA MAT?",
+      "say": "Beyazın fili ce üçe geldi ve vezirimize saldırıyor. Kaleyi nasıl alırız, hatta mat?",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "c3",
+          "to": "b2",
+          "color": "red",
+          "at": 0.25
+        },
+        {
+          "type": "arrow",
+          "from": "b2",
+          "to": "a1",
+          "color": "yellow",
+          "at": 0.55
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "a1"
+          ],
+          "color": "yellow"
+        }
+      ]
+    },
+    {
+      "caption": "BAŞA DÖNELİM: ENGLUND GAMBİTİ.",
+      "say": "Başa dönelim. De dörde karşı Englund gambiti: e beşte bir piyon veriyoruz.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "at": 0.05
+        },
+        {
+          "type": "move",
+          "san": "d4",
+          "at": 0.25
+        },
+        {
+          "type": "move",
+          "san": "e5"
+        },
+        {
+          "type": "move",
+          "san": "dxe5"
+        },
+        {
+          "type": "move",
+          "san": "Nc6"
+        }
+      ]
+    },
+    {
+      "caption": "Af3 Ve7, Ff4 Vb4+.",
+      "say": "Vezirimiz e yediden be dörde gelip şah çekiyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Nf3"
+        },
+        {
+          "type": "move",
+          "san": "Qe7"
+        },
+        {
+          "type": "move",
+          "san": "Bf4"
+        },
+        {
+          "type": "move",
+          "san": "Qb4+"
+        }
+      ]
+    },
+    {
+      "caption": "Fd2 Vxb2 VE Fc3.",
+      "say": "Beyaz filiyle kapatır. Vezirimiz be ikideki piyonu alır. Sonra beyaz fili, ce üçe gelip vezirimizi kovalar.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bd2"
+        },
+        {
+          "type": "move",
+          "san": "Qxb2"
+        },
+        {
+          "type": "move",
+          "san": "Bc3"
+        },
+        {
+          "type": "arrow",
+          "from": "c3",
+          "to": "b2",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "Vxa1? Fxa1 VE VEZİRİMİZ GİDER.",
+      "say": "Hemen kaleyi alırsak, fil vezirimizi alır. Bu kötü bir takas.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b2a1",
+          "badge": "mistake",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "c3a1"
+        },
+        {
+          "type": "set_position",
+          "fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/2B2N2/PqP1PPPP/RN1QKB1R b KQkq - 1 6",
+          "last_move": "d2c3",
+          "at": 0.95
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRİ KAÇIRIRSAK DA AVANTAJ GİDER.",
+      "say": "Vezirimizi kaçırırsak da oyun eşitlenir. Daha iyisi var.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "b2",
+          "to": "b6",
+          "color": "yellow",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
+      "say": "Peki şimdi ne yaparsın? Düşün.",
+      "actions": [
+        {
+          "type": "clear",
+          "what": "arrows"
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "caption": "Fb4!!",
+      "say": "Filimizi be dört karesine getiriyoruz!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f8b4",
+          "badge": "brilliant"
+        }
+      ]
+    },
+    {
+      "caption": "c3'teki FİL ŞAHA BAĞLANDI. a1 KALESİ YİNE TEHDİTTE!",
+      "say": "Ce üçteki fil artık şaha bağlı, ve a birdeki kale yine tehdit altında!",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "b4",
+          "to": "e1",
+          "color": "red",
+          "at": 0.15
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "c3"
+          ],
+          "color": "red"
+        },
+        {
+          "type": "arrow",
+          "from": "b2",
+          "to": "a1",
+          "color": "orange",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "EN İYİSİ Fd2. AMA Vxa1 VE BİR KALE ÖNDEYİZ.",
+      "say": "Beyazın en iyisi fil de iki. Ama o zaman a birdeki kaleyi alırız ve bir kale öndeyiz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c3d2",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "b2a1",
+          "badge": "good",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ BEYAZ DOĞAL Vd2 İLE KORURSA?",
+      "say": "Peki beyaz, en doğal hamleyle, veziriyle korursa?",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "r1b1k1nr/pppp1ppp/2n5/4P3/1b6/2B2N2/PqP1PPPP/RN1QKB1R w KQkq - 2 7",
+          "last_move": "f8b4"
+        },
+        {
+          "type": "move",
+          "uci": "d1d2",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "Fxc3! KORUYUCUYU ALIYORUZ.",
+      "say": "Fil ce üçü alır. Koruyucuyu ortadan kaldırıyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b4c3",
+          "badge": "great"
+        }
+      ]
+    },
+    {
+      "caption": "Axc3 OLURSA Vxa1+ VE KALE GİDER.",
+      "say": "Atla geri alırsa, vezir a biri alır, şah, ve kale yine gider.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b1c3"
+        },
+        {
+          "type": "move",
+          "uci": "b2a1"
+        },
+        {
+          "type": "set_position",
+          "fen": "r1b1k1nr/pppp1ppp/2n5/4P3/8/2b2N2/PqPQPPPP/RN2KB1R w KQkq - 0 8",
+          "last_move": "b4c3",
+          "at": 0.97
+        }
+      ]
+    },
+    {
+      "caption": "AMA BEYAZ VEZİRLE ALIRSA: Vxc3??",
+      "say": "Ama beyaz veziriyle geri alırsa?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d2c3",
+          "badge": "blunder",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "Vc1#! MAT!",
+      "say": "Vezir ce bire, mat!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b2c1",
+          "badge": "mate"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "d1",
+            "d2"
+          ],
+          "color": "red",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "KORUYUCUYU ÖNCE AÇMAZA AL, SONRA YOK ET!",
+      "say": "Koruyucuyu önce açmaza al, sonra onu ortadan kaldır. Arka yatay savunmasız kalır!",
+      "expression": "happy",
+      "hold": 0.6
+    }
+  ]
+}

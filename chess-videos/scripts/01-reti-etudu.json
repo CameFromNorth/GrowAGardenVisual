@@ -41,7 +41,7 @@
     },
     {
       "caption": "RICHARD RÉTI, 1921. SIRA BİZDE.",
-      "say": "Bu, ünlü satranççı Riçard Reti'nin yüz yıllık bir etüdü. Hamle sırası bizde.",
+      "say": "Bu etüt, Reti adlı ustanın yüz yıllık bir eseri. Hamle sırası bizde.",
       "actions": []
     },
     {
@@ -98,7 +98,7 @@
     },
     {
       "caption": "Şg6 h3, Şf5 h2…",
-      "say": "Şahımız ge altıya, piyon he üçe. Şahımız fe beşe, piyon he ikiye.",
+      "say": "Şahımız koşar, piyon da koşar. Ama şahımız hep bir adım geride.",
       "actions": [
         {
           "type": "move",
@@ -184,7 +184,7 @@
     },
     {
       "caption": "SONRA ŞAH PİYONU YER, SİYAH VEZİR ÇIKARIR.",
-      "say": "Sonra şah piyonumuzu yer, siyahın piyonu da vezir olur.",
+      "say": "Siyah şah piyonumuzu yer, sonra da yeni bir vezir çıkarır.",
       "actions": [
         {
           "type": "arrow",
@@ -380,8 +380,8 @@
       ]
     },
     {
-      "caption": "Şf4! ARTIK PİYONA YETİŞİYORUZ.",
-      "say": "Şahımız fe dörde! Artık piyona yetişiyoruz.",
+      "caption": "Şf4! ARTIK PİYONU YAKALARIZ.",
+      "say": "Şahımızı fe dörde getiriyoruz! Artık piyonu yakalayabiliriz.",
       "actions": [
         {
           "type": "move",

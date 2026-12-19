@@ -1,0 +1,268 @@
+{
+  "id": "12-fil-tuzagi",
+  "title": "Bağlı At Tuzağı: Vezirini Ver, Bir Taş Kazan!",
+  "description": "Vezir Gambiti Reddi'nde beyaz, atımızın bağlı olduğunu sanıp d5'teki piyonu alıyor. Ama Axd5! ile vezirimizi bırakıyoruz, Fb4+ şahıyla geri alıyoruz ve bir at öndeyiz. Ders: vezire karşı açmaz mutlak değildir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#satrançtuzakları",
+    "#elephanttrap",
+    "#vezirgambiti",
+    "#açmaz",
+    "#satrançaçılışları",
+    "#chesstraps",
+    "#satrançtaktikleri"
+  ],
+  "orientation": "black",
+  "start_fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+  "notes": "Alt hooks: (1) 'Rakip piyonu kaptı ve bir at kaybetmek üzere. Nasıl mı?' (2) 'Atımız bağlı mı? Vezirini verip bir taş kazanmanın yolu.' (3) 'Bu tuzağa binlerce oyuncu düştü: Fil Tuzağı.' — Delivers: education + entertainment (trap). Story: hook on the trap position (pin Fg5) -> back to move 1, blitz 1.d4 d5 2.c4 e6 3.Ac3 Af6 4.Fg5 Abd7 5.cxd5 exd5 6.Axd5?? -> why White thinks it is safe -> countdown -> Axd5!! Fxd8 -> tempting Şxd8? fails -> Fb4+ Vd2 (only legal move) Fxd2+ Şxd2 Şxd8 -> a knight up -> takeaway. Writer-verified extras: the move order reaches exactly the plan FEN; after 7...Fb4+ White's only legal move is Vd2 (e2 is occupied, d2 covered); 7...Şxd8? is -4.77 per plan.",
+  "beats": [
+    {
+      "caption": "RAKİP PİYONU ALDI. ATIMIZ GERÇEKTEN BAĞLI MI?",
+      "say": "Rakip piyonu aldı ve atımız bağlı görünüyor. Gerçekten bağlı mı?",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "g5",
+          "to": "d8",
+          "color": "red",
+          "at": 0.35
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "f6",
+            "d8"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "ÖNCE BAŞA DÖNELİM: VEZİR GAMBİTİ.",
+      "say": "Önce başa dönelim. Beyaz vezir gambiti oynuyor, biz de e altı ile reddediyoruz.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "at": 0.05
+        },
+        {
+          "type": "move",
+          "san": "d4",
+          "at": 0.3
+        },
+        {
+          "type": "move",
+          "san": "d5"
+        },
+        {
+          "type": "move",
+          "san": "c4"
+        },
+        {
+          "type": "move",
+          "san": "e6"
+        }
+      ]
+    },
+    {
+      "caption": "Ac3 Af6, Fg5 Abd7.",
+      "say": "Atlar ve filler oyuna giriyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Nc3"
+        },
+        {
+          "type": "move",
+          "san": "Nf6"
+        },
+        {
+          "type": "move",
+          "san": "Bg5"
+        },
+        {
+          "type": "move",
+          "san": "Nbd7"
+        }
+      ]
+    },
+    {
+      "caption": "cxd5 exd5 VE Axd5?",
+      "say": "Piyonlar değişiliyor ve beyaz, atıyla de beşteki piyonu alıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "cxd5"
+        },
+        {
+          "type": "move",
+          "san": "exd5"
+        },
+        {
+          "type": "move",
+          "san": "Nxd5"
+        }
+      ]
+    },
+    {
+      "caption": "Axd5 ALIRSAK, Fxd8 VEZİRİMİZ GİDER.",
+      "say": "Çünkü atımız de beşi alırsa, fil vezirimizi alır. Beyazın hesabı bu.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "f6",
+          "to": "d5",
+          "color": "yellow",
+          "at": 0.2
+        },
+        {
+          "type": "arrow",
+          "from": "g5",
+          "to": "d8",
+          "color": "red",
+          "at": 0.45
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "d8"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
+      "say": "Peki şimdi ne yaparsın? Vezir gidiyor gibi.",
+      "actions": [
+        {
+          "type": "clear",
+          "what": "arrows"
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "caption": "Axd5!!",
+      "say": "Atımızla de beşi alıyoruz!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f6d5",
+          "badge": "brilliant"
+        }
+      ]
+    },
+    {
+      "caption": "Fxd8. VEZİRİMİZ GİTTİ… AMA BEKLE.",
+      "say": "Fil vezirimizi alır. Vezirimiz gitti, ama bekle.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g5d8",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "caption": "HEMEN Şxd8 ALIRSAK? HATA!",
+      "say": "Hemen şahla fili alırsak bir hata yaparız. Sadece iki hafif taş kazanırız.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e8d8",
+          "badge": "mistake",
+          "at": 0.15
+        },
+        {
+          "type": "set_position",
+          "fen": "r1bBkb1r/pppn1ppp/8/3n4/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 7",
+          "last_move": "g5d8",
+          "at": 0.85
+        }
+      ]
+    },
+    {
+      "caption": "Fb4+! ŞAH!",
+      "say": "Doğrusu şu: filimiz be dört karesine gelir ve şah çeker!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f8b4",
+          "badge": "great",
+          "at": 0.3
+        },
+        {
+          "type": "arrow",
+          "from": "b4",
+          "to": "e1",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "BEYAZIN TEK YASAL HAMLESİ: Vd2.",
+      "say": "Beyazın tek yasal hamlesi var: vezir de ikiye.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d1d2",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "Fxd2+ Şxd2 Şxd8.",
+      "say": "Fil veziri alır, şah fili alır, biz de şahla fili alırız.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b4d2"
+        },
+        {
+          "type": "move",
+          "uci": "e1d2"
+        },
+        {
+          "type": "move",
+          "uci": "e8d8",
+          "badge": "best"
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRLER GİTTİ VE BİR TAM AT ÖNDEYİZ!",
+      "say": "Vezirler değişildi ve biz bir tam at öndeyiz!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "d5",
+            "d7"
+          ],
+          "color": "green",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRE KARŞI AÇMAZ MUTLAK DEĞİLDİR!",
+      "say": "Unutma, vezire karşı açmaz mutlak değildir. Veziri ver, şahla geri al!",
+      "expression": "happy",
+      "hold": 0.6
+    }
+  ]
+}
