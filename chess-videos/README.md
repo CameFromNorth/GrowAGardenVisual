@@ -16,6 +16,7 @@ engine/                     the renderer (python package)
   captions.py               bubble text fitting   assets.py  pieces/fonts/avatar/sounds
 tools/render.py             render a script (full / --draft / --frames)
 tools/validate.py           strict pre-render check (run this first!)
+tools/asr_check.py          pronunciation check: TTS -> Whisper -> intended vs heard, per beat
 tools/contact_sheet.py      QA grids of a rendered mp4 -> build/sheets/
 tools/compare.py            reference frame vs our frame side by side
 tools/voice_eval.py         TTS voice comparison with Whisper ASR round-trip
@@ -61,16 +62,17 @@ One JSON file per video, `scripts/<id>.json`, UTF-8. Complete example:
         {"type": "arrow", "from": "a4", "to": "e8", "color": "red"},
         {"type": "highlight", "squares": ["e8"], "color": "red"}
       ] },
-    { "caption": "Vxb2??", "say": "Vezir be ikiyi alır?",
+    { "caption": "Vxb2??", "say": "Ve vezir, be ikideki piyonu alıyor!",
       "actions": [ {"type": "move", "uci": "b6b2", "badge": "blunder"} ] },
     { "caption": "ŞİMDİ BEYAZ NE OYNAMALI?", "say": "Şimdi beyaz ne oynamalı?" },
-    { "caption": "", "say": "", "actions": [ {"type": "countdown", "seconds": 3} ] },
-    { "caption": "Kxe8+!!", "say": "Kale e sekizi alır, şah!",
+    { "caption": "", "say": "", "expression": "thinking", "actions": [ {"type": "countdown", "seconds": 3} ] },
+    { "caption": "Kxe8+!!", "say": "Kale, e sekizdeki kaleyi alır. Şah!",
       "actions": [ {"type": "move", "uci": "e1e8", "badge": "brilliant"} ] },
     { "caption": "SİYAH GERİ ALMAK ZORUNDA.", "say": "Siyah geri almak zorunda.",
       "actions": [ {"type": "move", "uci": "c8e8", "at": 0.25} ] },
     { "caption": "Vxe8# VE MAT!", "say": "Vezir e sekizi alır ve mat!", "expression": "happy",
-      "actions": [ {"type": "move", "uci": "a4e8", "badge": "mate"} ] },
+      "actions": [ {"type": "move", "uci": "a4e8", "badge": "mate"},
+                   {"type": "sound", "name": "success"} ] },
     { "caption": "PEKİ SİYAH NE OYNAMALIYDI?", "say": "Peki siyah ne oynamalıydı? Geri dönelim.",
       "actions": [ {"type": "set_position", "at": 0.5,
                     "fen": "2r1r1k1/p4ppp/1q6/8/Q7/5B1P/PP3PP1/4R1K1 b - - 0 1"} ] },
@@ -89,6 +91,7 @@ One JSON file per video, `scripts/<id>.json`, UTF-8. Complete example:
 | `orientation` | no | `"white"` (default, white at the bottom) or `"black"` |
 | `title`, `description`, `hashtags` | no | upload metadata (not rendered); validator warns if missing |
 | `voice` | no | TTS override: `"fettah"` or `{"backend":"piper","voice":"fettah","speed":1.1}` |
+| `caption_pop` | no | `false` (default) = captions switch with a hard cut like the reference; `true` = quick 0.16 s pop/fade-in |
 | `notes` | no | free text, ignored |
 
 ### Beat
@@ -99,7 +102,7 @@ A beat = one caption on screen + one spoken sentence (+ the board actions that g
 |---|---|---|
 | `caption` | `""` | bubble text, rendered verbatim (style rules below). `""` keeps the previous caption on screen (useful for countdown beats). |
 | `say` | `""` | what the voice says (Turkish, notation spelled out — see pronunciation guide). Empty = silent beat of 1.3 s (plus actions). |
-| `expression` | `"neutral"` | avatar face: `neutral`, `happy` (closed smiling eyes), `wink` |
+| `expression` | `"neutral"` | avatar face: `neutral`, `happy` (closed smiling eyes), `wink`, `surprised` (raised brows, wide eyes, small "o" mouth — hooks, "ama dikkat!"), `thinking` (one brow up, eyes glancing up — questions, countdowns) |
 | `actions` | `[]` | board actions, executed in list order |
 | `hold` | 0 | extra seconds of silence appended to the beat |
 | `min_duration` | 0 | the beat lasts at least this many seconds |
@@ -117,8 +120,9 @@ The mouth moves with the voice amplitude; blinks are automatic.
 | `highlight` | `squares` (list), `color` (`yellow` default, `red`, `green`, `blue`, `check`), `at` | tinted squares, fade in |
 | `badge` | `square`, `kind`, `at` | stand-alone badge on any square |
 | `clear` | `what` = `all` (default) / `arrows` / `highlights` / `badges` / `lastmove`, `at` | fades the chosen overlays out |
-| `set_position` | `fen`, optional `last_move` (uci, highlighted), `at` | jump to another position with a quick 0.25 s cross-fade (variations, "let's go back"). Clears every overlay. Later moves are checked from this FEN. |
-| `countdown` | `seconds` (1–9, default 3), `at` | the bubble shows a big 3→2→1 with a depleting amber ring ("pause and think"). Starts after the beat's speech; the beat is lengthened to fit. |
+| `set_position` | `fen`, optional `last_move` (uci, highlighted), `fade`, `at` | jump to another position (variations, "let's go back"). Hard cut by default, like the reference; `"fade": true` = 0.25 s cross-fade. Clears every overlay. Later moves are checked from this FEN. |
+| `countdown` | `seconds` (1–9, default 3), `tick` (default `true`), `at` | the bubble shows a big 3→2→1 with a depleting amber ring ("pause and think"), with a soft tick each second (`"tick": false` mutes it). Starts after the beat's speech; the beat is lengthened to fit. |
+| `sound` | `name` = `success` / `move` / `capture` / `tick`, `at` | plays a sound effect at the cursor time. `success` is a short soft two-note chime, meant for mate / puzzle-solved beats (put it right after the mating move). All effects sit well under the voice. |
 
 Badge kinds: `great` (green "!"), `brilliant` (teal "!!"), `best` / `good` (green ✓),
 `mate` (red "#"), `mistake` (orange "?"), `inaccuracy` (yellow "?!"), `blunder` (red "??").
@@ -132,15 +136,18 @@ voice starts, 0.5 = halfway through the sentence, 1 = when it ends). Without `at
   move in the list has landed (or at the start of the beat if there is none);
 * an action with `at` moves the cursor, so actions after it follow from there.
 
-**Persistence** — arrows, highlights and badges stay on screen across beats until a
-`clear`, the next `move` (unless `keep`) or a `set_position`. The last-move highlight
-stays until the next move / `set_position` / `clear lastmove`.
+**Persistence** — arrows and highlights stay on screen across beats until a `clear`, the
+next `move` (unless `keep`) or a `set_position`. Badges stay until a `clear`, a
+`set_position`, the first move of a *later* beat (unless `keep`), or a move from/onto the
+badge's square — so with several moves in one beat every move keeps its badge until the
+beat ends. The last-move highlight stays until the next move / `set_position` / `clear lastmove`.
 
 ## Caption style rules
 
 * Turkish UPPERCASE with correct dotted capitals: `İ` (not `I`) for i — `ŞİMDİ`, `BİR`; `I` for ı — `ALTINDA`.
 * Notation tokens stay in mixed case, with Turkish piece letters: Ş (şah), V (vezir), K (kale), F (fil), A (at); pawns
   have no letter. Examples: `Kd5!`, `Şb4`, `Vxe8#`, `Fg5`, `Ac3`, `b5`, `a6'daki`, `exd5`, `O-O`.
+* Captions change with a hard cut at each beat start (set `"caption_pop": true` at top level for a pop-in).
 * Keep it short: 1–3 lines, ideally ≤ 45 characters; the validator warns when the text needs a font smaller
   than 34 px and fails when it doesn't fit at 30 px. A `\n` forces a line break.
 * End with the punctuation the narrator uses (`.`, `?`, `!`, `:`); the move token alone (`Kd5!`) is a strong beat.
@@ -182,13 +189,51 @@ peaks ≤ −1 dBFS, move sounds sit ~17 dB under the voice.
 `engine.tts.BACKENDS`, and select it per script (`"voice": {"backend": "mybackend", "voice": "x"}`)
 or for a run (`--voice/--speed` on `tools/render.py` for the Piper voices). Everything else
 (timing, mouth animation, loudness) adapts automatically on the next render.
+Bump `TTSBackend.CACHE_VERSION` when you change post-processing so the cache refreshes.
 
 `tools/voice_eval.py` re-runs the objective voice comparison (clipping, silences, Whisper
 word/character error rate; needs `./setup.sh --asr`).
 
+### Pronunciation check (`tools/asr_check.py`)
+
+```bash
+.venv/bin/python tools/asr_check.py scripts/<id>.json            # all beats
+.venv/bin/python tools/asr_check.py scripts/<id>.json --beats 3,7 --threshold 0.85
+.venv/bin/python tools/asr_check.py scripts/<id>.json --retake 4   # re-roll flagged lines, keep best take
+```
+The voice is stochastic (each synthesis differs slightly). The first take of a line is
+cached and reused by every later render/check; `--retake N` re-synthesizes lines below the
+threshold up to N times and installs the best-scoring take in the cache, i.e. exactly the
+audio the next render uses. Run it *before* the final render. If you delete
+`build/tts_cache/`, re-run the check.
+Synthesizes each `say` line (cached, same files the render uses), transcribes it with
+Whisper small and prints intended vs heard text with a similarity score
+(1 − character error rate, after spelling out digits/squares so "E8" = "e sekiz").
+Lines below the threshold are marked `<<`; "(first word misheard)" flags the known
+weakness of this voice on sentence-initial words — Whisper heard "Siyah" at the start of a
+beat as "Tiyah"/"Ziya". Fixes that worked in the demo: put a short word or comma
+before it ("Ama siyah, …", "Peki, siyah …"), add context around square names
+("Kale, e sekizdeki kaleyi alır."), avoid very short lines. Whisper is itself imperfect on
+2–3-word lines, so judge flagged short lines by ear/by context. Aim for every line ≥ 0.85.
+
+## Running several renders at once (shared 4-core machine)
+
+Everything is safe to run concurrently: each render works in its own temp dir under
+`build/work/`, the mp4 is written as `out/.<id>.<pid>.partial.mp4` and atomically renamed,
+and TTS cache / sound files are written to unique temp names and atomically renamed.
+Recommended when more than one agent renders: limit threads and lower priority —
+
+```bash
+CHESS_TTS_THREADS=1 nice -n 10 .venv/bin/python tools/render.py scripts/<id>.json --threads 2
+```
+(`--threads` or `CHESS_RENDER_THREADS` caps x264; frame drawing is single-threaded. A 1080p
+minute takes ≈ 45 s alone, ≈ 1.5–2 min with 2 threads while others run.) `asr_check.py`
+uses 2 threads (`CHESS_ASR_THREADS`) and ~0.6 GB RAM per process.
+
 ## QA checklist for new scripts
 
 1. `tools/validate.py scripts/<id>.json -v` → 0 errors (fix warnings too).
+   Then `tools/asr_check.py scripts/<id>.json --retake 4` → reword lines still marked `<<`.
 2. `tools/render.py scripts/<id>.json --frames beats` → look at the PNGs (are arrows where you expect?).
 3. `tools/render.py scripts/<id>.json` then `tools/contact_sheet.py out/<id>.mp4 --crop-top`.
 4. Check the chess with Stockfish if in doubt: `vendor/sf` (UCI).

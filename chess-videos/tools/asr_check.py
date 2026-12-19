@@ -9,7 +9,8 @@ the intended text and what Whisper heard. Lines below the threshold are flagged 
 reword them (e.g. avoid starting a beat with a bare square name; put a word before it; see the
 README pronunciation guide) and run again. Whisper itself is imperfect on very short lines, so
 treat a single low score on a 2-3 word line as a hint, and a low score on a normal sentence as a
-real problem. Exit code: 0 always (advisory); 3 if the Whisper model is missing.
+real problem. The voice is stochastic: `--retake N` re-synthesizes flagged lines up to N times and
+keeps the best take in build/tts_cache (the exact file the renderer will use). Exit code: 0 always (advisory); 3 if the Whisper model is missing.
 
 Concurrency: uses 2 inference threads by default (CHESS_ASR_THREADS / CHESS_TTS_THREADS env vars)
 and ~0.6 GB RAM per process, so several agents can run it at the same time on the shared 4 cores.
@@ -33,6 +34,9 @@ def main():
     ap.add_argument("--threshold", type=float, default=0.85)
     ap.add_argument("--beats", help="only these beat indexes (comma separated)")
     ap.add_argument("--voice")
+    ap.add_argument("--retake", type=int, default=0, metavar="N",
+                    help="for lines below the threshold, synthesize up to N new takes (the voice is "
+                         "stochastic) and keep the best one in the TTS cache used by the renderer")
     a = ap.parse_args()
     if not asr.available():
         print("Whisper model missing: run ./setup.sh --asr", file=sys.stderr)
@@ -53,6 +57,24 @@ def main():
         ref, hyp = asr.norm(say), asr.norm(heard)
         sim = max(0.0, 1.0 - asr.cer(ref, hyp))
         first_ok = bool(hyp) and asr.cer(ref[:1], hyp[:1]) <= 0.34
+        if sim < a.threshold and a.retake:
+            import os
+            import tempfile
+            for k in range(a.retake):
+                fd, tmp = tempfile.mkstemp(suffix=".wav", dir=str(tts.CACHE))
+                os.close(fd)
+                be._synth_to(say, Path(tmp))
+                y, sr2 = sf.read(tmp, dtype="float32")
+                h2 = asr.transcribe(y, sr2)
+                s2 = max(0.0, 1.0 - asr.cer(ref, asr.norm(h2)))
+                if s2 > sim:
+                    be.replace_cached(say, Path(tmp))
+                    sim, heard, hyp = s2, h2, asr.norm(h2)
+                    first_ok = bool(hyp) and asr.cer(ref[:1], hyp[:1]) <= 0.34
+                else:
+                    os.unlink(tmp)
+                if sim >= a.threshold:
+                    break
         scores.append(sim)
         bad = sim < a.threshold
         mark = "<<" if bad else "  "

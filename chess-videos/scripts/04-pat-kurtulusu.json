@@ -1,0 +1,290 @@
+{
+  "id": "04-pat-kurtulusu",
+  "title": "Mat Olmak Üzereyken Vezirini Ver: Pat ile Kurtul!",
+  "description": "Beyazın iki ayrı mat tehdidi var ve her savunma mata gidiyor. Ama şahımız hiç kıpırdayamıyorsa, vezirimizi feda edip oyunu pat ile kurtarabiliriz. Ders: şahın hamlesi yoksa, son aktif taşını vermek beraberliği zorlayabilir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#pat",
+    "#stalemate",
+    "#satrançtaktikleri",
+    "#vezirfedası",
+    "#satrançbulmacası",
+    "#beraberlik",
+    "#chesspuzzle"
+  ],
+  "orientation": "black",
+  "start_fen": "7k/1q5p/4Q2P/8/8/8/6PP/5R1K b - - 0 1",
+  "notes": "Alt hooks: (1) 'İki mat tehdidi, sıfır savunma. Yine de kaybetmiyoruz!' (2) 'Bu pozisyonda vezirini vermek seni kurtarır. Nasıl?' (3) 'Her savunma mat. Peki ya veziri hediye edersek?' — Delivers: education + emotion (despair -> rescue). Story: hook (two mate threats) -> three natural defences all get mated -> our king has no moves -> countdown -> Qxg2+!! Kxg2 forced -> stalemate -> takeaway. Extra checks by writer (python-chess + Stockfish): with Black passing, White's mates are Rf8# and Qe8#; after 1...Qxg2+ the only legal move is Kxg2, and Black is then stalemated.",
+  "beats": [
+    {
+      "caption": "MAT TEHDİDİ VAR, SAVUNMA YOK GİBİ. NASIL KURTARIRIZ?",
+      "say": "Mat tehdidi var ve savunma yok gibi. Bu oyunu nasıl kurtarırız?",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "f1",
+          "to": "f8",
+          "color": "red",
+          "at": 0.15
+        },
+        {
+          "type": "arrow",
+          "from": "e6",
+          "to": "e8",
+          "color": "red",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "İKİ AYRI MAT TEHDİDİ: Kf8 VE Ve8.",
+      "say": "Beyaz iki yerden birden mat tehdit ediyor: kaleyle fe sekiz, veziryle e sekiz.",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "f8",
+            "e8"
+          ],
+          "color": "red",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "ÜSTELİK ŞAHIMIZIN KAÇACAK KARESİ YOK.",
+      "say": "Üstelik şahımızın kaçacak hiçbir karesi yok.",
+      "actions": [
+        {
+          "type": "clear"
+        },
+        {
+          "type": "arrow",
+          "from": "e6",
+          "to": "g8",
+          "color": "red",
+          "at": 0.3
+        },
+        {
+          "type": "arrow",
+          "from": "h6",
+          "to": "g7",
+          "color": "red"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "g8",
+            "g7"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "Vf7 İLE İKİ KAREYİ DE KORUSAK?",
+      "say": "Vezir fe yediye gelip iki kareyi de korusak?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b7f7",
+          "badge": "blunder",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "Kxf7, Şg8 VE Ve8#. MAT!",
+      "say": "Kale fe yediyi alır, şahımız ge sekize gider ve vezir e sekiz, mat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f1f7"
+        },
+        {
+          "type": "move",
+          "uci": "h8g8"
+        },
+        {
+          "type": "move",
+          "uci": "e6e8",
+          "badge": "mate"
+        }
+      ]
+    },
+    {
+      "caption": "GERİ DÖNELİM. PEKİ Vb8?",
+      "say": "Geri dönelim. Peki vezir be sekiz olursa?",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "7k/1q5p/4Q2P/8/8/8/6PP/5R1K b - - 0 1",
+          "at": 0.2
+        },
+        {
+          "type": "move",
+          "uci": "b7b8",
+          "badge": "blunder",
+          "at": 0.7
+        }
+      ]
+    },
+    {
+      "caption": "Vf6+ Şg8 Vg7#. YİNE MAT!",
+      "say": "Vezir fe altı, şah. Şahımız ge sekize kaçar, vezir ge yedi ve yine mat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e6f6"
+        },
+        {
+          "type": "move",
+          "uci": "h8g8"
+        },
+        {
+          "type": "move",
+          "uci": "f6g7",
+          "badge": "mate"
+        }
+      ]
+    },
+    {
+      "caption": "Vg7 İLE KAPATSAK? ŞAHLAR VE YİNE MAT.",
+      "say": "Peki vezirimiz ge yediye gelip kapatsa? Beyaz şah çeke çeke, birkaç hamlede yine mat eder.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "7k/1q5p/4Q2P/8/8/8/6PP/5R1K b - - 0 1"
+        },
+        {
+          "type": "move",
+          "uci": "b7g7",
+          "badge": "blunder",
+          "at": 0.15
+        },
+        {
+          "type": "move",
+          "uci": "e6c8"
+        },
+        {
+          "type": "move",
+          "uci": "g7g8"
+        },
+        {
+          "type": "move",
+          "uci": "c8c3"
+        },
+        {
+          "type": "move",
+          "uci": "g8g7"
+        },
+        {
+          "type": "move",
+          "uci": "c3g7",
+          "badge": "mate"
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ ŞİMDİ NE YAPARSIN? İPUCU: ŞAHIMIZ KIPIRDAYAMIYOR.",
+      "say": "Peki şimdi ne yaparsın? İpucu: şahımız hiç kıpırdayamıyor.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "7k/1q5p/4Q2P/8/8/8/6PP/5R1K b - - 0 1"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "h8"
+          ],
+          "color": "yellow",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ]
+    },
+    {
+      "caption": "Vxg2+!!",
+      "say": "Vezirimiz, ge ikideki piyonu alıyor. Şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b7g2",
+          "badge": "brilliant"
+        }
+      ]
+    },
+    {
+      "caption": "BEYAZIN TEK YASAL HAMLESİ: Şxg2.",
+      "say": "Beyazın tek yasal hamlesi var: şahıyla vezirimizi almak.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h1g2",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "caption": "SIRA BİZDE, AMA OYNAYACAK HAMLEMİZ YOK!",
+      "say": "Sıra bizde, ama oynayacak tek bir hamlemiz bile yok!",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "e6",
+          "to": "g8",
+          "color": "red",
+          "at": 0.3
+        },
+        {
+          "type": "arrow",
+          "from": "h6",
+          "to": "g7",
+          "color": "red"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "g8",
+            "g7",
+            "h7"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "ŞAHIMIZ TEHDİT ALTINDA DEĞİL: PAT! BERABERE.",
+      "say": "Şahımız tehdit altında değil. Bu pat, oyun berabere!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "h8"
+          ],
+          "color": "green",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "caption": "ŞAHIN KIPIRDAYAMIYORSA, SON TAŞINI VER!",
+      "say": "Şahın kıpırdayamıyorsa, son taşını feda et ve patla kurtul!",
+      "expression": "happy",
+      "hold": 0.6
+    }
+  ]
+}

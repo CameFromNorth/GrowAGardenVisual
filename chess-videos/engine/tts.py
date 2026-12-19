@@ -58,11 +58,19 @@ class TTSBackend:
             os.close(fd)
             try:
                 self._synth_to(text, Path(tmp))
-                os.replace(tmp, out)
+                try:
+                    os.link(tmp, out)       # create-if-absent: the first finished take wins, so every
+                except FileExistsError:     # process (and asr_check) uses the very same audio
+                    pass
             finally:
                 if os.path.exists(tmp):
                     os.unlink(tmp)
         return out
+
+    def replace_cached(self, text: str, wav: Path) -> None:
+        """Install `wav` as the cached take for `text` (used by asr_check --retake)."""
+        out = CACHE / self.cache_key(text)
+        os.replace(wav, out)
 
     def _synth_to(self, text: str, path: Path) -> None:  # pragma: no cover
         raise NotImplementedError
