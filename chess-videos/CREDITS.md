@@ -15,3 +15,17 @@
 Not used (license reasons): lichess "standard" move/capture sounds (listed as non-free
 in lila's `COPYING.md`), all CC BY-NC-SA piece sets (maestro, fresca, cardinal, staunty, …),
 chess.com assets of any kind, DiceBear art (candidate only — CC0, but rejected for looks).
+
+## Stil 2 (`engine2/`, `scripts2/`, `out2/`)
+
+| Asset | Path | Source | License |
+|---|---|---|---|
+| Chess pieces (shape) | `assets/pieces/cburnett/` (same files as Stil 1) | Colin M.L. Burnett, via lichess `public/piece/cburnett` | GPLv2+ (lila `COPYING.md`). Stil 2 does **not** modify the SVGs; at render time it rasterises them and applies its own procedural shading (gradient, bevel light, rim occlusion, darker black-piece body, soft drop shadow) in `engine2/sprites.py`. Chosen over the other non-NC lichess sets (merida, chessnut Apache-2.0, celtic/fantasy/spatial MIT, rhosgfx CC0, papercut/totoy CC BY…) because its rounded silhouettes are closest to the reference's soft-shaded set once shaded. |
+| PT Serif Regular (the "M1" labels) | `assets2/fonts/PTSerif-Regular.ttf` | ParaType, via github.com/google/fonts `ofl/ptserif` | SIL OFL 1.1 (`assets2/fonts/OFL-PTSerif.txt`) |
+| Poppins (badge glyphs, coordinates) | `assets/fonts/` | as in Stil 1 | SIL OFL 1.1 |
+| Badges, arrows, glows, label tiles, shards | `engine2/sprites.py`, `engine2/render.py` | Original, generated in code | Project-owned (CC0) |
+| All Stil 2 sound (drone, pulse, whooshes, impacts, riser, chimes, mate accent, reverb) | `engine2/audio.py` | Original, synthesized in code — no samples, nothing taken from the reference video | Project-owned (CC0) |
+
+The reference video for Stil 2 was only *studied* (frame stills, motion timing, audio onset
+analysis); none of its pixels, piece set (proprietary, chess.com-style) or audio are used.
+Not used for Stil 2 (license): every CC BY-NC-SA lichess set, chess.com pieces/sounds.
