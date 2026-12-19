@@ -207,6 +207,46 @@ def events_time_ordered_and_board_consistent():
     assert tl.board_at(tl.duration).piece_at(chess.E5) is not None
 
 
+@case
+def hard_cut_set_position_drops_old_annotations_same_frame():
+    fen = "4k3/8/8/8/8/8/8/R3K3 w - - 0 1"
+    beats = [{"say": "a", "actions": [{"type": "move", "uci": "a1a8", "badge": "mate"},
+                                      {"type": "arrow", "from": "e1", "to": "e2"},
+                                      {"type": "highlight", "squares": ["d7"], "color": "red"}]},
+             {"say": "b", "actions": [{"type": "set_position", "fen": fen}]}]
+    tl = tl_of(beats, fen=fen)
+    ev = [e for e in tl.events if e.kind == "set"][0]
+    fps = 30
+    k = int(round(ev.t0 * fps + 0.5))                       # first frame showing the new board
+    t_new, t_old = k / fps, (k - 1) / fps
+    r = Renderer(tl, 0.5, fps)
+    assert r.board_state(t_new)[0] == "static" and r.board_state(t_new)[1] is ev.after
+    assert visible(tl, t_old) - {("lastmove", "a1,a8")}, "old annotations should be visible before the jump"
+    on = [o for o in tl.overlays if Renderer.overlay_alpha(o, t_new) > 0 and o.t_on < ev.t0]
+    assert not on, f"ghosts after the hard cut: {[(o.kind, o.data) for o in on]}"
+    # with "fade": true the old annotations fade together with the board
+    beats[1]["actions"][0]["fade"] = True
+    tl2 = tl_of(beats, fen=fen)
+    ev2 = [e for e in tl2.events if e.kind == "set"][0]
+    mid = ev2.t0 + S.SET_FADE / 2
+    al = [Renderer.overlay_alpha(o, mid) for o in tl2.overlays if o.kind == "badge"]
+    assert al and 0.2 < al[0] < 0.8, al
+    assert all(Renderer.overlay_alpha(o, ev2.t1) == 0 for o in tl2.overlays if o.t_on < ev2.t0)
+
+
+@case
+def badge_vanishes_when_its_piece_moves():
+    tl = tl_of([{"say": "a", "actions": [{"type": "move", "uci": "e2e4", "badge": "great"},
+                                         {"type": "move", "uci": "d7d5"}, {"type": "move", "uci": "e4d5"}]}])
+    b = [o for o in tl.overlays if o.kind == "badge"][0]
+    mv = [e for e in tl.events if e.move and e.move.uci() == "e4d5"][0]
+    assert abs(b.t_off - mv.t0) < 1e-6, (b.t_off, mv.t0)
+    assert Renderer.overlay_alpha(b, b.t_off) == 0.0, "badge must not ghost over a piece leaving its square"
+    for o in tl.overlays:
+        if o.kind == "check":
+            assert Renderer.overlay_alpha(o, o.t_off) == 0.0
+
+
 # ------------------------------------------------------------------ avatar direction
 def faces_of(tl, fps=30):
     from engine import director

@@ -176,13 +176,14 @@ class Renderer:
     # ------------------------------------------------------------ overlays
     @staticmethod
     def overlay_alpha(o, t: float) -> float:
-        if t < o.t_on or t >= o.t_off + FADE_OUT:
+        fo = getattr(o, "fade_out", FADE_OUT)
+        if t < o.t_on or t >= o.t_off + fo:
             return 0.0
         if o.kind == "lastmove":
             return 1.0 if t < o.t_off else 0.0
         a = min(1.0, (t - o.t_on) / FADE_IN)
         if t >= o.t_off:
-            a *= 1 - (t - o.t_off) / FADE_OUT
+            a *= 1 - (t - o.t_off) / fo
         return max(0.0, a)
 
     @lru_cache(maxsize=256)

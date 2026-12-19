@@ -72,6 +72,7 @@ class Overlay:
     t_on: float
     t_off: float = float("inf")
     uid: int = 0
+    fade_out: float = FADE_OUT     # 0 = vanish on the frame it is turned off (hard cut)
 
 
 @dataclass
@@ -259,10 +260,11 @@ def build_timeline(s: dict, durations: list[float] | None = None, wavs: list | N
         overlays.append(o)
         return o
 
-    def turn_off(pred, t):
+    def turn_off(pred, t, fade=FADE_OUT):
         for o in overlays:
             if o.t_off == float("inf") and o.t_on <= t + 1e-6 and pred(o):
                 o.t_off = t
+                o.fade_out = fade
 
     t = 0.0
     broken = False
@@ -348,8 +350,9 @@ def build_timeline(s: dict, durations: list[float] | None = None, wavs: list | N
                     # badges survive later moves of the same beat; a move in a later beat clears them
                     turn_off(lambda o: o.kind == "badge" and o.data.get("beat") != i, ta)
                 # a badge never outlives its piece: moving from / onto its square removes it
-                turn_off(lambda o: o.kind == "badge" and o.data["square"] in (mv.from_square, mv.to_square), ta)
-                turn_off(lambda o: o.kind in ("lastmove", "check"), ta)
+                # ...and vanishes at once (no ghost over a piece that is already leaving / arriving)
+                turn_off(lambda o: o.kind == "badge" and o.data["square"] in (mv.from_square, mv.to_square), ta, 0.0)
+                turn_off(lambda o: o.kind in ("lastmove", "check"), ta, 0.0)
                 add("lastmove", {"squares": [mv.from_square, mv.to_square]}, ta)
                 land = ta + MOVE_DUR
                 if a.get("sound", True):
@@ -411,7 +414,9 @@ def build_timeline(s: dict, durations: list[float] | None = None, wavs: list | N
                 ta = t + cursor
                 fade = SET_FADE if a.get("fade") else 0.0
                 events.append(BoardEvent("set", ta, ta + fade, board.copy(), nb.copy()))
-                turn_off(lambda o: True, ta)
+                # annotations of the old position leave together with it: same frame for a hard cut,
+                # or fading with the board when "fade": true
+                turn_off(lambda o: True, ta, fade)
                 board = nb
                 broken = False
                 if a.get("last_move"):
