@@ -1,0 +1,52 @@
+{
+  "title": "The Chained One — Part 1",
+  "format": { "width": 1080, "height": 1920, "fps": 30, "targetSeconds": 99.0, "toleranceSeconds": 1.0 },
+  "style": "Stylized 3D machinima with blocky toy-figure characters (box torso/arms/legs, slightly rounded head, painted anime-style faces, chunky block hair). Original character designs. Rich cinematic lighting: warm lantern glow vs. cool moonlight, bloom, fog, god rays, particles. Saturated storybook colours. Medieval mountain town 'Eldermoor'.",
+  "characters": {
+    "elin": "Heroine, 12. Short messy copper hair, big grey eyes, freckles. Patched brown hooded cloak (hood down) over grey tunic, darker trousers, worn boots. Carries a small iron lantern. Same look in every shot.",
+    "bakerSon": "Chubby cheerful boy, flour-white apron over mustard shirt, brown curly hair.",
+    "dukeDaughter": "Proud girl, long black hair with silver circlet, royal-blue gown with silver trim.",
+    "smallBoy": "Tiny boy (70% scale), green tunic, oversized red scarf, blond bowl cut.",
+    "highPriest": "Tall thin old man, white and gold robes, tall gold mitre, long white beard, cold eyes, staff.",
+    "king": "Broad bearded man, black beard streaked grey, gold crown, crimson fur-trimmed mantle.",
+    "crowd": "Townsfolk and children in varied medieval clothes; richer kids in bright colours.",
+    "fireFox": "Spirit fox of living fire: orange-gold emissive blocky fox, flame tail, ember particles.",
+    "stormHawk": "Spirit hawk of storm: dark blue-grey cloud body, white-blue emissive eyes, lightning flickers along the wings.",
+    "stoneBear": "Spirit bear of stone: huge grey rock blocks with moss, glowing teal rune cracks and eyes.",
+    "chainedOne": "Colossal ancient dragon, dark scales with gold edges, only partly visible in the dark; one enormous golden slit-pupil eye; bound by chains thicker than towers."
+  },
+  "environments": {
+    "square": "Eldermoor town square at midnight: cobblestones, timber-frame houses with warm lit windows, bunting, stained-glass temple facade, royal balcony, mountains and starry sky; in the centre the colossal Great Tree with softly glowing teal-gold leaves and hanging lanterns; a low stone dais at its roots.",
+    "attic": "Tiny candle-lit attic: sloped beams, straw bed, small round window with moon, broom leaning on wall.",
+    "street": "Empty snowy street leading to the town gate, lamps thinning out, snowfall, then open dark hills.",
+    "lake": "Vast frozen lake ringed by black pines and mountains, huge starry sky with faint aurora, town lights tiny on the horizon.",
+    "cavern": "Gigantic cavern far below the lake: blue crystal clusters, drifting dust motes, pillars, enormous rusted chains running into blackness."
+  },
+  "shots": [
+    { "id": "s01", "env": "square", "line": "Why did her spirit beast never come?", "visual": "HOOK. Elin stands alone at the centre under the Great Tree holding a DARK unlit lantern, head lowered; around her other children each have a glowing spirit beast (fox, hawk, bear). Slow push-in on her. Big hook headline text at the top of frame for this shot." },
+    { "id": "s02", "env": "square", "line": "In Eldermoor, every child gets one chance, on the night they turn twelve.", "visual": "Grand establishing shot: camera cranes down over rooftops toward the glowing Great Tree and the crowded square; mountains, stars, bunting." },
+    { "id": "s03", "env": "square", "line": "They light a lantern beneath the Great Tree, and call out into the dark.", "visual": "Line of children holding lit lanterns on the dais beneath the tree, crowd watching; tracking shot along the line, lantern light on faces." },
+    { "id": "s04", "env": "square", "line": "The baker's son called, and a fox of living fire answered.", "visual": "Baker's son lifts his lantern; a burst of flame swirls out and becomes the fire fox, which lands and circles him; he beams. Crowd cheers." },
+    { "id": "s05", "env": "square", "line": "The duke's daughter drew down a hawk made of storm.", "visual": "Duke's daughter raises her lantern to the sky; clouds spiral, lightning, the storm hawk dives down and lands on her raised arm. Low heroic angle." },
+    { "id": "s06", "env": "square", "line": "Even the smallest boy in town woke a bear of stone.", "visual": "Tiny boy with his lantern; cobblestones rise behind him and assemble into the huge stone bear with glowing runes; it gently lowers its head to him. Comedic scale contrast." },
+    { "id": "s07", "env": "square", "line": "Then came Elin, the girl who swept the temple floors.", "visual": "Elin steps out of the crowd toward the dais clutching her lantern; brief cutaway/insert of her sweeping temple steps with a broom allowed. Rich kids glance sideways." },
+    { "id": "s08", "env": "square", "line": "Her cloak was patched. Her hands were shaking.", "visual": "Two quick close-ups: the patches on her cloak; her blocky hands trembling around the lantern handle." },
+    { "id": "s09", "env": "attic", "line": "She had practiced this call every night for seven years.", "visual": "Flashback: Elin alone in the candle-lit attic at night, kneeling with an unlit lantern, whispering; moon in the round window. Slow dolly." },
+    { "id": "s10", "env": "square", "line": "She lifted her lantern, and whispered the words.", "visual": "On the dais, Elin raises the lantern high with both hands, eyes shut; a small hopeful glow begins inside it; the whole crowd leans in." },
+    { "id": "s11", "env": "square", "line": "It flickered once... and went dark.", "visual": "Extreme close-up of the lantern: one flicker, then it dies; the warm light drains from her face. Beat of silence." },
+    { "id": "s12", "env": "square", "line": "No beast came. And the whole square laughed.", "visual": "Wide of the crowd pointing and laughing, the three beasts' owners smirking; then Elin small in the middle, shoulders dropping." },
+    { "id": "s13", "env": "square", "line": "The high priest called her empty. Unchosen.", "visual": "Low angle up at the high priest looming in front of the stained glass, pointing his staff down at camera; reverse on Elin's face, eyes welling." },
+    { "id": "s14", "env": "street", "line": "So she ran, until the lights of the city were gone.", "visual": "Elin running down the snowy street away from camera/through the gate, cloak flapping, lantern swinging; lights fall behind; snow." },
+    { "id": "s15", "env": "lake", "line": "On the frozen lake, she whispered the call one last time.", "visual": "Huge wide of the frozen lake under stars and aurora, Elin a tiny figure walking out and kneeling; then closer: she bows over the lantern, breath fogging." },
+    { "id": "s16", "env": "lake", "line": "This time, something beneath the ice answered.", "visual": "A deep golden-blue glow pulses under the ice below her; glowing cracks race outward across the lake from where she kneels; top-down angle." },
+    { "id": "s17", "env": "lake", "line": "The lake split open, and swallowed her without a sound.", "visual": "The ice shatters; Elin falls into a dark shaft, cloak streaming, lantern beside her, ice shards and light receding above. Slow-motion feel." },
+    { "id": "s18", "env": "cavern", "line": "She woke in a cavern older than the kingdom itself.", "visual": "Elin pushes herself up on the cavern floor, tiny among giant blue crystals and pillars; camera pulls back and up to reveal the scale." },
+    { "id": "s19", "env": "cavern", "line": "Chains thicker than towers ran off into the dark.", "visual": "Camera travels along a colossal rusted chain (each link bigger than a house) from Elin, who touches one link, off into blackness." },
+    { "id": "s20", "env": "cavern", "line": "And then, a golden eye opened, wider than a house.", "visual": "Blackness in front of Elin; a huge horizontal slit of gold light opens into an enormous dragon eye with slit pupil, flooding her silhouette with gold light. THE money shot." },
+    { "id": "s21", "env": "cavern", "line": "Her beast had never ignored her.", "visual": "Close-up of Elin's face lit gold, fear melting into wonder; the lantern in her hands finally blazes gold on its own." },
+    { "id": "s22", "env": "cavern", "line": "It had been chained down here for a thousand years.", "visual": "Wide reveal: the colossal dragon's head and coiled neck bound by chains, Elin tiny before it reaching out her hand; the dragon lowers its snout toward her." },
+    { "id": "s23", "env": "square", "line": "Far above, every spirit beast in Eldermoor bowed its head.", "visual": "Back in the square: ground trembles, lanterns swing, the fire fox, storm hawk and stone bear all turn the same way and bow low; their owners stare, confused." },
+    { "id": "s24", "env": "square", "line": "And the king who forged those chains... turned pale.", "visual": "The king on the royal balcony gripping the rail; push in on his face going pale with dread; the Great Tree's glow flickers behind him." },
+    { "id": "s25", "env": "card", "line": "", "visual": "End card ~2.5s: black, the golden eye slowly closing/glowing behind text 'TO BE CONTINUED' / 'PART 2' / 'THE CHAINED ONE' in the caption font, gold accent." }
+  ]
+}
