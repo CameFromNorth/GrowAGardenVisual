@@ -442,7 +442,14 @@ def build_music(tl: Timeline, path, music_path, t_start, gain_db=0.0, target_luf
     if not normalize:
         # an already-mastered song/template: keep it as is, no limiter; only lower everything if the
         # added SFX would push the true peak over the ceiling
+        # first make room by turning only the SFX down (the song stays exactly as mastered),
+        # then, if still needed, the whole mix
+        k = 1.0
         tp = _true_peak_db(st)
+        while tp > CEIL_DBTP and k > 0.35:
+            k *= 0.85
+            st = mus * g[:, None] + 0.30 * k * sfx[:, None]
+            tp = _true_peak_db(st)
         if tp > CEIL_DBTP:
             st *= 10 ** ((CEIL_DBTP - 0.1 - tp) / 20)
         sf.write(str(path), st.astype(np.float32), SR, subtype="PCM_24")
