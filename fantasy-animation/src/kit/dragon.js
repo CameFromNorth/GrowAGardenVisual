@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { mat, makeRng, hash, hash01, TAU, clamp, lerp, smoothstep, noise1, glowTex, V3 } from './core.js';
 import { glowSprite, fxUniforms } from './fx.js';
+import { envTexture } from './materials.js';
 import {
   loftGeometry, taperTube, scaleTex, scaleEmis, scaleNorm, chainTransforms, buildChainMeshes,
   chainMaterials, linkDims, linkGeometry, sagCurve,
@@ -197,6 +198,7 @@ function makeMist({ count = 70, seed = 5, size = 2.2, color = [1.0, 0.72, 0.35] 
 export function makeDragon(ctx, opts = {}) {
   const o = { body: true, chains: true, eyeLight: true, lightPower: 1, seed: 7, ...opts };
   const group = new THREE.Group(); group.name = 'dragon';
+  let api_plateM = null;
   const r = makeRng(hash('dragon' + o.seed));
 
   // materials
@@ -206,7 +208,8 @@ export function makeDragon(ctx, opts = {}) {
     return new THREE.MeshStandardMaterial({
       color: 0xffffff, map: clone(sMap), normalMap: clone(sN), normalScale: new THREE.Vector2(0.7, 0.7),
       emissive: 0xffa040, emissiveMap: clone(sEm), emissiveIntensity: 0.12,
-      roughness: 0.5, metalness: 0.35, flatShading: true, side: THREE.DoubleSide,
+      roughness: 0.34, metalness: 0.3, flatShading: true, side: THREE.DoubleSide,
+      envMap: envTexture(), envMapIntensity: 0.9,
     });
   };
   const headM = skinFor([1.8, 2.6]);
@@ -225,6 +228,43 @@ export function makeDragon(ctx, opts = {}) {
   const hg = new THREE.Group(); hg.position.copy(PIV).multiplyScalar(-1); hg.scale.set(1, 1, 0.8); head.add(hg);
   const skull = new THREE.Mesh(loftGeometry(headSections(), { uRepeat: 1, vRepeat: 1 }), headM); hg.add(skull);
   const jaw = new THREE.Mesh(loftGeometry(jawSections()), jawM); hg.add(jaw);
+  // overlapping horn-like scale plates over the cheeks, brow and around the eyes (real relief for close-ups)
+  {
+    const plateG = new THREE.CylinderGeometry(1, 1, 1, 6, 1); plateG.rotateX(Math.PI / 2); // hex plate, axis +Z
+    const plateM = new THREE.MeshStandardMaterial({ color: 0x1a1922, roughness: 0.28, metalness: 0.35, flatShading: true, emissive: 0xffa040, emissiveIntensity: 0.0, envMap: envTexture(), envMapIntensity: 1.1 });
+    // walk each head cross-section's side outline and drop staggered plates along it (both sides)
+    const secs = headSections(), picks = [];
+    secs.forEach((sec, si) => {
+      if (si % 1 !== 0) return;
+      const z = sec[0].z; if (z < 3 || z > 25) return;
+      const poly = sec.slice(1, 7); // right side, top -> bottom
+      const stag = (si % 2) * 0.6;
+      for (let j = 0; j < poly.length - 1; j++) {
+        const a = poly[j], b = poly[j + 1], L = a.distanceTo(b);
+        const nx = -(b.y - a.y) / L, ny = (b.x - a.x) / L; // outward normal (right side)
+        for (let d = stag; d < L; d += 1.25) {
+          const u = d / L, x = lerp(a.x, b.x, u), y = lerp(a.y, b.y, u);
+          if (y < -0.4 || y > HEAD.eye.y + 2.5) continue;
+          const de = Math.hypot(x - HEAD.eye.x, y - HEAD.eye.y, z - HEAD.eye.z);
+          if (de < HEAD.eyeR * 1.35) continue;
+          picks.push([x, y, z, nx, ny, 0], [-x, y, z, -nx, ny, 0]);
+        }
+      }
+    });
+    const pm = new THREE.InstancedMesh(plateG, plateM, picks.length);
+    const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), N = V3(), P = V3();
+    let k = 0;
+    for (const [x, y, z, nx, ny, nz] of picks) {
+      N.set(nx, ny + 0.1, nz - 0.12).normalize();           // tilt back/up so each plate overlaps the next like shingles
+      const Y = V3(0, 1, 0).addScaledVector(N, -N.y).normalize(), X = V3().crossVectors(Y, N);
+      Q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, N)); Q2.setFromAxisAngle(N, (r() - 0.5) * 0.25); Q.premultiply(Q2);
+      const sz = 0.72 + r() * 0.3;
+      P.set(x + nx * 0.06, y + ny * 0.06, z);
+      Mx.compose(P, Q, V3(sz * 1.75, sz * 1.45, 0.12)); pm.setMatrixAt(k++, Mx);
+    }
+    pm.count = k; hg.add(pm);
+    api_plateM = plateM;
+  }
 
   // horns (tapered tubes)
   const horn = (pts, r0, seg = 22) => {
@@ -486,6 +526,7 @@ export function makeDragon(ctx, opts = {}) {
       if (eyeLight) eyeLight.intensity = 2600 * o.lightPower * lightK;
       eyeHalo.material.opacity = 0.05 * lightK;
       for (const m of skinMats) m.emissiveIntensity = S.scaleGlow;
+      if (api_plateM) api_plateM.emissiveIntensity = S.scaleGlow * 0.15;
       lidM.emissiveIntensity = S.scaleGlow;
       cm.rune.emissiveIntensity = 0.12 + 2.6 * S.runeGlow * (0.8 + 0.2 * Math.sin(t * 3.1));
       // mist

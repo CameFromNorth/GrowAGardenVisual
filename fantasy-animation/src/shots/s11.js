@@ -9,7 +9,7 @@ import { Poses } from '../kit/character.js';
 import { pendulum, keepUpright } from '../kit/props.js';
 import { ease, lerp, invLerp, aimAt, V3, smoothstep, noise1, keyframes, clamp } from '../kit/core.js';
 import { handheld, makeParticles, glowSprite } from '../kit/fx.js';
-import { buildCeremonyCast, driveCrowd, breathe, shiver, ELIN_SPOT, placeLantern } from '../kit/x_ceremony_common.js';
+import { addBreath, buildCeremonyCast, driveCrowd, breathe, shiver, ELIN_SPOT, placeLantern } from '../kit/x_ceremony_common.js';
 
 const DARK = 2.62; // flame gone (end of "dark")
 
@@ -44,6 +44,7 @@ export default {
     // the single firefly that drifts away
     const fly = glowSprite(0xe8ff9a, 0.2, 0); scene.add(fly);
     const flyCore = glowSprite(0xffffff, 0.035, 0); scene.add(flyCore);
+    const br = addBreath(ctx, scene, [elin], { rate: 0.36, opacity: 0.38 });
     return {
       scene, camera,
       post: { exposure: 1.0, bloomStrength: 0.6, vignette: 0.6 },
@@ -83,6 +84,7 @@ export default {
         cast.updateOwners(t, { lookAtElin: 0.8 });
         driveCrowd(crowd, t, { lean: 1.2 - 0.4 * dark, look: elin.headWorld(V3()) });
 
+        br.update(t);
         // smoke + firefly
         lantern.group.updateMatrixWorld(true);
         const top = lantern.group.getWorldPosition(V3());
@@ -101,6 +103,9 @@ export default {
         const cpos = V3(eh.x + lerp(0.45, 0.35, k), eh.y + lerp(-0.5, -0.38, k), eh.z + lerp(2.5, 2.0, k)).add(handheld(t, 0.006));
         camera.fov = 36;
         aimAt(camera, cpos, mid, { sx: lerp(0.52, 0.56, k), sy: lerp(0.38, 0.37, k) });
+        // shallow focus: on the lantern while it lives, rack to her face as it dies
+        const fGlass = cpos.distanceTo(glass), fFace = cpos.distanceTo(eh) - 0.25;
+        ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 2.0, range: 0.15, focus: lerp(fGlass, fFace, smoothstep(DARK - 0.15, DARK + 0.45, t)) };
 
         // ---- grade: warm -> cold, slightly desaturated after the flame dies
         ctx.post.saturation = lerp(1.15, 0.82, dark);

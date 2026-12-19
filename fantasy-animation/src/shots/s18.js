@@ -4,6 +4,7 @@
 //    and up while the blue crystals ignite in a wave outward from her, revealing the colossal cavern.
 import * as THREE from 'three';
 import { buildCavern } from '../kit/env_cavern.js';
+import { breath } from '../kit/weather.js';
 import { makeCharacter, Poses } from '../kit/character.js';
 import { makeLantern, keepUpright, pendulum } from '../kit/props.js';
 import { ease, lerp, invLerp, clamp, aimAt, V3, smoothstep, subCut, keyframes } from '../kit/core.js';
@@ -15,7 +16,7 @@ export default {
   id: 's18',
   build(ctx) {
     const scene = new THREE.Scene();
-    const cav = buildCavern(ctx, { scene, dragonZone: true, extraPillars: [[-24, -34, 7], [27, -52, 9], [-12, -85, 8]], shaftRay: 0.8 });
+    const cav = buildCavern(ctx, { scene, dragonZone: true, extraPillars: [[-24, -34, 7], [27, -52, 9], [-12, -85, 8]], shaftRay: 0.8, crystalExclude: [{ x: -5, z: 42, r: 13 }, { x: -3, z: 26, r: 7 }, { x: -2, z: 14, r: 4 }] });
     const camera = new THREE.PerspectiveCamera(46, ctx.aspect, 0.1, 3000);
     const elin = makeCharacter('elin'); scene.add(elin.root);
     elin.root.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
@@ -26,10 +27,12 @@ export default {
     // soft cool fill for her face (the shaft is a top light)
     const fill = new THREE.PointLight(0x9fc0ff, 6, 8, 1.6); scene.add(fill);
     const rimL = new THREE.PointLight(0x8ab8ff, 0, 14, 1.4); rimL.position.set(-1.2, 3, -3.5); scene.add(rimL);
+    const br = breath(ctx, { rate: 0.32, opacity: 0.38 }); scene.add(br.object);
     return {
       scene, camera,
       post: { exposure: 1.12, bloomStrength: 0.8, bloomRadius: 0.55, bloomThreshold: 0.85, vignette: 0.5, saturation: 1.1 },
-      update(t, dur, ctx) {
+      update(t, dur, ctx) { this._update(t, dur, ctx); cav.updateAir(t, camera); br.update(t, elin); },
+      _update(t, dur, ctx) {
         const c = subCut(t, dur, [0, CUT, dur], true);
         ctx.post.fade = 1 - smoothstep(0.0, 0.85, t);
         if (c.index === 0) {
@@ -52,6 +55,7 @@ export default {
           const kp = ease.inOutSine(t / CUT);
           const pos = V3(lerp(1.5, 0.95, kp), lerp(0.45, 0.8, kp), lerp(3.2, 2.5, kp)).add(handheld(t, 0.015));
           aimAt(camera, pos, head, { sy: 0.4, sx: 0.5, roll: -0.04 });
+          ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 1.8 };
           camera.fov = 44;
           cav.update(t, { wave: { t0: 99, speed: 30, origin: V3(0, 1, 0), from: 0.05 }, shaft: 1, runeGlow: 0 });
         } else {

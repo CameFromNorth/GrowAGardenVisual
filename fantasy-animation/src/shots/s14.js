@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { buildStreet, STREET } from '../kit/env_street.js';
 import { makeCharacter, Poses } from '../kit/character.js';
 import { makeLantern, keepUpright } from '../kit/props.js';
-import { ease, lerp, invLerp, aimAt, V3, subCut, smoothstep, noise1, clamp } from '../kit/core.js';
+import { ease, lerp, invLerp, aimAt, focusOn, V3, subCut, smoothstep, noise1, clamp } from '../kit/core.js';
+import { breath } from '../kit/weather.js';
 import { handheld } from '../kit/fx.js';
 
 export default {
@@ -22,6 +23,7 @@ export default {
     const faceFill = new THREE.PointLight(0xbfd0ff, 5, 6, 1.6); scene.add(faceFill);
     // warm rim from the town behind her (A)
     const rim = new THREE.PointLight(0xffa860, 14, 7, 1.6); scene.add(rim);
+    const br = breath(ctx, { rate: 0.55, opacity: 0.45 }); scene.add(br.object);
     const cutB = 1.62; // just after "lights" starts (1.72)
     const SPEED_A = 4.4, SPEED_B = 5.0;
     const elinZ = (t) => (t < cutB ? 12.6 - SPEED_A * t : -37.6 - SPEED_B * (t - cutB));
@@ -86,6 +88,9 @@ export default {
           st.scene.fog.density = lerp(0.011, 0.02, cool);
         }
         if (c.index === 0) { st.setWarmth(1); st.scene.fog.density = 0.011; }
+        if (c.index === 1) focusOn(camera, head);
+        st.updateWeather(t, camera);
+        br.update(t, elin);
       },
     };
   },

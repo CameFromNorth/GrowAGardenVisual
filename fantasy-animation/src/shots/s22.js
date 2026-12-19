@@ -5,6 +5,7 @@
 //    it; a soft exhale of glowing mist ("years") stirs her cloak. Awe, warm gold over cold blue.
 import * as THREE from 'three';
 import { buildCavern } from '../kit/env_cavern.js';
+import { breath } from '../kit/weather.js';
 import { makeDragon } from '../kit/dragon.js';
 import { makeCharacter, Poses } from '../kit/character.js';
 import { makeLantern, keepUpright, pendulum } from '../kit/props.js';
@@ -79,10 +80,12 @@ export default {
     const warm = new THREE.PointLight(0xffa848, 0, 40, 1.4); scene.add(warm);
     const sideKey = new THREE.PointLight(0xffb060, 0, 80, 1.2); sideKey.position.set(-34, 18, 4); scene.add(sideKey);
     const cool = new THREE.PointLight(0x6a9cff, 30, 30, 1.4); cool.position.set(6, 6, 8); scene.add(cool);
+    const br = breath(ctx, { rate: 0.32, opacity: 0.38 }); scene.add(br.object);
     return {
       scene, camera,
       post: { exposure: 1.05, bloomStrength: 0.8, bloomRadius: 0.6, bloomThreshold: 0.88, vignette: 0.5, saturation: 1.15 },
-      update(t, dur, ctx) {
+      update(t, dur, ctx) { this._update(t, dur, ctx); cav.updateAir(t, camera); br.update(t, elin); },
+      _update(t, dur, ctx) {
         const c = subCut(t, dur, [0, CUT, dur], true);
         // head: towering (raised) in A, lowering through B; near-touch reached at ~3.1 s and held
         const lower = c.index === 0 ? 0.15 * ease.inOutSine(c.p) : lerp(0.3, 1, ease.inOutSine(invLerp(CUT, 3.1, t)));
@@ -110,6 +113,7 @@ export default {
           const pos = V3(lerp(KA.x, KA.x - 0.3, k), lerp(KA.y, KA.y + 0.2, k), lerp(KA.z, KA.z - 1.2, k)).add(handheld(t, 0.035));
           camera.fov = KA.fov; camera.updateProjectionMatrix();
           aimAt(camera, pos, headW, { sy: KA.sy, sx: KA.sx });
+          ctx.post.dof = false;
           // gold key from whichever eye faces the camera
           const e0 = dr.eyes[0].eg.getWorldPosition(V3()), e1 = dr.eyes[1].eg.getWorldPosition(V3());
           const ev = e0.distanceTo(pos) < e1.distanceTo(pos) ? e0 : e1;
@@ -121,6 +125,7 @@ export default {
           const pos = V3(lerp(KB.x, KB.x - 0.2, k), lerp(KB.y, KB.y + 0.1, k), lerp(KB.z, KB.z + 0.4, k)).add(handheld(t, 0.012));
           camera.fov = KB.fov; camera.updateProjectionMatrix();
           aimAt(camera, pos, headW, { sy: KB.sy, sx: KB.sx, roll: 0.02 });
+          ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 1.5, near: true };
         }
       },
     };

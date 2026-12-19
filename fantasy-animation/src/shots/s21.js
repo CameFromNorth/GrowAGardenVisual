@@ -18,7 +18,7 @@ export default {
   id: 's21',
   build(ctx) {
     const scene = new THREE.Scene();
-    const cav = buildCavern(ctx, { scene, heroChain: false, dragonZone: true, shaftRay: 0.15, crystalLights: 3 });
+    const cav = buildCavern(ctx, { scene, heroChain: false, dragonZone: true, crystalExclude: [{ x: 0, z: -4, r: 5 }], shaftRay: 0.15, crystalLights: 3 });
     const camera = new THREE.PerspectiveCamera(40, ctx.aspect, 0.05, 3000);
     const dr = makeDragon(ctx, {}); scene.add(dr.group);
     const eye = placeDragonEye(dr, S20_EYE, 0.02, cav.groundY(S20_EYE.x, S20_EYE.z));
@@ -35,8 +35,9 @@ export default {
     const rim = new THREE.PointLight(0x6aa0ff, 6, 8, 1.5); rim.position.set(-1.2, 2.6, 2.2); scene.add(rim);
     return {
       scene, camera,
-      post: { exposure: 1.05, bloomStrength: 0.85, bloomRadius: 0.6, bloomThreshold: 0.88, vignette: 0.55, saturation: 1.15 },
-      update(t, dur, ctx) {
+      post: { dof: { aperture: 1.6 }, exposure: 1.05, bloomStrength: 0.85, bloomRadius: 0.6, bloomThreshold: 0.88, vignette: 0.55, saturation: 1.15 },
+      update(t, dur, ctx) { this._update(t, dur, ctx); cav.updateAir(t, camera); },
+      _update(t, dur, ctx) {
         const c = subCut(t, dur, [0, CUT, dur], true);
         dr.update(t, { eyeOpen: 1, pupil: 0.1, look: elin.headWorld(V3()), scaleGlow: 0.17, runeGlow: 0.15, saccade: 0.5 });
         ctx.post.exposure = 0.95;

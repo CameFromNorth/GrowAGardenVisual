@@ -14,6 +14,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeRng, hash, hash01, TAU, clamp, lerp, smoothstep, V3, glowTex, noise1 } from './core.js';
 import { makeParticles, makeGodRay, glowSprite } from './fx.js';
+import { mat as M, applyEnv, envTexture } from './materials.js';
+import { snowfall, groundMist, dustMotes } from './weather.js';
 import {
   noise2, fbm2, rockTex, rockNorm, chainTransforms, buildChainMeshes, chainMaterials, sagCurve, linkDims,
 } from './x_cavern_util.js';
@@ -26,7 +28,8 @@ export const CAVERN = {
 
 // ---------------------------------------------------------------- crystal material (per-instance glow)
 function crystalMaterial() {
-  const m = new THREE.MeshStandardMaterial({ color: 0x0b1c34, emissive: 0x3ab4ff, emissiveIntensity: 1.7, roughness: 0.18, metalness: 0.25, flatShading: true });
+  const m = new THREE.MeshStandardMaterial({ color: 0x0b1c34, emissive: 0x3ab4ff, emissiveIntensity: 1.7, roughness: 0.06, metalness: 0.15, flatShading: true });
+  const env = envTexture(); if (env) { m.envMap = env; m.envMapIntensity = 1.4; }
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aGlow; attribute vec3 aTint; varying float vGlow; varying vec3 vTint; varying float vLY;')
@@ -58,6 +61,7 @@ export function buildCavern(ctx, opts = {}) {
   const scene = o.scene;
   const root = new THREE.Group(); root.name = 'cavern'; scene.add(root);
   scene.fog = new THREE.FogExp2(CAVERN.fog, o.fog);
+  applyEnv(scene, { intensity: 0.28, warm: 0.6, sky: 1.1 });
   scene.background = new THREE.Color(CAVERN.bg);
   const r = makeRng(hash('cavern'));
 
@@ -77,7 +81,7 @@ export function buildCavern(ctx, opts = {}) {
   const gp = gGeo.attributes.position;
   for (let i = 0; i < gp.count; i++) gp.setY(i, groundY(gp.getX(i), gp.getZ(i)));
   gGeo.computeVertexNormals();
-  const floorM = new THREE.MeshStandardMaterial({ color: 0x8a97b4, map: rockTex([110, 110], 'f'), normalMap: rockNorm([110, 110], 'f'), normalScale: new THREE.Vector2(1, 1), roughness: 0.82, metalness: 0.05 });
+  const floorM = new THREE.MeshStandardMaterial({ color: 0x8a97b4, map: rockTex([110, 110], 'f'), normalMap: rockNorm([110, 110], 'f'), normalScale: new THREE.Vector2(1.3, 1.3), roughness: 0.6, metalness: 0.05, envMap: envTexture(), envMapIntensity: 0.7 });
   const floor = new THREE.Mesh(gGeo, floorM); floor.receiveShadow = true; root.add(floor);
   // finer floor patch around the landing spot (more relief, catches the shaft light)
   const pGeo = new THREE.PlaneGeometry(40, 40, 80, 80); pGeo.rotateX(-Math.PI / 2);
@@ -88,10 +92,10 @@ export function buildCavern(ctx, opts = {}) {
     pp.setY(i, groundY(x, z) + (noise2(x / 1.3, z / 1.3, 12) * 0.12 + Math.max(0, noise2(x / 2.5, z / 2.5, 13)) * 0.25) * edge * smoothstep(1.0, 3, d) + 0.03 * edge - 0.05 * (1 - edge));
   }
   pGeo.computeVertexNormals();
-  const patch = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: 0x9aa6c4, map: rockTex([10, 10], 'p'), normalMap: rockNorm([10, 10], 'p'), roughness: 0.8, flatShading: true }));
+  const patch = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({ color: 0x9aa6c4, map: rockTex([10, 10], 'p'), normalMap: rockNorm([10, 10], 'p'), roughness: 0.42, flatShading: true, envMap: envTexture(), envMapIntensity: 0.9 }));
   patch.receiveShadow = true; root.add(patch);
 
-  const rockM = new THREE.MeshStandardMaterial({ color: 0x7b86a2, map: rockTex([3, 6], 'r'), normalMap: rockNorm([3, 6], 'r'), roughness: 0.85, flatShading: true });
+  const rockM = new THREE.MeshStandardMaterial({ color: 0x7b86a2, map: rockTex([3, 6], 'r'), normalMap: rockNorm([3, 6], 'r'), normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.72, flatShading: true, envMap: envTexture(), envMapIntensity: 0.4 });
   const rockM2 = new THREE.MeshStandardMaterial({ color: 0x6a7590, map: rockTex([1, 2], 's'), roughness: 0.9, flatShading: true });
 
   // ---------------- pillars
@@ -117,12 +121,13 @@ export function buildCavern(ctx, opts = {}) {
         rr *= 1 + noise1(i * 0.7, seed * 100) * 0.12;
         prof.push(new THREE.Vector2(Math.max(0.5, rr), y));
       }
-      const geo = new THREE.LatheGeometry(prof, 11);
+      const geo = new THREE.LatheGeometry(prof, 14);
       const pos = geo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
         const a = Math.atan2(pz, px);
-        const n = 1 + 0.16 * noise2(a * 2.2 + seed * 9, py / 9, 21) + 0.08 * noise2(a * 5, py / 3, 22);
+        const ledge = (hash01(Math.floor(py / 3.2), Math.floor(seed * 99)) - 0.5) * 0.09; // strata terraces
+        const n = 1 + 0.16 * noise2(a * 2.2 + seed * 9, py / 9, 21) + 0.08 * noise2(a * 5, py / 3, 22) + ledge;
         pos.setXYZ(i, px * n, py, pz * n);
       }
       geo.computeVertexNormals();
@@ -138,15 +143,19 @@ export function buildCavern(ctx, opts = {}) {
     for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); const w = 1 + 0.12 * Math.sin(i * 3.7); pos.setX(i, pos.getX(i) * w); pos.setZ(i, pos.getZ(i) * w); }
     cone.computeVertexNormals();
     const nT = Math.round(110 * o.density), nM = Math.round(80 * o.density);
-    const tites = new THREE.InstancedMesh(cone, rockM2, nT), mites = new THREE.InstancedMesh(cone, rockM, nM);
+    const tites = new THREE.InstancedMesh(cone, rockM2, nT * 3), mites = new THREE.InstancedMesh(cone, rockM, nM);
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = V3(), Pp = V3();
     let k = 0;
-    for (let i = 0; k < nT && i < nT * 4; i++) {
+    for (let i = 0; i < nT; i++) {           // clusters: one big drip + 1–2 smaller satellites
       const x = (r() - 0.5) * 420, z = (r() - 0.65) * 420;
-      const L = 14 + r() * 50, rad = 2 + r() * 6 + L * 0.06;
       const top = 120 + r() * 50;
-      Q.setFromAxisAngle(V3(1, 0, 0), Math.PI); Pp.set(x, top - L / 2, z); S.set(rad, L, rad);
-      M.compose(Pp, Q, S); tites.setMatrixAt(k++, M);
+      const nn = 1 + Math.floor(r() * 3);
+      for (let j = 0; j < nn; j++) {
+        const L = (14 + r() * 50) * (j ? 0.35 + r() * 0.4 : 1), rad = (2 + r() * 6) * (j ? 0.5 : 1) + L * 0.06;
+        const ox = j ? (r() - 0.5) * 14 : 0, oz = j ? (r() - 0.5) * 14 : 0;
+        Q.setFromAxisAngle(V3(1, 0, 0), Math.PI); Pp.set(x + ox, top - L / 2, z + oz); S.set(rad, L, rad);
+        M.compose(Pp, Q, S); tites.setMatrixAt(k++, M);
+      }
     }
     tites.count = k;
     k = 0;
@@ -161,6 +170,34 @@ export function buildCavern(ctx, opts = {}) {
     }
     mites.count = k;
     root.add(tites, mites);
+  }
+
+  // ---------------- floor relief: broken slabs, boulders and scattered rubble (instanced)
+  {
+    const slabG = new THREE.DodecahedronGeometry(1, 0), rubG = new THREE.IcosahedronGeometry(1, 0);
+    const nS = Math.round(140 * o.density), nR = Math.round(420 * o.density);
+    const slabs = new THREE.InstancedMesh(slabG, rockM, nS), rubs = new THREE.InstancedMesh(rubG, rockM, nR);
+    const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = V3(), Pp = V3(), E = new THREE.Euler();
+    const clear = (x, z, rad) => Math.hypot(x, z) < 3.2 + rad || o.crystalExclude.some((e) => Math.hypot(x - e.x, z - e.z) < e.r + rad)
+      || (o.heroChain && Math.abs(x - 6) < 3 + rad && z < 24 && z > -16) || (o.dragonZone && Math.hypot(x, z + 45) < 36 + rad);
+    let k = 0;
+    for (let i = 0; k < nS && i < nS * 5; i++) {
+      const a = r() * TAU, d = 5 + Math.pow(r(), 0.7) * 90, x = Math.cos(a) * d, z = Math.sin(a) * d - 15;
+      const w = 0.8 + r() * 2.6 + d * 0.02; if (clear(x, z, w)) continue;
+      E.set((r() - 0.5) * 0.25, r() * TAU, (r() - 0.5) * 0.25); Q.setFromEuler(E);
+      S.set(w * (1 + r()), w * (0.18 + r() * 0.3), w * (0.8 + r() * 0.6)); Pp.set(x, groundY(x, z) + S.y * 0.25, z);
+      Mx.compose(Pp, Q, S); slabs.setMatrixAt(k++, Mx);
+    }
+    slabs.count = k; k = 0;
+    for (let i = 0; k < nR && i < nR * 4; i++) {
+      const a = r() * TAU, d = 2.5 + Math.pow(r(), 0.8) * 60, x = Math.cos(a) * d, z = Math.sin(a) * d - 8;
+      const w = 0.06 + Math.pow(r(), 2.5) * 0.9; if (clear(x, z, w)) continue;
+      E.set(r() * 3, r() * 3, r() * 3); Q.setFromEuler(E); S.set(w, w * (0.5 + r() * 0.4), w * (0.7 + r() * 0.5));
+      Pp.set(x, groundY(x, z) + S.y * 0.3, z); Mx.compose(Pp, Q, S); rubs.setMatrixAt(k++, Mx);
+    }
+    rubs.count = k;
+    slabs.receiveShadow = rubs.receiveShadow = true;
+    root.add(slabs, rubs);
   }
 
   // ---------------- crystals
@@ -214,6 +251,12 @@ export function buildCavern(ctx, opts = {}) {
     mats.forEach((m, i) => crystalMesh.setMatrixAt(i, m));
     crystalMesh.frustumCulled = false;
     root.add(crystalMesh);
+    // rock sockets the clusters grow out of
+    { const sg = new THREE.DodecahedronGeometry(1, 0); const socks = new THREE.InstancedMesh(sg, rockM, clusterCenters.length);
+      const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion();
+      clusterCenters.forEach((c, i) => { const y = groundY(c.pos.x, c.pos.z); Q.setFromEuler(new THREE.Euler(r() * 0.4, r() * TAU, r() * 0.4));
+        Mx.compose(V3(c.pos.x, y + c.s * 0.05, c.pos.z), Q, V3(c.s * 0.75, c.s * 0.32, c.s * 0.7)); socks.setMatrixAt(i, Mx); });
+      socks.receiveShadow = true; root.add(socks); }
     // soft glow sprites at clusters (bloom helpers)
     for (const c of clusterCenters) {
       const sp = glowSprite(0x3aa8ff, c.s * 5, 0.35); sp.position.copy(c.pos); root.add(sp); c.sprite = sp;
@@ -245,8 +288,13 @@ export function buildCavern(ctx, opts = {}) {
 
   // ---------------- landing debris: snow, ice shards, rubble
   if (o.debris) {
-    const snowM = new THREE.MeshStandardMaterial({ color: 0x7d8aa6, roughness: 0.95, flatShading: true, emissive: 0x101a2c, emissiveIntensity: 0.2 });
-    const iceM = new THREE.MeshStandardMaterial({ color: 0x9fd4ff, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.72, emissive: 0x2a70b0, emissiveIntensity: 0.35, flatShading: true });
+    const snowM = M.snow({ color: '#8492b2', repeat: [2, 2], emissiveIntensity: 0.04 });
+    const iceM = M.ice({ color: '#3a5a7c' });
+    // the settled cone of snow under the shaft, where she fell (low, so she still sits on it)
+    { const prof = []; for (let i = 0; i <= 16; i++) { const rr = (i / 16) * 3.6; prof.push(new THREE.Vector2(rr, 0.32 * Math.pow(Math.max(0, 1 - rr / 3.6), 1.6) + 0.02)); }
+      const cg = new THREE.LatheGeometry(prof.reverse(), 28); const cp = cg.attributes.position;
+      for (let i = 0; i < cp.count; i++) { const x = cp.getX(i), z = cp.getZ(i); cp.setY(i, cp.getY(i) * (1 + 0.35 * noise2(x * 1.2, z * 1.2, 31)) + groundY(x, z)); }
+      cg.computeVertexNormals(); const cone = new THREE.Mesh(cg, snowM); cone.receiveShadow = true; cone.position.set(0.2, 0, -0.1); root.add(cone); }
     const sg = new THREE.IcosahedronGeometry(1, 1);
     for (let i = 0; i < 9; i++) {
       const a = r() * TAU, d = 0.6 + r() * 2.6;
@@ -267,7 +315,7 @@ export function buildCavern(ctx, opts = {}) {
     for (let i = 0; i < 22; i++) {
       const a = r() * TAU, d = 1.5 + r() * 7;
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
-      const m = new THREE.Mesh(rub, rockM); const s = 0.12 + Math.pow(r(), 2) * 0.7;
+      const m = new THREE.Mesh(rub, d < 4.5 && r() < 0.6 ? snowM : rockM); const s = 0.12 + Math.pow(r(), 2) * 0.7;
       m.scale.set(s, s * 0.7, s * 0.9); m.position.set(x, groundY(x, z) + s * 0.3, z); m.rotation.set(r() * 3, r() * 3, r() * 3);
       m.castShadow = true; m.receiveShadow = true; root.add(m);
     }
@@ -332,16 +380,25 @@ export function buildCavern(ctx, opts = {}) {
     root.add(dust.points, dust2.points);
   }
 
+  // ---------------- air: flakes still drifting down the shaft, ground mist between the pillars, bokeh motes
+  let flakes = null, mist = null, motes = null;
+  if (o.shaft && o.flakes !== false) { flakes = snowfall(ctx, { center: [0.6, 7, 0.6], volume: [4.5, 16, 4.5], density: 0.05, nearFlakes: 0, speed: 0.35, wind: [0.05, 0.02], size: 0.03, opacity: 0.8 }); root.add(flakes.object); }
+  if (o.mist !== false) { mist = groundMist(ctx, { center: [0, groundY(0, -25), -25], size: [150, 150], height: 2.2, count: 14, color: '#6684c4', opacity: 0.14, drift: [0.3, 0.1] }); root.add(mist.object); }
+  motes = dustMotes(ctx, { center: [0, 3, -2], box: [18, 8, 18], count: 150, color: 0xbcd4ff, size: 0.03, intensity: 1.6, opacity: 0.8 }); root.add(motes.points || motes.object);
   // ---------------- update
   const api = {
     root, groundY, lights, hero, chainMats, pillars, clusterCenters, crystalData, dust,
     shaftRay,
+    /** Camera-dependent air (flakes, mist) — call AFTER the camera is placed each frame. */
+    updateAir(t, camera) { camera.updateMatrixWorld(); if (flakes) flakes.update(t, camera); if (mist) mist.update(t, camera); },
     /**
      * state: wave {t0, speed, origin:Vector3, from(0..1 min glow)} -> crystals ignite outward from origin;
      * crystal (global glow mult), runeGlow 0..1, shaft 0..1, dust (opacity mult), gold 0..1 (warms dust)
      */
     update(t, s = {}) {
       const S = { crystal: 1, runeGlow: 0.05, shaft: 1, dust: 1, wave: null, ambient: 1, ...s };
+      if (flakes) flakes.opacity = S.shaft;
+      if (motes) motes.update(t);
       lights.hemi.intensity = 1.15 * S.ambient; lights.rim.intensity = 1.5 * S.ambient; lights.front.intensity = 0.8 * S.ambient;
       if (crystalMesh) {
         const w = S.wave;

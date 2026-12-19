@@ -9,6 +9,7 @@ import { makeCharacter, Poses } from '../kit/character.js';
 import { registerExpression } from '../kit/faces.js';
 import { ease, lerp, clamp, aimAt, V3, smoothstep, subCut, noise1 } from '../kit/core.js';
 import { handheld, shake } from '../kit/fx.js';
+import { breath, snowfall } from '../kit/weather.js';
 
 const CUT = 1.75, T_QUAKE = 0.45, T_STEP = 0.75, T_PALE = 2.75;
 // dread: brows knit up & inward, eyes wide with pin pupils, mouth tight-open, drained skin
@@ -22,9 +23,10 @@ export default {
     const sq = buildSquare(ctx, { scene, shadowCenter: [28, 0, 0], shadowRadius: 12 });
     const camera = new THREE.PerspectiveCamera(42, ctx.aspect, 0.1, 2000);
     // the hall door / tower windows behind him are HDR-bright; tame them for these close framings (shot-local clones)
-    sq.keep?.group.traverse((o) => { if (o.isMesh && o.material?.isMeshBasicMaterial && Math.max(o.material.color.r, o.material.color.g) > 1.3) { o.material = o.material.clone(); o.material.color.multiplyScalar(0.16); } });
     const B = sq.balcony.position; // balcony floor centre (faces -X toward the tree); rail ≈ 1.25 m further -X
     const king = makeCharacter('king').place(B.x + 0.1, B.z + 0.1, -Math.PI / 2, B.y); scene.add(king.root);
+    const flakes = snowfall(ctx, { density: 0.6, nearFlakes: 22, seed: 24 }); scene.add(flakes.object);
+    const br = breath(ctx, { rate: 0.5, seed: 7, size: 0.1 }); scene.add(br.object);
     // crown sits on the hair, not floating above it
     if (king.acc.crown) king.acc.crown.position.y -= 0.1;
     // shot-local skin materials so the face/head can drain toward grey-white
@@ -80,6 +82,7 @@ export default {
         king.lookAt(lookPt, t < T_QUAKE ? 0.2 : 0.75 - 0.35 * pale);
         const ex = t < T_QUAKE ? 'stern' : t < T_PALE - 0.5 ? 'cold' : t < T_PALE ? 'scared' : (t < T_PALE + 0.9 ? 'x_dread' : 'x_dread2');
         king.setExpression(ex, t, { look: t < T_PALE ? [-0.5, -0.2] : [-0.2, 0] });
+        br.update(t, king);
         // sweat bead: appears on "pale", slides from the temple down the cheek
         const sw = clamp((t - (T_PALE + 0.25)) / 1.4);
         sweat.visible = sw > 0;
@@ -101,7 +104,9 @@ export default {
           const pos = V3(head.x - d, head.y + lerp(-0.25, -0.08, k), head.z - d * 0.4).add(handheld(t, 0.012 + 0.008 * pale, 4)).add(V3(sh.x, sh.y, sh.z));
           camera.fov = 40;
           aimAt(camera, pos, head, { sx: 0.5, sy: 0.43, roll: -0.015 + sh.roll });
+          ctx.post.dof.aperture = 2.0; // shallow: the doorway/tapestry falls soft behind him, flakes bokeh in front
         }
+        flakes.update(t, camera);
       },
     };
   },

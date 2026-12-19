@@ -6,6 +6,7 @@
 //    ridge of gold-edged scales slowly breathing.
 import * as THREE from 'three';
 import { buildCavern } from '../kit/env_cavern.js';
+import { breath } from '../kit/weather.js';
 import { scaleTex, scaleNorm, scaleEmis, taperTube } from '../kit/x_cavern_util.js';
 import { makeCharacter, Poses } from '../kit/character.js';
 import { makeLantern, keepUpright, pendulum } from '../kit/props.js';
@@ -54,10 +55,12 @@ export default {
     const curve = cav.hero.curve;
     let u0 = 0, best = 1e9;
     for (let i = 0; i <= 200; i++) { const d = curve.getPointAt(i / 200).distanceTo(L); if (d < best) { best = d; u0 = i / 200; } }
+    const br = breath(ctx, { rate: 0.32, opacity: 0.38 }); scene.add(br.object);
     return {
       scene, camera,
       post: { exposure: 1.15, bloomStrength: 0.75, bloomRadius: 0.55, bloomThreshold: 0.85, vignette: 0.45 },
-      update(t, dur, ctx) {
+      update(t, dur, ctx) { this._update(t, dur, ctx); cav.updateAir(t, camera); br.update(t, elin); },
+      _update(t, dur, ctx) {
         const c = subCut(t, dur, [0, CUT, dur], true);
         cav.update(t, { runeGlow: 0.02, ambient: 1.15, crystal: c.index === 0 ? 0.6 : 1.2 });
         const br = Math.sin(t * 1.4);
@@ -86,6 +89,7 @@ export default {
           camera.fov = lerp(54, 46, k); camera.updateProjectionMatrix();
           travel.position.copy(pos).add(V3(5, 4, -10)); travel.intensity = 600;
           aimAt(camera, pos, ahead, { sy: lerp(0.5, 0.45, k), sx: 0.55, roll: lerp(-0.05, 0.03, k) });
+          ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 1.6, focus: camera.position.distanceTo(P) };
         }
       },
     };

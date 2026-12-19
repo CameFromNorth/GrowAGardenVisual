@@ -96,6 +96,8 @@ export default {
           lk.setShadowFocus([0, 0, 0], 8);
           ctx.post.exposure = 0.95; ctx.post.bloomStrength = 0.55; ctx.post.bloomThreshold = 1.0;
         }
+        lk.updateWeather(t, camera, c.index === 2 ? 0.45 : 1);
+        if (c.index === 2) ctx.post.dof = false; // top-down: keep everything sharp
       },
     };
   },

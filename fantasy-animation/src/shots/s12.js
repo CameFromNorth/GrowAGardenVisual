@@ -5,14 +5,14 @@
 // B (1.62 – 2.58 s, "And the whole square"): her POV from the dais — the crowd bursts out laughing,
 //   pointing up at her (camera), heads thrown back.
 // C (2.58 s – end, "laughed"): Elin small in the middle of the frame through the laughing crowd
-//   (dark, blurred foreground silhouettes shaking with laughter); her shoulders drop.
+//   (laughing owners beside her, soft foreground figures via real depth of field); her shoulders drop.
 import * as THREE from 'three';
 import { buildSquare } from '../kit/env_square.js';
 import { Poses, randomTownsperson } from '../kit/character.js';
 import { keepUpright, pendulum, makeLantern } from '../kit/props.js';
 import { ease, lerp, invLerp, aimAt, V3, smoothstep, subCut, clamp } from '../kit/core.js';
 import { handheld } from '../kit/fx.js';
-import { buildCeremonyCast, driveCrowd, breathe, shiver, ELIN_SPOT } from '../kit/x_ceremony_common.js';
+import { addBreath, buildCeremonyCast, driveCrowd, breathe, shiver, ELIN_SPOT } from '../kit/x_ceremony_common.js';
 
 const CUT1 = 1.62, CUT2 = 2.58;
 const CAMC = { x: -0.35, z: 13.6 };
@@ -24,7 +24,7 @@ export default {
     const sq = buildSquare(ctx, { scene, shadowCenter: [0, 0, 8], shadowRadius: 14 });
     const camera = new THREE.PerspectiveCamera(46, ctx.aspect, 0.05, 2000);
     const cast = buildCeremonyCast(ctx, sq, scene, { owners: true, beasts: true, beastLights: false, rich: true,
-      crowd: { count: 48, rMin: 8.4, rMax: 15.5, extraExclude: [{ x: 0.1, z: 8.6, r: 2.4 }, { x: 0.5, z: 13.0, r: 2.2 }, { x: 0.35, z: 11.0, r: 1.3 }, { x: 0.3, z: 12.0, r: 1.0 }, { x: CAMC.x, z: CAMC.z, r: 1.0 }, ...[12.0, 11.2, 10.4, 9.6, 8.8].map((z) => ({ x: CAMC.x * (z - 5.25) / (CAMC.z - 5.25), z, r: 0.55 }))] } });
+      crowd: { count: 40, rMin: 8.4, rMax: 15.5, extraExclude: [{ x: 0.1, z: 8.6, r: 2.4 }, { x: 0.5, z: 13.0, r: 2.2 }, { x: 0.35, z: 11.0, r: 1.3 }, { x: 0.3, z: 12.0, r: 1.0 }, { x: CAMC.x, z: CAMC.z, r: 1.0 }, ...[12.0, 11.2, 10.4, 9.6, 8.8].map((z) => ({ x: CAMC.x * (z - 5.25) / (CAMC.z - 5.25), z, r: 0.55 }))] } });
     // foreground laughers for cut C (only shown there)
     const fg = [randomTownsperson(9201), randomTownsperson(9202, { child: true }), randomTownsperson(9203)];
     fg[0].place(CAMC.x - 0.85, CAMC.z - 1.6, Math.PI + 0.1, 0); fg[1].place(CAMC.x + 0.8, CAMC.z - 1.9, Math.PI - 0.1, 0); fg[2].place(CAMC.x + 1.0, CAMC.z - 3.3, Math.PI - 0.2, 0);
@@ -48,6 +48,7 @@ export default {
     const dT = sq.daisTop;
     const cold = new THREE.PointLight(0x7f9fff, 7, 6, 1.6); cold.position.set(ELIN_SPOT.x + 0.5, dT + 2.6, ELIN_SPOT.z + 2.0); scene.add(cold);
     let buf = null;
+    const br = addBreath(ctx, scene, [elin, knot[1], knot[2], rich[0], rich[2]], { rate: 0.5 });
     let cutIndex = 0;
     return {
       scene, camera,
@@ -123,6 +124,7 @@ export default {
         if (c.index === 2) warmFace.position.set(0.3, 3.0, 7.2); else warmFace.position.set(0.4, 2.6, 6.0);
         driveCrowd(crowd, t, { lean: 0.5, look: eh, laugh: 1, laughStart: 1.05, laughSpread: 0.6, point: 0.35, expr: 'neutral' });
 
+        br.update(t);
         if (c.index === 0) {
           // up at the dais from the front of the crowd, slow push
           const k = ease.inOutSine(c.p);
@@ -135,6 +137,7 @@ export default {
           const cpos = V3(ELIN_SPOT.x - 0.3, dT + 1.45 - 0.05 * k, ELIN_SPOT.z - 1.5 + 0.4 * k).add(handheld(t, 0.025));
           camera.fov = 54;
           aimAt(camera, cpos, V3(0.05, 1.8, 8.5), { sx: 0.5, sy: 0.4, roll: 0.02 * Math.sin(t * 3) });
+          ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 1.7 };
         } else {
           // through the crowd: Elin small, centred; foreground laughers dark & soft
           const k = ease.inOutSine(c.p);
@@ -142,24 +145,8 @@ export default {
           camera.fov = 50;
           aimAt(camera, cpos, V3(ELIN_SPOT.x, dT + 1.2, ELIN_SPOT.z), { sx: 0.5, sy: 0.45 });
           ctx.post.vignette = 0.62;
+          ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 1.8, near: true };
         }
-      },
-      overlay(g2, t, dur, ctx) {
-        if (cutIndex !== 2) return;
-        // shallow depth of field: blur everything but a central ellipse around Elin
-        const W = ctx.W, H = ctx.H;
-        if (!buf) { buf = document.createElement('canvas'); buf.width = W; buf.height = H; }
-        const b = buf.getContext('2d');
-        b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, W, H);
-        b.filter = `blur(${Math.round(6 * ctx.scale)}px) brightness(0.9)`;
-        b.drawImage(g2.canvas, 0, 0); b.filter = 'none';
-        b.globalCompositeOperation = 'destination-in';
-        const cx = W / 2, cy = H * 0.42;
-        b.save(); b.translate(cx, cy); b.scale(1, 1.9);
-        const gr = b.createRadialGradient(0, 0, W * 0.2, 0, 0, W * 0.5);
-        gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
-        b.fillStyle = gr; b.fillRect(-W, -H, W * 2, H * 2); b.restore();
-        g2.drawImage(buf, 0, 0);
       },
     };
   },

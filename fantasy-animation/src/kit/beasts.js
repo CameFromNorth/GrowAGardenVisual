@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { rbox, mesh, makeRng, hash, hash01, TAU, noise1, clamp, lerp, smoothstep, ease, canvasTex, normalTexFromHeight } from './core.js';
 import { makeParticles, makeLightning, glowSprite } from './fx.js';
+import { mat as M, envTexture } from './materials.js';
 
 // ------------------------------------------------------------------ shared helpers
 const stdMat = (color, emissive = '#000000', ei = 0, opts = {}) =>
@@ -21,7 +22,14 @@ const basicHDR = (hex, k) => new THREE.MeshBasicMaterial({ color: hdr(hex, k) })
 /** Cone shard pointing +Y with its base at the origin (4 sides = faceted flame/feather tip). */
 function shardGeo() {
   const k = '__shardGeo';
-  if (!shardGeo[k]) { const g = new THREE.ConeGeometry(1, 1, 4, 1); g.translate(0, 0.5, 0); g.rotateY(Math.PI / 4); shardGeo[k] = g; }
+  if (!shardGeo[k]) {
+    const g = new THREE.ConeGeometry(1, 1, 4, 2); g.translate(0, 0.5, 0); g.rotateY(Math.PI / 4);
+    // flame gradient baked as vertex colours: deep orange root -> gold -> pale white-hot tip (used by vertexColors mats)
+    const pos = g.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color(), A = new THREE.Color(1, 0.3, 0.04), Bc = new THREE.Color(1, 0.72, 0.22), C = new THREE.Color(1, 0.97, 0.78);
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y < 0.5) c.copy(A).lerp(Bc, y / 0.5); else c.copy(Bc).lerp(C, (y - 0.5) / 0.5); col.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    shardGeo[k] = g;
+  }
   return shardGeo[k];
 }
 
@@ -78,16 +86,28 @@ export function makeFireFox({ scale = 1, light = true, seed = 11 } = {}) {
   const rig = new THREE.Group(); group.add(rig);
   const R = makeRng(hash('fox' + seed));
   // palette: deep ember -> orange -> gold -> white-hot
-  const fur = stdMat('#f2601a', '#e83a00', 0.42);
-  const furDeep = stdMat('#a8280a', '#8a1800', 0.45);
-  const sock = stdMat('#3a1206', '#6a1400', 0.55);
-  const cream = stdMat('#ffe2b0', '#ff9a3a', 0.35);
+  // ember blocks: hot glowing core fading to darker charred edges on every face (map + emissiveMap)
+  const ember = (key, core, mid, edge, char, cracks) => canvasTex('foxEmber:' + key, 128, 128, (g, w, h) => {
+    g.fillStyle = char; g.fillRect(0, 0, w, h);
+    const gr = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w * 0.72);
+    gr.addColorStop(0, core); gr.addColorStop(0.38, mid); gr.addColorStop(0.72, edge); gr.addColorStop(1, char);
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const r = makeRng(hash(key));
+    for (let i = 0; i < 14; i++) { const x = r() * w, y = r() * h, z = 6 + r() * 14; const gg = g.createRadialGradient(x, y, 0, x, y, z); gg.addColorStop(0, `rgba(30,6,0,${0.12 + r() * 0.18})`); gg.addColorStop(1, 'rgba(30,6,0,0)'); g.fillStyle = gg; g.fillRect(x - z, y - z, z * 2, z * 2); }
+    g.strokeStyle = cracks; g.lineWidth = 1.6;
+    for (let i = 0; i < 6; i++) { g.beginPath(); let x = r() * w, y = r() * h; g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - 0.5) * 34; y += (r() - 0.5) * 34; g.lineTo(x, y); } g.stroke(); }
+  });
+  const emberMat = (tex, ei) => new THREE.MeshStandardMaterial({ color: '#ffffff', map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: ei, roughness: 0.55 });
+  const fur = emberMat(ember('fur', '#ffc55a', '#ff7418', '#c8300a', '#3a0d04', 'rgba(255,170,60,0.8)'), 0.55);
+  const furDeep = emberMat(ember('deep', '#ff8a2a', '#d8420c', '#7a1a06', '#220703', 'rgba(255,120,30,0.7)'), 0.5);
+  const sock = emberMat(ember('sock', '#a8320a', '#5a1405', '#2a0a04', '#120402', 'rgba(255,90,20,0.75)'), 0.55);
+  const cream = emberMat(ember('cream', '#fff2c8', '#ffd890', '#ff9a40', '#7a2a0a', 'rgba(255,240,200,0.6)'), 0.42);
   const gold = stdMat('#ffc040', '#ff9a10', 0.9);
   const noseM = stdMat('#1a0805', '#000000', 0, { roughness: 0.3 });
   const eyeM = basicHDR('#fff0b0', 2.2);
-  const flameMats = [basicHDR('#ff4a08', 1.05), basicHDR('#ff8a12', 1.12), basicHDR('#ffb52a', 1.18), basicHDR('#ffd890', 1.22)];
+  const flameMats = [['#ff9a70', 1.05], ['#ffbc8a', 1.12], ['#ffdcae', 1.18], ['#fff4e2', 1.22]].map(([c, k]) => new THREE.MeshBasicMaterial({ color: hdr(c, k), vertexColors: true }));
   const flameBase = flameMats.map((m) => m.color.clone());
-  const allFur = [[fur, 0.55], [furDeep, 0.5], [sock, 0.55], [cream, 0.5], [gold, 0.9]];
+  const allFur = [[fur, 0.55], [furDeep, 0.5], [sock, 0.55], [cream, 0.42], [gold, 0.9]];
   const shards = [];
   const addShard = (parent, m, len, rad, pos, rot, f = 9) => {
     const s = new THREE.Mesh(shardGeo(), m); s.position.set(...pos); s.rotation.set(...rot); parent.add(s);
@@ -163,7 +183,14 @@ export function makeFireFox({ scale = 1, light = true, seed = 11 } = {}) {
   const halo = glowSprite(0xff7a20, 1.9, 0.28); halo.position.set(0, 0.55, -0.1); rig.add(halo);
   const tailGlow = glowSprite(0xffb040, 1.0, 0.3); tailRoot.add(tailGlow); tailGlow.position.set(0, 0.25, -0.55);
   const embers = makeParticles({ kind: 'ember', count: 90, seed, center: [0, 0.3, -0.4], box: [0.8, 1.7, 1.1], colors: [0xffb040, 0xff6a10, 0xffe080], size: 0.045, speed: 0.9, amp: 0.7, intensity: 4 });
+  // snow hissing into steam around the paws, and a melted wet patch of ground under the fox (group-level, unscaled by appear)
+  const steam = makeParticles({ kind: 'rise', count: 22, seed: seed + 5, center: [0, 0.02, 0.0], box: [0.55, 0.55, 0.8], colors: [0xdfe6f0, 0xc8d0dc], size: 0.13, speed: 0.35, amp: 0.12, intensity: 0.42, opacity: 0.35, core: 0.03 });
+  const wetTex = canvasTex('foxWetPatch', 128, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, { srgb: false });
+  const wetM = new THREE.MeshStandardMaterial({ color: '#0e0c0e', roughness: 0.1, metalness: 0.0, transparent: true, opacity: 0.55, alphaMap: wetTex, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const envT = envTexture(); if (envT) { wetM.envMap = envT; wetM.envMapIntensity = 0.8; }
+  const wet = new THREE.Mesh(new THREE.CircleGeometry(0.48, 24), wetM); wet.rotation.x = -Math.PI / 2; wet.position.set(0, 0.012, -0.12); wet.scale.set(1, 1.5, 1); wet.receiveShadow = true;
   rig.add(embers.points);
+  group.add(steam.points, wet);
   // --- materialize swirl (outside the rig so it isn't scaled)
   const swirl = new THREE.Group(); group.add(swirl);
   const swirlShards = [];
@@ -241,6 +268,9 @@ export function makeFireFox({ scale = 1, light = true, seed = 11 } = {}) {
       halo.material.opacity = 0.2 * glow * sc;
       tailGlow.material.opacity = 0.16 * glow * sc;
       embers.update(t); embers.opacity = glow * smoothstep(0.5, 0.9, appear);
+      const grounded = (st.wet ?? 1) * smoothstep(0.85, 1, appear);
+      steam.update(t); steam.opacity = 0.35 * grounded * (0.7 + 0.3 * walk);
+      wet.visible = grounded > 0.01; wetM.opacity = 0.55 * grounded; wet.scale.set(Math.max(1e-4, grounded), Math.max(1e-4, 1.5 * grounded), 1);
       if (pl) pl.intensity = 1.6 * scale * f * (smoothstep(0.02, 0.4, appear) + flash * 2.5);
     },
   };
@@ -254,6 +284,11 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
   const cloudD = stdMat('#3a4560', '#1a2448', 0.45, { roughness: 0.95 });
   const cloud = stdMat('#58668a', '#2a3c70', 0.55, { roughness: 0.95 });
   const cloudL = stdMat('#a4b2cc', '#3a5080', 0.4, { roughness: 0.95 });
+  const under = stdMat('#2e3650', '#141c3a', 0.4, { roughness: 0.95 });              // darker storm underside
+  // feather plates: slight satin sheen (low roughness + a little metal + night env reflections)
+  const envT = envTexture();
+  const featherMat = (c, e) => { const m = stdMat(c, e, 0.45, { roughness: 0.36, metalness: 0.18 }); if (envT) { m.envMap = envT; m.envMapIntensity = 0.9; } return m; };
+  const featherD = featherMat('#3a4562', '#18224a'), featherM = featherMat('#56648a', '#263a6c');
   const dark = stdMat('#232a3c', '#0a1024', 0.3, { roughness: 0.9 });
   const beakM = stdMat('#e2e8f2', '#000000', 0, { roughness: 0.35, metalness: 0.2 });
   const beakTip = stdMat('#2a3040', '#000000', 0, { roughness: 0.3 });
@@ -268,7 +303,7 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
   const torso = new THREE.Group(); torso.position.y = PIV; rig.add(torso);
   B(0.34, 0.34, 0.36, cloud, 0, 0.0, 0.12, torso, 0.13);          // chest
   B(0.36, 0.2, 0.46, cloudD, 0, 0.1, -0.02, torso, 0.09);          // mantle
-  B(0.27, 0.2, 0.36, cloudL, 0, -0.11, 0.06, torso, 0.09);         // pale belly
+  B(0.27, 0.2, 0.36, under, 0, -0.11, 0.06, torso, 0.09);          // dark storm underside
   B(0.24, 0.2, 0.24, cloud, 0, 0.0, -0.24, torso, 0.09);           // rump
   for (let i = 0; i < 7; i++) { // extra cloud puffs on the back/flanks to break the box silhouette
     const s = 0.1 + R() * 0.1; const a = R() * Math.PI;
@@ -305,7 +340,7 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
     const secs = [];
     for (let i = 0; i < 5; i++) {
       const g = new THREE.Group(); g.position.set(s * (0.05 + i * 0.095), -0.012, -0.16); sh.add(g);
-      B(0.085, 0.022, 0.3, i % 2 ? cloud : cloudD, 0, 0, -0.13, g, 0.01);
+      B(0.085, 0.022, 0.3, i % 2 ? featherM : featherD, 0, 0, -0.13, g, 0.01);
       const tip = new THREE.Mesh(rbox(0.085, 0.024, 0.04, 0.008), edgeM); tip.position.set(0, 0, -0.27); g.add(tip); tips.push(tip);
       secs.push(g);
     }
@@ -316,7 +351,7 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
     for (let i = 0; i < 6; i++) {
       const g = new THREE.Group(); g.position.set(s * (0.06 + i * 0.045), -0.01 + i * 0.003, 0.02 - i * 0.035); hand.add(g);
       const len = 0.48 - Math.abs(i - 1.5) * 0.04;
-      B(len, 0.02, 0.075, i % 2 ? cloud : cloudD, s * len / 2, 0, 0, g, 0.01);
+      B(len, 0.02, 0.075, i % 2 ? featherM : featherD, s * len / 2, 0, 0, g, 0.01);
       const tip = new THREE.Mesh(rbox(0.09, 0.024, 0.078, 0.008), edgeM); tip.position.set(s * (len - 0.04), 0, 0); g.add(tip); tips.push(tip);
       prims.push(g);
     }
@@ -337,7 +372,7 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
   const tailF = [];
   for (let i = 0; i < 7; i++) {
     const g = new THREE.Group(); tail.add(g);
-    B(0.075, 0.02, 0.36, i % 2 ? cloud : cloudD, 0, 0, -0.18, g, 0.01);
+    B(0.075, 0.02, 0.36, i % 2 ? featherM : featherD, 0, 0, -0.18, g, 0.01);
     B(0.077, 0.022, 0.035, dark, 0, 0.001, -0.25, g, 0.006); // tail band
     const tip = new THREE.Mesh(rbox(0.075, 0.024, 0.04, 0.008), edgeM); tip.position.set(0, 0, -0.35); g.add(tip);
     tailF.push({ g, k: i - 3 });
@@ -360,6 +395,19 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
     legs.push({ hip, foot, toes });
   }
   const mist = makeParticles({ kind: 'dust', count: 50, seed, center: [0, 0.45, -0.1], box: [1.3, 0.8, 1.2], colors: [0x8fb0ff, 0xc0d8ff], size: 0.24, amp: 0.15, intensity: 0.7, opacity: 0.45, core: 0.1 });
+  // soft volumetric cloud puffs (alpha-blended sprites: lighter on top, darker underneath) wrapped round the body
+  const puffTex = canvasTex('hawkPuff', 64, 64, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const puffs = [];
+  for (let i = 0; i < 12; i++) {
+    const top = i < 7, a = R() * Math.PI * (top ? 1 : -1);
+    const m = new THREE.SpriteMaterial({ map: puffTex, color: top ? '#5e6a8c' : '#232a42', transparent: true, opacity: top ? 0.38 : 0.5, depthWrite: false });
+    const sp = new THREE.Sprite(m); const sz = 0.3 + R() * 0.25; sp.scale.setScalar(sz);
+    sp.position.set(Math.cos(a) * 0.2, Math.sin(a) * 0.14 + (top ? 0.04 : -0.06), -0.3 + R() * 0.55); torso.add(sp);
+    puffs.push({ sp, m, base: m.opacity, sz, ph: R() * TAU });
+  }
+  // tiny snowflakes swirling in its wake
+  const wake = makeParticles({ kind: 'firefly', count: 40, seed: seed + 3, center: [0, 0.45, -0.75], box: [0.9, 0.6, 1.0], colors: [0xffffff, 0xe4eeff], size: 0.028, amp: 0.35, intensity: 1.3, core: 0.6 });
+  rig.add(wake.points);
   rig.add(mist.points);
   const sparks = makeParticles({ kind: 'sparkle', count: 36, seed: seed + 1, center: [0, 0.5, 0], box: [1.6, 0.8, 0.9], colors: [0xd8ecff, 0x9fd0ff], size: 0.06, intensity: 6 });
   rig.add(sparks.points);
@@ -423,11 +471,12 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
       });
       // ---- glow / lightning
       const lt = (st.lightning ?? 1) * glow;
-      const step = Math.floor(t * 9);
+      const step = Math.floor(t * 9); let strike = 0;
       bolts.forEach((vars, wi) => vars.forEach((b, vi) => {
         const which = (step + wi * 2 + (vi >> 1)) % 3 === (vi >> 1) ? 1 : 0;
         const pulse = Math.max(0, Math.sin(t * 4.1 + wi * 1.7 + vi * 0.9)) ;
-        b.update(t + vi, lt * which * (pulse > 0.25 ? 1 : 0));
+        const on = lt * which * (pulse > 0.25 ? 1 : 0); strike += on;
+        b.update(t + vi, on);
       }));
       const shimmer = 0.85 + 0.15 * Math.sin(t * 5.3 + seed) + 0.25 * Math.max(0, Math.sin(t * 4.1) - 0.6);
       edgeM.color.copy(edgeBase).multiplyScalar(glow * shimmer);
@@ -435,7 +484,10 @@ export function makeStormHawk({ scale = 1, light = true, seed = 21 } = {}) {
       glowMats.forEach(([m, e]) => { m.emissiveIntensity = e * glow; });
       mist.update(t); sparks.update(t); mist.opacity = 0.45 * glow; sparks.opacity = glow * Math.min(1, lt);
       halo.material.opacity = 0.22 * glow * form;
-      if (pl) pl.intensity = 1.2 * scale * glow * shimmer * smoothstep(0.1, 0.6, appear);
+      for (const p of puffs) { p.sp.scale.setScalar(p.sz * (0.92 + 0.12 * Math.sin(t * 1.7 + p.ph))); p.m.opacity = p.base * Math.min(1, glow) * form; }
+      wake.update(t); wake.opacity = Math.max(0.35, fly) * form;
+      // each lightning arc throws a brief cold-blue flash onto whatever is near (faces, arm)
+      if (pl) pl.intensity = (1.2 * glow * shimmer + 2.2 * Math.min(2, strike)) * scale * smoothstep(0.1, 0.6, appear);
     },
   };
 }
@@ -446,10 +498,13 @@ export function makeStoneBear({ scale = 1, light = true, seed = 31 } = {}) {
   const rig = new THREE.Group(); group.add(rig);
   const R = makeRng(hash('bear' + seed));
   const nrm = rockNormal();
-  const rockMat = (c) => new THREE.MeshStandardMaterial({ color: '#ffffff', map: rockColorTex(c), normalMap: nrm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.92 });
-  const rock = rockMat('#6f7076'), rockD = rockMat('#54565d'), rockL = rockMat('#8a867e');
-  const moss = new THREE.MeshStandardMaterial({ color: '#557d34', roughness: 1, emissive: '#102006', emissiveIntensity: 0.25 });
-  const mossD = new THREE.MeshStandardMaterial({ color: '#3f6a28', roughness: 1 });
+  // real rock: procedural stone PBR (albedo + normal + roughness), a few tonal/seed variants
+  const rockMat = (c, sd = 0) => M.stone({ color: c, seed: sd, repeat: [0.45, 0.45], bump: 1.6 });
+  const rock = rockMat('#7d7c80', 1), rockD = rockMat('#606168', 2), rockL = rockMat('#9a958b', 3);
+  const moss = M.bark({ color: '#5d8a36', seed: 4, repeat: [2, 2], bump: 1.6 });
+  const mossD = M.bark({ color: '#46702c', seed: 5, repeat: [2, 2], bump: 1.6 });
+  const snowM = M.snow({ seed: 2, repeat: [0.8, 0.8] });
+  const grooveM = new THREE.MeshStandardMaterial({ color: '#0d1716', roughness: 0.9 });
   const noseM = new THREE.MeshStandardMaterial({ color: '#25252a', roughness: 0.4 });
   const runeM = basicHDR('#3ff5e0', 1.6);
   const eyeM = basicHDR('#7ffff2', 2.6);
@@ -470,6 +525,7 @@ export function makeStoneBear({ scale = 1, light = true, seed = 31 } = {}) {
       spin: [(R() - 0.5) * 6, (R() - 0.5) * 6, (R() - 0.5) * 6], order: 0 });
     if (opt.runes) addRunes(b, w, h, d, opt.runes, opt.face || 'side');
     if (opt.moss) addMoss(b, w, h, d, opt.moss);
+    if (opt.moss || opt.snow) addSnow(b, w, h, d);
     return b;
   }
   function addRunes(b, w, h, d, n, face) {
@@ -484,23 +540,44 @@ export function makeStoneBear({ scale = 1, light = true, seed = 31 } = {}) {
           const u2 = clamp(u + du, -0.42, 0.42), v2 = clamp(v + dv, -0.42, 0.42);
           const a = [u * W, v * h], bb = [u2 * W, v2 * h];
           const len = Math.hypot(bb[0] - a[0], bb[1] - a[1]); if (len < 0.03) continue;
-          const seg = new THREE.Mesh(rbox(0.032, len + 0.03, 0.03, 0.01), runeM);
+          // recessed groove: dark chipped lip flush with the face, glowing seam sunk inside it
           const mx = (a[0] + bb[0]) / 2, my = (a[1] + bb[1]) / 2;
           const ang = Math.atan2(bb[0] - a[0], bb[1] - a[1]);
-          if (fx) { seg.position.set(fx * (w / 2 + 0.008), my, mx); seg.rotation.set(0, Math.PI / 2, 0); seg.rotateZ(-ang * fx); }
-          else { seg.position.set(mx, my, fz * (d / 2 + 0.008)); seg.rotation.set(0, 0, -ang); }
-          seg.castShadow = false; b.add(seg);
+          for (const [wd, dp, m] of [[0.075, 0.004, grooveM], [0.024, 0.006, runeM]]) {
+            const seg = new THREE.Mesh(rbox(wd, len + (m === runeM ? 0.0 : 0.05), 0.012, 0.004), m);
+            if (fx) { seg.position.set(fx * (w / 2 + dp - 0.004), my, mx); seg.rotation.set(0, Math.PI / 2, 0); seg.rotateZ(-ang * fx); }
+            else { seg.position.set(mx, my, fz * (d / 2 + dp - 0.004)); seg.rotation.set(0, 0, -ang); }
+            seg.castShadow = false; b.add(seg);
+          }
           u = u2; v = v2;
         }
       }
     }
   }
   function addMoss(b, w, h, d, n) {
+    // raised, lumpy moss cushions (clusters of soft rounded lumps), a few strands hanging over the edge
     for (let i = 0; i < n; i++) {
-      const mw = w * (0.25 + R() * 0.4), md = d * (0.25 + R() * 0.4);
-      const m = mesh(rbox(mw, 0.06 + R() * 0.05, md, 0.025), R() < 0.6 ? moss : mossD);
-      m.position.set((R() - 0.5) * (w - mw), h / 2 + 0.02, (R() - 0.5) * (d - md)); b.add(m);
-      if (R() < 0.5) { const hang = mesh(rbox(mw * 0.5, 0.18 + R() * 0.2, 0.04, 0.015), mossD); hang.position.set(m.position.x, h / 2 - 0.1, (R() < 0.5 ? 1 : -1) * (d / 2 + 0.015)); b.add(hang); }
+      const cx = (R() - 0.5) * w * 0.6, cz = (R() - 0.5) * d * 0.6, rad = Math.min(w, d) * (0.16 + R() * 0.14);
+      const nl = 3 + Math.floor(R() * 3);
+      for (let k = 0; k < nl; k++) {
+        const lw = rad * (0.7 + R() * 0.7), lh = 0.05 + R() * 0.07;
+        const m = mesh(rbox(lw, lh, lw * (0.8 + R() * 0.4), Math.min(lw, lh) * 0.45, 2), R() < 0.6 ? moss : mossD);
+        m.position.set(clamp(cx + (R() - 0.5) * rad * 1.4, -w / 2 + lw / 2, w / 2 - lw / 2), h / 2 + lh * 0.35, clamp(cz + (R() - 0.5) * rad * 1.4, -d / 2 + lw / 2, d / 2 - lw / 2));
+        m.rotation.y = R() * 3; b.add(m);
+      }
+      if (R() < 0.5) { const hang = mesh(rbox(rad * 0.8, 0.16 + R() * 0.18, 0.04, 0.015), mossD); hang.position.set(cx, h / 2 - 0.09, (R() < 0.5 ? 1 : -1) * (d / 2 + 0.015)); b.add(hang); }
+    }
+  }
+  // settled snow: soft caps on upward faces (scale in once the bear has assembled)
+  const snowCaps = [];
+  function addSnow(b, w, h, d) {
+    const n = 2 + Math.floor(R() * 2);
+    for (let k = 0; k < n; k++) {
+      const sw = Math.min(0.55, w * (0.22 + R() * 0.25)), sd = Math.min(0.5, d * (0.22 + R() * 0.25)), sh = 0.03 + R() * 0.03;
+      const m = mesh(rbox(sw, sh, sd, sh * 0.48, 2), snowM);
+      m.position.set((R() - 0.5) * (w - sw) * 0.9, h / 2 + sh * 0.3, (R() - 0.5) * (d - sd) * 0.9);
+      m.rotation.y = (R() - 0.5) * 0.4; m.castShadow = false; b.add(m);
+      snowCaps.push({ m, sy: 1, d: R() * 0.5 });
     }
   }
   const bO = [0, BP.y, BP.z];
@@ -513,7 +590,7 @@ export function makeStoneBear({ scale = 1, light = true, seed = 31 } = {}) {
   blk(1.22, 0.85, 0.3, 0, 1.55, 1.16, rockL, body, bO, { runes: 2, face: 'front', rx: 0.05 }); // chest plate
   blk(0.9, 0.24, 0.7, 0.05, 2.28, -0.5, rock, body, bO, { moss: 2 });
   for (const s of [-1, 1]) {
-    blk(0.32, 0.95, 0.95, s * 0.86, 1.76, 0.52, rockL, body, bO);                          // shoulder plates
+    blk(0.32, 0.95, 0.95, s * 0.86, 1.76, 0.52, rockL, body, bO, { snow: true });                          // shoulder plates
     blk(0.26, 0.72, 0.8, s * 0.78, 1.58, -1.1, rock, body, bO);
     blk(0.24, 0.5, 0.7, s * 0.76, 1.32, -0.38, rockL, body, bO);
   }
@@ -573,6 +650,12 @@ export function makeStoneBear({ scale = 1, light = true, seed = 31 } = {}) {
     const a = R() * TAU, r = 1.2 + R() * 2.6;
     debris.push({ m, x: Math.sin(a) * r, z: Math.cos(a) * r * 0.9, d: R() * 0.35, ty: 0.8 + R() * 1.6, tx: (R() - 0.5) * 1.2, tz: (R() - 0.5) * 2.4, sp: (R() - 0.5) * 8 });
   }
+  // rubble shaken loose while it moves (stateless: each pebble loops on its own period, shown only while moving)
+  const rubble = [];
+  for (let i = 0; i < 16; i++) {
+    const m = mesh(rbox(0.06 + R() * 0.07, 0.05 + R() * 0.05, 0.06 + R() * 0.07, 0.015), i % 3 ? rockD : rock); m.castShadow = false; rig.add(m);
+    rubble.push({ m, x: (R() - 0.5) * 1.6, y: 1.2 + R() * 1.1, z: -1.2 + R() * 3.4, P: 0.7 + R() * 0.6, ph: R() * 3, th: R(), sp: (R() - 0.5) * 10, dx: (R() - 0.5) * 0.8 });
+  }
   const halo = glowSprite(0x40ffe0, 4.2, 0.16); halo.position.set(0, 1.7, 0.4); rig.add(halo);
   const motes = makeParticles({ kind: 'rise', count: 60, seed, center: [0, 0.2, 0], box: [2.2, 3.2, 3.0], colors: [0x60fff0, 0xa0fff8], size: 0.06, speed: 0.4, amp: 0.2, intensity: 4 });
   rig.add(motes.points);
@@ -616,6 +699,19 @@ export function makeStoneBear({ scale = 1, light = true, seed = 31 } = {}) {
         const sp = (1 - e);
         b.b.rotation.set(r[3] + b.spin[0] * sp, r[4] + b.spin[1] * sp, r[5] + b.spin[2] * sp);
         b.b.scale.setScalar(Math.max(1e-4, lerp(0.55, 1, e) * (p >= 0.75 ? lerp(1.1, 1, lock) : 1) * smoothstep(0, 0.05, p)));
+      }
+      const snowK = (st.snow ?? 1) * smoothstep(0.97, 1, asm) * smoothstep(0, 0.9, st.sinceAssembled ?? 99);
+      for (const c of snowCaps) { const k = smoothstep(c.d * 0.5, 0.5 + c.d * 0.5, snowK); c.m.scale.set(Math.max(1e-4, 0.6 + 0.4 * k), Math.max(1e-4, k), Math.max(1e-4, 0.6 + 0.4 * k)); c.m.visible = k > 0.01; }
+      const moving = st.rubble ?? clamp(walk * 1.2 + 4 * bow * (1 - bow) + 3 * hd * (1 - hd) + (asm > 0.97 && asm < 1 ? 1 : 0));
+      for (const r of rubble) {
+        const u = ((t + r.ph) % r.P) / r.P, life = u * r.P;
+        const vis = done && moving > r.th * 0.8 + 0.1 && u < 0.85;
+        r.m.visible = vis;
+        if (!vis) continue;
+        const y = Math.max(0.03, r.y - 4.9 * life * life);
+        r.m.position.set(r.x + r.dx * life, y, r.z);
+        r.m.rotation.set(r.sp * life, r.sp * 0.6 * life, 0);
+        r.m.scale.setScalar(y <= 0.031 ? Math.max(1e-4, 1 - (u - 0.6) * 4) : 1);
       }
       const hx = smoothstep(0.9, 1, asm);
       headExtras.scale.setScalar(Math.max(1e-4, ease.outBack(hx, 2)));

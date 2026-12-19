@@ -9,7 +9,7 @@ import { makeCharacter, Poses } from '../kit/character.js';
 import { makeStaff, keepUpright, pendulum } from '../kit/props.js';
 import { ease, lerp, invLerp, aimAt, V3, smoothstep, subCut, noise1 } from '../kit/core.js';
 import { handheld, makeParticles } from '../kit/fx.js';
-import { buildCeremonyCast, breathe, shiver, ELIN_SPOT, makeTear, registerExpressions } from '../kit/x_ceremony_common.js';
+import { addBreath, buildCeremonyCast, breathe, shiver, ELIN_SPOT, makeTear, registerExpressions } from '../kit/x_ceremony_common.js';
 import { EXPRESSIONS } from '../kit/faces.js';
 
 const CUT = 2.12;
@@ -43,6 +43,7 @@ export default {
     // --- Elin's close-up rig: cold key + tear
     const cold = new THREE.PointLight(0x8aa8ff, 9, 5, 1.6); cold.position.set(ELIN_SPOT.x + 0.9, dT + 2.3, ELIN_SPOT.z + 1.6); scene.add(cold);
     const tear = makeTear(elin, { side: -1 });
+    const br = addBreath(ctx, scene, [elin, priest], { rate: 0.42 });
     return {
       scene, camera,
       post: { exposure: 1.0, bloomStrength: 0.7, vignette: 0.6 },
@@ -96,6 +97,7 @@ export default {
         cast.updateOwners(t, { smirk: 1, lookAtElin: 1 });
         crowd.update(t, { mode: 'idle', look: [0, 1.8, ELIN_SPOT.z] });
 
+        br.update(t);
         if (c.index === 0) {
           // worm's-eye, slow creep in; the glass fills the top of frame
           const k = kA, cpos = camA;
@@ -112,6 +114,7 @@ export default {
           aimAt(camera, cpos, eh, { sx: 0.5 - turn * 0.04, sy: 0.34 });
           ctx.post.saturation = 0.85; ctx.post.shadowTint = [0.0, 0.01, 0.09]; ctx.post.highlightTint = [-0.01, 0.0, 0.04];
           ctx.post.vignette = 0.72;
+          ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 1.9, range: 0.1 };
         }
       },
     };

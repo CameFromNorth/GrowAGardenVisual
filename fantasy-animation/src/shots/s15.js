@@ -85,6 +85,7 @@ export default {
           const face = elin.faceWorld(V3());
           breath(face.add(V3(0, -0.12, 0)), V3(0, -0.35, -1).normalize(), tb + 0.3, { on: 1, period: 0.85, size: 0.22 });
         }
+        lk.updateWeather(t, camera);
       },
     };
   },

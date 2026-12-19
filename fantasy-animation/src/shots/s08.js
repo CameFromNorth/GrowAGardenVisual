@@ -9,10 +9,10 @@ import { Poses, gripProp } from '../kit/character.js';
 import { keepUpright } from '../kit/props.js';
 import { ease, lerp, invLerp, aimAt, V3, smoothstep, subCut, clamp } from '../kit/core.js';
 import { handheld } from '../kit/fx.js';
-import { buildCeremonyCast, shiver, rattle, breathe } from '../kit/x_ceremony_common.js';
+import { buildCeremonyCast, shiver, rattle, breathe, addBreath } from '../kit/x_ceremony_common.js';
 
 const CUT = 1.68;
-const POS = { x: 0.0, z: 8.15 }; // foot of the dais, facing the tree (-Z)
+const POS = { x: 0.0, z: 10.4 }; // foot of the dais, facing the tree (-Z)
 
 export default {
   id: 's08',
@@ -25,9 +25,10 @@ export default {
     sq.lights.warmR.visible = false;
     rich.forEach((r) => { r.root.visible = false; });
     // back-light so the cloak texture reads from behind (warm, from the crowd side)
-    const back = new THREE.PointLight(0xffc890, 6, 6, 1.6); back.position.set(-0.9, 2.3, 10.4); scene.add(back);
+    const back = new THREE.PointLight(0xffc890, 6, 6, 1.6); back.position.set(-0.9, 2.3, 12.6); scene.add(back);
     // soft cool fill on her front (hands/face) from the tree side
-    const fill = new THREE.PointLight(0xc8d8ff, 5, 5, 1.6); fill.position.set(0.7, 1.9, 6.2); scene.add(fill);
+    const fill = new THREE.PointLight(0xc8d8ff, 5, 5, 1.6); fill.position.set(0.9, 1.9, 8.6); scene.add(fill);
+    const br = addBreath(ctx, scene, [elin], { rate: 0.45 });
     return {
       scene, camera,
       post: { exposure: 1.02, bloomStrength: 0.5, vignette: 0.52 },
@@ -37,7 +38,7 @@ export default {
         elin.place(POS.x, POS.z, Math.PI, 0);
         // pose: hands together in front, gripping the lantern handle; trembling
         let p = Poses.over(Poses.idle(t, { seed: 3, amp: 0.5 }), Poses.holdLantern(t, { height: 'both' }));
-        p.armL = [0.78, -0.06, -1.15, 1.75]; p.armR = [0.78, -0.06, -1.15, 1.75]; p.grip = 1;
+        p.grip = 1;
         p = Poses.add(p, breathe(t, 2.2, 0.55));
         const shake = c.index === 0 ? 0.5 : 1.25 + 0.25 * Math.sin(t * 3.1);
         p = Poses.add(p, shiver(t, { amp: shake }));
@@ -54,6 +55,7 @@ export default {
 
         cast.updateOwners(t, { smirk: 0.2 });
         crowd.update(t, { mode: 'watch', look: [0, 1.5, POS.z] });
+        br.update(t);
         rich.forEach((r, i) => { r.setPose(Poses.idle(t, { seed: 20 + i })); r.lookAt(elin.headWorld(V3()), 0.8); r.setExpression('smirk', t + i); });
 
         if (c.index === 0) {
@@ -68,7 +70,7 @@ export default {
           const k = ease.inOutSine(c.p);
           elin.root.updateMatrixWorld(true);
           const hand = elin.hand('R').getWorldPosition(V3());
-          const cpos = V3(POS.x + lerp(2.75, 2.55, k), lerp(1.4, 1.42, k), POS.z - lerp(2.3, 2.05, k)).add(handheld(t, 0.01));
+          const cpos = V3(POS.x + lerp(1.35, 1.15, k), lerp(1.45, 1.45, k), POS.z - lerp(2.45, 2.2, k)).add(handheld(t, 0.01));
           camera.fov = 40;
           aimAt(camera, cpos, hand.add(V3(0, -0.2, 0)), { sx: 0.5, sy: 0.42 });
         }

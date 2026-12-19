@@ -8,6 +8,7 @@ import { makeLantern, keepUpright, pendulum } from '../kit/props.js';
 import { makeFireFox } from '../kit/beasts.js';
 import { ease, lerp, invLerp, clamp, aimAt, V3, smoothstep, subCut, TAU } from '../kit/core.js';
 import { handheld, makeRing, makeParticles } from '../kit/fx.js';
+import { breath } from '../kit/weather.js';
 
 const KID = { x: 0.0, z: 4.6 };
 // cut-B camera bearing from the boy; the fox's lap is an ellipse IN FRONT of him (toward the lens)
@@ -37,6 +38,7 @@ export default {
     sq.lights.warmR.visible = false;
 
     const kid = makeCharacter('bakerSon').place(KID.x, KID.z, CAM_ANG - 0.1, dT); scene.add(kid.root);
+    const br = breath(ctx, { rate: 0.4, seed: 4 }); scene.add(br.object);
     const lan = makeLantern({ light: true, seed: 5, size: 1.3, power: 3, range: 5 }); kid.hand('R').add(lan.group);
     // neighbours on the dais (other chosen children, lanterns lit), out of focus at the edges
     const others = [['dukeDaughter', -2.1, 4.5, -0.35], ['smallBoy', 2.9, 4.1, 0.55], ['richKid2', -3.9, 3.4, -0.75]].map(([n, x, z, yaw], i) => {
@@ -98,6 +100,7 @@ export default {
         else kid.lookAt(foxHead, 0.55);
         const ex = t < 0.5 ? 'determined' : t < T_LAND ? 'awe' : (t < 3.45 ? 'laugh' : 'happy');
         kid.setExpression(ex, t, { look: t < T_LAND ? [0, -0.6] : [0, 0.5] });
+        br.update(t, kid);
         keepUpright(lan.group, pendulum(t, 0.05, 0.8), pendulum(t, 0.04, 0.7, 2));
         const flare = t > T_FLARE ? Math.exp(-(t - T_FLARE) * 3) * 2.2 : 0;
         lan.setGlow(0.9 + flare, t);

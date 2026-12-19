@@ -102,6 +102,7 @@ export default {
           ctx.post.fade = smoothstep(0.45, 1.0, k) * 0.94;
           ctx.post.exposure = lerp(1.05, 0.7, k);
         }
+        lk.updateWeather(t, camera, c.index === 0 ? 1 : 0);
       },
     };
   },

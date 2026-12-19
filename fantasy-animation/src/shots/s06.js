@@ -9,6 +9,7 @@ import { makeLantern, keepUpright, pendulum } from '../kit/props.js';
 import { makeStoneBear } from '../kit/beasts.js';
 import { ease, lerp, clamp, aimAt, V3, smoothstep, subCut } from '../kit/core.js';
 import { handheld, shake, makeParticles, makeRing } from '../kit/fx.js';
+import { breath } from '../kit/weather.js';
 
 const BOY = { x: 3.0, z: 13.0 };
 const BEAR = { x: 3.3, z: 9.15, scale: 1.25 };
@@ -22,6 +23,7 @@ export default {
     const camera = new THREE.PerspectiveCamera(50, ctx.aspect, 0.1, 2000);
     sq.lights.warmR.visible = false;
     const boy = makeCharacter('smallBoy').place(BOY.x, BOY.z, 0, 0); scene.add(boy.root);
+    const br = breath(ctx, { rate: 0.45, seed: 6, size: 0.07 }); scene.add(br.object);
     const lan = makeLantern({ light: true, seed: 7, size: 1.5, power: 3, range: 4 }); boy.hand('R').add(lan.group);
     const bear = makeStoneBear({ scale: BEAR.scale, seed: 31 }); bear.group.position.set(BEAR.x, 0, BEAR.z); bear.group.rotation.y = 0.04; scene.add(bear.group);
     const dust = makeParticles({ kind: 'dust', count: 90, seed: 61, center: [BEAR.x, 0.8, BEAR.z + 0.5], box: [6, 1.6, 6], colors: [0x9a9488, 0x7a7670], size: 0.45, amp: 0.5, intensity: 0.45, opacity: 0, core: 0.05 });
@@ -60,6 +62,7 @@ export default {
         else boy.lookAt(bearHead, smoothstep(0.85, 1.1, t) * (t > T_HEAD + 0.4 ? 0.55 : 0.85));
         const ex = t < 0.8 ? 'neutral' : t < T_ASM1 - 0.1 ? 'scared' : t < T_HEAD + 0.5 ? 'awe' : 'laugh';
         boy.setExpression(ex, t, { look: t < 0.85 ? [0, 0] : [0, -1] });
+        br.update(t, boy);
         keepUpright(lan.group, pendulum(t, 0.05 + quake * 0.12, 1.1), pendulum(t, 0.04 + quake * 0.1, 0.9, 2));
         lan.setGlow(0.95, t);
         crowd.update(t, { mode: done ? 'gasp' : 'watch', amount: 1, look: [BEAR.x, 2.5, BEAR.z] });
@@ -79,6 +82,10 @@ export default {
           const tgt = V3(BEAR.x - 0.1, lerp(2.6, 2.3, k), BEAR.z + 1.8);
           camera.fov = 62;
           aimAt(camera, pos, tgt, { sx: 0.6, sy: 0.3, roll: sh.roll - 0.02 });
+          // rack focus: the boy first, the bear as it locks together, then both as it lowers its head to him
+          const dBoy = camera.position.distanceTo(head), dBear = camera.position.distanceTo(bear.anchors.head.getWorldPosition(V3()));
+          const rack = smoothstep(T_ASM1 - 0.35, T_ASM1 + 0.1, t) * (1 - smoothstep(T_HEAD + 0.2, T_HEAD + 0.7, t));
+          ctx.post.dof.focus = lerp(dBoy, dBear, rack) + (t > T_HEAD ? (dBear - dBoy) * 0.25 * smoothstep(T_HEAD + 0.2, T_HEAD + 0.7, t) : 0);
         }
       },
     };

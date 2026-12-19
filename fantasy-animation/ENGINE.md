@@ -223,6 +223,11 @@ time with `.visible = false`.
   ≥5 cd near Elin overexposes; emissive crack/glow terms are already tuned for bloomThreshold ≈0.8–1.0.
 - `x_lake_common.js`: `makeNightSky({moonDir, aurora, milky, stars})` (shared sky GLSL `SKY_GLSL`), `makeMountains`,
   `makePines(items)` (instanced blocky pines), `makeFootprints`, `stepsAlong`.
+  **Look v2:** street = modelled houses from `x_square_set` (`buildHouseDetailed`), wet `mat.cobble` under a vertex-alpha
+  snow sheet (deep at walls, trodden lane, cart ruts), fairy-light strings thinning toward the gate, iron-banded gate doors,
+  haze cones on lamps/torches, chimney smoke, mist beyond the gate, `weather.snowfall`; lake = `mat.snow` shore + drifts,
+  snow-capped rocks, ice micro-normal, `applyEnv`, ground mist + sparse snowfall. Both envs: call
+  `st.updateWeather(t, camera)` / `lk.updateWeather(t, camera, air)` AFTER aimAt every frame (air 0 hides snow+mist).
   `x_lake_elin.js`: `kneelOverLantern(t, bow)`, `makeBreath(scene)`, extra expressions `x_whisperO`, `x_whisperS`,
   `x_closedSad` (closed eyes). `x_lake_shatter.js`: `makeShatter(lk, {R})` → shards/chips/flash/dark shaft;
   `update(s, t, {light})` with s = seconds since the split; `fallY(s)` Elin's slow-motion drop.
@@ -232,7 +237,10 @@ time with `.visible = false`.
 hub, extraPillars:[[x,z,r]], crystalExclude:[{x,z,r}] (also clears stalagmites), crystalLights (≤4), shaftRay, fog })`.
 Landing spot = origin (snow/ice/rubble under a cold shaft from y≈160); the dragon zone (flat floor) is around (0,−45).
 `cav.groundY(x,z)`, `cav.hero` (hero chain: `curve`, `transforms`, `touchLink` = vertical link nearest the origin, `dims`),
-`cav.lights {hemi, rim, front, shaft, crystal[]}`. Per frame `cav.update(t, { ambient, crystal, shaft, dust, runeGlow,
+`cav.lights {hemi, rim, front, shaft, crystal[]}`. Air (shaft flakes, ground mist) needs the camera: call
+`cav.updateAir(t, camera)` AFTER the camera is placed (the cavern shots wrap update() to do it). Materials: env-mapped wet
+floor (glossier near the landing patch), strata'd pillars, clustered stalactites, instanced floor slabs/rubble
+(`crystalExclude` zones also keep slabs/stalagmites out of camera paths), crystal rock sockets, `mat.snow` cone + `mat.ice`. Per frame `cav.update(t, { ambient, crystal, shaft, dust, runeGlow,
 wave:{t0, speed, origin, from} })` (`ambient` scales hemi/rim/front fill) — `wave` ignites crystals outward from `origin` at `speed` m/s.
 Chains: `chainTransforms(curve,{scale})` + `buildChainMeshes(lists, chainMaterials(), {scale, runeEvery})`; scale 1 link
 = 8.5 m long, 5.3 m wide; even link indices stand vertical.

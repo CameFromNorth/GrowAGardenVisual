@@ -9,7 +9,7 @@ import { makeCharacter, Poses } from '../kit/character.js';
 import { makeLantern, keepUpright, pendulum } from '../kit/props.js';
 import { ease, lerp, invLerp, aimAt, V3, smoothstep, noise1, clamp } from '../kit/core.js';
 import { handheld } from '../kit/fx.js';
-import { registerExpressions, breathe } from '../kit/x_ceremony_common.js';
+import { registerExpressions, breathe, addBreath } from '../kit/x_ceremony_common.js';
 
 const EYES_OPEN = 2.55; // just after "night"
 
@@ -22,6 +22,7 @@ export default {
     const camera = new THREE.PerspectiveCamera(44, ctx.aspect, 0.05, 200);
     const elin = makeCharacter('elin').place(0.05, -0.5, -0.12, 0); scene.add(elin.root);
     const lan = makeLantern({ light: false, seed: 3, size: 1.35 }); elin.hand('R').add(lan.group);
+    const br = addBreath(ctx, scene, [elin], { rate: 0.27, opacity: 0.16, size: 0.06 });
     // memory-blur buffer for the overlay
     let buf = null;
     return {
@@ -60,6 +61,8 @@ export default {
         const head = elin.headWorld(V3());
         const cpos = V3(lerp(0.7, 0.45, k), lerp(1.12, 1.05, k), lerp(3.6, 2.55, k)).add(handheld(t, 0.012));
         aimAt(camera, cpos, head.clone().add(V3(0, -0.05, 0)), { sx: 0.5, sy: lerp(0.44, 0.4, k) });
+        br.update(t);
+        ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 1.7, range: 0.12 };
       },
       overlay(g2, t, dur, ctx) {
         // soft "memory" edges: blurred copy masked to the borders + faint glow

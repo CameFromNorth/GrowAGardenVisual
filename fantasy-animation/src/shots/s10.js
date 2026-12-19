@@ -10,7 +10,7 @@ import { Poses, randomTownsperson, gripProp } from '../kit/character.js';
 import { keepUpright, pendulum } from '../kit/props.js';
 import { ease, lerp, invLerp, aimAt, V3, smoothstep, subCut, noise1 } from '../kit/core.js';
 import { handheld, makeParticles } from '../kit/fx.js';
-import { buildCeremonyCast, driveCrowd, breathe, shiver, ELIN_SPOT, ALOFT_ARMS, placeLantern } from '../kit/x_ceremony_common.js';
+import { addBreath, buildCeremonyCast, driveCrowd, breathe, shiver, ELIN_SPOT, ALOFT_ARMS, placeLantern } from '../kit/x_ceremony_common.js';
 
 const CUT = 1.62;
 export function lanternKindle(t) { // glow of Elin's lantern in s10 (local time)
@@ -39,6 +39,7 @@ export default {
     // fireflies drawn toward the lantern (amp shrinks = they gather)
     const ff = makeParticles({ kind: 'firefly', count: 26, seed: 101, center: [ELIN_SPOT.x, dT + 2.3, ELIN_SPOT.z], box: [2.4, 1.6, 2.0], colors: [0xfff0a0, 0xffd070, 0xc8ff9a], size: 0.07, amp: 1.0, intensity: 4, opacity: 0 });
     scene.add(ff.points);
+    const br = addBreath(ctx, scene, [elin, ...fg], { rate: 0.38 });
     return {
       scene, camera,
       post: { exposure: 1.0, bloomStrength: 0.6, vignette: 0.55 },
@@ -71,6 +72,7 @@ export default {
         fg.forEach((c, i) => { c.setPose(Poses.add(Poses.idle(t, { seed: 40 + i }), { spineX: 0.25 * smoothstep(0.2, 1.4, t), headX: -0.1 })); c.lookAt(eh, 0.8); c.setExpression('awe', t); });
         driveCrowd(crowd, t, { lean: smoothstep(0.3, 1.6, t) * (1 + 0.3 * smoothstep(1.8, 3, t)), look: eh, expr: 'neutral' });
 
+        br.update(t);
         if (c.index === 0) {
           // from behind the front row of the crowd (heads leaning in, foreground), low, looking up at her
           const k = ease.inOutSine(c.p);
@@ -78,12 +80,16 @@ export default {
           const tgt = V3(ELIN_SPOT.x, dT + lerp(1.25, 1.6, k), ELIN_SPOT.z);
           camera.fov = 40;
           aimAt(camera, cpos, tgt, { sx: 0.5, sy: 0.42 });
+          // rack: start on the leaning front-row kids, pull focus to Elin as she lifts
+          const dE = camera.userData.focus || cpos.distanceTo(tgt);
+          ctx.post.dof = { ...(ctx.post.dof || {}), focus: lerp(1.9, dE, ease.inOutCubic(invLerp(0.25, 0.95, t))), aperture: 1.3 };
         } else {
           // front, low angle, push-in; lantern above her head in frame
           const k = ease.inOutSine(c.p);
-          const cpos = V3(ELIN_SPOT.x + lerp(0.95, 0.75, k), dT + lerp(0.8, 0.9, k), ELIN_SPOT.z + lerp(3.6, 3.0, k)).add(handheld(t, 0.01));
-          camera.fov = 50;
-          aimAt(camera, cpos, eh, { sx: 0.5, sy: 0.45 });
+          const cpos = V3(ELIN_SPOT.x + lerp(0.95, 0.75, k), dT + lerp(0.8, 0.9, k), ELIN_SPOT.z + lerp(3.9, 3.35, k)).add(handheld(t, 0.01));
+          camera.fov = 54;
+          aimAt(camera, cpos, eh, { sx: 0.5, sy: 0.47 });
+          ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 1.5 };
         }
       },
     };

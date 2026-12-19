@@ -12,6 +12,8 @@ export default {
     const camera = new THREE.PerspectiveCamera(30, ctx.aspect, 0.1, 500);
     const dr = makeDragon(ctx, { body: false, chains: false, eyeLight: false });
     scene.add(dr.group);
+    // pure-black card: no environment reflections on the scales (keep only the eye and faint gold edges)
+    dr.group.traverse((o) => { if (o.isMesh && o.material && o.material.envMap) { o.material.envMapIntensity = 0.05; } });
     scene.add(new THREE.HemisphereLight(0x2a3050, 0x000000, 0.25));
     const embers = makeParticles({ kind: 'ember', count: 90, seed: 25, center: [0, -14, 0], box: [40, 34, 20], colors: [0xffb040, 0xff8a20, 0xffd080], size: 0.18, speed: 2.2, amp: 1.2, intensity: 3.5, opacity: 0.8 });
     let eye = null, dir = null;

@@ -222,3 +222,14 @@ export function placeLantern(lantern, ch, w = 0, { lift = 0.5, swing = [0, 0], s
   lantern.group.rotation.set(swing[0] * (1 - w * 0.7), 0, swing[1] * (1 - w * 0.7));
   lantern.group.scale.setScalar(ch.root.scale.x);
 }
+
+// ------------------------------------------------------------ cold-air breath for close-ups
+import { breath as _breath } from './weather.js';
+/** Breath puffs for several characters: returns { update(t) }. opts per weather.breath (rate, opacity, size). */
+export function addBreath(ctx, scene, chars, opts = {}) {
+  const list = chars.filter(Boolean).map((ch, i) => {
+    const b = _breath(ctx, { rate: 0.3 + 0.04 * i, opacity: 0.42, size: 0.07, seed: 11 + i * 7, ...opts });
+    scene.add(b.object); return { ch, b };
+  });
+  return { update(t, visible = true) { list.forEach(({ ch, b }) => { b.object.visible = visible && ch.root.visible; b.update(t, ch); }); } };
+}

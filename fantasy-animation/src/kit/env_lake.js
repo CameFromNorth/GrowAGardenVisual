@@ -14,6 +14,8 @@ import { mat, canvasTex, normalTexFromHeight, makeRng, hash, TAU, lerp, clamp, n
 import { makeParticles, glowSprite, makeGlowPoints } from './fx.js';
 import { glowTex } from './core.js';
 import { SKY_GLSL, makeNightSky, makeMountains, makePines, makeFootprints, stepsAlong } from './x_lake_common.js';
+import { mat as MM, applyEnv } from './materials.js';
+import { snowfall, groundMist } from './weather.js';
 
 const LC = { cx: 0, cz: -150 };
 /** irregular shoreline radius around the lake centre; a = atan2(dx, dz) */
@@ -140,7 +142,8 @@ export function makeIceMaterial(skyU, shared = null) {
     uHoleR: { value: 0 }, uHoleC: { value: new THREE.Vector2(0, 0) }, uRefl: { value: 1.0 }, uFrostAmt: { value: 1.0 },
     uTimeI: { value: 0 },
   };
-  const m = new THREE.MeshStandardMaterial({ color: 0x0c1c3a, roughness: 0.14, metalness: 0.0 });
+  const iceTex = MM.textures('ice', { repeat: [700, 700] });
+  const m = new THREE.MeshStandardMaterial({ color: 0x0c1c3a, roughness: 0.14, metalness: 0.0, normalMap: iceTex.normalMap, normalScale: new THREE.Vector2(0.25, 0.25), roughnessMap: iceTex.roughnessMap });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, skyU, own);
     sh.vertexShader = sh.vertexShader
@@ -223,7 +226,7 @@ function buildShore(r) {
       const rr = R + D[j];
       const x = LC.cx + Math.sin(a) * rr, z = LC.cz + Math.cos(a) * rr;
       const y = D[j] < 0 ? -0.15 : terrainHeight(x, z);
-      pos.push(x, y, z); uv.push(x / 6, z / 6);
+      pos.push(x, y, z); uv.push(x / 1.6, z / 1.6);
     }
   }
   const nJ = D.length;
@@ -235,12 +238,7 @@ function buildShore(r) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx); geo.computeVertexNormals();
-  const snowT = canvasTex('xlsnow', 512, 512, (g, w, h) => {
-    const rr = makeRng(31); g.fillStyle = '#d8e0ef'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 220; i++) { const x = rr() * w, y = rr() * h, rad = 10 + rr() * 50; const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, rr() < 0.5 ? 'rgba(255,255,255,0.4)' : 'rgba(150,165,205,0.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
-    for (let i = 0; i < 1200; i++) { g.fillStyle = `rgba(255,255,255,${0.4 + rr() * 0.6})`; g.fillRect(rr() * w, rr() * h, 1.3, 1.3); }
-  }, { repeat: [1, 1] });
-  const m = new THREE.MeshStandardMaterial({ map: snowT, color: 0xdfe6f4, roughness: 0.85, emissive: '#0b1330', emissiveIntensity: 0.5 });
+  const m = MM.snow({ repeat: [1, 1] });
   const mesh = new THREE.Mesh(geo, m); mesh.receiveShadow = true;
   return mesh;
 }
@@ -258,6 +256,7 @@ export function buildLake(ctx, opts = {}) {
   scene.fog = new THREE.FogExp2(0x0e1634, 0.0011);
   scene.background = new THREE.Color(0x05081a);
 
+  applyEnv(scene, { intensity: 0.25, renderer: ctx.renderer });
   const sky = makeNightSky({ moonDir: LAKE.moonDir, aurora: o.aurora, milky: 1.1, stars: 3600, moonSize: 52, seed: 3 });
   root.add(sky.group);
 
@@ -269,7 +268,7 @@ export function buildLake(ctx, opts = {}) {
   // shore / snowfield
   const shore = buildShore(r); root.add(shore);
   // snow drift lumps along the shoreline (soft rounded blobs)
-  const driftM = mat('#e3e9f6', { roughness: 0.9, emissive: '#0b1330', emissiveIntensity: 0.5 });
+  const driftM = MM.snow({ repeat: [1, 1] });
   const driftGeo = new THREE.SphereGeometry(1, 14, 8);
   const drifts = new THREE.InstancedMesh(driftGeo, driftM, 160);
   { const d = new THREE.Object3D(); for (let i = 0; i < 160; i++) {
@@ -302,18 +301,25 @@ export function buildLake(ctx, opts = {}) {
   root.add(town.points);
   const townHaze = glowSprite(0xff9a50, 160, 0.22); townHaze.position.set(tp.x, terrainHeight(tp.x, tp.z) + 10, tp.z); root.add(townHaze);
 
-  // low drifting fog banks over the ice
+  // visible air: thin ground mist drifting over the ice + sparse snowfall (bokeh near the lens)
   const fogs = [];
-  if (o.fog) {
-    const fogTex = glowTex();
-    for (let i = 0; i < 26; i++) {
-      const m = new THREE.SpriteMaterial({ map: fogTex, color: 0x8fa4d0, transparent: true, opacity: 0.03 + r() * 0.04, depthWrite: false, fog: true });
-      const s = new THREE.Sprite(m);
-      const x = (r() - 0.5) * 220, z = 10 - r() * 300, sc = 22 + r() * 40;
-      s.scale.set(sc * 2.2, sc * 0.35, 1); s.position.set(x, sc * 0.08, z);
-      s.userData = { x, z, sp: 0.4 + r() * 0.6, ph: r() * TAU };
-      root.add(s); fogs.push(s);
+  const mist = o.fog ? groundMist(ctx, { center: [0, 0, -30], size: [120, 140], height: 0.9, count: 26, opacity: 0.16, color: '#9aaad8', drift: [0.2, 0.04] }) : null;
+  if (mist) root.add(mist.object);
+  const snow = snowfall(ctx, { density: 0.35, wind: [0.2, 0.03], nearFlakes: 5, opacity: 0.8, seed: 4 });
+  root.add(snow.object);
+  // shore rocks with snow settled on top
+  {
+    const rockG = new THREE.DodecahedronGeometry(1, 0);
+    const rocks = new THREE.InstancedMesh(rockG, MM.stone({ color: '#5a5868', repeat: [1, 1] }), 60);
+    const caps = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 6, 0, TAU, 0, Math.PI / 2), MM.snow({ repeat: [1, 1] }), 60);
+    const d = new THREE.Object3D();
+    for (let i = 0; i < 60; i++) {
+      const a = r() * TAU, R = shoreR(a) + 0.5 + r() * 9, x = LC.cx + Math.sin(a) * R, z = LC.cz + Math.cos(a) * R;
+      const sc = 0.5 + r() * 1.4, y = terrainHeight(x, z);
+      d.position.set(x, y + sc * 0.25, z); d.rotation.set(r(), r() * TAU, r()); d.scale.set(sc * 1.2, sc * 0.75, sc); d.updateMatrix(); rocks.setMatrixAt(i, d.matrix);
+      d.position.set(x, y + sc * 0.55, z); d.rotation.set(0, r() * TAU, 0); d.scale.set(sc * 0.95, sc * 0.28, sc * 0.8); d.updateMatrix(); caps.setMatrixAt(i, d.matrix);
     }
+    rocks.castShadow = true; rocks.receiveShadow = true; caps.receiveShadow = true; root.add(rocks, caps);
   }
   // diamond dust glittering in the moonlight
   const fx = [];
@@ -362,7 +368,9 @@ export function buildLake(ctx, opts = {}) {
     setWalkPrints(n) { prints.setCount(n); },
     /** reveal prints made before she reached z (walking toward -Z) */
     setWalkPrintsBehind(z) { let n = 0; while (n < walkSteps.length && walkSteps[n].z > z) n++; prints.setCount(n); },
-    walkPath,
+    walkPath, snow, mist,
+    /** call AFTER aimAt each frame (snow box + mist follow the camera); air 0..1 fades both */
+    updateWeather(t, camera, air = 1) { snow.update(t, camera); snow.opacity = air; if (mist) { mist.update(t, camera); mist.object.visible = air > 0.01; } },
     update(t) {
       sky.update(t);
       fx.forEach((f) => f.update(t));
@@ -370,7 +378,7 @@ export function buildLake(ctx, opts = {}) {
       ice.uniforms.uGlow.value = glowV;
       ice.uniforms.uCrack.value = crackP;
       glowL.intensity = 2.2 * glowV; glowL2.intensity = 2.0 * glowV;
-      for (const s of fogs) { const u = s.userData; s.position.x = u.x + Math.sin(t * 0.05 * u.sp + u.ph) * 6 + t * u.sp * 0.6; }
+
     },
   };
   api.setWalkPrints(walkSteps.length);

@@ -11,6 +11,7 @@ import { makeLantern, keepUpright, pendulum } from '../kit/props.js';
 import { makeFireFox, makeStormHawk, makeStoneBear } from '../kit/beasts.js';
 import { ease, lerp, clamp, aimAt, V3, smoothstep, subCut, noise1 } from '../kit/core.js';
 import { handheld, shake, makeParticles } from '../kit/fx.js';
+import { breath } from '../kit/weather.js';
 
 const T_SNAP = 1.85, T_BOW = 3.0, CUTS = [0, 1.7, 2.65, 99];
 const POS = {
@@ -39,6 +40,7 @@ export default {
     const crowd = sq.populateCrowd({ count: 26, rMin: 9, rMax: 17, a0: -1.7, a1: 1.7, seed: 23, childFrac: 0.3, exclude: [{ x: 0, z: 12.5, r: 5 }, { x: 0, z: 19, r: 5 }] });
     const snapK = (t, d = 0) => ease.outBack(clamp((t - T_SNAP - d) / 0.28), 1.4);
     const tmp = V3();
+    const brs = [0, 1, 2].map((i) => { const b = breath(ctx, { rate: 0.5, seed: 20 + i, size: i === 1 ? 0.07 : 0.09 }); scene.add(b.object); return b; });
 
     return {
       scene, camera,
@@ -75,6 +77,7 @@ export default {
           else c.lookAt(other.headWorld(V3()), 0.85);
           const ex = t < 0.3 ? 'surprised' : t < T_SNAP ? 'scared' : bowK > 0.2 ? (glance > 0.5 ? 'scared' : 'surprised') : 'scared';
           c.setExpression(ex, t + sd, { look: [0, 0] });
+          brs[i].update(t, c);
         });
         lans.forEach((l, i) => { keepUpright(l.group, pendulum(t, 0.06 + quake * 0.14, 1.3, i), pendulum(t, 0.05 + quake * 0.12, 1.1, i + 3)); l.setGlow(0.9, t + i); });
         crowd.update(t, { mode: 'gasp', amount: smoothstep(0.2, 0.8, t), look: [0, 1.5, 12.5] });
@@ -97,6 +100,8 @@ export default {
           const pos = V3(lerp(0.15, 0.1, k), lerp(1.0, 0.95, k), lerp(17.9, 17.2, k)).add(handheld(t, 0.02, 5)).add(S);
           camera.fov = 56;
           aimAt(camera, pos, V3(0, 1.7, 12.4), { sx: 0.5, sy: 0.44, roll: sh.roll });
+          // keep all three beasts crisp: focus between the front pair and the bear, slightly deeper field
+          ctx.post.dof.focus = camera.position.distanceTo(V3(0, 1.0, 13.0)); ctx.post.dof.aperture = 0.7;
         }
       },
     };

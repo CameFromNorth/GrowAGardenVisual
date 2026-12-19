@@ -32,7 +32,7 @@ export default {
   id: 's20',
   build(ctx) {
     const scene = new THREE.Scene();
-    const cav = buildCavern(ctx, { scene, heroChain: false, dragonZone: true, shaftRay: 0.3, crystalLights: 3 });
+    const cav = buildCavern(ctx, { scene, heroChain: false, dragonZone: true, shaftRay: 0.3, crystalLights: 3, crystalExclude: [{ x: 0, z: 11, r: 10 }] });
     const camera = new THREE.PerspectiveCamera(26, ctx.aspect, 0.1, 3000);
     const dr = makeDragon(ctx, {}); scene.add(dr.group);
     const eye = placeDragonEye(dr, S20_EYE, 0.02, cav.groundY(S20_EYE.x, S20_EYE.z));
@@ -52,7 +52,8 @@ export default {
     return {
       scene, camera,
       post: { exposure: 1.05, bloomStrength: 0.9, bloomRadius: 0.6, bloomThreshold: 0.88, vignette: 0.55, saturation: 1.15 },
-      update(t, dur, ctx) {
+      update(t, dur, ctx) { this._update(t, dur, ctx); cav.updateAir(t, camera); },
+      _update(t, dur, ctx) {
         const c = subCut(t, dur, [0, CUT, dur], true);
         // ---- eye performance (pure functions of t)
         const slit = keyframes([[0, 0], [0.55, 0], [1.25, 0.07, 'outCubic'], [1.6, 0.06], [1.95, 0.08]], t);
@@ -86,6 +87,9 @@ export default {
           camera.fov = lerp(27, 25, push);
           camera.updateProjectionMatrix();
           aimAt(camera, pos, eye, { sy: 0.31, sx: 0.5, roll: sh.roll });
+          // rack focus: her silhouette while it is dark, then onto the eye as it opens
+          const dE = camera.position.distanceTo(elin.headWorld(V3())), dEye = camera.position.distanceTo(eye);
+          ctx.post.dof = { ...(ctx.post.dof || {}), aperture: 1.5, focus: lerp(dE, dEye, ease.inOutCubic(invLerp(2.0, 2.85, t))) };
         } else {
           const k = ease.outCubic(c.p);
           const pos = V3(lerp(1.15, 1.0, k), lerp(1.45, 1.55, k), lerp(3.6, 3.0, k)).add(handheld(t, 0.025));

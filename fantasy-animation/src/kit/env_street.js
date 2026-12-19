@@ -14,6 +14,9 @@ import { rbox, mat, mesh, canvasTex, normalTexFromHeight, makeRng, hash, TAU, sh
 import { makeParticles, glowSprite, makeGlowPoints } from './fx.js';
 import { makeStreetLamp, makeTorch } from './props.js';
 import { makeNightSky, makeMountains, makePines, makeFootprints, stepsAlong } from './x_lake_common.js';
+import * as SET from './x_square_set.js';
+import { mat as MM, applyEnv, worldUV } from './materials.js';
+import { snowfall, chimneySmoke, groundMist, hazeCone } from './weather.js';
 
 export const STREET = {
   gateZ: -46, gateDepth: 3, archW: 4.6, archH: 6.0, halfWidth: 4.3,
@@ -111,7 +114,8 @@ function groundFloorTex(v, lit) {
 const ROOFS = ['#4c3434', '#363f4f', '#5c3526', '#40404a', '#6a4030'];
 
 // ------------------------------------------------------------------ builders
-const snowM = () => mat('#e6edf9', { roughness: 0.9, emissive: '#1a2238', emissiveIntensity: 0.35 });
+const snowM = () => MM.snow({ repeat: [1, 1] });
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 function buildSnowHouse(v, r, lit, emI) {
   const g = new THREE.Group();
@@ -174,14 +178,13 @@ function buildSnowHouse(v, r, lit, emI) {
 function buildGate(r) {
   const g = new THREE.Group();
   const W = 70, H = 9.5, D = STREET.gateDepth, aw = STREET.archW, ah = STREET.archH;
-  const stoneT = canvasTex('xgatestone', 512, 512, (gg, w, h) => stoneDraw(gg, w, h, '#6d6a72', 14, 91), { repeat: [0.12, 0.12] });
-  const stoneM = new THREE.MeshStandardMaterial({ map: stoneT, roughness: 0.92, color: 0xb8b8c4 });
+  const stoneM = MM.stone({ color: '#a29dab', repeat: [1, 1] });
   const shape = new THREE.Shape();
   shape.moveTo(-W / 2, 0); shape.lineTo(W / 2, 0); shape.lineTo(W / 2, H); shape.lineTo(-W / 2, H); shape.closePath();
   const hole = new THREE.Path();
   hole.moveTo(-aw / 2, 0); hole.lineTo(-aw / 2, ah - aw / 2); hole.absarc(0, ah - aw / 2, aw / 2, Math.PI, 0, true); hole.lineTo(aw / 2, 0); hole.closePath();
   shape.holes.push(hole);
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: D, bevelEnabled: false, curveSegments: 16 });
+  const geo = worldUV(new THREE.ExtrudeGeometry(shape, { depth: D, bevelEnabled: false, curveSegments: 16 }), 1.6);
   const wall = mesh(geo, stoneM); wall.position.z = -D; g.add(wall); // inner face at z=0 (local)
   // snow on the wall top + crenellations
   const top = mesh(rbox(W, 0.3, D + 0.3, 0.12), snowM()); top.position.set(0, H + 0.1, -D / 2); g.add(top);
@@ -191,7 +194,7 @@ function buildGate(r) {
   }
   // towers flanking the arch
   for (const s of [-1, 1]) {
-    const tw = mesh(rbox(5, 15, 5.5, 0.1), stoneM); tw.position.set(s * (aw / 2 + 3.4), 7.5, -D / 2); g.add(tw);
+    const tw = mesh(worldUV(new THREE.BoxGeometry(5, 15, 5.5), 1.6), stoneM); tw.position.set(s * (aw / 2 + 3.4), 7.5, -D / 2); g.add(tw);
     const rf = mesh(new THREE.ConeGeometry(4.2, 4.5, 4), mat('#3a3f52', { roughness: 0.8 })); rf.rotation.y = Math.PI / 4; rf.position.set(s * (aw / 2 + 3.4), 15 + 2.25, -D / 2); g.add(rf);
     const rs = mesh(new THREE.ConeGeometry(2.3, 2.3, 4), snowM()); rs.rotation.y = Math.PI / 4; rs.position.set(s * (aw / 2 + 3.4), 15 + 3.55, -D / 2); g.add(rs);
     // slit window, faintly lit
@@ -204,8 +207,18 @@ function buildGate(r) {
     const a = Math.PI * (i / 10);
     const b = mesh(rbox(0.5, 0.75, 0.3, 0.05), trimM); b.position.set(Math.cos(a) * (aw / 2 + 0.3), ah - aw / 2 + Math.sin(a) * (aw / 2 + 0.3), 0.12); b.rotation.z = a - Math.PI / 2; g.add(b);
   }
+  // the gate doors, swung open against the tunnel walls: planks + iron bands + studs
+  const ironM = MM.iron({});
+  for (const s of [-1, 1]) {
+    const door = new THREE.Group(); door.position.set(s * (aw / 2 - 0.12), 0, -0.25); door.rotation.y = s * -Math.PI / 2 * 0.92;
+    const dh = ah - 0.9;
+    const pl = mesh(worldUV(new THREE.BoxGeometry(aw / 2, dh, 0.16), 1.0), MM.planks({ color: '#6a4a32', repeat: [1, 1] })); pl.position.set(-s * aw / 4, dh / 2, 0); door.add(pl);
+    for (const y of [0.6, dh * 0.5, dh - 0.6]) { const b = mesh(new THREE.BoxGeometry(aw / 2 + 0.04, 0.16, 0.2), ironM); b.position.set(-s * aw / 4, y, 0); door.add(b); }
+    g.add(door);
+  }
+  // snow on the gate's ledges and the arch keystone
+  const ledge = mesh(rbox(aw + 1.6, 0.14, 0.5, 0.06), snowM()); ledge.position.set(0, ah + 0.55, 0.32); g.add(ledge);
   // raised portcullis teeth in the arch top
-  const ironM = mat('#1e1d22', { metalness: 0.6, roughness: 0.5 });
   for (let i = -3; i <= 3; i++) { const bar = mesh(rbox(0.09, 1.4, 0.09, 0.02), ironM); bar.position.set(i * 0.6, ah - 0.75 - Math.abs(i) * 0.04, -D * 0.5); g.add(bar); }
   const hb = mesh(rbox(aw, 0.09, 0.09, 0.02), ironM); hb.position.set(0, ah - 1.2, -D * 0.5); g.add(hb);
   // torches on the inner face either side of the arch
@@ -236,28 +249,54 @@ export function buildStreet(ctx, opts = {}) {
   const sky = makeNightSky({ moonDir: STREET.moonDir, aurora: 0.35, milky: 0.8, stars: 2600, moonSize: 46, seed: 2 });
   root.add(sky.group);
 
-  // ground: snow
-  const groundM = new THREE.MeshStandardMaterial({ map: snowTex(60), normalMap: snowNorm(80), normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.82, color: 0xe4eaf6 });
+  // ground: open snow everywhere; in the street, wet cobbles showing through a trodden snow sheet
+  const groundM = MM.snow({ repeat: [300, 300] });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600, 1, 1), groundM); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; root.add(ground);
-  // trodden centre lane (slightly darker, bluer)
-  const lane = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 130), new THREE.MeshStandardMaterial({ color: 0xa6b2cc, roughness: 0.9, transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }));
-  lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.005, 10); lane.receiveShadow = true; root.add(lane);
+  const SW = 2 * STREET.halfWidth + 1.2, SZ0 = STREET.gateZ - 3, SZ1 = 78, SL = SZ1 - SZ0;
+  const cobG = worldUV(new THREE.PlaneGeometry(SW, SL).rotateX(-Math.PI / 2), 1.2);
+  const cob = new THREE.Mesh(cobG, MM.cobble({ wet: true, repeat: [1, 1] })); cob.position.set(0, 0.012, (SZ0 + SZ1) / 2); cob.receiveShadow = true; root.add(cob);
+  // snow coverage mask: deep along the walls, a trodden lane down the middle, two faint cart ruts
+  const cov = (x, z) => {
+    const ax = Math.abs(x - STREET.pathX(z) * 0.3);
+    let c = 0.42 + 0.58 * smooth(0.7, 2.3, ax) + 0.12 * noise1(x * 1.7 + z * 0.9, 4);
+    c *= 1 - 0.6 * Math.exp(-Math.pow((Math.abs(x) - 1.45) / 0.2, 2)); // cart ruts
+    c = Math.max(c, smooth(STREET.halfWidth - 1.3, STREET.halfWidth - 0.2, Math.abs(x)));
+    c = Math.max(c, smooth(SZ0 + 6, SZ0 + 1, z)); // fresh snow at the gate mouth
+    return clamp(c * (0.88 + 0.12 * noise1(z * 0.7, 9)));
+  };
+  // coverage baked into vertex alpha of a finely subdivided sheet (world-space, no UV ambiguity)
+  const sg = new THREE.PlaneGeometry(SW, SL, 48, 640); sg.rotateX(-Math.PI / 2); sg.translate(0, 0, (SZ0 + SZ1) / 2);
+  const sp = sg.attributes.position, scol = new Float32Array(sp.count * 4);
+  for (let i = 0; i < sp.count; i++) scol.set([1, 1, 1, cov(sp.getX(i), sp.getZ(i))], i * 4);
+  sg.setAttribute('color', new THREE.BufferAttribute(scol, 4));
+  const snowSheetM = MM.snow({ repeat: [SW, SL] }).clone();
+  snowSheetM.vertexColors = true; snowSheetM.transparent = true; snowSheetM.depthWrite = false;
+  const snowSheet = new THREE.Mesh(sg, snowSheetM);
+  snowSheet.position.set(0, 0.022, 0); snowSheet.receiveShadow = true; snowSheet.renderOrder = 1; root.add(snowSheet);
 
-  // houses along both sides; window glow fades toward the gate
-  const houses = [];
+  // houses along both sides: modelled timber-frame houses (square kit), fronts facing the street
+  const kit = SET.makeSquareKit();
+  const fairy = new SET.FairyLights(17);
+  const houses = [], chimneys = [];
   for (const side of [-1, 1]) {
-    let z = 72 + (side > 0 ? 2.5 : 0), v = side > 0 ? 3 : 0;
-    while (z > STREET.gateZ + 6) {
-      const toGate = clamp((z - STREET.gateZ) / 60, 0, 1); // 0 at gate .. 1 deep in town
-      const lit = lerp(0.2, 0.85, toGate);
-      const h = buildSnowHouse(v++, r, lit, lerp(0.55, 1.0, toGate));
-      const { w, d } = h.userData;
-      // ridge along Z: rotate so local X faces the street
-      h.position.set(side * (STREET.halfWidth + w / 2 + r() * 0.4), 0, z - d / 2);
+    let z = 74 + (side > 0 ? 3 : 0), v = side > 0 ? 5 : 0;
+    while (z > STREET.gateZ + 9) {
+      const place = { x: side * (STREET.halfWidth + 0.35 + 3.9), z: z - 4.4, yaw: side < 0 ? Math.PI / 2 : -Math.PI / 2 };
+      const h = SET.buildHouseDetailed(v++, r, kit, null, place);
       root.add(h); houses.push(h);
-      z -= d + 0.3 + (r() < 0.2 ? 1.5 : 0);
+      if (h.userData.chimneyTop) chimneys.push(h.userData.chimneyTop);
+      z -= (h.userData.w || 8) + 0.45;
     }
   }
+  // fairy-light strings across the street: dense at the town end, thinning toward the gate, none near it
+  const strings = [70, 66, 62, 58, 54, 49, 44, 38, 31, 22, 11];
+  strings.forEach((z, i) => {
+    const y0 = 5.0 + (i % 2) * 0.5;
+    fairy.catenary([-STREET.halfWidth - 0.2, y0, z], [STREET.halfWidth + 0.2, y0 + 0.4, z + (i % 2 ? -1.6 : 1.6)], 0.55 + (i % 3) * 0.12, 0.32);
+  });
+  // a garland zig-zagging along the first eaves
+  for (const sx of [-1, 1]) fairy.line(Array.from({ length: 30 }, (_, k) => [sx * (STREET.halfWidth + 0.15), 3.35 - (k % 2) * 0.25, 72 - k * 1.2]), 0.3);
+  const fairyH = fairy.build(root, { bulbSize: 0.05, glowSize: 0.24 });
 
   // gate
   const gate = buildGate(r); gate.group.position.z = STREET.gateZ; root.add(gate.group);
@@ -297,16 +336,18 @@ export function buildStreet(ctx, opts = {}) {
 
   // footprints along Elin's path (made running toward -Z)
   const steps = stepsAlong((u) => ({ x: STREET.pathX(u), z: u }), 75, STREET.gateZ - 70, { stride: 0.95, gauge: 0.12, samples: 2400 });
-  const prints = makeFootprints(steps, { color: '#7a88aa', size: 0.12, opacity: 0.8 });
+  const prints = makeFootprints(steps, { color: '#4e5c80', size: 0.12, opacity: 0.8, y: 0.03 });
   root.add(prints.mesh);
 
-  // falling snow (two layers: fine + big flakes) covering the street
+  // weather: falling snow with bokeh near-flakes (box follows the camera), chimney smoke, mist beyond the gate
   const fx = [];
-  if (o.snow) {
-    const s1 = makeParticles({ kind: 'snow', count: o.snowCount, seed: 3, center: [0, 7, 0], box: [18, 14, 130], colors: [0xffffff, 0xdfe8ff], size: 0.05, speed: 1.1, amp: 1.2, intensity: 1.4, core: 0.7, opacity: 0.9 });
-    const s2 = makeParticles({ kind: 'snow', count: 500, seed: 4, center: [0, 5, 0], box: [12, 10, 130], colors: [0xffffff], size: 0.1, speed: 1.4, amp: 1.6, intensity: 1.2, core: 0.6, opacity: 0.8 });
-    fx.push(s1, s2); root.add(s1.points, s2.points);
-  }
+  const snow = o.snow ? snowfall(ctx, { density: 1.1, wind: [0.35, 0.05], nearFlakes: 18, volume: [16, 11, 24] }) : null;
+  if (snow) root.add(snow.object);
+  const smokes = chimneys.filter((c) => c.z > -5).slice(0, 8).map((c, i) => { const sm = chimneySmoke(ctx, { origin: [c.x, c.y, c.z], height: 6, seed: i + 3, opacity: 0.3 }); root.add(sm.object); return sm; });
+  const mist = groundMist(ctx, { center: [0, 0, STREET.gateZ - 26], size: [70, 46], height: 1.2, count: 22, opacity: 0.2, color: '#8a98c8' });
+  root.add(mist.object);
+  const kitMeshes = kit.build(root);
+  applyEnv(scene, { intensity: 0.3, renderer: ctx.renderer });
 
   // ---------------- lights
   const hemi = new THREE.HemisphereLight(0x5a6eb0, 0x3a3440, 0.6); root.add(hemi);
@@ -326,6 +367,8 @@ export function buildStreet(ctx, opts = {}) {
   for (const i of lightIdx) {
     const pl = new THREE.PointLight(0xffa850, 38, 16, 2); pl.position.copy(lampPos[i]); root.add(pl); lampLights.push(pl);
   }
+  const hazes = lampPos.slice(2).map((p) => { const hz = hazeCone(ctx, { length: 3.0, radius: 1.3, opacity: 0.32 }); hz.object.position.copy(p).add(new THREE.Vector3(0, 0.05, 0)); root.add(hz.object); return hz; });
+  const torchHaze = torchPos.map((p) => { const hz = hazeCone(ctx, { length: 3.6, radius: 1.6, opacity: 0.3, color: 0xff9a40 }); hz.object.position.copy(p).add(new THREE.Vector3(0, 0.3, 0.3)); root.add(hz.object); return hz; });
   const torchLights = torchPos.map((p) => { const pl = new THREE.PointLight(0xff8a30, 60, 18, 2); pl.position.copy(p).add(new THREE.Vector3(0, 0, 0.4)); root.add(pl); return pl; });
   // distant warm haze over the town rooftops (behind, +Z)
   const haze = glowSprite(0xff9a50, 90, 0.18); haze.position.set(0, 10, 110); root.add(haze);
@@ -341,9 +384,13 @@ export function buildStreet(ctx, opts = {}) {
     /** show footprints made before Elin reached z (she runs toward -Z) */
     setFootprintsBehind(z) { let n = 0; while (n < steps.length && steps[n].z > z) n++; prints.setCount(n); },
     setWarmth(k) { warmth = k; },
+    /** call AFTER aimAt each frame: snow box follows the camera */
+    updateWeather(t, camera) { if (snow) snow.update(t, camera); },
+    snow, mist, fairy: fairyH, kit: kitMeshes,
     update(t) {
       sky.update(t);
       fx.forEach((f) => f.update(t));
+      smokes.forEach((x) => x.update(t)); mist.update(t, null); hazes.forEach((x) => { x.update(t); x.set(warmth); }); torchHaze.forEach((x) => x.update(t));
       lamps.forEach((l) => l.update(t));
       gate.torches.forEach((x) => x.update(t));
       lampLights.forEach((pl, i) => { pl.intensity = 38 * warmth * (0.94 + 0.06 * Math.sin(t * 9.1 + i * 2) * Math.sin(t * 5.3 + i)); });

@@ -8,7 +8,7 @@ import { Poses, gripProp } from '../kit/character.js';
 import { makeBroom, keepUpright, pendulum } from '../kit/props.js';
 import { ease, lerp, invLerp, aimAt, V3, smoothstep, subCut, clamp } from '../kit/core.js';
 import { handheld, makeParticles } from '../kit/fx.js';
-import { buildCeremonyCast, shiver, breathe, SPOTS } from '../kit/x_ceremony_common.js';
+import { buildCeremonyCast, shiver, breathe, SPOTS, addBreath } from '../kit/x_ceremony_common.js';
 
 const CUT = 2.12;
 // temple steps (world): step i top at y = 0.28 (i+1), centre z = -30.3 - i
@@ -41,10 +41,13 @@ export default {
       else if (o.isMesh && o.material && o.material.isMeshBasicMaterial && o.material.color.r > 2) (o.geometry.type === 'ShapeGeometry' ? door : nightGlows).push(o);
     });
     const doorNight = door.map((o) => o.material), doorDawn = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 0.5, 0.62) });
+    // fairy-light bulbs + lamp haze are night decorations: off in the dawn insert
+    const dayHide = [sq.fairy?.bulbs, sq.fairy?.glow, ...(sq.hazes || []).map((h) => h.mesh || h.object || h)].filter((o) => o && o.isObject3D);
     const fill0 = sq.lights.fill ? sq.lights.fill.intensity : 0;
     const moonCol = sq.lights.moon.color.clone(), hemiSky = sq.lights.hemi.color.clone(), hemiGround = sq.lights.hemi.groundColor.clone();
     const base = { moon: sq.lights.moon.intensity, hemi: sq.lights.hemi.intensity, warmL: sq.lights.warmL.intensity, templeL: sq.lights.templeL.intensity, fog: scene.fog.density, bg: scene.background.clone(), fogC: scene.fog.color.clone() };
 
+    const br = addBreath(ctx, scene, [elin, rich[0], rich[1]], { rate: 0.4 });
     return {
       scene, camera,
       post: { exposure: 1.0, bloomStrength: 0.55, vignette: 0.5 },
@@ -73,6 +76,8 @@ export default {
         if (l.fill) l.fill.intensity = 0;
         key.intensity = 0;
         sq.fx.forEach((f) => { f.opacity = 0; });
+        if (sq.weather?.snowNear) { sq.weather.snowNear.opacity = 0.55; sq.weather.smoke.opacity = 0.6; } // light dawn snowfall
+        dayHide.forEach((o) => { o.visible = false; });
         nightGlows.forEach((o) => { o.visible = false; });
         door.forEach((o) => { o.material = doorDawn; });
         dust.opacity = 1;
@@ -83,6 +88,7 @@ export default {
         sq.setShadowFocus([0, 0, 8], 14);
         l.hemi.color.copy(hemiSky); l.hemi.groundColor.copy(hemiGround); l.hemi.intensity = base.hemi;
         sq.fx.forEach((f) => { f.opacity = 1; });
+        dayHide.forEach((o) => { o.visible = true; });
         nightGlows.forEach((o) => { o.visible = true; });
         door.forEach((o, i) => { o.material = doorNight[i]; });
         if (l.fill) l.fill.intensity = fill0;
@@ -125,6 +131,7 @@ export default {
       });
       cast.updateOwners(t, { smirk: 0.3 });
       crowd.update(t, { mode: 'watch', look: [eh.x, eh.y, eh.z] });
+      br.update(t);
 
       // --- camera: walks backward in front of her, low-ish, slight angle; face ~40 %
       key.position.set(x + 0.8, 2.6, z - 2.2);
@@ -153,6 +160,7 @@ export default {
         gripProp(elin, broom, { hands: 'both', mode: 'shaft', slide: -(bottomY - (STEP.y + 0.02)) / _dir.y });
       }
       dust.update(t);
+      br.update(t, false);
       cast.updateOwners(t, {});
       crowd.update(t, { mode: 'idle' });
       rich.forEach((r, i) => { r.setPose(Poses.idle(t, { seed: 20 + i })); r.setExpression('neutral', t); });

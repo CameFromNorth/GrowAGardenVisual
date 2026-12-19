@@ -10,6 +10,7 @@ import { makeLantern, keepUpright, pendulum } from '../kit/props.js';
 import { makeStormHawk } from '../kit/beasts.js';
 import { ease, lerp, clamp, aimAt, V3, smoothstep, subCut, makeRng, TAU, noise1 } from '../kit/core.js';
 import { handheld, makeLightning, makeParticles, glowSprite, makeGlowPoints } from '../kit/fx.js';
+import { breath } from '../kit/weather.js';
 
 const GIRL = { x: 3.0, z: 13.5, yaw: Math.PI - 0.25 };   // facing north-ish (toward the tree)
 const CUT = 1.3, T_DIVE = 1.35, T_FLARE = 1.95, T_LAND = 2.34;
@@ -74,6 +75,7 @@ export default {
     const camera = new THREE.PerspectiveCamera(48, ctx.aspect, 0.1, 2000);
     sq.lights.warmL.visible = false;
     const girl = makeCharacter('dukeDaughter').place(GIRL.x, GIRL.z, GIRL.yaw, 0); scene.add(girl.root);
+    const br = breath(ctx, { rate: 0.38, seed: 5 }); scene.add(br.object);
     const lan = makeLantern({ light: true, seed: 6, size: 1.3, power: 3, range: 5, color: 0xffc070 }); girl.hand('R').add(lan.group);
     const perch = new THREE.Object3D(); perch.position.set(0, 0.03, 0); girl.hand('L').add(perch);
     // wind: sway the long back/side hair pieces (shot-local; base rotations captured at build)
@@ -154,6 +156,7 @@ export default {
         else girl.lookAt(landed ? tmp : V3(GIRL.x, 0, GIRL.z).addScaledVector(F, 2.5).add(V3(0, 14, 0)), landed ? 0.5 : 0.8);
         const ex = flash > 0.45 ? 'awe' : t < T_DIVE ? 'determined' : landed ? 'smirk' : 'awe';
         girl.setExpression(ex, t, { look: t < T_DIVE ? [0, -1] : [0.5, -0.8] });
+        br.update(t, girl);
         keepUpright(lan.group, pendulum(t, 0.07, 0.9), pendulum(t, 0.06, 0.8, 2));
         lan.setGlow(0.9 + flash * 0.4, t);
         crowd.update(t, { mode: landed ? 'gasp' : 'watch', amount: 1, look: [GIRL.x, 6, GIRL.z + 4] });
