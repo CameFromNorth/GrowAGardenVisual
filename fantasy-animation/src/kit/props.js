@@ -36,7 +36,7 @@ export function makeLantern({ light = true, color = 0xffb050, size = 1, range = 
   const halo = glowSprite(color, glowSize * s, 0.9); halo.position.y = -0.32 * s; body.add(halo);
   let pl = null;
   if (light) {
-    pl = new THREE.PointLight(color, 0, range * s, 2);
+    pl = new THREE.PointLight(color, 0, range * s, 1); // decay 1: gentle near-field so the holder never clips
     pl.position.y = -0.32 * s; pl.castShadow = castShadow;
     if (castShadow) { pl.shadow.mapSize.set(256, 256); pl.shadow.bias = -0.01; }
     body.add(pl);
@@ -56,7 +56,7 @@ export function makeLantern({ light = true, color = 0xffb050, size = 1, range = 
       flame.scale.y = 0.8 + 0.3 * fl;
       halo.material.opacity = clamp(k * 0.55, 0, 1.2);
       halo.visible = v > 0.01;
-      if (pl) pl.intensity = 1.1 * power * k * s;
+      if (pl) pl.intensity = 0.5 * Math.min(power, 2) * Math.min(k, 1.2) * s;
       api.glow = v;
     },
   };
@@ -197,3 +197,6 @@ export function makeBanner({ color = '#8e1b2a', emblem = '#e0b44c', w = 1.2, h =
   const rod = mesh(rbox(w + 0.25, 0.08, 0.08, 0.02), mat('#c9a04a', { metalness: 0.7, roughness: 0.35 })); g.add(rod);
   return { group: g, update(t) { cloth.rotation.x = Math.sin(t * 0.9 + seed) * 0.05; } };
 }
+
+/** Re-exported for convenience: place a prop in one or both hands (see character.js). */
+export { gripProp } from './character.js';

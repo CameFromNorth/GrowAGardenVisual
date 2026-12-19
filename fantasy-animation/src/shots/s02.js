@@ -36,7 +36,7 @@ export default {
         kids.forEach(({ c, l }, i) => { c.setPose(Poses.over(Poses.idle(t, { seed: i }), Poses.holdLantern(t, { height: 'chest' }))); c.setExpression('neutral', t + i); keepUpright(l.group); l.setGlow(0.9, t + i); });
         const k = ease.inOutCubic(invLerp(0, dur, t));
         // crane: high above the southern rooftops -> down to the edge of the crowd
-        const pos = V3(lerp(-5, 2.5, k), lerp(30, 7.5, k), lerp(62, 27, k)).add(handheld(t, 0.06));
+        const pos = V3(lerp(-5, 2.5, k), lerp(30, 7.5, k) + Math.sin(k * Math.PI) * 4, lerp(62, 27, k)).add(handheld(t, 0.06));
         const subject = V3(0, lerp(9.5, 7.0, k), 0);
         aimAt(camera, pos, subject, { sy: lerp(0.52, 0.42, k), roll: lerp(-0.03, 0, k) });
       },

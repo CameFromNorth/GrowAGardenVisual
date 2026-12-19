@@ -27,7 +27,7 @@ export default {
     return { scene, camera: cam, post: { bloomStrength: 0.2, vignette: 0 },
       update(t) {
         items.forEach(({ c, f, l }) => { c.setPose(f(t)); c.setExpression('neutral', t); keepUpright(l.group); l.setGlow(1, t); });
-        cam.position.set(1.5, 1.2, 13); cam.lookAt(0, -0.3, 0.6);
+        cam.position.set(0.8, 0.6, 9.5); cam.lookAt(0, -0.6, 0.6);
       } };
   },
 };

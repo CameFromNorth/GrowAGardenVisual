@@ -1,25 +1,33 @@
-// s25 — End card backdrop (simple placeholder eye glow; another agent owns the real golden eye).
-// The card TEXT is drawn by overlay.js (drawEndCard) because ownCard is not set.
+// s25 — End card backdrop: pure black, the golden eye of the Chained One in the upper middle, slowly
+// closing to a glowing slit behind the card text (drawn by overlay.js drawEndCard: 43–61 % height).
 import * as THREE from 'three';
-import { glowSprite } from '../kit/fx.js';
-import { ease, invLerp, lerp } from '../kit/core.js';
+import { makeDragon } from '../kit/dragon.js';
+import { ease, invLerp, lerp, aimAt, V3, smoothstep, keyframes } from '../kit/core.js';
+import { makeParticles } from '../kit/fx.js';
 
 export default {
   id: 's25',
   build(ctx) {
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
-    const camera = new THREE.PerspectiveCamera(40, ctx.aspect, 0.1, 100); camera.position.set(0, 0, 16);
-    const halo = glowSprite(0xff9a20, 4, 0.18); halo.position.set(0, 3.2, 0); scene.add(halo);
-    const slit = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 0.9, 0.15) }));
-    slit.position.set(0, 3.2, 0); scene.add(slit);
-    const pupil = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.8), new THREE.MeshBasicMaterial({ color: 0x000000 }));
-    pupil.position.set(0, 3.2, 0.01); pupil.scale.x = 0.7; scene.add(pupil);
-    return { scene, camera, post: { bloomStrength: 0.4, bloomThreshold: 0.8, bloomRadius: 0.3, vignette: 0.6, grain: 0.03 },
+    const camera = new THREE.PerspectiveCamera(30, ctx.aspect, 0.1, 500);
+    const dr = makeDragon(ctx, { body: false, chains: false, eyeLight: false });
+    scene.add(dr.group);
+    scene.add(new THREE.HemisphereLight(0x2a3050, 0x000000, 0.25));
+    const embers = makeParticles({ kind: 'ember', count: 90, seed: 25, center: [0, -14, 0], box: [40, 34, 20], colors: [0xffb040, 0xff8a20, 0xffd080], size: 0.18, speed: 2.2, amp: 1.2, intensity: 3.5, opacity: 0.8 });
+    let eye = null, dir = null;
+    return {
+      scene, camera,
+      post: { exposure: 1.0, bloomStrength: 0.85, bloomRadius: 0.6, bloomThreshold: 0.85, vignette: 0.6, grain: 0.03 },
       update(t, dur) {
-        const open = 1 - ease.inOutCubic(invLerp(dur * 0.45, dur, t)) * 0.92;
-        slit.scale.set(1.3, 0.42 * open, 1); pupil.scale.y = open;
-        halo.material.opacity = 0.18 * open;
-        camera.lookAt(0, 0, 0);
-      } };
+        const open = keyframes([[0, 0.85], [0.9, 0.8], [dur - 0.35, 0.05, 'inOutCubic'], [dur, 0.03]], t);
+        dr.update(t, { eyeOpen: open, pupil: lerp(0.08, 0.35, smoothstep(1.0, 2.4, t)), glow: 0.9, scaleGlow: 0.1, runeGlow: 0, saccade: 0.4, breath: 0.5 });
+        if (!eye) { eye = dr.eyeWorld(V3()); dir = dr.eyeDirWorld(V3()); embers.points.position.copy(eye).addScaledVector(dir, 6); embers.points.quaternion.setFromUnitVectors(V3(0, 0, 1), dir); scene.add(embers.points); }
+        embers.update(t);
+        const k = ease.inOutSine(invLerp(0, dur, t));
+        const pos = eye.clone().addScaledVector(dir, lerp(46, 42, k));
+        pos.y += 0.5;
+        aimAt(camera, pos, eye, { sy: 0.22, sx: 0.5 });
+      },
+    };
   },
 };

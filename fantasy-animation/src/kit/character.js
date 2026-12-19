@@ -86,12 +86,13 @@ function torsoFrontTex(o) {
     }
   });
 }
-function patch(g, r, w, h, base) {
-  const pw = 34 + r() * 30, ph = 30 + r() * 28, x = 20 + r() * (w - pw - 40), y = 30 + r() * (h - ph - 60);
+function patch(g, r, w, h, base, brown = false) {
+  const big = brown ? 1.5 : 1;
+  const pw = (34 + r() * 30) * big, ph = (30 + r() * 28) * big, x = 14 + r() * (w - pw - 28), y = 20 + r() * (h - ph - 40);
   g.save(); g.translate(x + pw / 2, y + ph / 2); g.rotate((r() - 0.5) * 0.4);
-  g.fillStyle = shade(base, r() < 0.5 ? 0.72 : 1.22);
+  g.fillStyle = brown ? ['#a8763f', '#4a2c18', '#8a5a34', '#5e4a2e'][Math.floor(r() * 4)] : shade(base, r() < 0.5 ? 0.72 : 1.22);
   g.fillRect(-pw / 2, -ph / 2, pw, ph);
-  g.strokeStyle = 'rgba(240,225,190,0.9)'; g.lineWidth = 2.5; g.setLineDash([5, 4]);
+  g.strokeStyle = brown ? '#2a170c' : 'rgba(240,225,190,0.9)'; g.lineWidth = brown ? 3.5 : 2.5; g.setLineDash(brown ? [7, 5] : [5, 4]);
   g.strokeRect(-pw / 2 + 4, -ph / 2 + 4, pw - 8, ph - 8);
   g.restore(); g.setLineDash([]);
 }
@@ -112,7 +113,7 @@ function clothTex(base, seed, patches = 0, extra) {
       if (extra === 'fur') { g.fillStyle = '#222'; for (let i = 0; i < 8; i++) g.fillRect(14 + i * 32, h - 18, 5, 9); }
     }
     const r = makeRng(seed + 11);
-    for (let i = 0; i < patches; i++) patch(g, r, w, h, base);
+    for (let i = 0; i < patches; i++) patch(g, r, w, h, base, extra === 'patchedBrown');
   });
 }
 
@@ -129,7 +130,7 @@ export const PRESETS = {
     hair: { style: 'messy', color: '#b8552a' },
     outfit: { shirt: '#8b8f96', laces: true, belt: '#4a3222', buckle: '#8d8d8d', patches: 0, skin: '#f4cdb0' },
     sleeve: '#8b8f96', pants: '#5a5260', boots: '#5b3d2a',
-    cloak: { color: '#6e4a2c', patches: 5, hood: true },
+    cloak: { color: '#6e4a2c', patches: 6, hood: true },
   },
   bakerSon: {
     scale: 0.8, headScale: 1.2, girth: 1.18, legScale: 0.84,
@@ -224,12 +225,14 @@ function addHair(head, style, color, HW, HH, HD, rng) {
   const top = HH;
   if (style === 'none') return g;
   if (style !== 'sides') {
-    // cap
-    add(HW + 0.08, 0.16, HD + 0.08, 0, top + 0.02, -0.0, 0, 0, 0, m, 0.06);
+    // cap (curly: a darker under-layer the curls sit on; bowl: taller rounded dome)
+    if (style === 'curly') add(HW + 0.02, 0.14, HD + 0.02, 0, top - 0.0, -0.01, 0, 0, 0, m3, 0.06);
+    else if (style === 'bowl') add(HW + 0.1, 0.22, HD + 0.1, 0, top + 0.03, -0.0, 0, 0, 0, m, 0.1);
+    else add(HW + 0.08, 0.16, HD + 0.08, 0, top + 0.02, -0.0, 0, 0, 0, m, 0.06);
     // back
     add(HW + 0.08, HH * 0.78, 0.12, 0, top - HH * 0.36, -HD / 2 - 0.03, 0, 0, 0, m, 0.04);
     // sides
-    for (const s of [-1, 1]) add(0.1, HH * (style === 'long' ? 0.7 : 0.5), HD * 0.86, s * (HW / 2 + 0.03), top - HH * 0.25, -0.02, 0, 0, 0, m, 0.035);
+    if (style !== 'curly') for (const s of [-1, 1]) add(0.1, HH * (style === 'long' ? 0.7 : 0.5), HD * 0.86, s * (HW / 2 + 0.03), top - HH * 0.25, -0.02, 0, 0, 0, m, 0.035);
   }
   const lock = (w, h, d, taper, x, y, z, rx, ry, rz, mm) => { const b = mesh(lockGeo(w, h, d, taper), mm); b.position.set(x, y, z); b.rotation.set(rx, ry, rz, 'YXZ'); g.add(b); return b; };
   if (style === 'messy') {
@@ -243,14 +246,18 @@ function addHair(head, style, color, HW, HH, HD, rng) {
     for (const s of [-1, 1]) lock(0.14, 0.3, 0.16, 0.3, s * (HW / 2 + 0.04), top - HH * 0.25, HD * 0.16, 0.05, 0, s * 0.18, m3);
     for (const x of [-0.18, 0.0, 0.18]) lock(0.18, 0.22, 0.12, 0.3, x, top - HH * 0.62, -HD / 2 - 0.05, -0.25, 0, x * 1.2, m);
   } else if (style === 'curly') {
-    for (let i = 0; i < 26; i++) {
-      const a = rng() * TAU, up = rng();
-      const x = Math.cos(a) * (HW / 2 + 0.02) * (0.6 + 0.4 * (1 - up)), z = Math.sin(a) * (HD / 2 + 0.02) * (0.6 + 0.4 * (1 - up)) - 0.02;
-      const y = top - 0.05 + up * 0.12;
-      if (z > HD * 0.3 && y < top) continue;
-      add(0.13, 0.13, 0.13, x, y, z, rng(), rng(), rng(), rng() < 0.4 ? m2 : m, 0.05);
+    // many small round curls on a shell over top/sides/back + a curly hairline row on the forehead
+    const curlM = [m, m2, m3, m];
+    for (let i = 0; i < 70; i++) {
+      const a = rng() * TAU, up = Math.pow(rng(), 0.7);
+      const shell = 1 - up * 0.35;
+      const x = Math.cos(a) * (HW / 2 + 0.04) * shell, z = Math.sin(a) * (HD / 2 + 0.04) * shell - 0.01;
+      const y = top - 0.2 + up * 0.32;
+      if (z > HD * 0.25 && y < top - 0.02) continue; // keep the face clear
+      const sz = 0.11 + rng() * 0.06;
+      add(sz, sz, sz, x, y, z, rng() * 3, rng() * 3, rng() * 3, curlM[i % 4], sz * 0.45);
     }
-    for (let i = 0; i < 5; i++) add(0.13, 0.12, 0.1, -0.22 + i * 0.11, top - 0.04, HD / 2 + 0.02, 0, 0, rng() - 0.5, i % 2 ? m2 : m, 0.05);
+    for (let i = 0; i < 7; i++) { const sz = 0.12 + rng() * 0.03; add(sz, sz, sz * 0.9, -0.27 + i * 0.09, top - 0.03 - (i % 2) * 0.04, HD / 2 + 0.02, rng(), rng(), rng(), i % 2 ? m2 : m, sz * 0.45); }
   } else if (style === 'long') {
     // center-parted fringe
     for (const s of [-1, 1]) add(HW / 2 + 0.02, 0.16, 0.09, s * (HW / 4 + 0.01), top - 0.04, HD / 2 + 0.03, 0, 0, s * -0.18, m, 0.04);
@@ -259,9 +266,12 @@ function addHair(head, style, color, HW, HH, HD, rng) {
     // front strands over shoulders
     for (const s of [-1, 1]) add(0.13, HH * 1.25, 0.14, s * (HW / 2 + 0.04), top - HH * 0.8, HD * 0.12, 0, 0, s * 0.05, m2, 0.045);
   } else if (style === 'bowl') {
-    add(HW + 0.1, 0.16, 0.1, 0, top - 0.12, HD / 2 + 0.03, 0, 0, 0, m, 0.04);
-    for (const s of [-1, 1]) add(0.11, HH * 0.42, HD * 0.92, s * (HW / 2 + 0.04), top - HH * 0.22, 0, 0, 0, 0, m, 0.04);
-    add(0.12, 0.08, 0.12, 0.05, top + 0.12, -0.05, 0.3, 0.4, 0.2, m2, 0.03); // cowlick
+    // straight fringe of short locks to just above the brows (no brim), side curtains over the ears
+    for (let i = 0; i < 7; i++) {
+      const x = -0.3 + i * 0.1, h = 0.17 + (i % 2) * 0.03;
+      lock(0.12, h, 0.09, 0.55, x, top + 0.03, HD / 2 + 0.035, -0.06, 0, (i - 3) * -0.04, i % 3 === 1 ? m2 : m);
+    }
+    for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) lock(0.11, HH * 0.4, 0.17, 0.6, sd * (HW / 2 + 0.04), top + 0.02, HD * 0.3 - k * 0.2, 0, 0, sd * 0.06, k === 1 ? m2 : m);
   } else if (style === 'short') {
     add(HW + 0.06, 0.12, 0.08, 0, top - 0.04, HD / 2 + 0.01, 0, 0, 0, m, 0.04);
   } else if (style === 'bun') {
@@ -275,6 +285,30 @@ function addHair(head, style, color, HW, HH, HD, rng) {
   }
   head.add(g);
   return g;
+}
+
+// ------------------------------------------------------------ cloth chain (cloak / mantle)
+/**
+ * A cape made of `n` hinged panels (each a Group pivoting at its top edge, nested), so pose values can
+ * bend it along its length. Each panel shows its own slice of the cloth texture. Returns the panel groups.
+ */
+function buildCapeChain(parent, colorKey, tex, width, length, n, td, sides, thick = 0.06) {
+  const segLen = length / n;
+  const segs = [];
+  let host = parent;
+  for (let i = 0; i < n; i++) {
+    const g = new THREE.Group(); g.position.y = i === 0 ? 0.02 : -segLen; host.add(g);
+    const t = tex.clone(); t.repeat.set(1, 1 / n); t.offset.set(0, (n - 1 - i) / n); t.needsUpdate = true;
+    const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 });
+    const w = width * (1 + 0.06 * (i / (n - 1))); // slight flare toward the hem
+    const panel = mesh(rbox(w, segLen + 0.09, thick, Math.min(0.03, thick / 2 - 0.005)), m); panel.position.y = -segLen / 2 + 0.015; g.add(panel);
+    if (sides) for (const sd of [-1, 1]) { // side drapes, angled so their outer face reads from the front
+      const d = mesh(rbox(0.05, segLen + 0.08, 0.26, 0.02), m);
+      d.position.set(sd * (w / 2 - 0.03), -segLen / 2, 0.12); d.rotation.y = sd * 0.18; g.add(d);
+    }
+    segs.push(g); host = g;
+  }
+  return segs;
 }
 
 // ------------------------------------------------------------ factory
@@ -338,34 +372,42 @@ export function makeCharacter(preset, overrides = {}) {
   const arms = {};
   for (const side of ['L', 'R']) {
     const sx = side === 'L' ? 1 : -1;
-    const sh = new THREE.Group(); sh.position.set(sx * (tw / 2 + D.armW * girth / 2 + 0.01), D.shoulderY, 0); spine.add(sh);
+    const sh = new THREE.Group(); sh.position.set(sx * (tw / 2 + D.armW * girth / 2 + 0.01), D.shoulderY, 0); spine.add(sh); sh.userData.base = sh.position.clone();
     const aw = D.armW * Math.min(girth, 1.1), ad = D.armD * Math.min(girth, 1.1);
     const upper = mesh(rbox(aw, D.upperArmH + 0.14, ad, 0.06), sleeveM); upper.position.y = -D.upperArmH / 2 + 0.07; sh.add(upper);
     const elbow = new THREE.Group(); elbow.position.y = -D.upperArmH + 0.02; sh.add(elbow);
     const fore = mesh(rbox(aw * 0.98, D.foreArmH * 0.62, ad * 0.98, 0.06), sleeveM); fore.position.y = -D.foreArmH * 0.28; elbow.add(fore);
     const hand = mesh(rbox(aw * 0.9, D.foreArmH * 0.38, ad * 0.9, 0.07), skinM); hand.position.y = -D.foreArmH * 0.75; elbow.add(hand);
     const grip = new THREE.Group(); grip.position.set(0, -D.foreArmH * 0.82, 0.0); elbow.add(grip); // prop anchor
+    for (const o of [upper, elbow, fore, hand, grip]) o.userData.y0 = o.position.y;
     arms[side] = { shoulder: sh, elbow, upper, fore, hand, grip };
   }
 
   // ---------------- accessories
   const acc = {};
   if (spec.cloak) {
-    const cm = mat('#ffffff', { roughness: 0.92, map: clothTex(spec.cloak.color, 21, spec.cloak.patches || 0) });
+    // Patched cloak: back cape + side drapes that frame the body from the front, a shoulder capelet,
+    // and the hood bunched behind the neck. All parts hang from `acc.cape` (swings with pose.cape).
+    const cm = mat('#ffffff', { roughness: 0.92, map: clothTex(spec.cloak.color, 21, spec.cloak.patches || 0, spec.cloak.patches ? 'patchedBrown' : undefined) });
     const cape = new THREE.Group(); cape.position.set(0, D.torsoH - 0.02, -td / 2 - 0.03); spine.add(cape);
-    const capeMesh = mesh(rbox(tw + 0.16, 1.18, 0.06, 0.03), cm); capeMesh.position.y = -0.58; cape.add(capeMesh);
-    // shoulder drape
-    for (const s of [-1, 1]) { const p = mesh(rbox(0.3, 0.12, td + 0.1, 0.05), cm); p.position.set(s * (tw / 2 - 0.08), D.torsoH + 0.01, -0.01); spine.add(p); }
-    const collar = mesh(rbox(tw + 0.06, 0.12, 0.14, 0.05), cm); collar.position.set(0, D.torsoH + 0.02, -td / 2 + 0.02); spine.add(collar);
-    if (spec.cloak.hood) { const hood = mesh(rbox(0.52, 0.26, 0.2, 0.09), cm); hood.position.set(0, D.torsoH - 0.06, -td / 2 - 0.1); hood.rotation.x = 0.25; spine.add(hood); }
+    const cw = tw + 2 * D.armW + 0.12;                    // wide enough to show past the arms
+    const capeLen = D.torsoH + D.legH * (spec.legScale || 1) * 0.72;
+    acc.capeSegs = buildCapeChain(cape, spec.cloak.color, cm.map, cw, capeLen, 6, td, true);
+    // capelet over the shoulders (front band visible) + collar
+    const capelet = mesh(rbox(cw - 0.06, 0.13, td + 0.16, 0.05), cm); capelet.position.set(0, D.torsoH - 0.01, 0.0); spine.add(capelet);
+    for (const s of [-1, 1]) { const fl = mesh(rbox(0.26, 0.24, 0.06, 0.03), cm); fl.position.set(s * (tw / 2 - 0.1), D.torsoH - 0.18, td / 2 + 0.08); fl.rotation.z = s * 0.12; spine.add(fl); }
+    if (spec.cloak.hood) {
+      const hood = mesh(rbox(0.62, 0.3, 0.28, 0.1), cm); hood.position.set(0, D.torsoH + 0.06, -td / 2 - 0.12); hood.rotation.x = 0.35; spine.add(hood);
+      const fold = mesh(rbox(0.46, 0.16, 0.22, 0.07), cm); fold.position.set(0, D.torsoH + 0.2, -td / 2 - 0.08); fold.rotation.x = -0.2; spine.add(fold);
+    }
     // clasp
-    const clasp = mesh(rbox(0.07, 0.07, 0.04, 0.015), mat('#9a9a9a', { metalness: 0.7, roughness: 0.35 })); clasp.position.set(0, D.torsoH - 0.02, td / 2 + 0.01); spine.add(clasp);
+    const clasp = mesh(rbox(0.08, 0.08, 0.04, 0.015), mat('#9a9a9a', { metalness: 0.7, roughness: 0.35 })); clasp.position.set(0, D.torsoH - 0.06, td / 2 + 0.11); spine.add(clasp);
     acc.cape = cape;
   }
   if (spec.mantle) {
     const cm = mat('#ffffff', { roughness: 0.8, map: clothTex(spec.mantle.color, 31, 0) });
     const cape = new THREE.Group(); cape.position.set(0, D.torsoH - 0.02, -td / 2 - 0.04); spine.add(cape);
-    const capeMesh = mesh(rbox(tw + 0.3, D.torsoH + D.legH - 0.05, 0.07, 0.03), cm); capeMesh.position.y = -(D.torsoH + D.legH) / 2 + 0.04; cape.add(capeMesh);
+    acc.capeSegs = buildCapeChain(cape, spec.mantle.color, cm.map, tw + 0.3, D.torsoH + D.legH - 0.05, 4, td, false, 0.07);
     if (spec.mantle.fur) {
       const fm = mat('#ffffff', { roughness: 1, map: canvasTex('ermine', 128, 64, (g, w, h) => { g.fillStyle = '#f1ece2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1c1a1a'; for (let i = 0; i < 9; i++) g.fillRect((i * 37) % w, ((i * 23) % (h - 14)) + 4, 5, 11); }) });
       const fur = mesh(rbox(tw + 0.42, 0.2, td + 0.24, 0.09), fm); fur.position.set(0, D.torsoH + 0.02, -0.02); spine.add(fur);
@@ -434,14 +476,22 @@ export function makeCharacter(preset, overrides = {}) {
       const r = makeRng(9);
       for (let i = 0; i < 160; i++) { g.strokeStyle = r() < 0.5 ? shade(spec.beard.color, 0.82) : (spec.beard.streak && r() < 0.5 ? spec.beard.streak : shade(spec.beard.color, 1.15)); g.lineWidth = 2; const x = r() * w; g.beginPath(); g.moveTo(x, r() * h); g.lineTo(x + (r() - 0.5) * 6, r() * h); g.stroke(); }
     }) });
-    if (spec.beard.long) {
-      const b = mesh(rbox(HW * 0.72, 0.7, 0.14, 0.06), bm); b.position.set(0, HH * 0.02 - 0.12, HDp / 2 + 0.05); headTop.add(b);
-      const b2 = mesh(rbox(HW * 0.5, 0.3, 0.12, 0.05), bm); b2.position.set(0, -0.55, HDp / 2 + 0.06); headTop.add(b2);
-    } else {
-      const b = mesh(rbox(HW * 0.98, 0.3, 0.14, 0.06), bm); b.position.set(0, HH * 0.08, HDp / 2 + 0.03); headTop.add(b);
-      for (const s of [-1, 1]) { const sb = mesh(rbox(0.1, 0.3, HDp * 0.6, 0.04), bm); sb.position.set(s * (HW / 2 + 0.02), HH * 0.3, 0.02); headTop.add(sb); }
+    // Beards start BELOW the mouth (mouth at ~y 0.14 on the face) so expressions stay readable.
+    const mouthY = HH * 0.235;
+    const bk = (w, h, d, x, y, z, rz = 0) => { const b = mesh(rbox(w, h, d, Math.min(0.05, w / 2 - 0.005, h / 2 - 0.005)), bm); b.position.set(x, y, z); b.rotation.z = rz; headTop.add(b); return b; };
+    const zf = HDp / 2 + 0.05;
+    // jaw sides (sideburns -> jaw) leave the cheeks/mouth clear
+    for (const s2 of [-1, 1]) { bk(0.1, 0.34, HDp * 0.55, s2 * (HW / 2 + 0.02), HH * 0.3, 0.04); bk(0.12, 0.2, 0.12, s2 * (HW * 0.36), mouthY - 0.06, zf - 0.02, s2 * 0.25); }
+    // moustache: two drooping halves above the mouth, gap in the middle
+    for (const s2 of [-1, 1]) bk(0.15, 0.055, 0.07, s2 * 0.075, mouthY + 0.07, zf - 0.015, s2 * -0.28);
+    if (spec.beard.long) { // long split beard from the chin
+      bk(HW * 0.5, 0.16, 0.13, 0, mouthY - 0.12, zf);            // chin, just under the lower lip
+      for (const s2 of [-1, 1]) bk(HW * 0.26, 0.62, 0.12, s2 * HW * 0.12, mouthY - 0.5, zf + 0.005, s2 * 0.06);
+      bk(HW * 0.22, 0.3, 0.1, 0, mouthY - 0.92, zf + 0.01);       // tip
+    } else { // full short beard around the chin
+      bk(HW * 0.78, 0.2, 0.13, 0, mouthY - 0.12, zf);
+      bk(HW * 0.5, 0.12, 0.12, 0, mouthY - 0.26, zf);
     }
-    const mus = mesh(rbox(0.3, 0.07, 0.08, 0.03), bm); mus.position.set(0, HH * 0.26, HDp / 2 + 0.03); headTop.add(mus);
     acc.beard = true;
   }
   if (spec.hat) {
@@ -514,13 +564,41 @@ export class Character {
       const a = p['arm' + s] || [0, 0, 0, 0];
       const sx = s === 'L' ? 1 : -1;
       // raise: forward (+) ; spread: outward (+) ; twist ; elbow bend (+ = forearm forward)
-      this.arms[s].shoulder.rotation.set(-(a[0] || 0), sx * (a[2] || 0), sx * (0.03 + (a[1] || 0)), 'ZXY');
+      this.arms[s].shoulder.rotation.set(-(a[0] || 0), sx * (a[2] || 0), sx * (0.03 + (a[1] || 0)), 'XZY');
+      // shoulderUp (0..1): lift/widen the shoulder pivot (for overhead reaches); armStretch: lengthen the arm a bit
+      const shU = P('shoulderUp'), base = this.arms[s].shoulder.userData.base;
+      const rch = P('reach'); // 0..1: extra lift + length for clear overhead reaches (see holdLantern 'bothHigh')
+      this.arms[s].shoulder.position.set(base.x + sx * 0.05 * shU, base.y + 0.13 * shU + 0.1 * rch, base.z);
+      // stretch along the limb without non-uniform parent scale (which would skew the elbow angle)
+      const A = this.arms[s], f = 1 + P('armStretch') + 0.55 * rch;
+      A.upper.scale.y = f; A.upper.position.y = A.upper.userData.y0 * f; A.elbow.position.y = A.elbow.userData.y0 * f;
+      A.fore.scale.y = f; A.fore.position.y = A.fore.userData.y0 * f;
+      A.hand.position.y = A.hand.userData.y0 * (1 + (f - 1) * 0.85); A.grip.position.y = A.grip.userData.y0 * (1 + (f - 1) * 0.85);
+      // grip 0..1: hands close into fists (shorter, slightly tilted) for holding props
+      const gr = P('grip');
+      this.arms[s].hand.scale.set(1 + 0.06 * gr, 1 - 0.25 * gr, 1 + 0.08 * gr);
+      this.arms[s].hand.rotation.x = -0.25 * gr;
       this.arms[s].elbow.rotation.set(-(a[3] || 0), 0, 0);
       const l = p['leg' + s] || [0, 0, 0];
       this.legs[s].hip.rotation.set(-(l[0] || 0), 0, sx * (l[1] || 0));
       this.legs[s].knee.rotation.set(Math.max(0, l[2] || 0), 0, 0);
     }
-    if (this.acc.cape) this.acc.cape.rotation.x = 0.06 + (p.cape ?? 0) + Math.max(0, -(p.spineX || 0)) * 0.6;
+    if (this.acc.cape) {
+      // cape: total swing-back (rad) spread along the panels; capeCurl: extra bend toward the hem;
+      // capeFlutter + capePhase: travelling wave (shot supplies the phase, e.g. t*12); capeUp 0..1: streams upward (falling)
+      const cape = P('cape'), curl = P('capeCurl'), fl = P('capeFlutter'), ph = P('capePhase'), up = clamp(P('capeUp'), 0, 1);
+      const segs = this.acc.capeSegs || [];
+      const n = segs.length;
+      const lean = Math.max(0, -(p.spineX || 0)) * 0.6;
+      const rootA = 0.06 + lean + (n > 1 ? cape * 0.45 : cape) + fl * 0.08 * Math.sin(ph);
+      this.acc.cape.rotation.x = lerp(rootA, 2.7 + fl * 0.1 * Math.sin(ph), up);
+      for (let i = 1; i < n; i++) {
+        const k = i / (n - 1);
+        const a = (cape * 0.55) / (n - 1) + curl * 0.3 * k + fl * Math.sin(ph - i * 1.25) * (0.2 + 0.5 * k);
+        const aUp = 0.12 * k + fl * 0.6 * Math.sin(ph - i * 1.25) * k;
+        segs[i].rotation.x = lerp(a, aUp, up);
+      }
+    }
     if (this.acc.skirt) this.acc.skirt.rotation.x = (p.skirt ?? 0);
   }
   /** Turn the head toward a world point; weight 0..1. Call after setPose. Clamped to natural ranges. */
@@ -578,7 +656,7 @@ export const Poses = {
       headY: -s * 0.05 * amp, headX: 0.0,
       armL: [-s * 0.55 * amp, 0.06, 0, 0.25 + Math.max(0, -s) * 0.3], armR: [s * 0.55 * amp, 0.06, 0, 0.25 + Math.max(0, s) * 0.3],
       legL: [s * 0.5 * amp, 0, Math.max(0, -cos(p)) * 0.6 * amp], legR: [-s * 0.5 * amp, 0, Math.max(0, cos(p)) * 0.6 * amp],
-      cape: Math.abs(s) * 0.12 * amp + 0.08,
+      cape: Math.abs(s) * 0.12 * amp + 0.08, capeFlutter: 0.06 * amp, capePhase: p * 1.0,
     };
   },
   /** run cycle (speed ~2.6) */
@@ -588,32 +666,33 @@ export const Poses = {
       bodyY: Math.abs(cos(p)) * 0.12 * amp - 0.06, spineX: 0.3 * amp, spineY: s * 0.12 * amp, headX: -0.2 * amp,
       armL: [-s * 1.0 * amp, 0.1, 0, 1.3], armR: [s * 1.0 * amp, 0.1, 0, 1.3],
       legL: [s * 0.9 * amp, 0, (0.3 + Math.max(0, -cos(p)) * 1.2) * amp], legR: [-s * 0.9 * amp, 0, (0.3 + Math.max(0, cos(p)) * 1.2) * amp],
-      cape: 0.6 * amp + Math.abs(s) * 0.25,
+      cape: 0.9 * amp + Math.abs(s) * 0.2, capeCurl: 0.5 * amp, capeFlutter: 0.22 * amp, capePhase: p * 1.6,
     };
   },
   /** raise arm(s) straight up. which: 'both'|'L'|'R'. amount 0..1 */
   raiseArms(t, { which = 'both', amount = 1, seed = 0 } = {}) {
     const w = sin(t * 3 + seed) * 0.05;
-    const up = [2.85 * amount + w, 0.32 * amount, 0, 0.1];
-    return { spineX: -0.08 * amount, headX: -0.25 * amount, armL: which !== 'R' ? up : undefined, armR: which !== 'L' ? up.slice() : undefined };
+    const up = [2.95 * amount + w, 0.42 * amount, 0, 0.1];
+    return { spineX: -0.08 * amount, headX: -0.2 * amount, shoulderUp: amount, armStretch: 0.16 * amount, armL: which !== 'R' ? up : undefined, armR: which !== 'L' ? up.slice() : undefined };
   },
   /** hold a lantern. hand 'R'|'L'; height 'low'|'chest'|'high'|'both' (both hands, in front of chest) */
   holdLantern(t, { hand = 'R', height = 'low', seed = 0 } = {}) {
     const b = Math.sin(t * 2.1 + hash01(seed) * TAU) * 0.02;
     const o = {};
     if (height === 'both') { // both hands together in front of the belly (lantern hangs from R grip)
-      o.armL = [0.45 + b, -0.08, -1.2, 1.6]; o.armR = [0.45 + b, -0.08, -1.2, 1.6];
+      o.armL = [0.62 + b, -0.3, -1.5, 1.7]; o.armR = [0.62 + b, -0.3, -1.5, 1.7];
       o.headX = 0.2; o.spineX = 0.05;
       return o;
     }
     if (height === 'bothHigh') { // both hands lifting the lantern overhead
-      o.armL = [2.75 + b, 0.05, -0.6, 0.45]; o.armR = [2.75 + b, 0.05, -0.6, 0.45];
-      o.headX = -0.45; o.spineX = -0.1;
+      // arms straight up beside the head, forearms folding inward ABOVE it: hands meet ~0.35 head-heights over the top
+      o.armL = [3.08 + b, 0.1, -1.57, 1.15]; o.armR = [3.08 + b, 0.1, -1.57, 1.15];
+      o.headX = -0.25; o.spineX = -0.06; o.shoulderUp = 1; o.armStretch = 0.15; o.reach = 1; o.grip = 1;
       return o;
     }
-    const a = height === 'low' ? [0.32 + b, 0.08, 0, 0.55] : height === 'chest' ? [0.5 + b, 0.08, -0.55, 1.55] : [2.7 + b, 0.12, 0, 0.1];
+    const a = height === 'low' ? [0.32 + b, 0.08, 0, 0.55] : height === 'chest' ? [0.5 + b, 0.08, -0.55, 1.55] : [2.95 + b, 0.38, 0, 0.1];
     o['arm' + hand] = a;
-    if (height === 'high') { o.headX = -0.35; o.spineX = -0.06; }
+    if (height === 'high') { o.headX = -0.3; o.spineX = -0.06; o.shoulderUp = 1; o.armStretch = 0.15; }
     return o;
   },
   /** point with an arm toward the front (raise ~1.5) or upward/downward */
@@ -631,8 +710,8 @@ export const Poses = {
   /** cheer: arms pump up and down */
   cheer(t, { amp = 1, seed = 0, speed = 3.2 } = {}) {
     const p = t * speed * TAU + hash01(seed) * TAU;
-    const up = 2.4 + sin(p) * 0.35 * amp;
-    return { bodyY: Math.max(0, sin(p)) * 0.06 * amp, spineX: -0.06, headX: -0.2, armL: [up, 0.62, 0, 0.35], armR: [up, 0.62, 0, 0.35] };
+    const up = 2.55 + sin(p) * 0.3 * amp;
+    return { bodyY: Math.max(0, sin(p)) * 0.06 * amp, spineX: -0.06, headX: -0.2, shoulderUp: 0.8, armStretch: 0.1, armL: [up, 0.62, 0, 0.35], armR: [up, 0.62, 0, 0.35] };
   },
   /** bow forward (amount 0..1) */
   bow(t, { amount = 1 } = {}) { return { spineX: 0.85 * amount, headX: 0.35 * amount, armL: [0.2 * amount, 0, 0, 0.2], armR: [0.2 * amount, 0, 0, 0.2] }; },
@@ -654,11 +733,11 @@ export const Poses = {
     return {
       bodyRX: t * 0.8 * spin, bodyRZ: sin(t * 1.3) * 0.3,
       armL: [2.2 + sin(t * 5) * 0.4, 0.8, 0, 0.3], armR: [2.0 + sin(t * 5.5 + 1) * 0.4, 0.8, 0, 0.3],
-      legL: [0.5 + sin(t * 4) * 0.3, 0.2, 0.6], legR: [-0.3 + sin(t * 4.4 + 1) * 0.3, 0.2, 0.3], cape: 1.6, headX: -0.3,
+      legL: [0.5 + sin(t * 4) * 0.3, 0.2, 0.6], legR: [-0.3 + sin(t * 4.4 + 1) * 0.3, 0.2, 0.3], cape: 1.6, capeUp: 0.85, capeFlutter: 0.35, capePhase: t * 9, headX: -0.3,
     };
   },
   /** hands clasped/hugging lantern at chest, head bowed (sad/shy) */
-  clutch(t, { amount = 1 } = {}) { const a = [0.38 * amount, 0.12 * amount, -1.05 * amount, 1.95 * amount]; return { armL: a, armR: a.slice(), headX: 0.25 * amount, spineX: 0.08 * amount }; },
+  clutch(t, { amount = 1 } = {}) { const a = [0.55 * amount, -0.3 * amount, -1.5 * amount, 2.0 * amount]; return { armL: a, armR: a.slice(), headX: 0.25 * amount, spineX: 0.08 * amount }; },
   /** shoulders slumped down (sad), amount 0..1 */
   slump(t, { amount = 1 } = {}) { return { spineX: 0.22 * amount, headX: 0.35 * amount, bodyY: -0.02 * amount, armL: [0.05, -0.02, 0, 0.05], armR: [0.05, -0.02, 0, 0.05] }; },
 
@@ -727,4 +806,39 @@ export function randomTownsperson(seed, { child = false, rich = false } = {}) {
   if (r() < 0.25 && !spec.gown) spec.cloak = { color: r.pick(['#4a3a2a', '#2f3e52', '#5a2a2a', '#3a4a32']), patches: rich ? 0 : 1, hood: r() < 0.5 };
   if (child && rich && r() < 0.3) spec.scarf = r.pick(['#e8c040', '#4a90e0', '#e04a8a']);
   return makeCharacter(spec);
+}
+
+// ------------------------------------------------------------ prop grip helper
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _mid = new THREE.Vector3(), _dir = new THREE.Vector3(), _wq = new THREE.Quaternion(), _pq2 = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
+/**
+ * Place/orient a prop so the character's hand(s) hold it. Call every frame AFTER ch.setPose(...).
+ *   gripProp(elin, broom, { hands: 'both', mode: 'shaft' })            // shaft (+Y of the prop) runs through both fists
+ *   gripProp(elin, lantern.group, { hands: 'both', mode: 'aloft', lift: 0.5 }) // held upright on top of both hands
+ *   gripProp(priest, staff, { hands: 'R', mode: 'shaft', dir: [0, 1, 0] })    // one hand, shaft pointing world-up
+ * opts: hands 'both'|'L'|'R'; mode 'shaft' (prop +Y along the line between the hands, or along `dir` for one hand),
+ *   'aloft' (prop upright, origin lifted `lift` m above the hands), 'hang' (prop upright, origin at the hands);
+ *   slide: move the prop along its axis (m); yaw: extra spin about the prop axis (rad).
+ * The prop may be parented anywhere (scene, hand, ...). Also sets nothing on the pose: add { grip: 1 } yourself.
+ */
+export function gripProp(ch, prop, { hands = 'both', mode = 'shaft', lift = 0, slide = 0, yaw = 0, dir = null } = {}) {
+  ch.root.updateMatrixWorld(true);
+  const hL = ch.arms.L.hand, hR = ch.arms.R.hand;
+  if (hands === 'both') { hL.getWorldPosition(_a); hR.getWorldPosition(_b); _mid.copy(_a).add(_b).multiplyScalar(0.5); }
+  else { (hands === 'L' ? hL : hR).getWorldPosition(_mid); }
+  let q;
+  if (mode === 'shaft') {
+    if (dir) _dir.set(dir[0], dir[1], dir[2]).normalize();
+    else if (hands === 'both') { _dir.copy(_a).sub(_b); if (_dir.y < 0) _dir.negate(); _dir.normalize(); }
+    else { (hands === 'L' ? ch.arms.L.elbow : ch.arms.R.elbow).getWorldQuaternion(_wq); _dir.set(0, -1, 0).applyQuaternion(_wq).normalize(); }
+    _wq.setFromUnitVectors(_up, _dir);
+    q = _wq.clone().multiply(_pq2.setFromAxisAngle(_up, yaw + ch.root.rotation.y));
+    _mid.addScaledVector(_dir, slide);
+  } else {
+    q = _wq.setFromAxisAngle(_up, ch.root.rotation.y + yaw).clone();
+    if (mode === 'aloft') _mid.y += lift;
+  }
+  const parent = prop.parent;
+  if (parent) { parent.updateMatrixWorld(true); parent.getWorldQuaternion(_pq2); prop.quaternion.copy(_pq2.invert().multiply(q)); prop.position.copy(parent.worldToLocal(_mid.clone())); }
+  else { prop.quaternion.copy(q); prop.position.copy(_mid); }
+  prop.updateMatrixWorld(true);
 }

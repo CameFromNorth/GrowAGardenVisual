@@ -76,6 +76,9 @@ vignette, saturation, contrast, shadowTint, highlightTint, grain, fade (0..1 to 
   at a normalized screen position — use it instead of `lookAt`.
 - Horizontal FOV is narrow: at 4 m with vfov 44° the frame is only ~1.8 m wide. Use vfov 40–52°.
 - Keep the camera always moving a little (`handheld(t, 0.03)` from fx.js, slow push/track).
+- **No empty bottom thirds.** Characters should fill roughly 30–75 % of frame height (feet/props near 70–80 %),
+  faces above the caption band. If the ground fills the lower third, go tighter (vfov 30–40° from further back),
+  lower the camera, or put foreground elements (crowd shoulders, props, dais edge) there.
 
 ## Units & coordinates
 Metres, Y up. Characters face +Z at yaw 0; character's LEFT = +X. `char.place(x, z, yaw, y)`; yaw that faces a
@@ -97,17 +100,40 @@ Character API: `root` (add to scene), `place()`, `setPose(p)`, `setExpression(na
 arms.L/R.{shoulder,elbow}, legs.L/R.{hip,knee}, acc.cape`.
 Expressions: neutral, happy, laugh, smirk, sad, tearful, scared, awe, cold, stern, determined, closed/eyes-closed,
 pale (drained colour), surprised. (Test sheet: `npm run still -- --test test_faces`.)
+Runtime-added expressions (defined outside faces.js, available once that module is imported):
+`x_whisperO, x_whisperS, x_closedSad` (src/kit/x_lake_elin.js); `whisper, whisperShut, hopeful, hopefulO, nervous,
+disbelief, hurt, welling, sneer` (src/kit/x_ceremony_common.js); `priestSpeak, priestSpeak2` (src/shots/s13.js — only after s13
+is built in that worker; import its definition rather than relying on it elsewhere). Add your own with
+`registerExpression(name, def)` from faces.js (faces.js never resets EXPRESSIONS).
 Poses (pure; return pose objects): `Poses.idle(t,{seed,amp})`, `walk(t,{speed,amp})`, `run`, `raiseArms(t,{which,amount})`,
 `holdLantern(t,{hand,height:'low'|'chest'|'high'|'both'|'bothHigh'})`, `point(t,{hand,raise,spread})`, `laugh`, `cheer`,
 `bow(t,{amount})`, `kneel(t,{amount})`, `tremble(t,{amp})` (additive), `fall(t)`, `clutch(t)`, `slump(t,{amount})`.
 Combine: `Poses.over(base, layer, w)` (replace limbs present in layer), `Poses.mix(a,b,w)`, `Poses.add(a,b,w)`.
 Raw pose keys: bodyX/Y/Z, bodyRX/RY/RZ, spineX/Y/Z (X+ = lean forward), headX/Y/Z (X+ = nod down, Y+ = turn to own
 left), armL/armR = [raise fwd, spread out, twist (− = elbow bends inward), elbow], legL/legR = [swing fwd, spread, knee],
-kneel 0..1, cape, skirt. Test sheet: `--test test_poses` (`--tl 1` for page 2).
+kneel 0..1, skirt, grip 0..1 (fists), reach 0..1 (extra shoulder lift + ~55 % longer arms for clear overhead reaches;
+`holdLantern 'bothHigh'` uses reach 1: hands meet ~0.35 head-heights above the head, face clear front & 3/4),
+cloak/mantle cloth (6/4 hinged panels): `cape` (rad, total swing-back spread along the length), `capeCurl` (extra bend toward
+the hem), `capeFlutter` (wave amplitude, rad) + `capePhase` (shot-supplied phase, e.g. t*12), `capeUp` 0..1 (streams upward
+when falling). `Poses.run/walk` set flutter, `Poses.fall` sets capeUp. Panels: `char.acc.capeSegs`. shoulderUp 0..1 (lifts/widens the shoulder pivot for overhead reaches), armStretch (0..0.2,
+lengthens the arm). Shoulder Euler order is XZY: `spread` is always outward (+) / inward (−) whatever the raise.
+`raiseArms`, `holdLantern 'high'|'bothHigh'` and `cheer` already set shoulderUp/armStretch so the face stays clear. Test sheets: `--test test_poses` (`--tl 1` for page 2), `--test test_pose1 --tl N` (one pose, big),
+`--test test_lantern` (lit-lantern close-up in the square), `--test test_cast`, `--test test_faces`.
 
 ## Props (`kit/props.js`)
 `makeLantern({light, size, range, power, seed})` → `{group, setGlow(v 0..1+, t)}`; origin = hang ring.
-Attach: `char.hand('R').add(l.group)` then every frame `keepUpright(l.group, swingX, swingZ)` (use `pendulum(t, amp, freq, seed)`)
+**Gripping props:** `gripProp(ch, prop, {hands, mode, lift, slide, yaw, dir})` (character.js, re-exported by props.js),
+call every frame after `setPose`; add `grip: 1` to the pose for fist-shaped hands.
+```js
+broom = makeBroom(); scene.add(broom);
+elin.setPose(Poses.over(Poses.idle(t), { armL: [0.9, -0.1, -1.2, 1.2], armR: [0.55, -0.2, -1.2, 1.5], grip: 1 }));
+gripProp(elin, broom, { hands: 'both', mode: 'shaft' });           // shaft (+Y) runs through both fists
+```
+Modes: 'shaft' (+Y along the line between the hands, or `dir` world vector for one hand; `slide` moves along it),
+'aloft' (upright, origin `lift` m above the hands — lantern held over the head: `{hands:'both', mode:'aloft', lift: 0.62}`
+with a size-1.3 lantern on a kid), 'hang' (upright, origin at the hands).
+Lantern point lights use decay 1 and intensity `0.5·min(power,2)·glow·size` so a held lantern never clips the
+holder's face/clothes, while the glass/flame stays bright (bloom). Attach: `char.hand('R').add(l.group)` then every frame `keepUpright(l.group, swingX, swingZ)` (use `pendulum(t, amp, freq, seed)`)
 and `l.setGlow(v, t)` (0 = dark unlit glass). Only give lanterns `light:true` when they light faces in frame.
 Also `makeBroom()`, `makeStaff()` (origin = grip; rotate as needed), `makeTorch()`, `makeStreetLamp()`, `makeBunting(lines)`, `makeBanner()`.
 
@@ -126,8 +152,11 @@ Core: `ease.*`, `tween`, `keyframes([[t,v,'ease'],...], t)`, `spring(t)`, `subCu
 ## Square (`kit/env_square.js`)
 `const sq = buildSquare(ctx, { scene, shadowCenter, shadowRadius, houses, mountains, temple, keep, bunting, lamps, fireflies,
 treeLanterns, leavesPerCluster })` — sets fog, background, sky, lights. Per frame: `sq.update(t)`.
+Lighting intent: warm amber (tree gold + lanterns + windows) vs deep blue-violet night (moon, hemi, fog); teal only as an
+accent on the leaves (`treeTeal` is weak; `treeGold` is the main tree light, high under the canopy). `lights.fill` is a soft
+warm south directional (no shadows) so crowds read from the camera side.
 Handles: `daisTop, daisRadius, trunkRadius, balcony{position,yaw}, temple{door,steps,rose}, lights{hemi,moon,treeTeal,treeGold,
-warmL,warmR,templeL}, tree, houses, lamps, setTreeGlow(v), setLanternSwing(v)` (1 breeze, 4+ trembling ground),
+warmL,warmR,templeL,fill}, tree, houses, lamps, setTreeGlow(v), setLanternSwing(v)` (1 breeze, 4+ trembling ground),
 `setShadowFocus(center, radius)` (tight radius = sharper shadows), `daisSpots(n,{radius,a0,a1})` → standing spots
 (angle 0 = front/+Z, yaw faces outward), `populateCrowd({count,rMin,rMax,a0,a1,seed,childFrac,richFrac,face,exclude})`
 → `crowd.update(t, {mode:'idle'|'watch'|'cheer'|'laugh'|'gasp', amount, look:[x,y,z]})`, `crowd.members[i].ch`.
@@ -145,7 +174,52 @@ time with `.visible = false`.
 ## Pitfalls hit
 - three r187 removed PCFSoftShadowMap (we use PCFShadowMap). Physical light units: candela, decay 2.
 - `char.place(x, z, yaw, y)` — z is the 2nd arg, y last.
-- `Euler` order for shoulders is ZXY; twist < 0 bends the forearm inward (hands meet in front).
+- Limb stretch (armStretch/reach) scales the meshes along the limb and moves the pivots — never scale a parent group
+  non-uniformly (it skews elbow angles).
+- Beards start below the mouth (moustache halves + jaw + chin/split beard) so priest/king expressions read.
+- Shoulder Euler order is XZY (was ZXY in the first version, where spread flipped sign for raised arms); twist < 0 bends
+  the forearm inward (hands meet in front, see `holdLantern 'both'` and `clutch`).
 - Shot build runs with `ctx.t` already set, but **don't** make built geometry depend on t.
 - Lanterns parented to hands inherit character scale (kids 0.8) — use `size: 1.3` for readable lanterns.
 - Leaves/emissive under strong point lights go pastel/white: keep `color` dark and drive look with emissive.
+
+## Street & Lake (`kit/env_street.js`, `kit/env_lake.js`; helpers `kit/x_lake_*.js`)
+- **Street** `const st = buildStreet(ctx, { scene, shadowCenter, shadowRadius, snow=true, snowCount })`; per frame `st.update(t)`.
+  Street runs along Z: town (warm, lit) toward +Z, gate inner face at `STREET.gateZ` (−46), arch 4.6×6 m at x=0,
+  street half-width 4.3. Moon low ahead in the north (`STREET.moonDir`). Elin's running line `STREET.pathX(z)`;
+  `st.setFootprintsBehind(z)` shows prints with z > given z (she runs toward −Z). `st.setWarmth(k)` scales lamp
+  lights; `st.setShadowFocus(c, r)`. Handles: `lights{hemi, moon, lamps[], torchL, torchR}`, `torchPos`, `lampPos`,
+  `scene.fog` (FogExp2, density 0.011 — shots may raise it). 7 point lights total.
+- **Lake** `const lk = buildLake(ctx, { scene, shadowCenter, shadowRadius, aurora, fog, dust })`; per frame
+  `lk.update(t)` (call setters before it). Elin's kneel spot K = origin on the ice (y=0); south shore at
+  `LAKE.shoreZ` (+41), lake ~340 m long to the north; moon NNW (`LAKE.moonDir`, visible in north-facing wides);
+  aurora across the northern sky (pure function of t, also reflected by the ice); town lights far SE
+  (`LAKE.townPos`). Ice effects: `lk.setGlow(v)` under-ice gold/blue light at K (+2 small lights under the ice),
+  `lk.setCracks(p 0..1)` branching glowing fractures racing out from K (90 m texture), `lk.setHole(r)` cut-out.
+  `lk.walkPath(z)`, `lk.setWalkPrintsBehind(z)` / `setWalkPrints(n)` footprint trail shore→K.
+  `terrainHeight(x,z)` for placing things on the shore. Physical light units: glow lights are ~2 cd — anything
+  ≥5 cd near Elin overexposes; emissive crack/glow terms are already tuned for bloomThreshold ≈0.8–1.0.
+- `x_lake_common.js`: `makeNightSky({moonDir, aurora, milky, stars})` (shared sky GLSL `SKY_GLSL`), `makeMountains`,
+  `makePines(items)` (instanced blocky pines), `makeFootprints`, `stepsAlong`.
+  `x_lake_elin.js`: `kneelOverLantern(t, bow)`, `makeBreath(scene)`, extra expressions `x_whisperO`, `x_whisperS`,
+  `x_closedSad` (closed eyes). `x_lake_shatter.js`: `makeShatter(lk, {R})` → shards/chips/flash/dark shaft;
+  `update(s, t, {light})` with s = seconds since the split; `fallY(s)` Elin's slow-motion drop.
+
+## Cavern & Dragon (`kit/env_cavern.js`, `kit/dragon.js`, helpers `kit/x_cavern_util.js`)
+`const cav = buildCavern(ctx, { scene, heroChain, chains, crystals, pillars, stalactites, debris, shaft, dust, dragonZone,
+hub, extraPillars:[[x,z,r]], crystalExclude:[{x,z,r}] (also clears stalagmites), crystalLights (≤4), shaftRay, fog })`.
+Landing spot = origin (snow/ice/rubble under a cold shaft from y≈160); the dragon zone (flat floor) is around (0,−45).
+`cav.groundY(x,z)`, `cav.hero` (hero chain: `curve`, `transforms`, `touchLink` = vertical link nearest the origin, `dims`),
+`cav.lights {hemi, rim, front, shaft, crystal[]}`. Per frame `cav.update(t, { ambient, crystal, shaft, dust, runeGlow,
+wave:{t0, speed, origin, from} })` — `wave` ignites crystals outward from `origin` at `speed` m/s.
+Chains: `chainTransforms(curve,{scale})` + `buildChainMeshes(lists, chainMaterials(), {scale, runeEvery})`; scale 1 link
+= 8.5 m long, 5.3 m wide; even link indices stand vertical.
+
+`const dr = makeDragon(ctx, { body, chains, eyeLight, lightPower })` → head + neck + coils, both eyes, muzzle/neck chain
+loops, two dynamic muzzle tethers (`dr.setTetherAnchors([v1, v2])`). Local frame: jaw line y=0 (put group at y≈6.3 so it
+rests on the floor), snout +Z (tip z≈40), eyes at (±7.9, 5.4, 13), eyeball R 4.2 (opening ≈ 8 m × 5 m).
+`dr.update(t, { eyeOpen 0..1, pupil 0..1 (0 = razor slit), look: Vector3, headLower 0..1, headPitch, headYaw, runeGlow,
+scaleGlow (gold scale-edge emissive), glow (iris), eyeLight, blink, saccade, breath, mistT (s since exhale), mist })`.
+Helpers: `eyeWorld()`, `eyeDirWorld()`, `eyeFrontWorld()`, `snoutWorld()`, `nostrilWorld()`. The main (+X) eye owns a gold
+SpotLight pointing along its gaze (lights what it looks at, not its own face). `placeDragonEye(dr, eyePos, gazeYaw)` in
+`shots/s20.js` puts the eye at a world point facing a yaw. Test rig: `--test test_dragon --tl 0..6`.

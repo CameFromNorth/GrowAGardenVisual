@@ -15,14 +15,14 @@ export default {
   build(ctx) {
     const scene = new THREE.Scene();
     const sq = buildSquare(ctx, { scene, shadowCenter: [0, 0, 5], shadowRadius: 14 });
-    const camera = new THREE.PerspectiveCamera(44, ctx.aspect, 0.1, 2000);
+    const camera = new THREE.PerspectiveCamera(50, ctx.aspect, 0.1, 2000);
     sq.lights.warmL.visible = false; sq.lights.warmR.visible = false; // lantern lights carry this shot
     const spots = sq.daisSpots(LINE.length, { radius: 4.95, a0: -0.95, a1: 0.95 });
     const kids = LINE.map((n, i) => {
       const c = makeCharacter(n);
       const s = spots[i];
       c.place(s.x, s.z, s.yaw + (i % 2 ? 0.08 : -0.06), s.y); scene.add(c.root);
-      const l = makeLantern({ light: i % 2 === 0 || i === 3, seed: i * 7, size: 1.3, range: 5, power: 3.2 });
+      const l = makeLantern({ light: i % 2 === 0 || i === 3, seed: i * 7, size: 1.3, range: 5, power: 1.4 });
       c.hand('R').add(l.group);
       return { c, l, s, i, lightAt: 0.05 + (LINE.length - 1 - i) * 0.3 };
     });
@@ -59,8 +59,8 @@ export default {
         // track along the line, right-to-left, at face height, slightly outside the dais
         const k = ease.inOutSine(invLerp(0, dur, t));
         const look = lerp(0.95, -0.75, k);
-        const ang = look + 0.22;
-        const R = 9.2;
+        const ang = look + 0.4;
+        const R = 9.6;
         const pos = V3(Math.sin(ang) * R, 2.15 + Math.sin(k * Math.PI) * 0.12, Math.cos(ang) * R).add(handheld(t, 0.025)); pos.y += 0.2;
         const subject = V3(Math.sin(look) * 4.9, sq.daisTop + 1.55, Math.cos(look) * 4.9);
         aimAt(camera, pos, subject, { sy: 0.42, sx: 0.5 });

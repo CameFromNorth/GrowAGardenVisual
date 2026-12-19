@@ -14,7 +14,7 @@ export default {
     const scene = new THREE.Scene();
     const sq = buildSquare(ctx, { scene, shadowCenter: [0, 0, 6], shadowRadius: 16 });
     const dT = sq.daisTop;
-    const camera = new THREE.PerspectiveCamera(50, ctx.aspect, 0.1, 2000);
+    const camera = new THREE.PerspectiveCamera(32, ctx.aspect, 0.1, 2000);
 
     // --- Elin (centre front of the dais), dark lantern
     const elin = makeCharacter('elin').place(0, 5.25, 0, dT);
@@ -83,8 +83,8 @@ export default {
         // camera: slow push-in on Elin, face kept around 38% height
         const k = ease.inOutSine(invLerp(0, dur, t));
         const head = V3(0, dT + 1.75, 5.25);
-        const pos = V3(lerp(0.5, 0.2, k), lerp(1.25, 1.45, k), lerp(14.0, 9.8, k)).add(handheld(t, 0.03));
-        aimAt(camera, pos, elin.headWorld(V3()), { sx: 0.5, sy: lerp(0.47, 0.4, k) });
+        const pos = V3(lerp(0.45, 0.2, k), lerp(1.55, 1.75, k), lerp(14.6, 11.4, k)).add(handheld(t, 0.03));
+        aimAt(camera, pos, elin.headWorld(V3()), { sx: 0.5, sy: lerp(0.4, 0.37, k) });
       },
     };
   },

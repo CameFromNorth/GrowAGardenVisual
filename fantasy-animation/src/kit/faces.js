@@ -27,6 +27,13 @@ export const EXPRESSIONS = {
 };
 EXPRESSIONS['eyes-closed'] = EXPRESSIONS.closed;
 
+/**
+ * Add/replace an expression at runtime (other modules may also mutate EXPRESSIONS directly; this module
+ * never resets it). Fields as in the table above; unknown `mouth` ids fall back to 'soft'.
+ * Textures are cached per name, so register before the first frame that uses the name.
+ */
+export function registerExpression(name, def) { EXPRESSIONS[name] = def; return def; }
+
 const S = 512;
 
 /**

@@ -296,79 +296,96 @@ function buildTree(r, opts) {
     if (front) { pts[2].multiplyScalar(0.78); pts[2].y = SQUARE.daisTop + 0.1; pts[3].multiplyScalar(0.7); pts[3].y = 0.2; }
     g.add(mesh(taperedTube(pts, 0.85, 0.12, 9, 20, 0.07, i), bark));
   }
-  // branches (+ sub-branches) and leaf clusters
-  const clusters = [];
-  const nBr = 8;
+  // Architecture: 7 thick boughs spread from the trunk, each carrying one distinct rounded canopy mass at
+  // its tip (+ a smaller secondary mass on alternate boughs) and a modest crown mass; dark sky gaps between.
+  const clusters = [], radii = [];
+  const nBr = 7;
   const branchTips = [];
   for (let i = 0; i < nBr; i++) {
-    const a = (i / nBr) * TAU + r() * 0.4;
-    const y0 = 6.8 + r() * 3.6;
-    const len = 8 + r() * 4;
+    const a = (i / nBr) * TAU + 0.35 + (r() - 0.5) * 0.25;
+    const y0 = 6.4 + r() * 1.8;
+    const len = 10 + r() * 2.5;
+    const rise = 4.2 + r() * 1.6;
     const pts = [
-      new THREE.Vector3(Math.cos(a) * 0.6, y0, Math.sin(a) * 0.6),
-      new THREE.Vector3(Math.cos(a) * len * 0.4, y0 + 1.6 + r() * 1.2, Math.sin(a) * len * 0.4),
-      new THREE.Vector3(Math.cos(a + 0.15) * len * 0.78, y0 + 2.2 + r() * 1.6, Math.sin(a + 0.15) * len * 0.78),
-      new THREE.Vector3(Math.cos(a + 0.25) * len, y0 + 1.4 + r() * 1.8, Math.sin(a + 0.25) * len),
+      new THREE.Vector3(Math.cos(a) * 0.5, y0 - 0.6, Math.sin(a) * 0.5),
+      new THREE.Vector3(Math.cos(a) * len * 0.3, y0 + rise * 0.35, Math.sin(a) * len * 0.3),
+      new THREE.Vector3(Math.cos(a + 0.08) * len * 0.66, y0 + rise * 0.8, Math.sin(a + 0.08) * len * 0.66),
+      new THREE.Vector3(Math.cos(a + 0.12) * len, y0 + rise, Math.sin(a + 0.12) * len),
     ];
-    g.add(mesh(taperedTube(pts, 0.85, 0.15, 7, 16, 0.12, 20 + i), bark));
-    branchTips.push(pts[3], pts[2]);
-    // sub-branch
-    const s0 = pts[1].clone().lerp(pts[2], 0.5);
-    const sa = a + (r() < 0.5 ? -0.7 : 0.7);
-    const s1 = s0.clone().add(new THREE.Vector3(Math.cos(sa) * 4, 2.5 + r() * 2, Math.sin(sa) * 4));
-    g.add(mesh(taperedTube([s0, s0.clone().lerp(s1, 0.5).add(new THREE.Vector3(0, 0.8, 0)), s1], 0.4, 0.1, 6, 10, 0.1, 40 + i), bark));
-    branchTips.push(s1);
-    clusters.push(pts[3], pts[2].clone().lerp(pts[3], 0.3).add(new THREE.Vector3(0, 1.2, 0)), s1);
+    g.add(mesh(taperedTube(pts, 1.05, 0.28, 8, 18, 0.1, 20 + i), bark));
+    branchTips.push(pts[3]);
+    clusters.push(pts[3].clone().add(new THREE.Vector3(0, 1.3, 0))); radii.push(3.4 + r() * 0.6);
+    if (i % 2 === 0) { // secondary branch + smaller mass between boughs
+      const s0 = pts[1].clone().lerp(pts[2], 0.55);
+      const sa = a + 0.45;
+      const s1 = new THREE.Vector3(Math.cos(sa) * len * 0.62, y0 + rise + 1.6, Math.sin(sa) * len * 0.62);
+      g.add(mesh(taperedTube([s0, s0.clone().lerp(s1, 0.5).add(new THREE.Vector3(0, 0.6, 0)), s1], 0.5, 0.15, 6, 10, 0.08, 40 + i), bark));
+      clusters.push(s1.clone().add(new THREE.Vector3(0, 1.0, 0))); radii.push(2.4 + r() * 0.4);
+    }
   }
-  clusters.push(new THREE.Vector3(0, 17, 0), new THREE.Vector3(2.5, 15.5, 2.5), new THREE.Vector3(-3, 16, -1.5), new THREE.Vector3(1, 14.5, -4), new THREE.Vector3(-2, 14, 4));
+  clusters.push(new THREE.Vector3(0.5, 15.8, -0.5)); radii.push(3.6);
   // leaves: instanced cubes with glowing teal->gold colours
   const leafGeo = rbox(1, 1, 1, 0.12, 1);
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x1c2624, roughness: 0.55, emissive: 0xffffff, emissiveIntensity: 0.75 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x1a2220, roughness: 0.55, emissive: 0xffffff, emissiveIntensity: 0.8 });
   leafMat.onBeforeCompile = (sh) => {
     sh.uniforms.uLeafGlow = leafUniform;
     sh.fragmentShader = 'uniform float uLeafGlow;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb * uLeafGlow;');
   };
   const leafUniform = { value: 1 };
-  const nPer = opts.leavesPerCluster || 64;
-  const leaves = new THREE.InstancedMesh(leafGeo, leafMat, clusters.length * nPer);
+  // Layered clusters: each cluster has its own jade/teal hue; cubes are dark underneath, bright on the
+  // outer rim/top; gold highlights are grouped on the upper-outer side of some clusters (not speckled).
+  const nPer = opts.leavesPerCluster || 58;
+  const leaves = new THREE.InstancedMesh(leafGeo, leafMat, Math.round(radii.reduce((s2, R) => s2 + nPer * Math.pow(R / 3.2, 2) * 1.6, 0)) + clusters.length);
   const dummy = new THREE.Object3D();
-  const teal = new THREE.Color('#22d6b0'), gold = new THREE.Color('#ffc23a'), deep = new THREE.Color('#0f7f78'), c = new THREE.Color();
+  const HUES = ['#1fbf9c', '#25c8b6', '#2ab890', '#1aa8a0', '#3ccfa8'].map((h) => new THREE.Color(h));
+  const gold = new THREE.Color('#ffc84a'), under = new THREE.Color('#06302e'), c = new THREE.Color();
   let k = 0;
   const leafPts = [];
-  for (const cp of clusters) {
-    const R = 2.6 + r() * 1.4;
-    for (let i = 0; i < nPer; i++) {
+  clusters.forEach((cp, ci) => {
+    const R = radii[ci];
+    const nHere = Math.round(nPer * Math.pow(R / 3.2, 2) * 1.6);
+    const base = HUES[ci % HUES.length];
+    const hasGold = ci % 3 === 0;
+    const gdir = new THREE.Vector3(cp.x, 0, cp.z).normalize(); // gold faces outward/up
+    for (let i = 0; i < nHere; i++) {
       const u = r(), th = r() * TAU, ph = Math.acos(2 * r() - 1);
-      const rr = R * Math.cbrt(u);
-      const x = cp.x + rr * Math.sin(ph) * Math.cos(th), y = cp.y + rr * Math.cos(ph) * 0.65, z = cp.z + rr * Math.sin(ph) * Math.sin(th);
+      const rr = R * Math.pow(u, 0.22); // biased to the shell => clear rounded silhouette
+      const lx = rr * Math.sin(ph) * Math.cos(th), lz = rr * Math.sin(ph) * Math.sin(th);
+      const ly = Math.max(rr * Math.cos(ph) * 0.62, -R * 0.3); // flattened underside
+      const x = cp.x + lx, y = cp.y + ly, z = cp.z + lz;
       dummy.position.set(x, y, z);
-      dummy.rotation.set(r() * TAU, r() * TAU, r() * TAU);
-      dummy.scale.setScalar(0.45 + r() * 0.6);
+      dummy.rotation.set(r() * 0.6, r() * TAU, r() * 0.6);
+      dummy.scale.setScalar((0.42 + r() * 0.32) * (R / 3.6));
       dummy.updateMatrix(); leaves.setMatrixAt(k, dummy.matrix);
-      const mixv = r();
-      c.copy(mixv < 0.55 ? teal : mixv < 0.8 ? deep : gold).lerp(gold, r() * 0.25);
-      const bright = r() < 0.1 ? 1.6 : 0.35 + r() * 0.55;
+      const hgt = ly / (R * 0.62);                  // -1 bottom .. 1 top
+      const rim = rr / R;
+      c.copy(base).lerp(under, clamp(0.55 - hgt * 0.6, 0, 0.85));
+      let bright = (0.45 + 0.6 * rim) * (0.85 + 0.3 * r());
+      if (hasGold && hgt > 0.25 && (lx * gdir.x + lz * gdir.z) / R > -0.1 && r() < 0.4) { c.copy(gold); bright = 0.9 + 0.5 * r(); }
       c.multiplyScalar(bright);
       leaves.setColorAt(k, c);
       if (i % 5 === 0) leafPts.push([x, y - 0.6, z]);
       k++;
     }
-  }
+  });
+  leaves.count = k;
   leaves.castShadow = false; leaves.receiveShadow = false;
   g.add(leaves);
   // canopy halo sprites (soft volumetric glow)
   const halos = [];
-  for (let i = 0; i < clusters.length; i += 2) {
-    const s = glowSprite(i % 4 ? 0x2ee0c0 : 0xffc84a, 10 + r() * 4, 0.08);
+  for (let i = 0; i < clusters.length; i++) {
+    const s = glowSprite(i % 3 ? 0x40e0b8 : 0xffc84a, radii[i] * 3.4, 0.07);
     s.position.copy(clusters[i]); g.add(s); halos.push(s);
   }
+  { const big = glowSprite(0x7fe0b0, 50, 0.06); big.position.set(0, 12.5, 0); g.add(big); halos.push(big); }
   // hanging lanterns (instanced) from branch points
   const hangs = [];
   const nL = opts.treeLanterns ?? 46;
   for (let i = 0; i < nL; i++) {
     const cp = clusters[i % clusters.length];
-    const a = r() * TAU, rr = 1.5 + r() * 2.8;
-    const top = new THREE.Vector3(cp.x + Math.cos(a) * rr, cp.y - 1.4 - r() * 0.8, cp.z + Math.sin(a) * rr);
+    const R0 = radii[i % clusters.length];
+    const a = r() * TAU, rr = (0.3 + r() * 0.6) * R0;
+    const top = new THREE.Vector3(cp.x + Math.cos(a) * rr, cp.y - R0 * 0.3 - 0.1, cp.z + Math.sin(a) * rr);
     const len = 0.8 + r() * 2.6;
     hangs.push({ top, len, ph: r() * TAU, f: 0.5 + r() * 0.3 });
   }
@@ -392,7 +409,7 @@ function buildTree(r, opts) {
     group: g, clusters, leafUniform, halos, hangs,
     update(t, { glow = 1, swing = 1 } = {}) {
       leafUniform.value = glow * (0.92 + 0.08 * Math.sin(t * 0.8));
-      halos.forEach((h, i) => { h.material.opacity = 0.08 * glow * (0.85 + 0.15 * Math.sin(t * 0.6 + i)); });
+      halos.forEach((h, i) => { h.material.opacity = 0.07 * glow * (0.85 + 0.15 * Math.sin(t * 0.6 + i)); });
       const rp = ropeGeo.attributes.position;
       hangs.forEach((h, i) => {
         const ax = pendulum(t, 0.06 * swing, h.f, h.ph), az = pendulum(t, 0.05 * swing, h.f * 0.8, h.ph + 2);
@@ -632,7 +649,7 @@ export function buildSquare(ctx, opts = {}) {
   const r = makeRng(hash('square'));
   const root = new THREE.Group(); root.name = 'square';
   scene.add(root);
-  scene.fog = new THREE.FogExp2(0x1a1d3a, 0.0065);
+  scene.fog = new THREE.FogExp2(0x1e1a3c, 0.0065);
   scene.background = new THREE.Color(0x070a1a);
 
   // sky
@@ -720,7 +737,7 @@ export function buildSquare(ctx, opts = {}) {
   }
 
   // ---------------- lights
-  const hemi = new THREE.HemisphereLight(0x5a6aa8, 0x2a1a14, 0.55); root.add(hemi);
+  const hemi = new THREE.HemisphereLight(0x5c5ab0, 0x4a3022, 0.65); root.add(hemi);
   const moon = new THREE.DirectionalLight(0xa8b8ff, o.moonIntensity);
   moon.castShadow = true;
   moon.shadow.mapSize.set(2048, 2048);
@@ -738,11 +755,14 @@ export function buildSquare(ctx, opts = {}) {
   };
   setShadowFocus(o.shadowCenter, o.shadowRadius);
   // NB: physical units (candela, decay 2). Shots may override intensities after sq.update(t).
-  const L = { teal: 1100, gold: 60, warm: 260, temple: 200 };
-  const treeTeal = new THREE.PointLight(0x5ff5d5, L.teal, 70, 2); treeTeal.position.set(0, 19, 7); root.add(treeTeal);
-  const treeGold = new THREE.PointLight(0xffc46a, L.gold, 22, 2); treeGold.position.set(0, 7.5, 7); root.add(treeGold);
-  const warmL = new THREE.PointLight(0xff9a40, L.warm, 34, 2); warmL.position.set(-18, 5, 16); root.add(warmL);
-  const warmR = new THREE.PointLight(0xff9a40, L.warm, 34, 2); warmR.position.set(20, 5, 14); root.add(warmR);
+  // Tree light is mostly warm gold (treeGold, high under the canopy) with a weaker teal accent (treeTeal).
+  const L = { teal: 220, gold: 300, warm: 300, temple: 200 };
+  const treeTeal = new THREE.PointLight(0x5fe8cf, L.teal, 60, 2); treeTeal.position.set(0, 17, -4); root.add(treeTeal);
+  const treeGold = new THREE.PointLight(0xffc27a, L.gold, 70, 2); treeGold.position.set(0, 12, 7); root.add(treeGold);
+  const warmL = new THREE.PointLight(0xffa050, L.warm, 36, 2); warmL.position.set(-15, 5, 15); root.add(warmL);
+  const warmR = new THREE.PointLight(0xffa050, L.warm, 36, 2); warmR.position.set(17, 5, 13); root.add(warmR);
+  // soft warm fill from the south (camera side in most shots) so crowd costumes and backs read; no shadows
+  const fill = new THREE.DirectionalLight(0xffc89a, 0.42); fill.position.set(4, 9, 30); root.add(fill);
   const templeL = new THREE.PointLight(0xd070ff, L.temple, 26, 2); templeL.position.set(0, 9, SQUARE.templeZ + 8); root.add(templeL);
 
   // anchors
@@ -752,7 +772,7 @@ export function buildSquare(ctx, opts = {}) {
   let treeGlow = 1, swing = 1;
   const api = {
     root, scene, tree, dais, temple, keep, houses, lamps, bunting, fx, sky,
-    lights: { hemi, moon, treeTeal, treeGold, warmL, warmR, templeL },
+    lights: { hemi, moon, treeTeal, treeGold, warmL, warmR, templeL, fill },
     daisTop: SQUARE.daisTop, daisRadius: SQUARE.daisRadius, trunkRadius: SQUARE.trunkRadius,
     balcony, temple: templeAnchor, templeGroup: temple?.group,
     setShadowFocus,
@@ -816,7 +836,7 @@ export function buildSquare(ctx, opts = {}) {
       tree.update(t, { glow: treeGlow, swing });
       treeTeal.intensity = L.teal * treeGlow * (0.95 + 0.05 * Math.sin(t * 0.8));
       treeGold.intensity = L.gold * treeGlow;
-      dais.userData.runeMat.emissiveIntensity = 0.9 * (0.6 + 0.4 * treeGlow) * (0.85 + 0.15 * Math.sin(t * 1.3));
+      dais.userData.runeMat.emissiveIntensity = 0.5 * (0.6 + 0.4 * treeGlow) * (0.85 + 0.15 * Math.sin(t * 1.3));
       fx.forEach((f) => f.update(t));
       lamps.forEach((l) => l.update(t));
       if (bunting) bunting.update(t, 1);

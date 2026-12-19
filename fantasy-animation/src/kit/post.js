@@ -12,7 +12,7 @@ export const POST_DEFAULTS = {
   exposure: 1.0,
   bloomStrength: 0.6, bloomRadius: 0.45, bloomThreshold: 0.9,
   vignette: 0.38, saturation: 1.12, contrast: 1.06,
-  shadowTint: [0.02, 0.0, 0.06], highlightTint: [0.04, 0.02, -0.02], // added in sRGB space (split tone)
+  shadowTint: [0.025, -0.012, 0.06], highlightTint: [0.045, 0.015, -0.03], // added in sRGB space (split tone)
   grain: 0.035, fade: 0.0, // fade: 0..1 to black
   lift: 0.0,
 };
