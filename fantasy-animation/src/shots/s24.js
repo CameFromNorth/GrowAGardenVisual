@@ -97,7 +97,7 @@ export default {
           aimAt(camera, pos, V3(B.x - 0.5, B.y + 1.6, B.z + 0.1), { sx: 0.5, sy: 0.38, roll: sh.roll });
         } else {
           const k = ease.inOutSine(c.p);
-          const d = lerp(3.3, 1.85, k);
+          const d = lerp(3.4, 2.25, k);
           const pos = V3(head.x - d, head.y + lerp(-0.25, -0.08, k), head.z - d * 0.4).add(handheld(t, 0.012 + 0.008 * pale, 4)).add(V3(sh.x, sh.y, sh.z));
           camera.fov = 40;
           aimAt(camera, pos, head, { sx: 0.5, sy: 0.43, roll: -0.015 + sh.roll });
