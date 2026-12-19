@@ -236,7 +236,29 @@ def load(path) -> dict:
         return json.load(f)
 
 
-def compile_script(sc: dict, fps: int = 30) -> Timeline:
+def script_sync_points(sc: dict):
+    """Beat positions (script beats from the start) of every cue marked "sync": [(beat, kind, desc)].
+    For a move the synced instant is its landing (at + dur)."""
+    out = []
+    tb = 0.0
+    for si, shot in enumerate(sc["shots"]):
+        for cue in shot.get("cues", []):
+            if "sync" in cue:
+                b = tb + float(cue.get("at", 0))
+                if cue["do"] == "move":
+                    b += float(cue.get("dur", 0.75))
+                out.append((b, cue["sync"], f"shot {si} {cue['do']} {cue.get('uci', cue.get('sq', ''))}"))
+        tb += float(shot.get("dur", 0))
+    return out
+
+
+def script_beats(sc: dict) -> float:
+    return sum(float(s.get("dur", 0)) for s in sc["shots"])
+
+
+def compile_script(sc: dict, fps: int = 30, beat_time=None) -> Timeline:
+    """beat_time: optional callable script-beat -> seconds (music sync: maps the script's beat grid
+    onto a real track's detected beats). Default: constant bpm."""
     flip = sc.get("orientation", "white") == "black"
     bpm = sc.get("bpm")
     beat = 60.0 / bpm if bpm else 1.0
@@ -269,12 +291,25 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
                     continue
                 o.t_off = t
 
+    def B(b):
+        if beat_time is not None and bpm:
+            return float(beat_time(b))
+        return b * unit
+
+    def D(bp, d):
+        return B(bp + d) - B(bp)
+
+    sync_events = []
     last_victim = None
     t = 0.0
+    tb = 0.0
     events = []   # (abs time, order, shot_idx, cue)
     for si, shot in enumerate(sc["shots"]):
-        dur = shot["dur"] * unit if "dur" in shot else shot["sec"]
-        t0, t1 = t, t + dur
+        if "dur" in shot:
+            t0, t1 = B(tb), B(tb + shot["dur"])
+        else:
+            t0, t1 = t, t + shot["sec"]
+        dur = t1 - t0
         keys = expand_camera(shot.get("cam", {"preset": "wide"}), flip)
         for k in keys:
             k["t"] = t0 + k["t"] * dur
@@ -293,7 +328,7 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
             if "follow_w" in shot["cam_v"]:
                 sh.follow_w_v = float(shot["cam_v"]["follow_w"])
         shots.append(sh)
-        dims.append((t0, sh.dim, float(shot.get("dim_fade", 0.25)) * (unit if bpm else 1)))
+        dims.append((t0, sh.dim, D(tb, float(shot.get("dim_fade", 0.25))) if bpm else float(shot.get("dim_fade", 0.25))))
         tr = shot.get("transition", "cut")
         if tr in ("flash", "white"):
             flashes.append((t0, COLORS["white"], float(shot.get("flash", 0.9)), 0.16, 0.0))
@@ -304,11 +339,19 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
         elif tr == "fade_in":
             flashes.append((t0, (0, 0, 0), 1.0, 0.25, 0.0))
         for ci, cue in enumerate(shot.get("cues", [])):
-            at = cue.get("at", 0) * unit if "at" in cue else cue.get("at_s", 0)
-            events.append((t0 + at, si, ci, cue))
+            if "at" in cue:
+                bp = tb + float(cue["at"])
+                te_ = B(bp) if bpm else t0 + float(cue["at"])
+            else:
+                bp = None
+                te_ = t0 + cue.get("at_s", 0)
+            events.append((te_, si, ci, cue, bp if bp is not None else (te_ / unit)))
         t = t1
+        tb += float(shot.get("dur", 0))
     duration = t
     events.sort(key=lambda e: (e[0], e[1], e[2]))
+    if not bpm:
+        D = lambda bp, d: d  # noqa: E731  (seconds scripts)
 
     # resolve shot follow squares when each shot starts (needs board state) -> do in order
     shot_starts = sorted(range(len(shots)), key=lambda i: shots[i].t0)
@@ -329,11 +372,13 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
                     raise ScriptError(f"shot {i}: follow square {sq} is empty at t={shots[i].t0:.2f}")
                 shots[i].follow = at_sq[s]
 
-    for (te, si, ci, cue) in events:
+    for (te, si, ci, cue, bpos) in events:
         apply_follow_until(te + 1e-6)
         do = cue["do"]
         where = f"shot {si} cue {ci} ({do} @ {te:.2f}s)"
-        d_unit = unit if bpm else 1.0
+        if "sync" in cue:
+            t_ev = te + (D(bpos, float(cue.get("dur", 0.75))) if do == "move" else 0.0)
+            sync_events.append((t_ev, cue["sync"], f"{do} {cue.get('uci', cue.get('sq', ''))}".strip()))
         if do == "move":
             mv = chess.Move.from_uci(cue["uci"])
             if mv not in board.legal_moves:
@@ -341,7 +386,7 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
             san = board.san(mv)
             if "san" in cue and cue["san"].rstrip("!?") != san:
                 raise ScriptError(f"{where}: san mismatch {cue['san']} vs {san}")
-            md = float(cue.get("dur", 0.75)) * d_unit
+            md = D(bpos, float(cue.get("dur", 0.75)))
             pid = at_sq[mv.from_square]
             pc = board.piece_at(mv.from_square)
             style = cue.get("style", "auto")
@@ -388,7 +433,7 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
                 kicks.append((tland, float(cue.get("kick", 1.0)) if not isinstance(cue.get("kick"), bool) else 1.0))
         elif do == "goto":
             nb = chess.Board(cue["fen"])
-            md = float(cue.get("dur", 1.0)) * d_unit
+            md = D(bpos, float(cue.get("dur", 1.0)))
             # match pieces of same name by nearest distance
             new_map = {s: ("w" if p.color else "b") + p.symbol().upper() for s, p in nb.piece_map().items()}
             free = dict(at_sq)
@@ -418,7 +463,7 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
             sfx.append((te, "rewind", {"dur": md}))
         elif do in ("glow", "badge", "label", "arrow", "mark", "sweep", "curve"):
             dur_ = cue.get("for")
-            t_off = te + dur_ * d_unit if dur_ is not None else 1e9
+            t_off = te + D(bpos, dur_) if dur_ is not None else 1e9
             sqs = cue.get("sq")
             if isinstance(sqs, list) and do in ("glow", "mark"):
                 lst = sqs
@@ -431,7 +476,7 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
                     data["p1"] = xy(cue["to"])
                     if "via" in cue:
                         data["pv"] = xy(cue["via"])
-                stg = float(cue.get("stagger", 0.0)) * d_unit * i_s
+                stg = D(bpos, float(cue.get("stagger", 0.0)) * i_s)
                 overlays.append(Overlay(do, te + stg, t_off, s, data))
             if do == "badge":
                 sfx.append((te, "badge", {"kind": cue.get("kind")}))
@@ -457,7 +502,7 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
         elif do == "flash":
             col = color(cue.get("color", "white"))
             flashes.append((te, col, float(cue.get("strength", 0.85)), float(cue.get("tau", 0.16)),
-                            float(cue.get("attack", 0.0)) * d_unit))
+                            -D(bpos, -float(cue.get("attack", 0.0)))))
             sfx.append((te, "flash", {"red": cue.get("color") == "red"}))
         elif do == "kick":
             kicks.append((te, float(cue.get("strength", 1.0))))
@@ -471,18 +516,19 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
                 sp = chess.parse_square(s)
                 if sp in at_sq:
                     keep.add(at_sq[sp])
-            isolates.append([te, te + float(cue.get("for", 1e6)) * d_unit, keep, float(cue.get("fade", 0.3)) * d_unit,
+            isolates.append([te, te + (D(bpos, float(cue["for"])) if "for" in cue else 1e6), keep,
+                             D(bpos, float(cue.get("fade", 0.3))),
                              float(cue.get("level", 1.0))])
         elif do == "unisolate":
             for iso in isolates:
                 if iso[0] <= te < iso[1]:
                     iso[1] = te
         elif do == "dim":
-            dims.append((te, float(cue["value"]), float(cue.get("fade", 0.4)) * d_unit))
+            dims.append((te, float(cue["value"]), D(bpos, float(cue.get("fade", 0.4)))))
         elif do == "sfx":
             sfx.append((te, cue["name"], {k: v for k, v in cue.items() if k not in ("do", "at", "name")}))
         elif do == "riser":
-            sfx.append((te, "riser", {"dur": float(cue.get("dur", 4)) * d_unit}))
+            sfx.append((te, "riser", {"dur": D(bpos, float(cue.get("dur", 4)))}))
         else:
             raise ScriptError(f"{where}: unknown cue {do!r}")
     apply_follow_until(duration)
@@ -496,6 +542,7 @@ def compile_script(sc: dict, fps: int = 30) -> Timeline:
                   flashes=flashes, kicks=kicks, isolates=isolates, sfx=sfx, dims=sorted(dims, key=lambda d: d[0]),
                   boards=boards, meta={k: sc.get(k) for k in ("id", "title")}, seed=sc.get("seed", 7), beat=beat)
     tl.final_board = board
+    tl.sync_events = sorted(sync_events)
     return tl
 
 

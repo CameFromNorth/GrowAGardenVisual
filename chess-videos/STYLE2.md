@@ -206,3 +206,98 @@ only after the only legal move; blocked-escape marks only on squares next to the
 that are occupied by its own pieces or attacked. (It caught a real error in the first demo
 draft: `Kh8` after `Nh6+` is *not* forced — `Kf8` is legal, met by `Qf7#` — so it got a
 "best" star instead of the forced arrow.)
+
+## Müzikli edit modu / music edit mode
+
+The edit version (`scripts2/demo-philidor-edit.json`) is cut to music: the script stays on a beat
+grid, and at render time that grid is mapped onto the **real detected beats** of any song.
+
+### What the reference and research showed
+- **Reference 2 audio (measured with librosa plus our onset analysis):**
+  - 90.7 BPM (0.662 s per beat, 2.65 s per bar).
+  - Drop at **10.73 s**, the start of bar 5: full-band RMS +8 dB, low band +10 dB.
+  - Second drop at 21.3 s.
+- **Reference 2 picture vs audio:**
+  - Before the drop (0–10.7 s): only 2 hard cuts, the camera moves continuously, no flashes.
+  - The brilliant `!!` queen lands *on the drop*, with a white flash.
+  - After the drop: white flashes in bursts of 3–4, one per beat (10.70 / 11.37 / 12.03 / 12.73 s, then
+    15.87 / 16.53 / 17.20, then 21.17 … 24.50), with 2–4 calm beats between bursts. Checks get red flashes.
+  - Measured flash onsets sit about 2 frames before the tracked beat (the flash rises into the hit).
+- **Web research** (two vendor guides on phonk edits; treat as workflow ideas — no source covers chess edits specifically):
+  - phonk / drift-phonk at 120–140 BPM with a clean, separated kick;
+  - kick → impact zoom; bass drop → one white flash;
+  - lower the trigger density so not every sound flashes;
+  - add a photosensitivity warning in the caption (these edits flash by design).
+
+Conventions applied in the edit cut:
+1. 130 BPM track; every cut, landing and flash sits on a beat (`sync` cues are checked to ±1 frame).
+2. A calm, tense set-up before the drop: continuous camera, few hard cuts, one move per 2–4 beats,
+   and every landing visible for ≥ 0.9 s.
+3. A slow-motion speed ramp carries the sacrifice into the drop; the queen lands **on the drop**
+   with a white flash, a kick, the `!!` badge and a light sweep.
+4. A flash burst on the beats after the drop (strength 0.45 → 0.3; the photosensitivity reason is why they stay moderate).
+5. Kick = impact zoom/shake on downbeats during the mate lock-off.
+6. Mate on a strong downbeat (bar start); the video ends on a beat (the next section's downbeat) with a 60 ms fade.
+7. The music leads the mix. Only impact SFX remain (landings, captures, flash swells, shatter, mate accent),
+   the music ducks 3 dB under the big hits, and the master is −14 LUFS with true peak ≤ −1 dBTP.
+
+### The original track: `assets2/music/tense-drift_130.wav`
+`engine2/music.py` generates it: an original drift-phonk-flavoured instrumental, 130 BPM, F
+phrygian, 44.5 s. Everything is synthesized; there are no samples, and the riffs were written for
+this project. Parameters: `bpm, root, swing, drive, seed, structure`.
+
+**Structure (bars):**
+- intro 4: filtered cowbell motif and pad;
+- build 4: kick on 1 and 3, snare roll, riser, filter sweep opening;
+- **drop A 8 (at 14.77 s)**: crash + sub boom, distorted gliding 808, swung 16th hats, clap on 2/4, cowbell lead, kick sidechain pumping;
+- break 2;
+- drop B 4: riff variation;
+- end hit.
+
+**Measured:**
+- −14.0 LUFS, peak −7.6 dBFS, no clipping;
+- spectrum 20–60 / 60–150 / 150–500 / 500–2k Hz = 28 / 29 / 17 / 20 % (reference: 45 / 28 / 12 / 11 %);
+- the low end is mono.
+
+`tools/music_stats2.py` prints these numbers; nobody has listened to the track.
+
+```bash
+.venv/bin/python -c "from engine2 import music; music.generate('assets2/music/my-track.wav', bpm=128, seed=5)"
+```
+
+### How sync works (any audio file)
+1. `engine2/musicsync.analyse()`:
+   - finds beats with librosa;
+   - refines each beat with a comb fit of a local 17-beat grid against a 1.5 ms attack envelope of the low band;
+   - smooths the result with a confidence-weighted local linear fit, which keeps tempo drift;
+   - extends the grid over the whole file;
+   - drop = the first entry into full energy, pinned to the sharpest one-bar step;
+   - downbeat phase = the drop beat mod 4.
+   - On our generated tracks the beats are within a median of 3 ms (max 13 ms) of the true grid.
+2. `beat_map()` picks the song segment so that the script cue marked `"sync": "drop"` lands on the
+   song's drop, then delays the music by less than a frame so that beat starts exactly on a video frame.
+3. `compile_script(..., beat_time=bm)` places every shot and cue at the song's own beat times
+   (durations too); tempo drift is followed, not averaged out.
+4. Every cue with `"sync": "beat" | "downbeat" | "drop"` is checked against the beats: the first
+   frame showing it must be within ±1 frame of the beat, on a bar start for `downbeat`, and on the
+   detected drop beat for `drop`. If not, the render stops.
+   - The report is written to `build/style2/sync_<id>_<song>.txt`.
+   - `tools/sync_check2.py` runs the same check without rendering.
+   - `tools/sync_truth2.py` checks against a known true grid.
+
+### Owner's song: the one command
+Put the file in `music_in/`, then run:
+```bash
+.venv/bin/python tools/render2.py scripts2/demo-philidor-edit.json --music music_in/<song>.mp3
+```
+- The output goes to `out2/private/`. Both `music_in/` and `out2/private/` are git-ignored, so
+  copyrighted audio is never committed.
+- Optional flags:
+  - `--music-drop <sec>` if the detected drop is wrong;
+  - `--music-start <sec>` to choose the segment by hand;
+  - `--music-gain <dB>`;
+  - `--format vertical` for one format only;
+  - `--draft` for a quick preview.
+- If the song's drop comes earlier than the script needs (the drop cue is at script beat 28), the
+  video starts before the song; the report shows a negative song start. Use `--music-drop` /
+  `--music-start`, or shorten the opening shots.

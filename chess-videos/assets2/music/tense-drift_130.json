@@ -1,0 +1,76 @@
+{
+ "file": "tense-drift_130.wav",
+ "bpm": 130,
+ "seed": 11,
+ "root_midi": 29,
+ "swing": 0.14,
+ "drive": 2.4,
+ "structure": [
+  [
+   "intro",
+   4
+  ],
+  [
+   "build",
+   4
+  ],
+  [
+   "dropA",
+   8
+  ],
+  [
+   "break",
+   2
+  ],
+  [
+   "dropB",
+   4
+  ],
+  [
+   "end",
+   1
+  ]
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bar": 0,
+   "t": 0.0,
+   "bars": 4
+  },
+  {
+   "name": "build",
+   "bar": 4,
+   "t": 7.384615384615385,
+   "bars": 4
+  },
+  {
+   "name": "dropA",
+   "bar": 8,
+   "t": 14.76923076923077,
+   "bars": 8
+  },
+  {
+   "name": "break",
+   "bar": 16,
+   "t": 29.53846153846154,
+   "bars": 2
+  },
+  {
+   "name": "dropB",
+   "bar": 18,
+   "t": 33.23076923076923,
+   "bars": 4
+  },
+  {
+   "name": "end",
+   "bar": 22,
+   "t": 40.61538461538462,
+   "bars": 1
+  }
+ ],
+ "duration": 44.462,
+ "lufs": -14.0,
+ "peak_dbfs": -7.62,
+ "note": "Original synthesized track (engine2/music.py). Ground-truth beat grid for QA only; the sync pipeline analyses the audio itself."
+}

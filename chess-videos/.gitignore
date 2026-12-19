@@ -8,3 +8,7 @@ out/*_draft.mp4
 out/*.partial
 gallery/videos/
 ref2/
+
+# owner-supplied songs and any render containing them: never commit (copyright)
+music_in/
+out2/private/

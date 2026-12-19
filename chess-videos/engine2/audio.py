@@ -376,3 +376,75 @@ def _limit(x, ceil_db):
         cur = v if v < cur else v + (cur - v) * rel
         out[i] = cur
     return x * out[:, None]
+
+
+# ----------------------------------------------------------------- music edit mode
+def build_music(tl: Timeline, path, music_path, t_start, gain_db=0.0, target_lufs=-14.0, seed=5):
+    """Music is the lead: the song segment from t_start (song time at video t=0), plus only the
+    impact SFX (landings, captures, flash swells, shatter, mate), with the music ducked 3 dB under the
+    big hits. Ends on the video's last frame (a beat) with a 60 ms fade. -14 LUFS, <= -1 dBTP."""
+    import librosa
+    import pyloudnorm as pyln
+    rng = np.random.default_rng(seed)
+    n = int(round(tl.duration * SR))
+    y, _ = librosa.load(str(music_path), sr=SR, mono=False)
+    if y.ndim == 1:
+        y = np.stack([y, y])
+    y = y.T
+    i0 = int(round(t_start * SR))
+    mus = np.zeros((n, 2))
+    a = max(0, i0)
+    b = min(len(y), i0 + n)
+    if b > a:
+        mus[a - i0:b - i0] = y[a:b]
+    mus *= 10 ** (gain_db / 20)
+    if i0 > 0:                                   # cut into the song: very short fade-in, no click
+        f = int(0.015 * SR)
+        mus[:f] *= np.linspace(0, 1, f)[:, None]
+    sfx = np.zeros(n)
+    duck_t = []
+    for (t, kind, p) in sorted(tl.sfx, key=lambda e: e[0]):
+        if kind == "move":
+            _place(sfx, s_tock(rng, heavy=p.get("check", False)), t, 0.9)
+            if p.get("check"):
+                _place(sfx, s_impact(rng, 0.35), t)
+        elif kind == "capture":
+            _place(sfx, s_impact(rng, 1.0), t, 0.9)
+            _place(sfx, s_tock(rng, True), t, 0.8)
+            duck_t.append(t)
+        elif kind == "flash":
+            _place(sfx, s_preswell(rng, 0.3), t - 0.3, 0.6)
+            _place(sfx, s_air_burst(rng, p.get("red")), t, 0.9)
+        elif kind == "shatter":
+            _place(sfx, s_shatter(rng), t, 1.0)
+        elif kind == "mate":
+            _place(sfx, s_mate(rng), t, 0.8)
+            duck_t.append(t)
+    for (t, s_) in tl.kicks:
+        _place(sfx, s_impact(rng, 0.45 * s_), t, 0.8)
+        duck_t.append(t)
+    # sidechain-style duck of the music under the big hits (3 dB, 10 ms attack, 250 ms release)
+    g = np.ones(n)
+    d = 1 - 10 ** (-3.0 / 20)
+    m = int(0.9 * SR)
+    k = np.arange(m) / SR
+    shape = 1 - d * np.minimum(1, k / 0.010) * np.exp(-np.maximum(0, k - 0.010) / 0.25)
+    for t in duck_t:
+        i = int(t * SR)
+        e = min(n, i + m)
+        if 0 <= i < n:
+            g[i:e] = np.minimum(g[i:e], shape[:e - i])
+    st = mus * g[:, None] + 0.55 * sfx[:, None]
+    f = int(0.06 * SR)
+    st[-f:] *= np.linspace(1, 0, f)[:, None]
+    meter = pyln.Meter(SR)
+    for _ in range(4):
+        lufs = meter.integrated_loudness(st)
+        st = st * 10 ** ((target_lufs - lufs) / 20)
+        st = _limit(st, CEIL_DBTP)
+        lufs2 = meter.integrated_loudness(st)
+        if abs(lufs2 - target_lufs) < 0.2:
+            break
+    sf.write(str(path), st.astype(np.float32), SR, subtype="PCM_24")
+    return {"lufs": round(float(lufs2), 2), "true_peak_dbtp": round(float(_true_peak_db(st)), 2),
+            "mode": "music", "song_start": round(float(t_start), 3)}
