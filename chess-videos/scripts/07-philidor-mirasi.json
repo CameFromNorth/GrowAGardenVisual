@@ -1,6 +1,6 @@
 {
   "id": "07-philidor-mirasi",
-  "title": "Vezirini Ver, Atla Mat Et: Philidor'un Mirası",
+  "title": "Boğmaca Mat: Tek Atla Şahı Köşede Boğmak",
   "description": "Siyah arka yatayımıza göz dikmişken bir at ve bir vezirle dört hamlede mat. Çifte şah, vezir fedası ve boğmaca mat bir arada. Ders: çifte şah şahı köşeye iter, vezir fedası onu kendi kalesiyle hapseder.",
   "hashtags": [
     "#satranç",
@@ -43,7 +43,8 @@
           ],
           "color": "red"
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "TEK BİR ATLA ŞAHI BOĞABİLİR MİYİZ?",
@@ -202,7 +203,8 @@
           "color": "yellow",
           "at": 0.6
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -212,7 +214,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Vg8+!!",
@@ -287,7 +290,7 @@
     {
       "caption": "ÇİFTE ŞAH, FEDA, BOĞMACA MAT: PHILIDOR'UN MİRASI!",
       "say": "Çifte şah, vezir fedası ve boğmaca mat. Buna Filidor'un mirası denir!",
-      "expression": "wink",
+      "expression": "happy",
       "hold": 0.6
     }
   ]

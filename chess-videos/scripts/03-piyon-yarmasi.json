@@ -40,7 +40,8 @@
           "color": "red",
           "at": 0.5
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "BİR PİYONU NASIL VEZİR YAPARIZ?",
@@ -150,7 +151,8 @@
     },
     {
       "caption": "KAZANAN TEK BİR HAMLE VAR. BULABİLİR MİSİN?",
-      "say": "Burada kazanan tek bir hamle var. Bulabilir misin?"
+      "say": "Burada kazanan tek bir hamle var. Bulabilir misin?",
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -160,7 +162,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "b6!!",
@@ -273,8 +276,8 @@
       ]
     },
     {
-      "caption": "ALMAK ZORUNDA: bxc6.",
-      "say": "Siyah yine almak zorunda. Yoksa be yediyi alıp vezir çıkarız.",
+      "caption": "SİYAH YİNE ALMALI: bxc6.",
+      "say": "Siyah yine almalı. Yoksa be yediyi alıp vezir çıkarız.",
       "actions": [
         {
           "type": "move",
@@ -353,7 +356,7 @@
     {
       "caption": "ORTADAKİNİ FEDA ET, YANDAKİ GEÇSİN!",
       "say": "Ortadaki piyonu feda et, yandaki piyon geçsin!",
-      "expression": "wink",
+      "expression": "happy",
       "hold": 0.6
     }
   ]

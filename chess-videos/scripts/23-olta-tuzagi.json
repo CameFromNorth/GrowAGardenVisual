@@ -30,7 +30,8 @@
           "color": "red",
           "at": 0.2
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "BAŞA DÖNELİM: İSPANYOL AÇILIŞI.",
@@ -88,7 +89,7 @@
     },
     {
       "caption": "ATI KAÇIRMIYORUZ: h5!? İŞTE OLTA.",
-      "say": "Ama atı kaçırmıyoruz. He beş! İşte oltamız hazır.",
+      "say": "Ama atı kaçırmıyoruz. Piyon he beşe! İşte oltamız hazır.",
       "actions": [
         {
           "type": "move",
@@ -98,20 +99,21 @@
       ]
     },
     {
-      "caption": "RAKİP YEMİ YUTARSA: hxg4?",
+      "caption": "RAKİP YEMİ YUTARSA: hxg4??",
       "say": "Rakip yemi yutar ve atı alırsa?",
       "actions": [
         {
           "type": "move",
           "san": "hxg4",
-          "badge": "mistake",
+          "badge": "blunder",
           "at": 0.45
         }
       ]
     },
     {
       "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
-      "say": "Bir taş gerideyiz. Peki şimdi ne yaparsın?"
+      "say": "Bir taş gerideyiz. Peki şimdi ne yaparsın?",
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -121,11 +123,12 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "hxg4!!",
-      "say": "Piyonumuzla, atı geri alıyoruz: he piyonu ge dördü alır!",
+      "say": "Piyonumuzla geri alıyoruz: he piyonu ge dördü alır!",
       "actions": [
         {
           "type": "move",
@@ -136,7 +139,7 @@
     },
     {
       "caption": "H SÜTUNU AÇILDI VE f3'teki AT SALDIRI ALTINDA!",
-      "say": "He sütunu açıldı, kalemiz he ikiye bakıyor. Üstelik ef üçteki at saldırı altında!",
+      "say": "He sütunu açıldı, kalemiz he ikiye bakıyor. Üstelik fe üçteki at saldırı altında!",
       "actions": [
         {
           "type": "arrow",
@@ -163,7 +166,7 @@
     },
     {
       "caption": "Axe5 OLURSA: Vh4! VE MAT YOLDA.",
-      "say": "At e beşi alırsa, vezir he dört! Beyaz birkaç hamlede mat olur.",
+      "say": "At e beşi alırsa, vezir he dörde! Beyaz birkaç hamlede mat olur.",
       "actions": [
         {
           "type": "move",
@@ -185,7 +188,7 @@
     },
     {
       "caption": "Ae1 OLURSA: Vh4, f3 g3 VE Vh1# GELİYOR.",
-      "say": "At e bire kaçarsa da vezirimiz he dörde gelir. Fe üç, ge üç, ve sıradaki hamlede vezir he birde mat eder.",
+      "say": "At e bire kaçarsa da vezirimiz he dörde gelir. Beyaz fe üç oynarsa ge üç, ve sıradaki hamlede vezir he birde mat eder.",
       "actions": [
         {
           "type": "set_position",
@@ -267,8 +270,8 @@
       ]
     },
     {
-      "caption": "BEYAZ MATI ANCAK AĞIR KAYIPLARLA GECİKTİREBİLİR.",
-      "say": "Beyaz bu matı ancak çok ağır kayıplarla geciktirebilir. Yem işe yaradı!",
+      "caption": "BEYAZ MATI ANCAK AĞIR KAYIPLARLA DURDURABİLİR.",
+      "say": "Beyaz bu matı ancak çok ağır kayıplarla durdurabilir. Yem işe yaradı!",
       "expression": "happy",
       "actions": [
         {

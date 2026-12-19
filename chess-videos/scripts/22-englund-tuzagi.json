@@ -43,11 +43,12 @@
           ],
           "color": "yellow"
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "BAŞA DÖNELİM: ENGLUND GAMBİTİ.",
-      "say": "Başa dönelim. De dörde karşı Englund gambiti: e beşte bir piyon veriyoruz.",
+      "say": "Başa dönelim. Beyaz de dört oynuyor, biz Englund gambitiyle e beşte bir piyon veriyoruz.",
       "actions": [
         {
           "type": "set_position",
@@ -97,7 +98,7 @@
     },
     {
       "caption": "Fd2 Vxb2 VE Fc3.",
-      "say": "Beyaz filiyle kapatır. Vezirimiz be ikideki piyonu alır. Sonra beyaz fili, ce üçe gelip vezirimizi kovalar.",
+      "say": "Beyaz filiyle kapatır. Vezirimiz be ikideki piyonu alır. Sonra beyazın fili ce üçe gelip vezirimize saldırır.",
       "actions": [
         {
           "type": "move",
@@ -120,13 +121,13 @@
       ]
     },
     {
-      "caption": "Vxa1? Fxa1 VE VEZİRİMİZ GİDER.",
+      "caption": "Vxa1?? Fxa1 VE VEZİRİMİZ GİDER.",
       "say": "Hemen kaleyi alırsak, fil vezirimizi alır. Bu kötü bir takas.",
       "actions": [
         {
           "type": "move",
           "uci": "b2a1",
-          "badge": "mistake",
+          "badge": "blunder",
           "at": 0.1
         },
         {
@@ -162,7 +163,8 @@
           "type": "clear",
           "what": "arrows"
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -172,7 +174,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Fb4!!",
@@ -186,8 +189,8 @@
       ]
     },
     {
-      "caption": "c3'teki FİL ŞAHA BAĞLANDI. a1 KALESİ YİNE TEHDİTTE!",
-      "say": "Ce üçteki fil artık şaha bağlı, ve a birdeki kale yine tehdit altında!",
+      "caption": "c3'teki FİL AÇMAZDA. a1 KALESİ YİNE TEHDİTTE!",
+      "say": "Ce üçteki fil artık açmazda ve a birdeki kale yine tehdit altında!",
       "actions": [
         {
           "type": "arrow",
@@ -213,8 +216,8 @@
       ]
     },
     {
-      "caption": "EN İYİSİ Fd2. AMA Vxa1 VE BİR KALE ÖNDEYİZ.",
-      "say": "Beyazın en iyisi fil de iki. Ama o zaman a birdeki kaleyi alırız ve bir kale öndeyiz.",
+      "caption": "EN İYİSİ Fd2. AMA Vxa1 VE KALEYİ KAZANIRIZ.",
+      "say": "Beyazın en iyisi fil de iki. Ama o zaman a birdeki kaleyi alır, bir kale kazanırız.",
       "actions": [
         {
           "type": "move",
@@ -258,7 +261,7 @@
     },
     {
       "caption": "Axc3 OLURSA Vxa1+ VE KALE GİDER.",
-      "say": "Atla geri alırsa, vezir a biri alır, şah, ve kale yine gider.",
+      "say": "Atla geri alırsa, vezirimiz a birdeki kaleyi şahla alır.",
       "actions": [
         {
           "type": "move",

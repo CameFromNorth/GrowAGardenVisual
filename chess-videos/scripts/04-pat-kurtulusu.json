@@ -36,7 +36,8 @@
           "color": "red",
           "at": 0.3
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "İKİ AYRI MAT TEHDİDİ: Kf8 VE Ve8.",
@@ -151,7 +152,7 @@
       ]
     },
     {
-      "caption": "Vg7 İLE KAPATSAK? ŞAHLAR VE YİNE MAT.",
+      "caption": "Vg7 İLE KAPATSAK? ŞAHLAR GELİR, YİNE MAT.",
       "say": "Peki vezirimiz ge yediye gelip kapatsa? Beyaz şah çeke çeke, birkaç hamlede yine mat eder.",
       "actions": [
         {
@@ -203,7 +204,8 @@
           "color": "yellow",
           "at": 0.6
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -213,7 +215,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Vxg2+!!",
@@ -266,8 +269,8 @@
       ]
     },
     {
-      "caption": "ŞAHIMIZ TEHDİT ALTINDA DEĞİL: PAT! BERABERE.",
-      "say": "Şahımız tehdit altında değil. Bu pat, oyun berabere!",
+      "caption": "ŞAHIMIZ ŞAH ALTINDA DEĞİL: PAT! BERABERE.",
+      "say": "Üstelik şahımız şah altında değil. Bu pat, oyun berabere!",
       "expression": "happy",
       "actions": [
         {
@@ -281,8 +284,8 @@
       ]
     },
     {
-      "caption": "ŞAHIN KIPIRDAYAMIYORSA, SON TAŞINI VER!",
-      "say": "Şahın kıpırdayamıyorsa, son taşını feda et ve patla kurtul!",
+      "caption": "ŞAHIN KIPIRDAYAMIYORSA, SON AKTİF TAŞINI VER!",
+      "say": "Şahın kıpırdayamıyorsa, son aktif taşını feda et ve patla kurtul!",
       "expression": "happy",
       "hold": 0.6
     }

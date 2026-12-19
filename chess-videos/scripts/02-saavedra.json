@@ -36,7 +36,8 @@
           "color": "red",
           "at": 0.6
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "SAAVEDRA, 1895: MEŞHUR BİR BULMACA.",
@@ -77,7 +78,7 @@
       ]
     },
     {
-      "caption": "Şc5? DERSEN...",
+      "caption": "Şc5 OYNARSAK?",
       "say": "Şahla ce beşe gidersek ne olur?",
       "actions": [
         {
@@ -232,7 +233,8 @@
           "last_move": "d3d4",
           "at": 0.3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -242,7 +244,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "c8=K!!",
@@ -253,7 +256,8 @@
           "uci": "c7c8r",
           "badge": "brilliant"
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "TEHDİT: Ka8 VE MAT!",
@@ -308,7 +312,8 @@
           "uci": "c4a4",
           "badge": "mate"
         }
-      ]
+      ],
+      "expression": "happy"
     },
     {
       "caption": "SİYAH MATI Ka4 İLE ENGELLİYOR.",

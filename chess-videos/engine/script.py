@@ -26,6 +26,7 @@ LEAD = 0.10              # silence before every other beat's speech
 TAIL = 0.38              # pause after speech (natural gap between beats)
 EMPTY_HOLD = 1.3         # beats without speech
 MOVE_GAP = 0.55          # min spacing between consecutive moves in one beat
+MIN_VIS = 0.8            # an arrow/highlight/badge stays visible at least this long in its beat
 CHARS_PER_SEC = 15.5     # duration estimate when TTS is not available (dry run)
 
 EXPRESSIONS = ("neutral", "happy", "wink", "surprised", "thinking")
@@ -38,10 +39,10 @@ TOP_KEYS = {"id", "title", "description", "hashtags", "orientation", "start_fen"
             "caption_pop"}
 BEAT_KEYS = {"caption", "say", "expression", "actions", "hold", "min_duration", "notes"}
 ACTION_KEYS = {
-    "move": {"type", "uci", "san", "badge", "at", "keep", "force", "sound"},
+    "move": {"type", "uci", "san", "badge", "at", "keep", "force", "sound", "badge_delay"},
     "arrow": {"type", "from", "to", "color", "at"},
     "highlight": {"type", "squares", "color", "at"},
-    "badge": {"type", "square", "kind", "at"},
+    "badge": {"type", "square", "kind", "at", "badge_delay"},
     "clear": {"type", "what", "at"},
     "set_position": {"type", "fen", "last_move", "at", "fade"},
     "countdown": {"type", "seconds", "at", "tick"},
@@ -51,6 +52,13 @@ ACTION_KEYS = {
 # raw notation that a TTS voice would mangle
 NOTATION_RE = re.compile(
     r"(\b[KQRBNŞVFAkqrbn]?[a-h]?x?[a-h][1-8]\b|\b[a-h][1-8]\b|O-O|0-0|[+#=]|\bx[a-h]|\d)")
+
+
+CLEAR_WHAT = {
+    "all": {"arrow", "highlight", "badge", "lastmove", "check"},
+    "arrows": {"arrow"}, "highlights": {"highlight"}, "badges": {"badge"},
+    "lastmove": {"lastmove", "check"}, "check": {"check"},
+}
 
 
 class ScriptError(Exception):
@@ -206,8 +214,10 @@ def check_schema(s: dict) -> list[str]:
                     e.append(f"{wa}: badge kind must be one of {BADGE_KINDS}")
                 if "square" not in a:
                     e.append(f"{wa}: badge needs 'square'")
-            if t == "clear" and a.get("what", "all") not in ("all", "arrows", "highlights", "badges", "lastmove"):
-                e.append(f"{wa}: clear.what must be all|arrows|highlights|badges|lastmove")
+            if t == "clear" and a.get("what", "all") not in CLEAR_WHAT:
+                e.append(f"{wa}: clear.what must be one of {'|'.join(CLEAR_WHAT)}")
+            if "badge_delay" in a and not (isinstance(a["badge_delay"], (int, float)) and 0 <= a["badge_delay"] <= 10):
+                e.append(f"{wa}: badge_delay must be a number of seconds (0-10)")
             if t == "set_position" and "fen" not in a:
                 e.append(f"{wa}: set_position needs 'fen'")
             if t == "sound" and a.get("name") not in SOUNDS:
@@ -280,15 +290,19 @@ def build_timeline(s: dict, durations: list[float] | None = None, wavs: list | N
         spacing = max(MOVE_GAP, (d_ref * 0.85) / max(1, n_moves))
         cursor = lead
         next_move = lead
+        floor_t = lead          # nothing listed after a move may happen before that move has landed
+        last_annot = None       # time of the latest arrow/highlight added in this beat
         countdowns = []
         for j, a in enumerate(acts):
             wa = f"{w} action {j}"
             typ = a["type"]
             if "at" in a:
-                cursor = lead + float(a["at"]) * d_ref
+                cursor = max(lead + float(a["at"]) * d_ref, floor_t)
                 next_move = cursor
             if typ == "move":
                 st = max(cursor, next_move) if "at" not in a else cursor
+                if last_annot is not None and not a.get("keep") and "at" not in a:
+                    st = max(st, last_annot + MIN_VIS)      # let the annotation be seen before the move wipes it
                 ta = t + st
                 mv = None
                 try:
@@ -345,8 +359,13 @@ def build_timeline(s: dict, durations: list[float] | None = None, wavs: list | N
                     if k is not None:
                         add("check", {"squares": [k], "color": "check"}, land)
                 if a.get("badge"):
-                    add("badge", {"square": mv.to_square, "kind": a["badge"], "beat": i}, land + 0.02)
+                    bt = land + 0.02 + float(a.get("badge_delay", 0))
+                    add("badge", {"square": mv.to_square, "kind": a["badge"], "beat": i}, bt)
+                    end_needed = max(end_needed, bt - t + MIN_VIS)
+                if not a.get("keep"):
+                    last_annot = None
                 cursor = st + MOVE_DUR + 0.05
+                floor_t = cursor
                 next_move = st + spacing
                 end_needed = max(end_needed, cursor + 0.35)
                 a["_san"] = san
@@ -359,22 +378,31 @@ def build_timeline(s: dict, durations: list[float] | None = None, wavs: list | N
                     errs.append(f"{wa}: arrow from == to")
                     continue
                 add("arrow", {"from": f_, "to": to, "color": a.get("color", "red")}, t + cursor)
+                last_annot = cursor
+                end_needed = max(end_needed, cursor + MIN_VIS)
             elif typ == "highlight":
                 sqs = [_sq(x, wa, errs) for x in a.get("squares", [])]
                 if any(x is None for x in sqs):
                     continue
                 add("highlight", {"squares": sqs, "color": a.get("color", "yellow")}, t + cursor)
+                last_annot = cursor
+                end_needed = max(end_needed, cursor + MIN_VIS)
             elif typ == "badge":
                 q = _sq(a.get("square"), wa, errs)
                 if q is None:
                     continue
-                add("badge", {"square": q, "kind": a["kind"], "beat": i}, t + cursor)
+                bt = cursor + float(a.get("badge_delay", 0))
+                add("badge", {"square": q, "kind": a["kind"], "beat": i}, t + bt)
+                end_needed = max(end_needed, bt + MIN_VIS)
             elif typ == "clear":
                 what = a.get("what", "all")
-                kinds = {"all": ("arrow", "highlight", "badge", "lastmove", "check"),
-                         "arrows": ("arrow",), "highlights": ("highlight",), "badges": ("badge",),
-                         "lastmove": ("lastmove", "check")}[what]
+                kinds = CLEAR_WHAT[what]
+                if "at" not in a and last_annot is not None and kinds & {"arrow", "highlight"}:
+                    # [arrow, clear, arrow2] without `at`: give the first annotation time to be seen
+                    cursor = max(cursor, last_annot + MIN_VIS)
                 turn_off(lambda o: o.kind in kinds, t + cursor)
+                if kinds & {"arrow", "highlight"}:
+                    last_annot = None
             elif typ == "set_position":
                 try:
                     nb = chess.Board(a["fen"])
@@ -398,6 +426,8 @@ def build_timeline(s: dict, durations: list[float] | None = None, wavs: list | N
                     if k is not None:
                         add("check", {"squares": [k], "color": "check"}, ta)
                 cursor += fade + 0.05
+                floor_t = cursor
+                last_annot = None
                 end_needed = max(end_needed, cursor + 0.3)
             elif typ == "sound":
                 sfx.append((t + cursor, a["name"]))
@@ -418,6 +448,7 @@ def build_timeline(s: dict, durations: list[float] | None = None, wavs: list | N
         t += dur
     if errs and strict:
         raise ScriptError("\n".join(errs))
+    events.sort(key=lambda e: e.t0)   # `at` may schedule out of list order; the renderer needs time order
     tl = Timeline(s, beats_t, events, overlays, sfx, t + 0.4, start_board, flipped, warnings)
     tl.errors = errs
     return tl

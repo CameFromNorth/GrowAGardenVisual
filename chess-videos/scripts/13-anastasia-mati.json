@@ -18,7 +18,7 @@
   "notes": "Alt hooks: (1) 'Veziri hemen verirsek kaybederiz. Bir hamle önce ne yapmalıyız?' (2) 'At ile kalenin en sevdiği mat: Anastasya!' (3) '3 hamlede mat var. Görebiliyor musun?' Delivers: education + entertainment (mating pattern with queen sacrifice).",
   "beats": [
     {
-      "caption": "VEZİRİMİZ h7'ye BAKIYOR AMA ŞAH KAÇIYOR. NASIL KİLİTLERİZ?",
+      "caption": "VEZİR h7'ye BAKIYOR AMA ŞAH KAÇIYOR. NASIL KİLİTLERİZ?",
       "say": "Vezirimiz he yediye bakıyor ama şah kaçabiliyor. Onu nasıl kilitleriz?",
       "actions": [
         {
@@ -35,16 +35,17 @@
           "color": "orange",
           "at": 0.5
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
-      "caption": "HEMEN Vxh7+ OYNARSAK?",
+      "caption": "HEMEN Vxh7+?? OYNARSAK?",
       "say": "Peki hemen vezirle he yediyi alırsak?",
       "actions": [
         {
           "type": "move",
           "uci": "h5h7",
-          "badge": "mistake",
+          "badge": "blunder",
           "at": 0.5
         }
       ]
@@ -148,7 +149,8 @@
     {
       "caption": "ŞİMDİ SIRA SENDE. NE YAPARSIN?",
       "say": "Şimdi sıra sende. Ne yaparsın?",
-      "actions": []
+      "actions": [],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -158,7 +160,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Vxh7+!! VEZİRİ VERİYORUZ!",
@@ -185,7 +188,7 @@
     },
     {
       "caption": "Kh3# VE MAT!",
-      "say": "Kalemiz he üçe gider, ve mat!",
+      "say": "Kalemiz he üçe gider ve mat!",
       "expression": "happy",
       "actions": [
         {

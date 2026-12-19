@@ -20,38 +20,22 @@
   "notes": "Alternative hooks: (1) 'Vezirini bırakıp karşılığında her şeyi alan oyuncu.' (2) 'Satranç tarihinin en ünlü değirmeni.' (3) 'Filin kaçarsa vezirin gider. Peki ya fil kaçmazsa?' Delivers: entertainment (famous game, spectacular windmill) + education (discovered check). Black moves narrated as 'oyunda' (game moves, not forced). Verified beyond plan: after 25...Qd7 26.Qxh6 every black reply allows mate in one (python-chess). The final position (after 34.Rxh6+) is actually three pawns up for White (6 vs 3 pawns, R+R+N each) - counted on the board; the plan prose said 'a pawn up'.",
   "beats": [
     {
-      "caption": "FİLİMİZ SALDIRI ALTINDA.",
-      "say": "Filimiz saldırı altında.",
+      "caption": "FİL KAÇARSA VEZİRİMİZ GİDER. NE YAPARIZ?",
+      "say": "Filimiz saldırı altında, ama kaçarsa vezirimiz gider. Ne yapmalıyız?",
       "actions": [
         {
           "type": "arrow",
           "from": "h6",
           "to": "g5",
           "color": "red",
-          "at": 0.3
-        },
-        {
-          "type": "highlight",
-          "squares": [
-            "g5"
-          ],
-          "color": "red"
-        }
-      ]
-    },
-    {
-      "caption": "AMA FİL KAÇARSA VEZİRİMİZ GİDER.",
-      "say": "Ama fil kaçarsa, siyah vezir bizim veziri alır.",
-      "actions": [
-        {
-          "type": "clear"
+          "at": 0.15
         },
         {
           "type": "arrow",
           "from": "b5",
           "to": "h5",
           "color": "red",
-          "at": 0.4
+          "at": 0.45
         },
         {
           "type": "highlight",
@@ -60,7 +44,8 @@
           ],
           "color": "red"
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "TORRE–LASKER, MOSKOVA 1925.",
@@ -83,7 +68,8 @@
           "color": "yellow",
           "at": 0.3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -93,7 +79,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Ff6!!",
@@ -267,10 +254,11 @@
           "uci": "g7g5"
         },
         {
-          "type": "arrow",
-          "from": "g5",
-          "to": "h5",
-          "color": "orange"
+          "type": "highlight",
+          "squares": [
+            "h5"
+          ],
+          "color": "red"
         }
       ]
     },

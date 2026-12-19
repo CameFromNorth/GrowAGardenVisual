@@ -36,7 +36,8 @@
           ],
           "color": "red"
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "VEZİRİ KAÇIRMAK YERİNE BİR AT HAMLESİ?",
@@ -64,7 +65,7 @@
     },
     {
       "caption": "d4 d5 e4 dxe4: BLACKMAR-DIEMER GAMBİTİ.",
-      "say": "Merkez piyonları ortaya. Siyah piyonu alır ve karşımızda Blekmar Dimer gambiti.",
+      "say": "Merkez piyonları ileri. Siyah e dörtteki piyonu alıyor: işte Blekmar Dimer gambiti.",
       "actions": [
         {
           "type": "move",
@@ -86,7 +87,7 @@
     },
     {
       "caption": "Ac3 Af6 f3 exf3 Vxf3.",
-      "say": "Atlar çıkar, bir piyon daha veririz ve vezirle geri alırız.",
+      "say": "Atlar çıkıyor. Fe üç oynuyoruz, siyah alıyor, biz de vezirle geri alıyoruz.",
       "actions": [
         {
           "type": "move",
@@ -112,7 +113,7 @@
     },
     {
       "caption": "Vxd4 Fe3 Vb4 O-O-O.",
-      "say": "Siyah bir piyon daha kapar. Biz gelişip uzun rok yaparız.",
+      "say": "Siyah bir piyon daha kapıyor. Biz gelişip uzun rok atıyoruz.",
       "actions": [
         {
           "type": "move",
@@ -151,7 +152,8 @@
     },
     {
       "caption": "DOĞAL GÖRÜNÜYOR. PEKİ SEN NE YAPARDIN?",
-      "say": "Doğal bir hamle gibi görünüyor. Peki sen olsan ne yapardın?"
+      "say": "Doğal bir hamle gibi görünüyor. Peki sen olsan ne yapardın?",
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -161,7 +163,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Ab5!!",
@@ -204,8 +207,8 @@
       ]
     },
     {
-      "caption": "ATI ALIRSA: Vxb5 Fxb5+, VEZİR GİDER.",
-      "say": "Rakip vezirle atı alırsa, fil be beşi alır, şah! Vezir gider.",
+      "caption": "ATI ALIRSA: Vxb5 Fxb5+, VEZİRİ GİDER.",
+      "say": "Rakip vezirle atı alırsa, fil be beşi alır, şah! Vezirini kaybeder.",
       "actions": [
         {
           "type": "move",
@@ -258,7 +261,7 @@
     },
     {
       "caption": "Axc7# MAT!",
-      "say": "atımız ce yediyi alır ve mat!",
+      "say": "Atımız ce yediyi alır ve mat!",
       "expression": "happy",
       "actions": [
         {

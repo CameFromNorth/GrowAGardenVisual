@@ -36,7 +36,8 @@
           ],
           "color": "red"
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "LEVİTSKY – MARSHALL, BRESLAU 1912.",
@@ -97,12 +98,6 @@
           "to": "e2",
           "color": "orange",
           "at": 0.65
-        },
-        {
-          "type": "arrow",
-          "from": "h3",
-          "to": "h2",
-          "color": "orange"
         }
       ]
     },
@@ -113,7 +108,8 @@
         {
           "type": "clear"
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -123,7 +119,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Vg3!!",
@@ -194,7 +191,7 @@
       ]
     },
     {
-      "caption": "hxg3 OLURSA: Ae2#!",
+      "caption": "hxg3 OLURSA: Ae2# MAT!",
       "say": "He piyonu veziri alırsa, at e ikiye gider ve mat!",
       "actions": [
         {
@@ -213,7 +210,7 @@
       ]
     },
     {
-      "caption": "fxg3 OLURSA: Ae2+ Şh1 Kxf1#!",
+      "caption": "fxg3 OLURSA: Ae2+ Şh1 Kxf1#",
       "say": "Fe piyonu alırsa, at e iki şah, şah he bire kaçar ve kale fe biri alır, mat!",
       "actions": [
         {

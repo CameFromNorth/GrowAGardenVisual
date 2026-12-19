@@ -44,11 +44,12 @@
           "to": "a8",
           "color": "red"
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "KALE ŞAHLARINDAN NASIL KAÇARIZ?",
-      "say": "Dışarı çıkarsak kale arkadan şah çeker. Bu şahlardan nasıl kaçarız?"
+      "say": "Yol açılsa bile siyah kale arkadan şah çekip duracak. Bu şahlardan nasıl kaçarız?"
     },
     {
       "caption": "ÖNCE Kd1+! ŞAHI UZAKLAŞTIRALIM.",
@@ -138,7 +139,8 @@
     },
     {
       "caption": "PEKİ ŞİMDİ NE YAPARDIN?",
-      "say": "Peki, sen olsan şimdi ne yapardın?"
+      "say": "Peki, sen olsan şimdi ne yapardın?",
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -148,7 +150,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Kd4!! KÖPRÜ KURUYORUZ.",
@@ -179,7 +182,7 @@
     },
     {
       "caption": "SİYAH BEKLER: Ka1.",
-      "say": "Siyah sadece bekleyebilir.",
+      "say": "Siyah, kalesiyle bekliyor.",
       "actions": [
         {
           "type": "move",
@@ -201,7 +204,7 @@
     },
     {
       "caption": "Kc1+ Şb6, Kb1+ Şc6.",
-      "say": "Kale şah çeker, biz de kaleye doğru yürürüz.",
+      "say": "Kale şah çeker, biz de kalemize doğru yürürüz.",
       "actions": [
         {
           "type": "move",

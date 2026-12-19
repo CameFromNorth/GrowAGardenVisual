@@ -1,6 +1,6 @@
 {
   "id": "14-boden-mati",
-  "title": "Vezirini Ver, İki Fille Mat Et! Boden Matı",
+  "title": "İki Fil, Çapraz Ateş: Boden Matı",
   "description": "Beyaz uzun rok atmış ve şahı c1'de güvende sanıyor. Ama iki filimiz çapraz çizgilerden şaha nişan almış: vezir fedası b2 piyonunu yerinden söküyor ve Fa3 mat! Ders: uzun rok atmış bir şahın önü açılırsa, çapraz duran iki fil tek başına mat edebilir.",
   "hashtags": [
     "#satranç",
@@ -39,11 +39,12 @@
           "color": "yellow",
           "at": 0.6
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
-      "caption": "LONDRA, 1853. BU OYUN GELENEKSEL OLARAK BODEN'E ATFEDİLİR.",
-      "say": "Yıl bin sekiz yüz elli üç, şehir Londra. Bu oyun, geleneksel olarak Samuel Boden'in oyunu olarak bilinir.",
+      "caption": "LONDRA, 1853. OYUN GELENEKSEL OLARAK BODEN'E ATFEDİLİR.",
+      "say": "Londra, bin sekiz yüz elli üç. Bu oyun, geleneksel olarak Samuel Boden'e atfedilir.",
       "actions": [
         {
           "type": "clear"
@@ -51,7 +52,7 @@
       ]
     },
     {
-      "caption": "Ff5 ŞİMDİDEN b1 VE c2'Yİ TUTUYOR.",
+      "caption": "f5'teki FİL ŞİMDİDEN b1 VE c2'yi TUTUYOR.",
       "say": "Fe beşteki filimiz, şimdiden be bir ve ce iki karelerini tutuyor.",
       "actions": [
         {
@@ -73,7 +74,7 @@
       ]
     },
     {
-      "caption": "DİĞER FİL a3'E GELMEK İSTİYOR. AMA b2 PİYONU ENGEL.",
+      "caption": "DİĞER FİL a3'e GELMEK İSTİYOR. AMA b2 PİYONU ENGEL.",
       "say": "Öteki filimiz de a üç karesine gelmek istiyor. Ama be ikideki piyon orayı koruyor.",
       "actions": [
         {
@@ -94,7 +95,8 @@
     },
     {
       "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
-      "say": "Peki şimdi sen ne yaparsın?"
+      "say": "Peki şimdi sen ne yaparsın?",
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -104,7 +106,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Vxc3+!! VEZİR FEDASI!",

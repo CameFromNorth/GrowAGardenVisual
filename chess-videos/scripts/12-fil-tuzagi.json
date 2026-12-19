@@ -37,7 +37,8 @@
           ],
           "color": "red"
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "ÖNCE BAŞA DÖNELİM: VEZİR GAMBİTİ.",
@@ -91,7 +92,7 @@
     },
     {
       "caption": "cxd5 exd5 VE Axd5?",
-      "say": "Piyonlar değişiliyor ve beyaz, atıyla de beşteki piyonu alıyor.",
+      "say": "Piyonlar karşılıklı alınıyor ve beyaz, atıyla de beşteki piyonu alıyor.",
       "actions": [
         {
           "type": "move",
@@ -108,8 +109,8 @@
       ]
     },
     {
-      "caption": "Axd5 ALIRSAK, Fxd8 VEZİRİMİZ GİDER.",
-      "say": "Çünkü atımız de beşi alırsa, fil vezirimizi alır. Beyazın hesabı bu.",
+      "caption": "Axd5 OYNARSAK, Fxd8 VE VEZİR GİDER.",
+      "say": "Beyazın hesabı şu: atımız de beşi alırsa, fil vezirimizi alır.",
       "actions": [
         {
           "type": "arrow",
@@ -142,7 +143,8 @@
           "type": "clear",
           "what": "arrows"
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -152,7 +154,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Axd5!!",
@@ -177,8 +180,8 @@
       ]
     },
     {
-      "caption": "HEMEN Şxd8 ALIRSAK? HATA!",
-      "say": "Hemen şahla fili alırsak bir hata yaparız. Sadece iki hafif taş kazanırız.",
+      "caption": "HEMEN Şxd8 OYNARSAK? HATA!",
+      "say": "Hemen şahla fili alırsak hata yaparız. Vezire karşılık sadece iki hafif taş alırız.",
       "actions": [
         {
           "type": "move",
@@ -244,7 +247,7 @@
     },
     {
       "caption": "VEZİRLER GİTTİ VE BİR TAM AT ÖNDEYİZ!",
-      "say": "Vezirler değişildi ve biz bir tam at öndeyiz!",
+      "say": "Vezirler oyundan çıktı ve biz bir tam at öndeyiz!",
       "expression": "happy",
       "actions": [
         {
@@ -260,7 +263,7 @@
     },
     {
       "caption": "VEZİRE KARŞI AÇMAZ MUTLAK DEĞİLDİR!",
-      "say": "Unutma, vezire karşı açmaz mutlak değildir. Veziri ver, şahla geri al!",
+      "say": "Unutma, vezire karşı açmaz mutlak değildir. Veziri ver, şah çekerek geri al!",
       "expression": "happy",
       "hold": 0.6
     }

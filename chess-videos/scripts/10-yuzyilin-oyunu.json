@@ -1,6 +1,6 @@
 {
   "id": "10-yuzyilin-oyunu",
-  "title": "13 Yaşında Vezirini Bilerek Verdi! Yüzyılın Oyunu",
+  "title": "13 Yaşında Vezirini Verdi! Fischer'in Yüzyılın Oyunu",
   "description": "New York 1956, Donald Byrne – Robert James Fischer. Vezirimiz saldırı altındayken Fischer onu kurtarmıyor, Fe6!! oynuyor. Veziri alan beyaz, at ve filin değirmen gibi dönen şahlarına yakalanıyor. Ders: vezirini vermek, karşılığında daha fazlasını alıyorsan bir kayıp değildir.",
   "hashtags": [
     "#satranç",
@@ -37,11 +37,12 @@
           "color": "red",
           "at": 0.25
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
-      "caption": "NEW YORK, 1956: BYRNE – FISCHER. FISCHER 13 YAŞINDA.",
-      "say": "Yıl bin dokuz yüz elli altı, şehir Nev York. Bobi Fişer, henüz on üç yaşında.",
+      "caption": "NEW YORK, 1956: DONALD BYRNE – FISCHER.",
+      "say": "Yıl bin dokuz yüz elli altı, şehir Nev York. Beyazda Donald Bırn, siyahta ise Fişer var.",
       "actions": [
         {
           "type": "clear"
@@ -70,7 +71,8 @@
     },
     {
       "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
-      "say": "Peki şimdi sen ne yaparsın?"
+      "say": "Peki şimdi sen ne yaparsın?",
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -80,7 +82,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Fe6!! VEZİRİ KURTARMIYORUZ!",
@@ -156,7 +159,7 @@
       ]
     },
     {
-      "caption": "Vf1+!! Kxf1 Ae2# BOĞMACA MAT!",
+      "caption": "Vf1+! Kxf1 Ae2# BOĞMACA MAT!",
       "say": "Vezir fe bire, şah! Kale veziri alır, at e ikiye ve boğmaca mat!",
       "expression": "happy",
       "actions": [
@@ -276,7 +279,7 @@
     },
     {
       "caption": "VEZİRİ VERDİ, KARŞILIĞINDA ÇOK DAHA FAZLASINI ALDI!",
-      "say": "Genç Fişer veziri verdi, ama karşılığında çok daha fazlasını aldı ve oyunu kazandı!",
+      "say": "Yani Fişer veziri verdi, ama karşılığında çok daha fazlasını aldı ve oyunu kazandı!",
       "expression": "happy",
       "hold": 0.5
     }

@@ -4,6 +4,8 @@ with Whisper and compare with what was intended.
 
   .venv/bin/python tools/asr_check.py scripts/<id>.json [--threshold 0.85] [--beats 0,3,7]
 
+Lines of <= 3 words are judged against --short-threshold (default 0.55) and marked "~~ ...
+(short-line, low confidence)" instead of failing, because Whisper is unreliable on them.
 Prints, per beat: similarity (1 - character error rate after normalising digits / square names),
 the intended text and what Whisper heard. Lines below the threshold are flagged with "<<" -
 reword them (e.g. avoid starting a beat with a bare square name; put a word before it; see the
@@ -32,6 +34,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("script")
     ap.add_argument("--threshold", type=float, default=0.85)
+    ap.add_argument("--short-threshold", type=float, default=0.55,
+                    help="softer threshold for lines of <= 3 words (Whisper is unreliable on them)")
     ap.add_argument("--beats", help="only these beat indexes (comma separated)")
     ap.add_argument("--voice")
     ap.add_argument("--retake", type=int, default=0, metavar="N",
@@ -76,15 +80,21 @@ def main():
                 if sim >= a.threshold:
                     break
         scores.append(sim)
-        bad = sim < a.threshold
-        mark = "<<" if bad else "  "
+        short = len(say.split()) <= 3
         note = "" if first_ok else "  (first word misheard)"
+        if short and sim < a.threshold:
+            bad = sim < a.short_threshold
+            mark = "<<" if bad else "~~"
+            note += "  (short-line, low confidence)"
+        else:
+            bad = sim < a.threshold
+            mark = "<<" if bad else "  "
         print(f"{mark} beat {i:2d}  sim {sim:.2f}{note}\n      say : {say}\n      hear: {heard}")
         if bad:
             flagged.append(i)
     if scores:
         print(f"\n{len(scores)} lines, mean similarity {sum(scores) / len(scores):.2f}, "
-              f"{len(flagged)} below {a.threshold}: {flagged}")
+              f"{len(flagged)} flagged (< {a.threshold}, short lines < {a.short_threshold}): {flagged}")
         if flagged:
             print("Tips: reword flagged lines, add a word before a square name, split very long sentences, "
                   "or spell a tricky word phonetically (e.g. 'zugzwang' -> 'zukzvang'). Re-run to confirm.")

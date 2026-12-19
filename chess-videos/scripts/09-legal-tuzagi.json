@@ -19,7 +19,7 @@
   "notes": "Alt hooks: (1) 'Vezirini bilerek kaptıran oyuncu nasıl kazanır?' (2) '270 yıllık bir tuzak: hâlâ işe yarıyor!' (3) 'Atımız açmazda. Yine de oynarsak ne olur?' Delivers: entertainment + education (classic trap, queen sacrifice).",
   "beats": [
     {
-      "caption": "FİL VEZİRİMİZE BAĞLI. AMA VEZİRİ FEDA EDERSEK?",
+      "caption": "FİL ATIMIZI VEZİRE BAĞLAMIŞ. VEZİRİ FEDA EDERSEK?",
       "say": "Fil, atımızı vezire bağlamış. Peki veziri feda edersek ne olur?",
       "actions": [
         {
@@ -37,7 +37,8 @@
           "color": "red",
           "at": 0.2
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "GELENEKSEL OLARAK LÉGAL'E ATFEDİLEN BİR TUZAK.",
@@ -120,7 +121,8 @@
     {
       "caption": "DEĞİL Mİ? PEKİ ŞİMDİ NE YAPARSIN?",
       "say": "Değil mi? Peki şimdi ne yaparsın?",
-      "actions": []
+      "actions": [],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -130,7 +132,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Axe5!! AÇMAZI UMURSAMIYORUZ.",
@@ -249,7 +252,7 @@
     },
     {
       "caption": "Vxg4 VE BİR PİYON ÖNDEYİZ.",
-      "say": "vezir de fili alır ve bir piyon öndeyiz.",
+      "say": "vezirimiz de ge dörtteki fili alır ve bir piyon öndeyiz.",
       "actions": [
         {
           "type": "move",
@@ -260,9 +263,9 @@
       ]
     },
     {
-      "caption": "VEZİRE KARŞI AÇMAZ KESİN DEĞİLDİR!",
-      "say": "Unutma, vezire karşı açmaz kesin değildir!",
-      "expression": "wink",
+      "caption": "VEZİRE KARŞI AÇMAZDAKİ AT YİNE DE OYNAYABİLİR!",
+      "say": "Unutma, vezire karşı açmazdaki at yine de oynayabilir!",
+      "expression": "happy",
       "hold": 0.6,
       "actions": []
     }

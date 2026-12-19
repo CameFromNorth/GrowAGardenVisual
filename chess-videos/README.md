@@ -17,7 +17,8 @@ engine/                     the renderer (python package)
 tools/render.py             render a script (full / --draft / --frames)
 tools/validate.py           strict pre-render check (run this first!)
 tools/asr_check.py          pronunciation check: TTS -> Whisper -> intended vs heard, per beat
-tools/contact_sheet.py      QA grids of a rendered mp4 -> build/sheets/
+tools/contact_sheet.py      QA grids of a rendered mp4 -> build/sheets/ (--beats: one frame per beat)
+tools/selftest.py           regression tests of the timeline/renderer rules (run after engine edits)
 tools/compare.py            reference frame vs our frame side by side
 tools/voice_eval.py         TTS voice comparison with Whisper ASR round-trip
 tools/make_avatar.py        regenerates assets/avatar/*.png (the pixel-art presenter)
@@ -35,6 +36,7 @@ assets/                     pieces (cburnett SVG), Poppins, avatar, sounds  — 
 .venv/bin/python tools/render.py scripts/00-demo.json --frames beats   # one PNG per beat -> build/frames/
 .venv/bin/python tools/render.py scripts/00-demo.json --frames 3.2,7.5 # stills at given seconds
 .venv/bin/python tools/contact_sheet.py out/00-demo.mp4 --crop-top     # build/sheets/00-demo_01.jpg …
+.venv/bin/python tools/contact_sheet.py out/00-demo.mp4 --beats scripts/00-demo.json --crop-top  # 1 frame near the end of each beat, labelled "b<i> m:ss"
 ```
 
 Render speed on 4 cores: ≈ 30–45 s wall per minute of 1080p video (TTS is cached in
@@ -115,11 +117,11 @@ The mouth moves with the voice amplitude; blinks are automatic.
 
 | type | keys | effect |
 |---|---|---|
-| `move` | `uci` **or** `san`; optional `badge`, `at`, `keep`, `force`, `sound` | Piece slides (0.30 s, ease-in-out). Must be legal for the side to move in the current position. Captured piece disappears when the mover arrives; castling moves the rook too (give castling as king move `e1g1`/`e1c1`/`e8g8`/`e8c8`); en passant and promotion (`e7e8q`, promotion piece defaults to queen) are handled. On start it **clears arrows, highlights and badges** (unless `"keep": true`) and replaces the last-move highlight. A move that gives check auto-highlights the checked king in red. `badge` pops on the destination square when the piece lands. `force: true` lets the side that is *not* to move play (a null move is inserted) — for "if it were white's move again…" demonstrations. `sound: false` mutes the move sound. `san` uses English letters (`Nf3`, `exd5`, `O-O`). |
+| `move` | `uci` **or** `san`; optional `badge`, `badge_delay`, `at`, `keep`, `force`, `sound` | Piece slides (0.30 s, ease-in-out). Must be legal for the side to move in the current position. Captured piece disappears when the mover arrives; castling moves the rook too (give castling as king move `e1g1`/`e1c1`/`e8g8`/`e8c8`); en passant and promotion (`e7e8q`, promotion piece defaults to queen) are handled. On start it **clears arrows, highlights and badges** (unless `"keep": true`) and replaces the last-move highlight. A move that gives check auto-highlights the checked king in red. `badge` pops on the destination square when the piece lands (`badge_delay`: extra seconds before it pops, default 0). `force: true` lets the side that is *not* to move play (a null move is inserted) — for "if it were white's move again…" demonstrations. `sound: false` mutes the move sound. `san` uses English letters (`Nf3`, `exd5`, `O-O`). |
 | `arrow` | `from`, `to`, `color` (`red` default, `yellow`, `orange`, `green`, `blue`), `at` | translucent arrow, fades in. red = threats/attacks, yellow/orange = ideas/candidate moves, green = good move/escape. Straight arrows only (knight moves too). |
 | `highlight` | `squares` (list), `color` (`yellow` default, `red`, `green`, `blue`, `check`), `at` | tinted squares, fade in |
-| `badge` | `square`, `kind`, `at` | stand-alone badge on any square |
-| `clear` | `what` = `all` (default) / `arrows` / `highlights` / `badges` / `lastmove`, `at` | fades the chosen overlays out |
+| `badge` | `square`, `kind`, `badge_delay`, `at` | stand-alone badge on any square (`badge_delay` = extra seconds after the action time, default 0) |
+| `clear` | `what` = `all` (default) / `arrows` / `highlights` / `badges` / `lastmove` (also drops the check tint) / `check` (only the red check tint), `at` | fades the chosen overlays out. The check tint is also dropped automatically by the next move and by any `set_position`. |
 | `set_position` | `fen`, optional `last_move` (uci, highlighted), `fade`, `at` | jump to another position (variations, "let's go back"). Hard cut by default, like the reference; `"fade": true` = 0.25 s cross-fade. Clears every overlay. Later moves are checked from this FEN. |
 | `countdown` | `seconds` (1–9, default 3), `tick` (default `true`), `at` | the bubble shows a big 3→2→1 with a depleting amber ring ("pause and think"), with a soft tick each second (`"tick": false` mutes it). Starts after the beat's speech; the beat is lengthened to fit. |
 | `sound` | `name` = `success` / `move` / `capture` / `tick`, `at` | plays a sound effect at the cursor time. `success` is a short soft two-note chime, meant for mate / puzzle-solved beats (put it right after the mating move). All effects sit well under the voice. |
@@ -134,7 +136,14 @@ voice starts, 0.5 = halfway through the sentence, 1 = when it ends). Without `at
   one after another, spaced evenly over the sentence (at least 0.55 s apart);
 * arrows / highlights / badges / clear appear at the "cursor": right when the previous
   move in the list has landed (or at the start of the beat if there is none);
-* an action with `at` moves the cursor, so actions after it follow from there.
+* an action with `at` moves the cursor, so actions after it follow from there;
+* list order is respected: nothing listed after a move happens before that move has landed
+  (an `at` that points earlier is pushed to the landing time);
+* **minimum visibility (0.8 s)**: every arrow / highlight / badge is visible at least 0.8 s
+  inside its beat — the beat is lengthened if needed; a following move or `clear` *without*
+  `at` in the same beat waits until the previous annotation has been visible 0.8 s
+  (so `[arrow, move]` shows the arrow, then plays the move; `[arrow A, clear, arrow B]` shows A, then B).
+  An explicit `at` is obeyed as written (you can still make something brief on purpose).
 
 **Persistence** — arrows and highlights stay on screen across beats until a `clear`, the
 next `move` (unless `keep`) or a `set_position`. Badges stay until a `clear`, a
@@ -214,7 +223,8 @@ weakness of this voice on sentence-initial words — Whisper heard "Siyah" at th
 beat as "Tiyah"/"Ziya". Fixes that worked in the demo: put a short word or comma
 before it ("Ama siyah, …", "Peki, siyah …"), add context around square names
 ("Kale, e sekizdeki kaleyi alır."), avoid very short lines. Whisper is itself imperfect on
-2–3-word lines, so judge flagged short lines by ear/by context. Aim for every line ≥ 0.85.
+2–3-word lines, so lines of ≤ 3 words use a softer threshold (`--short-threshold`, default 0.55)
+and are marked `~~ … (short-line, low confidence)` instead of failing. Aim for every normal line ≥ 0.85.
 
 ## Running several renders at once (shared 4-core machine)
 
@@ -230,10 +240,18 @@ CHESS_TTS_THREADS=1 nice -n 10 .venv/bin/python tools/render.py scripts/<id>.jso
 minute takes ≈ 45 s alone, ≈ 1.5–2 min with 2 threads while others run.) `asr_check.py`
 uses 2 threads (`CHESS_ASR_THREADS`) and ~0.6 GB RAM per process.
 
+## Engine regression tests
+
+`.venv/bin/python tools/selftest.py` builds timelines for tricky beats (clear + new arrow,
+arrows after multi-move sequences, `[arrow, move]`, `[arrow, clear, arrow]`, badges with several
+moves per beat, `clear check`, `badge_delay`, out-of-order `at`) and asserts what is visible at
+given times — including whether the arrow pixels are really on the rendered frame. Run it after
+any engine change.
+
 ## QA checklist for new scripts
 
 1. `tools/validate.py scripts/<id>.json -v` → 0 errors (fix warnings too).
    Then `tools/asr_check.py scripts/<id>.json --retake 4` → reword lines still marked `<<`.
 2. `tools/render.py scripts/<id>.json --frames beats` → look at the PNGs (are arrows where you expect?).
-3. `tools/render.py scripts/<id>.json` then `tools/contact_sheet.py out/<id>.mp4 --crop-top`.
+3. `tools/render.py scripts/<id>.json` then `tools/contact_sheet.py out/<id>.mp4 --beats scripts/<id>.json --crop-top`.
 4. Check the chess with Stockfish if in doubt: `vendor/sf` (UCI).

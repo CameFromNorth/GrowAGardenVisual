@@ -18,7 +18,7 @@
   "notes": "Alt hooks: (1) 'Bu şah piyona asla yetişemez… değil mi?' (2) 'Geometri dersi: köşegen, düz yoldan kısa olabilir mi?' (3) 'Kaybedilmiş görünen bu oyunu tek bir fikir kurtarıyor.' Delivers: education + emotion (surprise).",
   "beats": [
     {
-      "caption": "ŞAHIMIZ İKİ PİYONA DA ÇOK UZAK. BU OYUN KURTARILIR MI?",
+      "caption": "ŞAHIMIZ İKİ PİYONA DA ÇOK UZAK. BU OYUNU NASIL KURTARIRIZ?",
       "say": "Şahımız iki piyona da çok uzak. Bu oyunu nasıl kurtarırız?",
       "actions": [
         {
@@ -37,7 +37,8 @@
           "color": "yellow",
           "at": 0.15
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "RICHARD RÉTI, 1921. SIRA BİZDE.",
@@ -88,7 +89,8 @@
         {
           "type": "move",
           "uci": "h8h7",
-          "at": 0.2
+          "at": 0.2,
+          "badge": "mistake"
         },
         {
           "type": "move",
@@ -122,7 +124,6 @@
     {
       "caption": "BİR TEMPO GEÇ KALDIK. PİYON VEZİR OLUR.",
       "say": "Bir tempo geç kaldık. Piyon vezir olur.",
-      "expression": "neutral",
       "actions": [
         {
           "type": "arrow",
@@ -137,12 +138,6 @@
             "h1"
           ],
           "color": "red",
-          "at": 0.1
-        },
-        {
-          "type": "badge",
-          "square": "f5",
-          "kind": "mistake",
           "at": 0.1
         }
       ]
@@ -164,7 +159,7 @@
       ]
     },
     {
-      "caption": "Şb7 VE PİYONUMUZ DURDU.",
+      "caption": "Şb7 VE PİYONUMUZ DURUR.",
       "say": "Şah be yediye gelir ve piyonumuz durur.",
       "actions": [
         {
@@ -204,7 +199,8 @@
           "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
           "at": 0.0
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -214,7 +210,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Şg7!!",
@@ -273,7 +270,7 @@
     },
     {
       "caption": "SİYAH KOŞMAYA DEVAM EDERSE: h3,",
-      "say": "Siyah koşmaya devam ederse, piyon üçe,",
+      "say": "Siyah koşmaya devam ederse, piyon he üçe,",
       "actions": [
         {
           "type": "move",
@@ -327,7 +324,7 @@
     },
     {
       "caption": "İŞTE BU YÜZDEN SİYAH Şb6 OYNUYOR.",
-      "say": "İşte bu yüzden siyah, şah be altı oynuyor.",
+      "say": "İşte bu yüzden siyah, şahını be altıya oynuyor.",
       "actions": [
         {
           "type": "set_position",
@@ -343,7 +340,7 @@
       ]
     },
     {
-      "caption": "Şe5! ŞİMDİ c7 TEHDİT EDİYORUZ.",
+      "caption": "Şe5! ŞİMDİ c7 TEHDİDİ VAR.",
       "say": "Şahımız e beşe! Şimdi piyonumuzu ce yediye sürmekle tehdit ediyoruz.",
       "actions": [
         {

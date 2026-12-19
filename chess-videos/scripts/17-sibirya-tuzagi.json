@@ -37,7 +37,8 @@
           "color": "red",
           "at": 0.2
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
       "caption": "SMITH-MORRA GAMBİTİ. BAŞTAN BAŞLAYALIM.",
@@ -51,7 +52,7 @@
       ]
     },
     {
-      "caption": "e4 c5, d4 cxd4, c3 dxc3,",
+      "caption": "e4 c5, d4 cxd4, c3 dxc3.",
       "say": "Biz Sicilya savunmasını oynuyoruz. Beyaz bir piyon feda ediyor, biz de alıyoruz.",
       "actions": [
         {
@@ -82,7 +83,7 @@
       ]
     },
     {
-      "caption": "Axc3 Ac6, Af3 e6, Fc4 Vc7,",
+      "caption": "Axc3 Ac6, Af3 e6, Fc4 Vc7.",
       "say": "Beyaz taşlarını hızla geliştiriyor. Biz de vezirimizi ce yediye getiriyoruz.",
       "actions": [
         {
@@ -114,7 +115,7 @@
     },
     {
       "caption": "O-O Af6, Ve2 Ag4, h3.",
-      "say": "Beyaz rok yapıyor, vezir e ikiye geliyor. Atımız ge dörde sıçrıyor ve beyaz onu kovalıyor.",
+      "say": "Beyaz kısa rok atıyor, vezir e ikiye geliyor. Atımız ge dörde sıçrıyor ve beyaz onu kovalıyor.",
       "actions": [
         {
           "type": "move",
@@ -155,7 +156,8 @@
     {
       "caption": "ŞİMDİ SIRA SENDE. NE YAPARSIN?",
       "say": "Şimdi sıra sende. Ne yaparsın?",
-      "actions": []
+      "actions": [],
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -165,7 +167,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "Ad4!! VEZİRE SALDIRIYORUZ.",
@@ -187,9 +190,14 @@
       ]
     },
     {
-      "caption": "AMA ASIL TEHDİT: Vh2 MAT!",
-      "say": "Ama asıl tehdit, vezirimizle he ikide mat!",
+      "caption": "AMA ASIL TUZAK: VEZİRİMİZ h2'ye BAKIYOR!",
+      "say": "Ama asıl tuzak başka: vezirimiz he ikiye bakıyor!",
       "actions": [
+        {
+          "type": "clear",
+          "what": "arrows",
+          "at": 0.0
+        },
         {
           "type": "arrow",
           "from": "c7",
@@ -202,15 +210,14 @@
           "from": "g4",
           "to": "h2",
           "color": "orange",
-          "at": 0.5
+          "at": 0.55
         },
         {
           "type": "highlight",
           "squares": [
             "h2"
           ],
-          "color": "red",
-          "at": 0.5
+          "color": "red"
         }
       ]
     },
@@ -218,6 +225,18 @@
       "caption": "MATI ENGELLEYEN TEK TAŞ: f3'teki AT.",
       "say": "Şu an bu matı engelleyen tek taş, fe üçteki at.",
       "actions": [
+        {
+          "type": "clear",
+          "what": "arrows",
+          "at": 0.0
+        },
+        {
+          "type": "arrow",
+          "from": "c7",
+          "to": "h2",
+          "color": "red",
+          "at": 0.0
+        },
         {
           "type": "arrow",
           "from": "f3",
@@ -241,7 +260,7 @@
     },
     {
       "caption": "Vh2# VE MAT!",
-      "say": "vezirimiz he ikiye gider, ve mat!",
+      "say": "Vezirimiz he ikiye gider ve mat!",
       "expression": "happy",
       "actions": [
         {
@@ -261,7 +280,7 @@
     },
     {
       "caption": "hxg4 OYNARSA: Axe2+ VE VEZİR BİZİM.",
-      "say": "Beyaz piyonla diğer atımızı alırsa, biz de vezirini şahla alırız.",
+      "say": "Beyaz piyonla diğer atımızı alırsa, atımız vezirini alır, şah!",
       "actions": [
         {
           "type": "set_position",
@@ -282,8 +301,8 @@
       ]
     },
     {
-      "caption": "VEZİRİ KAÇIRIRSA: Vd1 Axf3+ Vxf3,",
-      "say": "Beyaz veziri de bire kaçırırsa, atımız fe üçü alır, şah! Vezir geri alır,",
+      "caption": "VEZİRİ KAÇIRIRSA: Vd1 Axf3+ Vxf3.",
+      "say": "Beyaz veziri de bire kaçırırsa, atımız fe üçü alır, şah! Vezir geri alır.",
       "actions": [
         {
           "type": "set_position",
@@ -308,7 +327,7 @@
     },
     {
       "caption": "Vh2# YİNE MAT!",
-      "say": "ve yine vezir he ikiye, mat!",
+      "say": "Ve yine vezir he ikiye, mat!",
       "expression": "happy",
       "actions": [
         {

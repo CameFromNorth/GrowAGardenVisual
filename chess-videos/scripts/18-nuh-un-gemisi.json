@@ -1,7 +1,7 @@
 {
   "id": "18-nuh-un-gemisi",
   "title": "Fil Hapse Düştü! Nuh'un Gemisi Tuzağı",
-  "description": "İspanyol açılışında beyaz d4'teki piyonu veziriyle alırsa, üç piyonla b3'teki file kafes kuruyoruz: c5, Fe6 ve c4! Fil nereye kaçarsa kaçsın piyon onu alıyor. Ders: a6-b5-c4 piyon zinciri b3'teki fili hapseder; açılışta piyon kaparken fillerinin kaçış yolunu kontrol et.",
+  "description": "İspanyol açılışında beyaz d4'teki piyonu veziriyle alırsa, tempo kazanarak b3'teki file piyon kafesi kuruyoruz: c5, Fe6 ve c4! Fil nereye kaçarsa kaçsın piyon onu alıyor. Ders: a6-b5-c4 piyon zinciri b3'teki fili hapseder; açılışta piyon kaparken fillerinin kaçış yolunu kontrol et.",
   "hashtags": [
     "#satranç",
     "#chess",
@@ -19,8 +19,8 @@
   "notes": "Arc: hook over the opening blitz (White will grab a pawn with the queen - and lose a bishop) -> Ruy Lopez moves e4 e5 Af3 Ac6 Fb5 a6 Fa4 d6 d4 b5 Fb3 Axd4 Axd4 exd4 (verified to reach the plan start FEN exactly) -> Vxd4?? the trap move -> think + countdown -> c5! tempo -> Vd5 hits a8 -> failed try c4? Vxa8 -> Fe6! Vc6+ Fd7 Vd5 c4! -> the cage (a6-b5-c4), Fxc4/Fa4 both get captured; at best a piece for two pawns (Fxc4 bxc4 Vxc4) -> takeaway. Alt hooks: (1) 'Bu fil 3 piyonla hapsedildi.' (2) 'Rakip piyon kaptı, biz fil kaptık. Nuh'un Gemisi!' (3) 'İspanyol açılışında 11 hamlede fil kazanmanın yolu.' Delivers: education (opening trap, pawn cage) + entertainment.",
   "beats": [
     {
-      "caption": "RAKİP BİR PİYON KAPACAK. KARŞILIĞINDA FİLİNİ KAYBEDECEK!",
-      "say": "Rakip bir piyon kapacak. Ama karşılığında filini kaybedecek!",
+      "caption": "RAKİP PİYON KAPACAK, AMA FİLİNİ KAYBEDECEK. NASIL?",
+      "say": "Rakip bir piyon kapacak, ama karşılığında filini kaybedecek. Nasıl mı?",
       "actions": [
         {
           "type": "move",
@@ -39,10 +39,11 @@
           "type": "move",
           "uci": "b8c6"
         }
-      ]
+      ],
+      "expression": "surprised"
     },
     {
-      "caption": "İSPANYOL AÇILIŞI: Fb5 a6 Fa4 d6",
+      "caption": "İSPANYOL AÇILIŞI: Fb5 a6 Fa4 d6.",
       "say": "İspanyol açılışı. Fil be beşe, biz a altı ve de altı oynuyoruz.",
       "actions": [
         {
@@ -64,7 +65,7 @@
       ]
     },
     {
-      "caption": "d4 b5 Fb3. FİL b3'E ÇEKİLİYOR.",
+      "caption": "d4 b5 Fb3. FİL b3'e ÇEKİLİYOR.",
       "say": "Beyaz de dört oynuyor, biz be beşle fili kovalıyoruz. Fil be üçe çekiliyor.",
       "actions": [
         {
@@ -82,7 +83,7 @@
       ]
     },
     {
-      "caption": "Axd4 Axd4 exd4",
+      "caption": "Axd4 Axd4 exd4.",
       "say": "Atlar değişiyor ve piyonla geri alıyoruz.",
       "actions": [
         {
@@ -120,7 +121,8 @@
     },
     {
       "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
-      "say": "Peki şimdi sen ne yaparsın?"
+      "say": "Peki şimdi sen ne yaparsın?",
+      "expression": "thinking"
     },
     {
       "caption": "",
@@ -130,7 +132,8 @@
           "type": "countdown",
           "seconds": 3
         }
-      ]
+      ],
+      "expression": "thinking"
     },
     {
       "caption": "c5! VEZİRE SALDIRIYORUZ.",
@@ -151,7 +154,7 @@
       ]
     },
     {
-      "caption": "Vd5. VEZİR a8'DEKİ KALEMİZE BAKIYOR.",
+      "caption": "Vd5. VEZİR a8'deki KALEMİZE BAKIYOR.",
       "say": "Vezir de beşe kaçıyor ve a sekizdeki kalemize bakıyor.",
       "actions": [
         {
@@ -168,13 +171,13 @@
       ]
     },
     {
-      "caption": "HEMEN c4? OYNARSAK...",
+      "caption": "HEMEN c4?? OYNARSAK…",
       "say": "Hemen ce dört oynarsak ne olur?",
       "actions": [
         {
           "type": "move",
           "uci": "c5c4",
-          "badge": "mistake"
+          "badge": "blunder"
         }
       ]
     },
@@ -204,15 +207,16 @@
           "at": 0.35
         },
         {
-          "type": "arrow",
-          "from": "e6",
-          "to": "d5",
+          "type": "highlight",
+          "squares": [
+            "d5"
+          ],
           "color": "red"
         }
       ]
     },
     {
-      "caption": "Vc6+ Fd7 Vd5",
+      "caption": "Vc6+ Fd7 Vd5.",
       "say": "Vezir ce altıdan şah çeker, filimizle kapatırız. Vezir de beşe geri döner.",
       "actions": [
         {
@@ -290,7 +294,7 @@
     },
     {
       "caption": "a6-b5-c4: NUH'UN GEMİSİ! FİL HAPİSTE.",
-      "say": "A altı, be beş, ce dört. Bu piyon kafesine Nuh'un Gemisi denir!",
+      "say": "Piyonlarımız a altı, be beş ve ce dörtte. Bu piyon kafesine Nuh'un Gemisi denir!",
       "expression": "happy",
       "hold": 0.5
     }
