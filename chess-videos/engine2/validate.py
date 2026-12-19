@@ -108,14 +108,16 @@ def check(tl, depth=22, use_engine=True):
                 else:
                     notes.append(f"forced badge on {o.sq}: only legal move (verified)")
             elif o.kind == "mark":
-                k = b.king(b.turn)
+                # blocked escape square of the side to move's king, or of the king named by "of"
+                side = b.turn if "of" not in o.data else (o.data["of"] == "white")
+                k = b.king(side)
                 sq = chess.parse_square(o.sq)
                 pc = b.piece_at(sq)
                 if k is None or chess.square_distance(k, sq) != 1 or not (
-                        (pc and pc.color == b.turn) or b.is_attacked_by(not b.turn, sq)):
+                        (pc and pc.color == side) or b.is_attacked_by(not side, sq)):
                     errors.append(f"blocked-mark on {o.sq} at {o.t_on:.2f}s is not a blocked escape square")
                 else:
-                    why = "own piece" if pc and pc.color == b.turn else "attacked"
+                    why = "own piece" if pc and pc.color == side else "attacked"
                     notes.append(f"blocked-mark on {o.sq}: {why} (verified)")
     finally:
         if eng:
