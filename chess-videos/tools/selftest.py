@@ -207,15 +207,111 @@ def events_time_ordered_and_board_consistent():
     assert tl.board_at(tl.duration).piece_at(chess.E5) is not None
 
 
+# ------------------------------------------------------------------ avatar direction
+def faces_of(tl, fps=30):
+    from engine import director
+    n = int(tl.duration * fps) + 1
+    return director.plan(tl, fps, n, [0] * n), fps
+
+
+def expr_at(faces, fps, t):
+    return faces[min(int(t * fps), len(faces) - 1)].expr
+
+
+@case
+def reactions_from_badges():
+    for kind, want in (("great", "smirk"), ("blunder", "wince"), ("mistake", "wince"), ("brilliant", "surprised")):
+        tl = tl_of([{"say": "a", "actions": [{"type": "move", "uci": "e2e4", "badge": kind}]},
+                    {"say": "b", "actions": [{"type": "move", "uci": "e7e5"}]}])
+        f, fps = faces_of(tl)
+        land = tl.events[0].t1
+        assert expr_at(f, fps, land + 0.4) == want, (kind, expr_at(f, fps, land + 0.4))
+        if kind == "brilliant":
+            assert expr_at(f, fps, land + 1.4) == "smirk", expr_at(f, fps, land + 1.4)
+
+
+@case
+def reaction_mate_success_countdown():
+    tl = tl_of([{"say": "a", "actions": [{"type": "countdown", "seconds": 3}]},
+                {"say": "b", "actions": [{"type": "move", "uci": "d8h4"}]},
+                {"say": "c", "actions": [{"type": "sound", "name": "success"}]}],
+               fen="rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2")
+    f, fps = faces_of(tl)
+    t0, n = tl.beats[0].countdowns[0]
+    assert expr_at(f, fps, t0 + 1.5) == "thinking"
+    assert f[int((t0 + 1.5) * fps)].gaze == "up"
+    assert expr_at(f, fps, tl.beats[2].t0 + 0.9) == "happy"
+
+
+@case
+def worried_on_check_against_narrator():
+    fen = "4k3/8/8/8/8/8/r7/4K3 b - - 0 1"
+    beats = [{"say": "a", "actions": [{"type": "move", "uci": "e8d7"}, {"type": "move", "uci": "e1f1"}]},
+             {"say": "b", "actions": [{"type": "move", "uci": "a2a1"}]}]
+    tl = tl_of(beats, fen=fen)
+    f, fps = faces_of(tl)
+    assert expr_at(f, fps, tl.beats[0].t1 - 0.1) == "neutral", "no check yet"
+    land = tl.events[2].t1
+    assert expr_at(f, fps, land + 0.5) == "worried", expr_at(f, fps, land + 0.5)
+    tl2 = tl_of(beats, fen=fen)
+    tl2.flipped = True        # narrator plays black: white in check is not "against us"
+    f2, _ = faces_of(tl2)
+    assert expr_at(f2, fps, land + 0.5) == "neutral"
+
+
+@case
+def explicit_expression_wins():
+    tl = tl_of([{"say": "a", "expression": "happy",
+                 "actions": [{"type": "move", "uci": "e2e4", "badge": "blunder"}]}])
+    f, fps = faces_of(tl)
+    assert all(x.expr == "happy" for x in f[: int(tl.beats[0].t1 * fps)])
+
+
+@case
+def glance_down_during_moves_and_calm_motion():
+    tl = tl_of([{"say": "a", "actions": [{"type": "move", "uci": "e2e4"}]},
+                {"say": "b", "actions": [{"type": "move", "uci": "e7e5", "badge": "great"}]},
+                {"say": "c"}, {"say": "d"}])
+    f, fps = faces_of(tl)
+    e0 = tl.events[0]
+    assert f[int((e0.t0 + 0.1) * fps)].gaze == "down"
+    assert f[int((tl.beats[3].t1 - 0.2) * fps)].gaze == "center"
+    # every expression held >= 0.7 s (except possibly the last), changes are blended, no blink near a change
+    keys = [(x.expr) for x in f]
+    runs, start = [], 0
+    for k in range(1, len(keys)):
+        if keys[k] != keys[k - 1]:
+            runs.append(k - start)
+            start = k
+    assert all(r >= int(0.7 * fps) for r in runs[1:]), runs
+    for k in range(1, len(f)):
+        if (f[k].expr, f[k].gaze) != (f[k - 1].expr, f[k - 1].gaze):
+            assert f[k].blend_from is not None and f[k].blend < 1, "change without in-between frame"
+            assert not any(x.state == "blink" for x in f[max(0, k - 10):k + 10]), "blink during a change"
+
+
+@case
+def mouth_is_calm():
+    import numpy as np
+    from engine import audio
+    rng = np.random.default_rng(1)
+    env = np.abs(rng.standard_normal(300))          # worst case: random flicker every frame
+    lv = audio.mouth_levels_calm(env, 30)
+    changes = sum(1 for k in range(1, len(lv)) if lv[k] != lv[k - 1])
+    assert changes / (300 / 30) <= 6.5, changes
+    lv = audio.mouth_levels_calm(np.concatenate([np.ones(30), np.zeros(30)]), 30)
+    assert lv[-1] == 0, "mouth must close in pauses"
+
+
 def main():
     failed = 0
     for fn in CASES:
         try:
             fn()
             print(f"PASS {fn.__name__}")
-        except AssertionError as e:
+        except Exception as e:
             failed += 1
-            print(f"FAIL {fn.__name__}: {e}")
+            print(f"FAIL {fn.__name__}: {type(e).__name__}: {e}")
     print(f"{len(CASES) - failed}/{len(CASES)} passed")
     sys.exit(1 if failed else 0)
 

@@ -29,7 +29,7 @@ MOVE_GAP = 0.55          # min spacing between consecutive moves in one beat
 MIN_VIS = 0.8            # an arrow/highlight/badge stays visible at least this long in its beat
 CHARS_PER_SEC = 15.5     # duration estimate when TTS is not available (dry run)
 
-EXPRESSIONS = ("neutral", "happy", "wink", "surprised", "thinking")
+EXPRESSIONS = ("neutral", "happy", "wink", "surprised", "thinking", "smirk", "wince", "worried")
 SOUNDS = ("success", "move", "capture", "tick")
 ARROW_COLORS = ("red", "yellow", "orange", "green", "blue")
 HL_COLORS = ("red", "green", "yellow", "blue", "check")
@@ -368,7 +368,6 @@ def build_timeline(s: dict, durations: list[float] | None = None, wavs: list | N
                 floor_t = cursor
                 next_move = st + spacing
                 end_needed = max(end_needed, cursor + 0.35)
-                a["_san"] = san
             elif typ == "arrow":
                 f_ = _sq(a.get("from"), wa, errs)
                 to = _sq(a.get("to"), wa, errs)

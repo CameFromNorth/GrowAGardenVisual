@@ -21,7 +21,7 @@ tools/contact_sheet.py      QA grids of a rendered mp4 -> build/sheets/ (--beats
 tools/selftest.py           regression tests of the timeline/renderer rules (run after engine edits)
 tools/compare.py            reference frame vs our frame side by side
 tools/voice_eval.py         TTS voice comparison with Whisper ASR round-trip
-tools/make_avatar.py        regenerates assets/avatar/*.png (the pixel-art presenter)
+tools/make_avatar.py        exports assets/avatar/*.png + build/avatar_candidates.png (art lives in engine/avatar.py)
 scripts/00-demo.json        demo that exercises every feature
 assets/                     pieces (cburnett SVG), Poppins, avatar, sounds  — see CREDITS.md
 ```
@@ -92,7 +92,7 @@ One JSON file per video, `scripts/<id>.json`, UTF-8. Complete example:
 | `beats` | yes | list of beats (below) |
 | `orientation` | no | `"white"` (default, white at the bottom) or `"black"` |
 | `title`, `description`, `hashtags` | no | upload metadata (not rendered); validator warns if missing |
-| `voice` | no | TTS override: `"fettah"` or `{"backend":"piper","voice":"fettah","speed":1.1}` |
+| `voice` | no | TTS override: `"fettah"` or `{"backend":"piper","voice":"fettah","speed":1.1,"pitch":0,"tempo":1.0}`; `"none"` = no narration in the audio (see "No-voice renders") |
 | `caption_pop` | no | `false` (default) = captions switch with a hard cut like the reference; `true` = quick 0.16 s pop/fade-in |
 | `notes` | no | free text, ignored |
 
@@ -104,14 +104,14 @@ A beat = one caption on screen + one spoken sentence (+ the board actions that g
 |---|---|---|
 | `caption` | `""` | bubble text, rendered verbatim (style rules below). `""` keeps the previous caption on screen (useful for countdown beats). |
 | `say` | `""` | what the voice says (Turkish, notation spelled out — see pronunciation guide). Empty = silent beat of 1.3 s (plus actions). |
-| `expression` | `"neutral"` | avatar face: `neutral`, `happy` (closed smiling eyes), `wink`, `surprised` (raised brows, wide eyes, small "o" mouth — hooks, "ama dikkat!"), `thinking` (one brow up, eyes glancing up — questions, countdowns) |
+| `expression` | `"neutral"` | avatar face for the whole beat: `neutral` (friendly; lets the automatic reactions below play), `happy` (big smile, closed arc eyes), `wink`, `surprised` (brows high, eyes wide, small "o" mouth — hooks, "ama dikkat!"), `thinking` (one brow up, eyes up/aside, mouth pressed — questions), `smirk` (one-sided smile, one brow up — strong moves), `wince` (brows up-and-together, squeezed eyes, grimace — blunders), `worried` (slanted brows, small mouth — threats against us). Any value other than `neutral` overrides the automatic reactions for that beat. |
 | `actions` | `[]` | board actions, executed in list order |
 | `hold` | 0 | extra seconds of silence appended to the beat |
 | `min_duration` | 0 | the beat lasts at least this many seconds |
 
 **Beat duration** = lead (0.35 s first beat, 0.10 s otherwise) + speech length + 0.38 s pause,
 extended automatically if actions need more time (moves, countdown, set_position), plus `hold`.
-The mouth moves with the voice amplitude; blinks are automatic.
+The mouth moves with the voice amplitude; blinks, glances and reactions are automatic (see "Presenter avatar").
 
 ### Actions
 
@@ -185,6 +185,36 @@ Tips (from the Whisper round-trip, see below): prefer full words around a square
 (`"Kale e sekizi alır"` is recognised verbatim, a bare `"e dört."` is not); don't start a beat with a
 lone square name; end sentences with punctuation — it produces natural pauses.
 
+## Presenter avatar (automatic acting)
+
+The presenter is parametric pixel art (`engine/avatar.py`, 64×64 grid, nearest-neighbour ×3 into the
+182 px tile). `engine/director.py` plans his face for every frame — no script changes needed:
+
+* **Reactions** (only in beats whose `expression` is absent or `neutral`):
+  `brilliant` badge → surprised (~0.9 s) then smirk · `great`/`best`/`good` → smirk ·
+  `mistake`/`blunder`/`inaccuracy` → wince · `mate` badge or `{"type":"sound","name":"success"}` → happy ·
+  countdown → thinking (eyes up) · a check against the narrator's side (the side at the bottom, i.e.
+  `orientation`) → worried. A reaction starts with its trigger and lasts until the end of the beat
+  (at least 1.6 s; 2 s for happy), the most recent trigger wins.
+* **Gaze**: he glances down at the board from just before each move until ~0.45 s after it lands (and after a
+  position jump), then looks back at the viewer; consecutive moves < 1.2 s apart are one long glance.
+* **Calm motion**: every expression is held ≥ 0.7 s; expression/gaze changes cross-fade through 2 in-between
+  frames (~67 ms); gaze is held ≥ 0.5 s; blinks every 3–5 s and never within 0.5 s of a change; the mouth has
+  3 shapes (closed / half / open), each held ≥ 0.16 s (≤ ~6 changes per second) and closes fully in pauses;
+  no head movement. All of this is covered by `tools/selftest.py`.
+
+`tools/make_avatar.py` writes `build/avatar_candidates.png` (all expressions at tile and phone size, talk /
+blink / gaze variants, and a real 8-frame transition).
+
+## No-voice renders (owner records the narration)
+
+`tools/render.py scripts/<id>.json --no-voice` (or top-level `"voice": "none"` in the script) renders the
+video **with exactly the same timing** — beat lengths still come from the cached TTS of `say`, so each caption
+keeps the slot the voice would have had and the owner can read the captions aloud over it — but the
+narration is left out of the audio. The move / capture / tick / success effects stay at the same absolute
+level they have in the voiced mix (≈ −41 LUFS integrated on their own, peaks ≈ −20 dBFS); they are not
+boosted. The mouth still animates from the (muted) speech envelope.
+
 ## Voice / TTS
 
 Default: local Piper voice **`fettah`** (Turkish male, medium quality) through sherpa-onnx,
@@ -199,6 +229,13 @@ peaks ≤ −1 dBFS, move sounds sit ~17 dB under the voice.
 or for a run (`--voice/--speed` on `tools/render.py` for the Piper voices). Everything else
 (timing, mouth animation, loudness) adapts automatically on the next render.
 Bump `TTSBackend.CACHE_VERSION` when you change post-processing so the cache refreshes.
+
+**Deeper / more serious voice**: the Piper backend takes `pitch` (semitones; formants follow, i.e. a
+bigger, darker voice) and `tempo` (time-stretch after synthesis, < 1 = slower), applied with ffmpeg's
+rubberband filter: `"voice": {"voice": "fettah", "speed": 1.02, "pitch": -3, "tempo": 0.97}` or
+`tools/render.py … --speed 1.02 --pitch -3 --tempo 0.97`. Beat timing follows the real length of the processed
+audio (it is cached under its own key). `asr_check.py` accepts the same `--speed/--pitch/--tempo` flags;
+at −3 semitones the demo-quality round trip stays at ≈ 0.88 mean similarity (same as the normal voice).
 
 `tools/voice_eval.py` re-runs the objective voice comparison (clipping, silences, Whisper
 word/character error rate; needs `./setup.sh --asr`).

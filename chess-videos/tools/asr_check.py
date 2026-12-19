@@ -38,6 +38,9 @@ def main():
                     help="softer threshold for lines of <= 3 words (Whisper is unreliable on them)")
     ap.add_argument("--beats", help="only these beat indexes (comma separated)")
     ap.add_argument("--voice")
+    ap.add_argument("--speed", type=float)
+    ap.add_argument("--pitch", type=float, help="semitones, e.g. -3 (deep voice)")
+    ap.add_argument("--tempo", type=float)
     ap.add_argument("--retake", type=int, default=0, metavar="N",
                     help="for lines below the threshold, synthesize up to N new takes (the voice is "
                          "stochastic) and keep the best one in the TTS cache used by the renderer")
@@ -47,8 +50,9 @@ def main():
         sys.exit(3)
     s = json.load(open(a.script, encoding="utf-8"))
     spec = s.get("voice")
-    if a.voice:
-        spec = {"voice": a.voice}
+    if a.voice or a.speed or a.pitch or a.tempo:
+        spec = {k: v for k, v in (("voice", a.voice), ("speed", a.speed), ("pitch", a.pitch),
+                                   ("tempo", a.tempo)) if v}
     be = tts.get_backend(spec)
     only = {int(x) for x in a.beats.split(",")} if a.beats else None
     flagged, scores = [], []

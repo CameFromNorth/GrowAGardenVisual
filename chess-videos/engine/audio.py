@@ -108,8 +108,12 @@ def loudnorm_params(path: Path) -> dict:
     return json.loads(j)
 
 
-def master(tl, workdir: Path) -> tuple[Path, np.ndarray]:
-    """Write the final normalised stereo WAV; return (path, raw voice for the mouth)."""
+def master(tl, workdir: Path, include_voice: bool = True) -> tuple[Path, np.ndarray]:
+    """Write the final normalised stereo WAV; return (path, raw voice for the mouth).
+
+    include_voice=False ("no voice" renders): the voice is computed exactly as usual (it still
+    drives the timing and the mouth) but left out of the file; the sound effects keep the very
+    same absolute level they have in the voiced mix (they are NOT re-normalised)."""
     workdir.mkdir(parents=True, exist_ok=True)
     voice = build_voice(tl)
     sfx = build_sfx(tl)
@@ -130,12 +134,16 @@ def master(tl, workdir: Path) -> tuple[Path, np.ndarray]:
     vn, _ = sf.read(str(npath), dtype="float32")
     n = max(len(vn), len(sfx))
     mix = np.zeros(n, np.float32)
+    fx = np.zeros(n, np.float32)
     mix[: len(vn)] += vn
-    mix[: len(sfx)] += sfx * 10 ** (SFX_GAIN_DB / 20) * float(np.abs(vn).max() or 1.0)
+    fx[: len(sfx)] += sfx * 10 ** (SFX_GAIN_DB / 20) * float(np.abs(vn).max() or 1.0)
+    mix += fx
     peak = np.abs(mix).max()
     if peak > 0.89:   # keep true peak headroom after adding sfx
         mix *= 0.89 / peak
+        fx *= 0.89 / peak
     mix = mix[: int(tl.duration * SR)]
+    fx = fx[: int(tl.duration * SR)]
     # final linear trim so the delivered mix (voice + sfx) lands on the target loudness
     tmp = workdir / "mix_pre.wav"
     sf.write(str(tmp), np.stack([mix, mix], 1), SR, subtype="FLOAT")   # measure as delivered (stereo)
@@ -145,5 +153,28 @@ def master(tl, workdir: Path) -> tuple[Path, np.ndarray]:
     if peak > 0.89:                     # never push peaks above ~ -1 dBFS
         gain *= 0.89 / peak
     mix *= gain
+    if not include_voice:
+        mix = fx * gain
     sf.write(str(out), np.stack([mix, mix], 1), SR, subtype="PCM_16")
     return out, voice
+
+
+def mouth_levels_calm(env: np.ndarray, fps: float) -> list[int]:
+    """Calmer mouth: 0 closed / 1 half / 2 open, each shape held >= ~0.16 s
+    (<= ~6 changes per second), and fully closed in pauses."""
+    hold = max(1, int(round(0.16 * fps)))
+    quiet_need = max(1, int(round(0.10 * fps)))
+    out, cur, held, quiet = [], 0, hold, 0
+    for x in env:
+        quiet = quiet + 1 if x < 0.12 else 0
+        if quiet >= quiet_need:
+            target = 0
+        elif x < 0.12:
+            target = cur
+        else:
+            target = 1 if x < 0.55 else 2
+        if target != cur and held >= hold:
+            cur, held = target, 0
+        held += 1
+        out.append(cur)
+    return out

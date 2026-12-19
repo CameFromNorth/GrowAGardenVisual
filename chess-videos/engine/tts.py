@@ -39,13 +39,17 @@ class TTSBackend:
     backend_id = "base"
     CACHE_VERSION = 2   # bump when post-processing changes
 
-    def __init__(self, voice: str, speed: float = 1.0):
+    def __init__(self, voice: str, speed: float = 1.0, pitch: float = 0.0, tempo: float = 1.0):
         self.voice = voice
         self.speed = speed
+        self.pitch = pitch      # semitones (negative = deeper); formants follow the pitch
+        self.tempo = tempo      # extra time-stretch after synthesis (<1 = slower)
 
     def cache_key(self, text: str) -> str:
-        h = hashlib.sha1(json.dumps([self.backend_id, self.CACHE_VERSION, self.voice, round(self.speed, 3), text],
-                                    ensure_ascii=False).encode("utf-8")).hexdigest()[:20]
+        key = [self.backend_id, self.CACHE_VERSION, self.voice, round(self.speed, 3), text]
+        if self.pitch or self.tempo != 1.0:          # unchanged keys for the default voice settings
+            key += [round(self.pitch, 3), round(self.tempo, 3)]
+        h = hashlib.sha1(json.dumps(key, ensure_ascii=False).encode("utf-8")).hexdigest()[:20]
         return f"{self.backend_id}_{self.voice}_{h}.wav"
 
     def synthesize(self, text: str) -> Path:
@@ -105,7 +109,24 @@ class PiperSherpaTTS(TTSBackend):
         audio = tts.generate(text, sid=0, speed=self.speed)
         samples = np.asarray(audio.samples, dtype=np.float32)
         samples = trim_silence(samples, audio.sample_rate)
+        if self.pitch or self.tempo != 1.0:
+            samples = pitch_tempo(samples, audio.sample_rate, self.pitch, self.tempo)
         sf.write(str(path), samples, audio.sample_rate, subtype="PCM_16")
+
+
+def pitch_tempo(x: np.ndarray, sr: int, semitones: float, tempo: float) -> np.ndarray:
+    """Pitch shift (formants follow, i.e. a 'deeper/bigger' voice) + time stretch via ffmpeg rubberband."""
+    import subprocess
+    ratio = 2 ** (semitones / 12.0)
+    af = f"rubberband=pitch={ratio:.6f}:tempo={tempo:.6f}:formant=shifted:pitchq=quality"
+    p = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
+                        "-af", af, "-f", "f32le", "-ar", str(sr), "-ac", "1", "-"],
+                       input=x.astype(np.float32).tobytes(), capture_output=True, check=True)
+    y = np.frombuffer(p.stdout, np.float32).copy()
+    peak = np.abs(y).max() if len(y) else 0
+    if peak > 0.98:
+        y *= 0.98 / peak
+    return trim_silence(y, sr)
 
 
 def trim_silence(x: np.ndarray, sr: int, thresh_db: float = -58.0, keep: float = 0.07) -> np.ndarray:
@@ -130,15 +151,24 @@ BACKENDS = {"piper": PiperSherpaTTS}
 
 
 def get_backend(spec: dict | str | None = None) -> TTSBackend:
-    """spec: None | "voice" | {"backend": "piper", "voice": "fahrettin", "speed": 1.08}"""
+    """spec: None | "voice" | {"backend": "piper", "voice": "fettah", "speed": 1.1, "pitch": -3, "tempo": 0.95}
+    voice "none" means: mute the voice in the mix but keep the default voice for timing/mouth."""
     if spec is None:
         spec = {}
     if isinstance(spec, str):
         spec = {"voice": spec}
     backend = spec.get("backend", "piper")
     voice = spec.get("voice", DEFAULT_VOICE)
+    if voice == "none":
+        voice = DEFAULT_VOICE
     speed = float(spec.get("speed", DEFAULT_SPEED))
-    return BACKENDS[backend](voice, speed)
+    return BACKENDS[backend](voice, speed, float(spec.get("pitch", 0.0)), float(spec.get("tempo", 1.0)))
+
+
+def is_muted(spec) -> bool:
+    if isinstance(spec, str):
+        return spec == "none"
+    return isinstance(spec, dict) and (spec.get("voice") == "none" or spec.get("mute") is True)
 
 
 def synthesize(text: str, spec: dict | str | None = None) -> Path:

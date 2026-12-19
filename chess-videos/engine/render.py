@@ -503,30 +503,25 @@ class Renderer:
 
     # ------------------------------------------------------------ avatar
     def prepare_mouth(self, voice: np.ndarray, n_frames: int):
+        """Plan the presenter's face for every frame (expression, gaze, blinks, mouth)."""
+        from . import director
         env = audio.mouth_envelope(voice, self.fps, n_frames)
-        self.mouth = audio.mouth_levels(env)
-        rng = random.Random(42)
-        k = int(self.fps * 1.2)
-        while k < n_frames:
-            for j in range(max(2, round(self.fps * 0.12))):
-                self.blinks.add(k + j)
-            k += int(self.fps * rng.uniform(2.6, 5.0))
+        levels = audio.mouth_levels_calm(env, self.fps)
+        self.faces = director.plan(self.tl, self.fps, n_frames, levels)
 
-    def avatar_name(self, t: float, k: int) -> str:
-        b = self.beat_at(t)
-        e = b.expression
-        lvl = self.mouth[k] if self.mouth and k < len(self.mouth) else 0
-        if lvl == 2:
-            return f"{e}_talk"
-        if lvl == 1:
-            return f"{e}_talk_mid"
-        if k in self.blinks:
-            return f"{e}_blink"
-        return e
-
-    def avatar_image(self, name: str) -> Image.Image:
+    def avatar_image(self, k: int) -> Image.Image:
+        from . import avatar
         x, y, size = self.L.tile
-        return assets.avatar_frame(name, size, TILE_BG, self.L.tile_r)
+        faces = getattr(self, "faces", None)
+        if not faces:
+            b = self.beat_at(k / self.fps)
+            return avatar.tile(b.expression, 0, "open", "center", size, TILE_BG, self.L.tile_r)
+        f = faces[min(k, len(faces) - 1)]
+        img = avatar.tile(f.expr, f.level, f.state, f.gaze, size, TILE_BG, self.L.tile_r)
+        if f.blend_from is not None and f.blend < 1.0:
+            prev = avatar.tile(*f.blend_from, size, TILE_BG, self.L.tile_r)
+            img = Image.blend(prev, img, f.blend)
+        return img
 
     # ------------------------------------------------------------ frame
     def render_frame(self, t: float, k: int) -> Image.Image:
@@ -534,7 +529,7 @@ class Renderer:
         fr.paste(self.draw_board(t), self.region[:2])
         fr.paste(self.draw_bubble(t), self.bub_region[:2])
         x, y, size = self.L.tile
-        av = self.avatar_image(self.avatar_name(t, k))
+        av = self.avatar_image(k)
         # tile has rounded (transparent) corners: restore background first
         fr.paste(self.background.crop((x, y, x + size, y + size)), (x, y))
         fr.paste(av, (x, y), av)
@@ -542,7 +537,8 @@ class Renderer:
 
 
 def render_video(tl: Timeline, out: Path, scale: float = 1.0, fps: int = 30, draft: bool = False,
-                 workdir: Path | None = None, threads: int = 0, keep_work: bool = False, log=print) -> dict:
+                 workdir: Path | None = None, threads: int = 0, keep_work: bool = False, log=print,
+                 include_voice: bool = True) -> dict:
     """Render to `out`. Safe to run concurrently: every call uses its own temp work dir and
     writes the mp4 under a temporary name that is atomically renamed when complete.
     threads: x264 threads (0 = ffmpeg auto = all cores)."""
@@ -554,7 +550,7 @@ def render_video(tl: Timeline, out: Path, scale: float = 1.0, fps: int = 30, dra
     workdir = Path(tempfile.mkdtemp(prefix=f"{out.stem}.", dir=workdir or base))
     t_start = time.time()
     try:
-        mix, voice = audio.master(tl, workdir)
+        mix, voice = audio.master(tl, workdir, include_voice=include_voice)
         r = Renderer(tl, scale, fps)
         n = int(math.ceil(tl.duration * fps))
         r.prepare_mouth(voice, n)

@@ -110,7 +110,7 @@ code {{ font-size: .8rem; overflow-wrap: anywhere; }}
 <body>
 <header>
   <h1>Satranç Shorts arşivi</h1>
-  <p><strong>{n} video</strong>, toplam {int(total // 60)} dakika {int(total % 60)} saniye. Hepsi 1080×1920, Türkçe seslendirmeli. Oynatmak için karta dokun; başlık, açıklama ve etiketleri tek tıkla kopyalayabilirsin.</p>
+  <p><strong>{n} video</strong>, toplam {int(total // 60)} dakika {int(total % 60)} saniye. Hepsi 1080×1920, seslendirmesiz (yalnızca hafif taş sesleri); altyazı zamanlaması kendi sesinle okuman için aynı bırakıldı. Oynatmak için karta dokun; başlık, açıklama ve etiketleri tek tıkla kopyalayabilirsin.</p>
 </header>
 <main>{''.join(cards)}
 </main>
