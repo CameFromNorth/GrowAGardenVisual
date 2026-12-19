@@ -18,16 +18,14 @@ export const barGeo = () => cachedGeo('sq:bar', () => {
   g.translate(0, 0, -0.5); g.rotateX(-Math.PI / 2); // extrusion axis -> Y
   g.computeVertexNormals(); return g;
 });
-/** Pillow stone: smooth domed octagon (indexed, 24 tris); base ring sits below ground. Unit size, top at y=1. */
-const stoneGeo = () => cachedGeo('sq:stone3', () => {
-  const N = 8, k = 0.5 / Math.cos(Math.PI / N);
-  const pos = [0, 1, 0];
-  for (const [rad, y] of [[0.74, 0.86], [1.0, 0.2]]) for (let i = 0; i < N; i++) { const a = (i / N) * TAU + Math.PI / N; pos.push(Math.cos(a) * rad * k, y, Math.sin(a) * rad * k); }
+/** Pillow stone variants: irregular rounded 10-gon outline, domed top (indexed, smooth), base below ground. */
+const stoneGeo = (v = 0) => cachedGeo('sq:stone4:' + v, () => {
+  const N = 10, rr = makeRng(hash('stoneShape' + v));
+  const rad = Array.from({ length: N }, () => 0.86 + rr() * 0.28);
+  const pos = [ (rr() - 0.5) * 0.1, 1, (rr() - 0.5) * 0.1 ];
+  for (const [k, y] of [[0.9, 0.78], [1.0, 0.2]]) for (let i = 0; i < N; i++) { const a = (i / N) * TAU; pos.push(Math.cos(a) * 0.5 * rad[i] * k, y, Math.sin(a) * 0.5 * rad[i] * k); }
   const idx = [];
-  for (let i = 0; i < N; i++) {
-    const j = (i + 1) % N, h0 = 1 + i, h1 = 1 + j, l0 = 1 + N + i, l1 = 1 + N + j;
-    idx.push(0, h1, h0, l0, h0, h1, l0, h1, l1);
-  }
+  for (let i = 0; i < N; i++) { const j = (i + 1) % N, h0 = 1 + i, h1 = 1 + j, l0 = 1 + N + i, l1 = 1 + N + j; idx.push(0, h1, h0, l0, h0, h1, l0, h1, l1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
   const uv = []; for (let i = 0; i < pos.length / 3; i++) uv.push(pos[i * 3] + 0.5, pos[i * 3 + 2] + 0.5);
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -195,7 +193,7 @@ export function makeCoverage(bare = []) {
     const r = Math.hypot(x, z);
     let c = 0.78 + 0.22 * vnoise(x * 0.18, z * 0.18, 1);
     c *= smoothstep(8.4, 11.8, r);                                 // melted wet ring around the warm dais
-    if (r > 9 && r < 22) c *= 0.62 + 0.38 * vnoise(x * 0.45, z * 0.45, 2); // trodden where the crowd stands
+    if (r > 9 && r < 22) c *= 0.45 + 0.4 * vnoise(x * 0.45, z * 0.45, 2); // trodden where the crowd stands
     for (const b of bare) { const d = Math.hypot(x - b.x, z - b.z); c *= smoothstep(b.r * 0.45, b.r, d); }
     c = Math.max(c, smoothstep(28.5, 33, r) * (0.85 + 0.15 * vnoise(x * 0.3, z * 0.3, 3)));  // deep against the walls
     return clamp(c);
@@ -204,44 +202,49 @@ export function makeCoverage(bare = []) {
 
 // ------------------------------------------------------------------ cobbles
 /** Concentric rings of individual instanced stones between rIn and rOut. cov(x,z) dusts them with snow. */
-export function buildCobbles(parent, { rIn = 7.7, rOut = 26, cov = () => 0, exclude = [], seed = 3 } = {}) {
+export function buildCobbles(parent, { rIn = 7.7, rOut = 26, cov = () => 0, exclude = [], seed = 3, variants = 4 } = {}) {
   const r = makeRng(hash('cobbles' + seed));
-  const list = [];
-  const ringW = 0.34;
-  for (let rad = rIn + ringW / 2; rad < rOut; rad += ringW) {
-    const circ = TAU * rad, n = Math.floor(circ / 0.38);
-    const off = r() * TAU;
-    for (let i = 0; i < n; i++) {
-      const a = off + (i / n) * TAU + (r() - 0.5) * 0.25 / rad;
-      const x = Math.sin(a) * rad, z = Math.cos(a) * rad;
-      if (exclude.some((e) => Math.hypot(x - e.x, z - e.z) < e.r)) continue;
-      list.push([x, z, a, rad]);
+  const lists = Array.from({ length: variants }, () => []);
+  let rad = rIn;
+  while (rad < rOut) {
+    const ringW = 0.27 + r() * 0.09;
+    const rc = rad + ringW / 2;
+    let a = r() * TAU; const a0 = a;
+    while (a < a0 + TAU - 0.2 / rc) {
+      const len = 0.24 + r() * 0.2;
+      const am = a + (len / 2) / rc;
+      const x = Math.sin(am) * rc, z = Math.cos(am) * rc;
+      if (!exclude.some((e) => Math.hypot(x - e.x, z - e.z) < e.r)) lists[Math.floor(r() * variants)].push([x, z, am, len, ringW - 0.025 - r() * 0.03]);
+      a += (len + 0.022 + r() * 0.012) / rc;
     }
+    rad += ringW;
   }
-  // (library cobble material if present — but no albedo pattern: each stone is one instance, tinted per instance)
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.34, metalness: 0.0, normalMap: M.snow({ repeat: [1, 1] }).normalMap || null, normalScale: new THREE.Vector2(0.6, 0.6) });
-  const im = new THREE.InstancedMesh(stoneGeo(), mat, list.length);
-  const base = [new THREE.Color('#8a8592'), new THREE.Color('#7c7784'), new THREE.Color('#948a82'), new THREE.Color('#6f6c78'), new THREE.Color('#9a949a')];
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.0, normalMap: M.snow({ repeat: [1, 1] }).normalMap || null, normalScale: new THREE.Vector2(0.5, 0.5) });
+  const base = [new THREE.Color('#7f7a87'), new THREE.Color('#716c79'), new THREE.Color('#8a807a'), new THREE.Color('#66636d'), new THREE.Color('#8e888e'), new THREE.Color('#5e5a62')];
   const snowC = new THREE.Color('#dfe6f5');
-  list.forEach(([x, z, a, rad], i) => {
-    const len = 0.31 + r() * 0.1, wid = 0.27 + r() * 0.07, h = 0.07 + r() * 0.03;
-    _o.position.set(x, -0.05 + (r() - 0.5) * 0.008, z);
-    _o.rotation.set((r() - 0.5) * 0.05, a + Math.PI / 2 + (r() - 0.5) * 0.12, (r() - 0.5) * 0.05, 'YXZ');
-    _o.scale.set(len, h, wid); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix);
-    _c.copy(base[Math.floor(r() * base.length)]).multiplyScalar(0.85 + r() * 0.3);
-    const s = cov(x, z); _c.lerp(snowC, clamp(0.05 + s * 0.42 * (0.5 + 0.5 * r())));
-    im.setColorAt(i, _c);
+  const meshes = []; let count = 0;
+  lists.forEach((list, v) => {
+    if (!list.length) return;
+    const im = new THREE.InstancedMesh(stoneGeo(v), mat, list.length);
+    list.forEach(([x, z, a, len, wid], i) => {
+      const h = 0.07 + r() * 0.012;
+      _o.position.set(x, -0.04 + (r() - 0.5) * 0.01, z);
+      _o.rotation.set((r() - 0.5) * 0.16, a + (r() - 0.5) * 0.2, (r() - 0.5) * 0.16, 'YXZ');
+      _o.scale.set(len, h, wid); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix);
+      _c.copy(base[Math.floor(r() * base.length)]).multiplyScalar(0.8 + r() * 0.35);
+      const s = cov(x, z); _c.lerp(snowC, clamp(s * 0.14 * r()));          // snow sits in the gaps, barely on the tops
+      if (s < 0.15) _c.multiplyScalar(0.82);                                // bare patches look wet/darker
+      im.setColorAt(i, _c);
+    });
+    im.receiveShadow = true; im.castShadow = false; im.name = 'cobbles' + v; parent.add(im); meshes.push(im); count += list.length;
   });
-  im.receiveShadow = true; im.castShadow = false; im.name = 'cobbles';
-  parent.add(im);
-  // dark grout under the stones
-  const grout = new THREE.Mesh(new THREE.RingGeometry(rIn - 0.1, rOut + 0.2, 96, 1), new THREE.MeshStandardMaterial({ color: 0x3a3844, roughness: 0.5 }));
+  const grout = new THREE.Mesh(new THREE.RingGeometry(rIn - 0.1, rOut + 0.2, 96, 1), new THREE.MeshStandardMaterial({ color: 0x17151a, roughness: 0.22 }));
   grout.rotation.x = -Math.PI / 2; grout.position.y = 0.003; grout.receiveShadow = true; parent.add(grout);
-  return { mesh: im, count: list.length };
+  return { mesh: meshes[0], meshes, count };
 }
 
 // ------------------------------------------------------------------ ground snow sheet
-export function buildGroundSnow(parent, cov, { size = 80, res = 768, y = 0.012, footprints = [] } = {}) {
+export function buildGroundSnow(parent, cov, { size = 80, res = 768, y = 0.004, footprints = [] } = {}) {
   const tex = canvasTex('sq:snowmask:' + res + ':' + footprints.length, res, res, (g, w, h) => {
     const img = g.createImageData(w, h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -588,4 +591,30 @@ export function well(group, kit, x, z) {
   const rs = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.75, 4), M.snow({})); rs.rotation.y = Math.PI / 4; rs.position.y = 3.12; g.add(rs);
   kit.add('cyl', null, [x, 1.6, z], [0, 0, 0], [0.32, 0.36, 0.32], '#6a4a30');
   return g;
+}
+
+// ------------------------------------------------------------------ soft snow pillows on boughs / roots
+/** Rounded settled snow on the upward-facing tops of curved branch/root centre-lines (tree.paths). */
+export function snowPillows(kit, paths) {
+  if (!kit.parts.has('snowSoft')) {
+    const m = M.snow({ repeat: [1, 1] }).clone(); m.color = new THREE.Color('#bcc6dc'); m.roughness = 0.8;
+    kit.def('snowSoft', lumpGeo(), m);
+  }
+  const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), mm = new THREE.Matrix4();
+  for (const P of paths) {
+    const curve = new THREE.CatmullRomCurve3(P.pts);
+    const L = curve.getLength(), n = Math.max(4, Math.floor(L / 0.28));
+    for (let i = 1; i < n; i++) {
+      const u = i / n;
+      const p = curve.getPointAt(u), tg = curve.getTangentAt(u);
+      if (Math.abs(tg.y) > 0.62) continue;                    // too steep: snow slides off
+      const rr = lerp(P.r0, P.r1, Math.pow(u, 0.8));
+      const ends = Math.min(1, Math.sin(Math.PI * u) * 2.2);  // tapered soft ends
+      if (P.root && p.y < 0.15) continue;
+      X.copy(tg).normalize(); Y.set(0, 1, 0).addScaledVector(X, -X.y).normalize(); Z.crossVectors(X, Y);
+      const len = 0.7, wid = rr * 1.45 * ends, hgt = Math.max(0.06, rr * 0.26 * ends);
+      mm.makeBasis(X, Y, Z).scale(new THREE.Vector3(len, hgt, Math.max(0.12, wid))).setPosition(p.x, p.y + rr * 0.8, p.z);
+      kit.parts.get('snowSoft').m.push(mm.clone()); kit.parts.get('snowSoft').c.push(null);
+    }
+  }
 }

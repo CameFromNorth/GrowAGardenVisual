@@ -409,7 +409,7 @@ function buildTree(r, opts) {
   g.add(sparkles.points);
   g.traverse((o) => { if (o.isMesh && o !== leaves && !o.isInstancedMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
-  if (opts.snow !== false) { // snow lying along the tops of boughs and roots
+  if (false) { // (replaced by soft snow pillows in buildSquare)
     const snowM = SM.snow({ repeat: [2, 1] });
     for (const P of paths) {
       const n = P.pts.length;
@@ -584,7 +584,28 @@ function buildKeep(r) {
   for (const s of [-1, 1]) { const sr = mesh(rbox(0.3, 0.18, 2.9, 0.05), railM); sr.position.set(s * 3.4, by + 1.05, D / 2 + 1.45); g.add(sr); }
   // door behind balcony (warm)
   const ds = new THREE.Shape(); ds.moveTo(-1.3, 0); ds.lineTo(-1.3, 2.4); ds.absarc(0, 2.4, 1.3, Math.PI, 0, true); ds.lineTo(1.3, 0); ds.closePath();
-  const door = new THREE.Mesh(new THREE.ShapeGeometry(ds, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.15, 0.5) })); door.position.set(0, by, D / 2 + 0.02); g.add(door);
+  // hall interior: dim warm gradient, darker toward the top, with a tapestry and open door leaves
+  const hallTex = canvasTex('keepHall', 128, 256, (gg, w, h) => {
+    const gr = gg.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#08050a'); gr.addColorStop(0.45, '#3a1e0e'); gr.addColorStop(0.85, '#8a5224'); gr.addColorStop(1, '#a8682c');
+    gg.fillStyle = gr; gg.fillRect(0, 0, w, h);
+    gg.fillStyle = 'rgba(70,10,18,0.85)'; gg.fillRect(w * 0.32, h * 0.22, w * 0.36, h * 0.5);         // tapestry
+    gg.fillStyle = 'rgba(150,110,40,0.5)'; gg.beginPath(); gg.arc(w / 2, h * 0.42, 11, 0, TAU); gg.fill();
+    gg.fillStyle = 'rgba(70,10,18,0.85)'; gg.beginPath(); gg.moveTo(w * 0.32, h * 0.72); gg.lineTo(w / 2, h * 0.78); gg.lineTo(w * 0.68, h * 0.72); gg.fill();
+    gg.fillStyle = 'rgba(0,0,0,0.5)'; gg.fillRect(0, h * 0.93, w, h * 0.07);
+  });
+  const door = new THREE.Mesh(new THREE.ShapeGeometry(ds, 12), new THREE.MeshBasicMaterial({ map: hallTex, color: new THREE.Color(0.8, 0.75, 0.7) }));
+  { const uv = door.geometry.attributes.uv, pp = door.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) + 1.3) / 2.6, pp.getY(i) / 3.7); }
+  door.position.set(0, by, D / 2 + 0.02); g.add(door);
+  // reveal: deep jambs + moulded arch so the doorway reads recessed
+  const jm = SM.stone({ color: '#7d7884', repeat: [1, 2] });
+  for (const sx of [-1, 1]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.4, 0.55), jm); j.position.set(sx * 1.5, by + 1.2, D / 2 + 0.27); j.castShadow = true; g.add(j); }
+  for (let k = 0; k < 3; k++) { const ar = new THREE.Mesh(new THREE.TorusGeometry(1.5 + k * 0.14, 0.13, 6, 20, Math.PI), jm); ar.position.set(0, by + 2.4, D / 2 + 0.5 - k * 0.12); g.add(ar); }
+  // open door leaves (planks + iron hinges) folded against the reveal
+  const leafM = SM.planks({ color: '#5a3a24', repeat: [2, 1] });
+  for (const sx of [-1, 1]) {
+    const lf = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.35, 1.0), leafM); lf.position.set(sx * 1.24, by + 1.18, D / 2 + 0.55); lf.rotation.y = sx * 0.12; g.add(lf);
+    for (const hy of [0.5, 1.9]) { const hg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.07, 0.75), SM.iron({})); hg.position.set(sx * 1.2, by + hy, D / 2 + 0.5); hg.rotation.y = sx * 0.12; g.add(hg); }
+  }
   // banners
   const banners = [];
   for (const s of [-1, 1]) { const b = makeBanner({ color: '#8e1b2a', emblem: '#e0b44c', w: 2.2, h: 6, seed: s }); b.group.position.set(s * 6, by + 5, D / 2 + 0.15); g.add(b.group); banners.push(b); }
@@ -844,6 +865,7 @@ export function buildSquare(ctx, opts = {}) {
       for (const sx of [-1, 1]) kit.add('snow', K, [sx * 15, 24.2, 1], [0, 0, 0], [7.5, 0.3, 7.5]);
     }
   }
+  if (snowOn) SET.snowPillows(kit, tree.paths);
   if (snowOn) for (let i = 0; i < 40; i++) { const a = (i / 40) * TAU, R = SQUARE.daisRadius - 0.2; kit.add('snow', null, [Math.cos(a) * R, SQUARE.daisTop + 0.1, Math.sin(a) * R], [0, -a + Math.PI / 2, 0], [0.86, 0.09, 0.36]); }
   const kitMeshes = kit.build(root);
   if (detail) applyEnvSafe(scene, { intensity: o.envIntensity ?? 0.3, renderer: ctx.renderer });

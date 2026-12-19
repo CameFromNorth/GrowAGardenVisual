@@ -254,10 +254,10 @@ const GEN = {
   metal(F, s) { // iron / gold: hammered dents, smudges, scratches
     each(F, (u, v, i) => {
       const dent = fbm(u, v, 6, 6, 3, s), sm = fbm(u, v, 3, 3, 4, s + 1);
-      const sc = Math.abs(fbm(u, v, 40, 3, 2, s + 2) - 0.5) < 0.012 ? 1 : 0;
+      const sc = (1 - sstep(0.002, 0.007, Math.abs(fbm(u, v, 24, 3, 2, s + 2) - 0.5))) * sstep(0.55, 0.75, fbm(u, v, 3, 3, 2, s + 6));
       const rust = sstep(0.62, 0.8, fbm(u, v, 5, 5, 4, s + 3));
-      F.h[i] = dent * 0.6 - sc * 0.08;
-      F.a[i * 3] = (0.86 + 0.14 * sm + sc * 0.25) * (1 + 0.2 * rust); F.a[i * 3 + 1] = (0.86 + 0.14 * sm + sc * 0.25) * (1 - 0.05 * rust); F.a[i * 3 + 2] = (0.86 + 0.14 * sm + sc * 0.25) * (1 - 0.25 * rust);
+      F.h[i] = dent * 0.6 - sc * 0.02;
+      F.a[i * 3] = (0.86 + 0.14 * sm + sc * 0.12) * (1 + 0.2 * rust); F.a[i * 3 + 1] = (0.86 + 0.14 * sm + sc * 0.12) * (1 - 0.05 * rust); F.a[i * 3 + 2] = (0.86 + 0.14 * sm + sc * 0.12) * (1 - 0.25 * rust);
       F.r[i] = 0.7 + 0.3 * sm - sc * 0.3 + rust * 0.3;
     });
   },

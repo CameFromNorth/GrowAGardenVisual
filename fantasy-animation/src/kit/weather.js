@@ -18,7 +18,7 @@ function bindDof(obj, ctx, uniforms) {
     const H = ctx.H || 1920, sc = H / 1920;
     if (d && focus > 0 && camera.isPerspectiveCamera && d.enabled !== false) {
       uniforms.uFocus.value = focus; uniforms.uCocK.value = cocScale(camera, focus, H, { ...DOF_DEFAULTS, ...d });
-      uniforms.uCocMax.value = (d.maxBlur ?? 26) * sc * 1.6; uniforms.uDead.value = (d.deadZone ?? 1) * sc; uniforms.uBand.value = d.range ?? 0.2;
+      uniforms.uCocMax.value = (d.maxBlur ?? 26) * sc * 1.6; uniforms.uDead.value = (d.deadZone ?? 1) * sc; uniforms.uBand.value = d.range ?? 0.25;
     } else uniforms.uCocK.value = 0;
   };
 }

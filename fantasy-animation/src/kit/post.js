@@ -14,14 +14,14 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
  * DOF defaults. ctx.post.dof is a fresh copy every frame (main.js), so update() may set
  * ctx.post.dof.focus = metres (rack focus) or ctx.post.dof = false.
  *   focus     metres from camera (view depth). undefined => camera.userData.focus (set by aimAt) => else DOF off.
- *   aperture  blur multiplier (1 = default ≈ f/2 on a 24 mm-high frame; 2 = twice the blur). fstop overrides.
+ *   aperture  blur multiplier (1 = default ≈ f/1.6 on a 24 mm-high frame; 2 = twice the blur). fstop overrides.
  *   maxBlur   max CoC radius in output pixels at 1080×1920 (scaled with render scale).
  *   near      blur things in front of the focus plane too.
  *   range     depth band (± fraction of focus distance) kept perfectly sharp around the focus plane.
  *   deadZone  CoC (px @1080p) treated as perfectly sharp.
  *   bokeh     extra weight of bright out-of-focus points (makes them read as discs).
  */
-export const DOF_DEFAULTS = { enabled: true, focus: undefined, aperture: 1, fstop: undefined, maxBlur: 26, near: true, range: 0.2, deadZone: 1.0, bokeh: 0.6 };
+export const DOF_DEFAULTS = { enabled: true, focus: undefined, aperture: 1, fstop: undefined, maxBlur: 26, near: true, range: 0.25, deadZone: 1.0, bokeh: 0.6 };
 
 /** Default post settings. Shots modify ctx.post (reset to these every frame) inside update(). */
 export const POST_DEFAULTS = {
@@ -170,7 +170,7 @@ const PostFilterShader = {
     void main(){
       vec4 b0 = texture2D(tBlur, vUv);
       float ac = abs(texture2D(tHalf, vUv).a);
-      float sp = clamp(max(ac, b0.a * 8.0) * 0.32, 0.0, 3.5);
+      float sp = clamp(max(ac, b0.a * 8.0) * 0.42, 0.0, 5.0);
       if (sp < 0.4) { gl_FragColor = b0; return; }
       vec4 acc = b0 * 4.0;
       acc += (texture2D(tBlur, vUv + uTexel * vec2( sp, 0.0)) + texture2D(tBlur, vUv + uTexel * vec2(-sp, 0.0))
@@ -226,7 +226,7 @@ const SENSOR_H = 0.024; // metres: vertical "film" height for the thin-lens CoC
 /** CoC (output px) of an object at infinity for a camera focused at `focus` m. */
 export function cocScale(camera, focus, H, dof) {
   const f = (SENSOR_H / 2) / Math.tan((camera.fov * Math.PI) / 360);
-  const N = dof.fstop ?? 2.0 / Math.max(1e-3, dof.aperture ?? 1);
+  const N = dof.fstop ?? 1.6 / Math.max(1e-3, dof.aperture ?? 1);
   const S = Math.max(focus, f * 1.5);
   return ((f * f) / (N * (S - f))) / SENSOR_H * H;
 }
@@ -271,7 +271,7 @@ export function makePost(renderer, w, h, { msaa = 4 } = {}) {
       const maxB = (d ? d.maxBlur : 0) * scale;
       const setCoc = (u) => {
         u.tDepth.value = depthTexture; u.uNear.value = camera.near; u.uFar.value = camera.far;
-        u.uFocus.value = focus || 1; u.uK.value = K; u.uMax.value = maxB; u.uDead.value = (d?.deadZone ?? 1) * scale; u.uNearOn.value = d?.near === false ? 0 : 1; u.uBand.value = d?.range ?? 0.2;
+        u.uFocus.value = focus || 1; u.uK.value = K; u.uMax.value = maxB; u.uDead.value = (d?.deadZone ?? 1) * scale; u.uNearOn.value = d?.near === false ? 0 : 1; u.uBand.value = d?.range ?? 0.25;
       };
       // prefilter + tiles always run (cheap): tiles also feed the bloom local-contrast bright pass
       let u = pre.material.uniforms; u.tColor.value = sceneRT.texture; u.uTexel.value.set(1 / w, 1 / h); setCoc(u);

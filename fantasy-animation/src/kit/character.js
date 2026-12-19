@@ -17,7 +17,7 @@ import { cachedGeo, rbox, mat, canvasTex, shade, tint, makeRng, hash, hash01, cl
 
 /** Add the woven-cloth micro-normal + roughness variation (materials.js) to a clothing material, keeping its
  *  painted albedo. Idempotent (cached materials are shared). rep = weave tiles per box face. */
-function clothify(m, rep = 4, ns = 0.5) {
+function clothify(m, rep = 3, ns = 0.28) {
   if (!m || m.userData.clothified) return m;
   const t = PBR.textures('cloth', { repeat: [rep, rep] });
   m.normalMap = t.normalMap; m.roughnessMap = t.roughnessMap; m.normalScale.set(ns, ns);
@@ -227,9 +227,9 @@ function lockGeo(w, h, d, taper = 0.3) {
 }
 function addHair(head, style, color, HW, HH, HD, rng) {
   const g = new THREE.Group();
-  const m = mat(color, { roughness: 0.42 });
-  const m2 = mat(tint(color, 0.07, 0.05), { roughness: 0.4 });
-  const m3 = mat(tint(color, -0.07), { roughness: 0.5 });
+  const m = mat(color, { roughness: 0.5 });
+  const m2 = mat(tint(color, 0.07, 0.05), { roughness: 0.48 });
+  const m3 = mat(tint(color, -0.07), { roughness: 0.56 });
   const add = (w, h, d, x, y, z, rx = 0, ry = 0, rz = 0, mm = m, r = 0.04) => {
     const b = mesh(rbox(w, h, d, r), mm); b.position.set(x, y, z); b.rotation.set(rx, ry, rz); g.add(b); return b;
   };
@@ -362,8 +362,8 @@ export function makeCharacter(preset, overrides = {}) {
   // spine/torso
   const spine = new THREE.Group(); hips.add(spine);
   const tw = D.torsoW * wmul, td = D.torsoD * girth;
-  const torsoFront = clothify(mat('#ffffff', { roughness: 0.85, map: torsoFrontTex({ ...(spec.outfit || { shirt: '#888' }), skin }) }), 4, 0.4);
-  const torsoSide = clothify(mat(spec.outfit?.shirt || '#888', { roughness: 0.85, map: clothTex(spec.outfit?.shirt || '#888', 7) }), 4);
+  const torsoFront = mat('#ffffff', { roughness: 0.85, map: torsoFrontTex({ ...(spec.outfit || { shirt: '#888' }), skin }) }); // painted details (laces, buttons, V-neck skin): no weave
+  const torsoSide = clothify(mat(spec.outfit?.shirt || '#888', { roughness: 0.85, map: clothTex(spec.outfit?.shirt || '#888', 7) }));
   const torsoMats = [torsoSide, torsoSide, torsoSide, torsoSide, torsoFront, torsoSide];
   const torso = mesh(rbox(tw, D.torsoH, td, 0.07), torsoMats); torso.position.y = D.torsoH / 2; spine.add(torso);
 
@@ -399,7 +399,7 @@ export function makeCharacter(preset, overrides = {}) {
   if (spec.cloak) {
     // Patched cloak: back cape + side drapes that frame the body from the front, a shoulder capelet,
     // and the hood bunched behind the neck. All parts hang from `acc.cape` (swings with pose.cape).
-    const cm = clothify(mat('#ffffff', { roughness: 0.92, map: clothTex(spec.cloak.color, 21, spec.cloak.patches || 0, spec.cloak.patches ? 'patchedBrown' : undefined) }), 4, 0.6);
+    const cm = clothify(mat('#ffffff', { roughness: 0.92, map: clothTex(spec.cloak.color, 21, spec.cloak.patches || 0, spec.cloak.patches ? 'patchedBrown' : undefined) }), 3, 0.4);
     const cape = new THREE.Group(); cape.position.set(0, D.torsoH - 0.02, -td / 2 - 0.03); spine.add(cape);
     const cw = tw + 2 * D.armW + 0.12;                    // wide enough to show past the arms
     const capeLen = D.torsoH + D.legH * (spec.legScale || 1) * 0.72;
@@ -416,7 +416,7 @@ export function makeCharacter(preset, overrides = {}) {
     acc.cape = cape;
   }
   if (spec.mantle) {
-    const cm = clothify(mat('#ffffff', { roughness: 0.8, map: clothTex(spec.mantle.color, 31, 0) }), 4);
+    const cm = clothify(mat('#ffffff', { roughness: 0.8, map: clothTex(spec.mantle.color, 31, 0) }));
     const cape = new THREE.Group(); cape.position.set(0, D.torsoH - 0.02, -td / 2 - 0.04); spine.add(cape);
     acc.capeSegs = buildCapeChain(cape, spec.mantle.color, cm.map, tw + 0.3, D.torsoH + D.legH - 0.05, 4, td, false, 0.07);
     if (spec.mantle.fur) {
@@ -432,7 +432,7 @@ export function makeCharacter(preset, overrides = {}) {
   }
   if (spec.gown || spec.robe) {
     const gs = spec.gown || spec.robe;
-    const gm = clothify(mat('#ffffff', { roughness: spec.gown ? 0.55 : 0.8, map: clothTex(gs.color, 41, 0, gs.trim) }), 5, 0.4);
+    const gm = clothify(mat('#ffffff', { roughness: spec.gown ? 0.55 : 0.8, map: clothTex(gs.color, 41, 0, gs.trim) }), 4, 0.25);
     const topR = tw * 0.62, botR = spec.gown ? tw * 1.0 : tw * 0.78;
     const skirt = mesh(new THREE.CylinderGeometry(topR, botR, D.legH + 0.06, 8, 1, false, Math.PI / 8), gm);
     skirt.position.y = -D.legH / 2 + 0.02; skirt.scale.z = 0.78 * girth; hips.add(skirt);

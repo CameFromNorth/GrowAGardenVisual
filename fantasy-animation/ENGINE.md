@@ -28,7 +28,8 @@ other frames differs in ≤ 43 of 518k pixels (SwiftShader additive-blend noise)
 - `src/kit/character.js` rig, presets, `Poses`, `randomTownsperson`. `src/kit/faces.js` painted faces.
 - `src/kit/props.js` lantern, broom, staff, torch, street lamp, bunting, banner, `keepUpright`, `pendulum`.
 - `src/kit/beasts.js` fire fox, storm hawk, stone bear. `src/kit/fx.js` particles, glow, god rays, lightning, shake.
-- `src/kit/env_square.js` Eldermoor square. `src/kit/post.js` bloom/tone map/grade.
+- `src/kit/env_square.js` Eldermoor square. `src/kit/post.js` DOF (autofocus)/bloom/tone map/grade.
+- `src/kit/materials.js` PBR material library + env reflections. `src/kit/weather.js` snow, breath, haze cones, mist, smoke.
 - `src/shots/sNN.js` one per shot. Missing file ⇒ labelled red-cube placeholder (film always renders).
 - `tools/narration.py` TTS + timeline. `render/*.js` still/sheet/render/mux/server.
 
@@ -155,8 +156,8 @@ treeLanterns, leavesPerCluster, detail, snow, snowfall, market, cobbles, fairyLi
 sky, lights. Per frame: `sq.update(t)`.
 **Winter-festival set (default on):** modelled timber-frame houses (protruding beams, framed windows with mullions, sills,
 shutters, glassWarm panes with interior silhouettes, plank doors with iron straps, jettied floors, shingle eaves, snow-blanketed
-roofs with lips + icicles, dormers, chimneys with smoke); ~15k individual instanced cobbles (r 7.7–26, concentric rings, dusted
-with snow by coverage); a ground snow sheet (alpha-masked, 1.2 cm, *below* the stone tops — feet never sink); drifts at the
+roofs with lips + icicles, dormers, chimneys with smoke); ~15k individual instanced cobbles (r 7.7–26, concentric rings, with snow gathered in the gaps,
+by coverage); a ground snow sheet (alpha-masked, 0.4 cm, *below* the stone tops — feet never sink); drifts at the
 walls; 4 market stalls (`sq.stalls`, at r≈27.6, angles −0.75, 0.9, −1.62, −2.35 rad) with wares, garlands and fairy lights;
 barrels, crates, sacks, 4 benches (r 24.2), a lit fence beside the east stall, a roofed well at (16.9, 0, 4.5); ~3000 fairy-light
 bulbs (house-to-house, lamp-to-house, tree spokes, dais rim + lower step, a spiral up the trunk, stall eaves/counters);
@@ -167,7 +168,7 @@ Options: `detail:false` → the old simple houses/flat ground (fast); `snow:fals
 `snowfall:false` → keep settled snow but no falling flakes; `market:false` → no stalls/props/well; `cobbles:false`;
 `fairyLights:false`; `envIntensity` (0.3).
 New handles: `sq.stalls[i].{group,front}`, `sq.obstacles` (keep-out circles {x,z,r} — `populateCrowd` now avoids them unless
-`avoidProps:false`), `sq.kit` (InstancedMeshes by part name, e.g. `sq.kit.snow`, `sq.kit.icicle`), `sq.cobbles.mesh`,
+`avoidProps:false`), `sq.kit` (InstancedMeshes by part name, e.g. `sq.kit.snow`, `sq.kit.icicle`), `sq.cobbles.meshes` (4 irregular stone shapes; `.mesh` = first),
 `sq.groundSnow`, `sq.fairy.{bulbs,glow,wires,positions}`, `sq.weather.{snowNear,snowFar,smoke,mist}` (snow/smoke are also
 in `sq.fx`, so `sq.fx.forEach(f => f.opacity = 0)` hides them too), `sq.coverage(x,z)` → ground snow 0..1, `sq.hazes`.
 Budget: a square shot now costs ~2 s/frame single page, ~0.5–0.7 s/frame wall with 4 workers (first frame ~8 s to build).
@@ -267,3 +268,76 @@ for extras). `rig` is the animated root (scaled by appear/assemble) — parent n
   ground), `look`, `tilt` (head roll), `breathe`, `walk`/`phase`, `glow`.
 - Test sheet: `npm run still -- --test test_beasts --dur N` (N = 10 fox / 11 hawk / 12 bear state grids,
   13 fox close-up, 14 hawk perched, 15 hawk spread, 16 bear + boy).
+
+## Materials (`kit/materials.js`)
+Procedural PBR set: tileable albedo + **normal** + roughness maps (512², cloth 256²), generated once per worker page
+and cached; `mat.<kind>(opts)` returns a **cached** `MeshStandardMaterial` (same opts ⇒ same instance — never mutate it;
+`mat.unique(kind, opts)` for animated copies). Albedo maps are near-neutral detail × `color`, so every colour shares one set.
+```js
+import { mat, applyEnv, worldUV } from '../kit/materials.js';
+wall.material = mat.planks({ color: '#8f6a48', repeat: [3, 2] });       // or worldUV(geo, 1.0): 1 UV unit = 1 m
+ground.material = mat.cobble({ wet: true });  applyEnv(scene, { intensity: 0.3 });
+```
+Kinds: `planks` (5 vertical boards/tile, gaps, end seams, knots), `timber`, `wood`, `plaster`, `stone` (ashlar, 4 rows),
+`cobble` (≈8×8 setts), `roof` (8 rows of staggered shingles; v=1 is the ridge), `bark`, `snow` (sparkle + cool emissive lift),
+`ice`, `iron`, `gold`, `cloth` (plain weave), `paper` (`pattern:'plain'|'stripes'|'dots'`, `color2`; colours baked),
+`glassWarm` (lit pane: emissive gradient over the face's 0..1 UV, `intensity`), `glass` (transparent, `opacity`).
+opts: `color, repeat:[u,v], rough, wet (darker + glossy + reflections), seed (variant), emissive, emissiveIntensity, bump
+(normal strength ×), metal, env:false (no built-in reflections)`. Tile ≈ 1 m (cobble 1.2 m ≈ 8 setts, iron/gold 0.25 m, cloth 5 cm).
+`worldUV(geometry, metresPerTile)` rewrites a geometry's UVs as box-projected world-scale coords (do it on your own geometry,
+not on shared `rbox()` caches). `mat.textures(kind, {seed, repeat})` → raw `{map, normalMap, roughnessMap}` for custom materials.
+`applyEnv(scene, {intensity=0.35})` sets a procedural night-sky / warm-horizon PMREM as `scene.environment` (lights diffuse a
+little too — keep ≤ 0.4). `iron/gold/ice/glass/wet` materials carry that env map themselves even without `applyEnv`.
+Characters: clothes keep their painted albedo and gain the `cloth` micro-normal (`clothify` in character.js); hair is a bit
+glossier; crowns/circlets/mitre trim `gold`; clasp, lantern frames `iron`; lantern glass has a soft inner gradient; broom /
+staff / torch shafts `wood`. Test board: `npm run still -- --test test_mats` (`--tl 1` close-up at ~3 m).
+Don'ts: no `repeat` < 1 on big surfaces with knotty kinds (planks/timber) — knots get huge; don't put `wet` on vertical walls;
+use `seed` to break repetition between neighbouring buildings.
+
+## Depth of field & glow (`kit/post.js`)
+Chain: scene (MSAA, HDR, depth texture) → **DOF** (half-res, CoC-weighted 28-tap Vogel gather with near/far separation, tile
+max + dilation so blurred foreground spills over sharp background, bright-point bokeh weighting, 3×3 post-filter, full-res
+composite) → bloom → ACES → grade. Thin-lens CoC from the camera's vfov on a 24 mm-high "sensor".
+**Autofocus:** `aimAt(cam, pos, subject)` stores the subject's view depth in `cam.userData.focus` (cleared every frame by
+main.js); post focuses there. No aimAt and no `dof.focus` ⇒ DOF off. `focusOn(cam, worldPoint)` (core.js) re-targets
+autofocus without moving the camera (call after aimAt).
+```js
+post: { dof: { aperture: 1.6 } }                  // stronger blur for this shot (static)
+update(t, dur, ctx) { ...; ctx.post.dof.focus = lerp(1.2, 3.4, k); }     // rack focus (metres)
+post: { dof: false }                               // off (ctx.post.dof = false in update also works)
+```
+`ctx.post.dof` fields: `focus` (m), `aperture` (blur ×, default 1 ≈ f/1.6), `fstop` (overrides aperture), `maxBlur` (26 px
+@1080p), `near` (true: blur foreground), `range` (0.25: ± fraction of the focus distance kept perfectly sharp), `deadZone`
+(1 px), `bokeh` (0.6). At default: subject at 3 m (vfov 44°) → background at ∞ ≈ 15 px blur radius, 1.5 m foreground ≈ 12 px;
+close-ups (1–1.5 m) blur the background strongly; wides (focus ≥ 12 m) stay essentially sharp.
+Additive/transparent sprites don't write depth, so screen DOF blurs them with whatever is behind; `weather.js` sprites (and
+anything using its pattern) size themselves into bokeh discs from the same focus/CoC instead.
+**Bloom** now uses a local-contrast bright pass: a pixel blooms only if it is brighter than `bloomThreshold` AND
+`bloomLocal` (1.25) × its neighbourhood mean — unless it exceeds `bloomHot` (1.8). So bulbs, flames, eyes, sparks glow, but
+big lit faces / snow / plaster / large windows don't wash out. `bloomWarmth` (1) tints the wide halo slightly amber.
+Set `bloomLocal: 0` for the old behaviour. Debug: `window.__dbg = { noDof: true }`, `window.postStats()` → `{focus, k, dof}`.
+Test: `--test test_dof` (`--tl 0` autofocus, `1` rack to the fence, `2` DOF off).
+Don'ts: don't aim the camera at a point far behind the subject (focus follows the aim point); for over-the-shoulder shots
+aimed past a foreground character, set `dof.focus`; don't push `aperture` > 2.5 in wides (miniature look).
+
+## Weather (`kit/weather.js`) — "now you can see the air"
+Stateless (pure in `t` + camera), depth-tested, no depth writes, ≤ ~1.0 HDR (bloom-safe). Add `.object` to the scene.
+```js
+const snow = snowfall(ctx, { density: 1, wind: [0.3, 0.05], nearFlakes: 16 }); scene.add(snow.object);
+const br = breath(ctx, { rate: 0.3 }); scene.add(br.object);           // per frame: br.update(t, elin)
+const haze = hazeCone(ctx, { length: 3.2, radius: 1.4 }); haze.object.position.copy(bulbPos); scene.add(haze.object);
+// update(t): snow.update(t, camera) AFTER aimAt; haze.update(t); haze.set(glow)
+```
+- `snowfall(ctx, {volume, center, density, wind, size, speed, nearFlakes, color, opacity, ahead, seed})` — two flake layers
+  wrapping in a box that follows the camera (or pinned with `center`) + sparse near-lens flakes that become bokeh discs.
+  `snow.opacity = v` fades it.
+- `breath(ctx, {rate, size, opacity, strength, seed})` → `update(t, character | mouthVec3, forward?)`: puffs on a fixed
+  schedule from just in front of the mouth, drift/expand/fade (~2 s). Cold exteriors only.
+- `hazeCone(ctx, {color, length, radius, topRadius, opacity, halo, dir})` → `{object, set(v), update(t)}` lit air under a
+  lamp + soft halo (additive, capped at 0.35).
+- `groundMist(ctx, {center, size:[w,d], height, count, color, opacity, drift})` → `update(t, camera)`: low drifting sheets.
+- `chimneySmoke(ctx, {origin, height, rate, count, wind, size, color, opacity})` → `update(t)`.
+- `dustMotes(ctx, {center, box, count, color, size})` → `update(t)` (fx.js dust with gentle defaults).
+Test: `--test test_weather` (`--tl 0..1` close-up with breath, `--tl 2` wide with lamp haze, smoke, mist).
+Don'ts: don't parent `breath`/`snowfall` objects to characters or the camera (they're world-space); keep mist opacity ≤ 0.25
+in front of faces; snowfall in interiors reads as a bug.
