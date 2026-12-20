@@ -29,3 +29,17 @@ chess.com assets of any kind, DiceBear art (candidate only — CC0, but rejected
 The reference video for Stil 2 was only *studied* (frame stills, motion timing, audio onset
 analysis); none of its pixels, piece set (proprietary, chess.com-style) or audio are used.
 Not used for Stil 2 (license): every CC BY-NC-SA lichess set, chess.com pieces/sounds.
+
+## Stil 3 (`engine3/`, `scripts3/`, `out3/`)
+
+| Asset | Path | Source | License |
+|---|---|---|---|
+| Chess pieces "mpchess" (SVG) | `assets3/pieces/mpchess/` | Maxime Chupin (https://github.com/chupinmaxime), via lichess `public/piece/mpchess` (https://github.com/lichess-org/lila) | GPLv3+ (lila `COPYING.md`). The SVGs are shipped unmodified; `engine3/assets.py` recolours them at render time (cool white / near-black fills, a pale outline around black pieces, soft drop shadow). Keep this notice if the repo is redistributed. |
+| Gelasio (variable, Regular–Bold) — header title, captions, end-card name, logo wordmark/monogram | `assets3/fonts/Gelasio-VF.ttf` | Eben Sorkin, via github.com/google/fonts `ofl/gelasio` | SIL OFL 1.1 (`assets3/fonts/OFL-Gelasio.txt`) |
+| Open Sans (variable) — letter-spaced brand label, topic tags, question card, coordinates, badges | `assets3/fonts/OpenSans-VF.ttf` | The Open Sans Project Authors, via github.com/google/fonts `ofl/opensans` | SIL OFL 1.1 (`assets3/fonts/OFL-OpenSans.txt`) |
+| "CX" monogram (thin ring + two serif capitals), brand label, neon lines, glows, bursts, rings, trails, badges, timer dial, heart/bell icons, background clouds | `engine3/assets.py`, `engine3/render.py` | Original, generated in code. The monogram is our own design for the CamefromXegave channel and does not reuse the reference channel's mark. | Project-owned (CC0) |
+| Whoosh / swish / rewind / shimmer / pop / bell / boom sounds | `engine3/assets.py` | Original, synthesized in code | Project-owned (CC0) |
+| Move / capture / tick sounds | `assets/sounds/` | Stil 1 (synthesized) | Project-owned (CC0) |
+
+The Stil 3 reference reel (`ref3/`, another channel's video) was only *studied* (stills, pixel measurements,
+sampled colours, caption timing); none of its pixels, logo, name, texts or voice are used.
