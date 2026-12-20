@@ -1,0 +1,8 @@
+node_modules/
+build/
+frames/
+music_in/
+*.onnx
+*.bin
+__pycache__/
+*.pyc

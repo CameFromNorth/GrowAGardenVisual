@@ -1,0 +1,21 @@
+{
+ "_doc": "Audio-side per-line settings for story/script.json lines (text itself is never changed). tts_text: same caption words, different punctuation or ' / ' hard splits (exact gap = split_gap). anchors: {word: absolute start time}. emphasis: words lifted in pitch (+10 %) and +2 dB. fill: slow a short line toward this fraction of its window. See tools/README.md. voice: use a voices.json variant for this line. beat: [words] whose p-centre is snapped to the nearest grid eighth when that moves it <= beat_max s and keeps the line in its window.",
+ "n1": {"tts_text": "Dadd, just staked the house on one game of chess.", "emphasis": ["Dad"]},
+ "n4": {"tts_text": "Dad, can't watch anymore. Now it's on you.", "emphasis": ["Dad"]},
+ "n5": {"speed_range": [1.15, 1.6], "max_stretch": 0.15},
+ "n6": {"fill": 0.92, "tts_text": "A forced mate, in two."},
+ "n7": {"speed_range": [1.15, 1.6], "max_stretch": 0.2},
+ "d2": {"emphasis": ["Mine"], "tts_text": "Nine free points. Mine."},
+ "n8": {"voice": "claude_aside", "emphasis": ["slow"]},
+ "g1": {"tts_text": "Mmm. The horsey."},
+ "h2": {"emphasis": ["queen"], "tts_text": "I throw away my queen here.", "beat": ["queen"]},
+ "h7": {"fill": 0.92, "tts_text": "Your rook won't flee here.", "beat": ["flee"], "beat_max": 0.13},
+ "h8": {"tts_text": "Two bishops cross, / there's nowhere free.", "split_gap": 0.18, "beat": ["cross", "free"], "beat_max": 0.14},
+ "h11": {"tts_text": "That, / my friend, / is Boden's / mate.", "split_gap": 0.14, "anchors": {"mate": 32.505}, "emphasis": ["mate"]},
+ "h3": {"beat": ["laugh"]},
+ "h4": {"beat": ["takes"]},
+ "h5": {"beat": ["opens"], "tts_text": "A line opens here.", "speed_range": [1.2, 1.6]},
+ "h6": {"beat": ["stuck"]},
+ "h9": {"beat": ["look"]},
+ "h10": {"beat": ["late"]}
+}

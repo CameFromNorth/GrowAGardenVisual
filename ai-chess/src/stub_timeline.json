@@ -1,0 +1,10 @@
+{
+  "note": "STUB timeline for engine tests (3D lead). Replaced by build/timeline.json from the audio teammate (same convention).",
+  "width": 1080, "height": 1920, "fps": 30, "duration": 9,
+  "shots": [
+    { "id": "demo_wide", "start": 0, "end": 3, "words": [] },
+    { "id": "demo_gpt", "start": 3, "end": 5.5, "words": [] },
+    { "id": "missing_shot", "start": 5.5, "end": 6.5, "words": [] },
+    { "id": "demo_knight", "start": 6.5, "end": 9, "box": "late", "words": [] }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "_about": "Master script for the AI chess short. Same format and cut times as the reference reel (see scratchpad ref/analysis/REFERENCE.md + shots.json), with OUR chess position, OUR wording. Times are seconds on the final 30 fps timeline; line windows are the reference's caption windows and every line must fit its window.",
+  "fps": 30,
+  "duration": 51.467,
+  "size": [1080, 1920],
+
+  "chess": {
+    "fen": "2kr4/pp1n1ppp/2p5/1B4N1/2Qq1B2/3P4/PP2rPPP/6K1 w - - 0 1",
+    "orientation": "white at the bottom (we play White)",
+    "white": "Kg1 Qc4 Bb5 Bf4 Ng5, pawns a2 b2 d3 f2 g2 h2",
+    "black": "Kc8 Rd8 Re2 Nd7 Qd4, pawns a7 b7 c6 f7 g7 h7",
+    "black_threat": "…Re1# (back rank; d3 pawn shuts in the b5 bishop, the queen cannot reach e1)",
+    "wrong_moves": {
+      "deepseek": {"move": "Qxd4", "uci": "c4d4", "idea": "grabs the undefended queen", "refutation": ["Re1#"]},
+      "claude":   {"move": "h3",   "uci": "h2h3", "idea": "air for the king", "refutation": ["Qxf2+", "Kh2", "Qxg2#"]},
+      "gemini":   {"move": "Nxf7", "uci": "g5f7", "idea": "the cute horse hops in and forks", "refutation": ["Re1#"]}
+    },
+    "solution": [
+      {"san": "Qxc6+", "uci": "c4c6", "by": "white", "note": "queen sacrifice with check; only legal reply is bxc6"},
+      {"san": "bxc6",  "uci": "b7c6", "by": "black", "note": "pawn takes the queen; this opens the a6–c8 diagonal"},
+      {"san": "Ba6#",  "uci": "b5a6", "by": "white", "note": "Boden's mate: Ba6 checks and covers b7; Bf4 covers b8 and c7; the king's own Nd7 and Rd8 block d7 and d8"}
+    ],
+    "mate_net": {
+      "king": "c8",
+      "own_blockers": ["d7", "d8"],
+      "covered_by_Ba6": ["b7", "c8"],
+      "covered_by_Bf4": ["b8", "c7"],
+      "diagonals": [["a6", "b7", "c8"], ["f4", "e5", "d6", "c7", "b8"]]
+    },
+    "verified": "python-chess brute force: Black threatens Re1#; Qxc6+ is the only white move that mates in 2 (also the only one within 3); after every other legal white move Black has a forced mate in at most 3."
+  },
+
+  "cast": {
+    "narrator": "off-screen voice (0–9.5 s and the one line at 13.75 s)",
+    "dad": "blocky man, brown hair, black suit; our side; too scared to look",
+    "man": "blocky man, black hair, purple eyes, toothy grin, salmon tie; the opponent; dangles our house keys",
+    "chatgpt": "monitor head with mint-green knot mark, green tie, black suit, green rim glow; the hero",
+    "deepseek": "blue-grey monitor head, two blue bar eyes",
+    "claude": "orange body, grey visor with yellow eyes, black cap",
+    "gemini": "light-grey monitor head with rainbow pixel screen",
+    "grok": "grey blocky head, black suit; outro only"
+  },
+
+  "lines": [
+    {"id": "n1", "speaker": "narrator", "start": 0.000,  "end": 2.067,  "text": "Dad just staked the house on one game of chess."},
+    {"id": "n2", "speaker": "narrator", "start": 2.067,  "end": 3.533,  "text": "One more move and you lose it."},
+    {"id": "n3", "speaker": "narrator", "start": 3.533,  "end": 5.083,  "text": "That man is already swinging your keys."},
+    {"id": "n4", "speaker": "narrator", "start": 5.083,  "end": 6.850,  "text": "Dad can't watch anymore. Now it's on you."},
+    {"id": "n5", "speaker": "narrator", "start": 6.850,  "end": 7.633,  "text": "One move saves you."},
+    {"id": "n6", "speaker": "narrator", "start": 7.633,  "end": 8.833,  "text": "A forced mate in two."},
+    {"id": "n7", "speaker": "narrator", "start": 8.833,  "end": 9.517,  "text": "So what's your move?", "style": "title_card", "word_starts": [8.833, 8.967, 9.050, 9.150]},
+
+    {"id": "d1", "speaker": "deepseek", "start": 9.517,  "end": 10.883, "text": "His queen is unguarded."},
+    {"id": "d2", "speaker": "deepseek", "start": 10.883, "end": 12.267, "text": "Nine free points. Mine."},
+    {"id": "c1", "speaker": "claude",   "start": 12.267, "end": 13.750, "text": "I'd give my king some air."},
+    {"id": "n8", "speaker": "claude", "start": 13.750, "end": 14.967, "text": "Too slow by a move."},
+    {"id": "g1", "speaker": "gemini",   "start": 14.967, "end": 15.933, "text": "Hmm, the horsey."},
+    {"id": "g2", "speaker": "gemini",   "start": 15.933, "end": 17.183, "text": "It's obviously the cutest."},
+
+    {"id": "h1", "speaker": "chatgpt",  "start": 17.183, "end": 18.383, "text": "Oh, this one's simple."},
+    {"id": "h2", "speaker": "chatgpt",  "start": 18.383, "end": 19.650, "text": "I throw away my queen."},
+    {"id": "h3", "speaker": "chatgpt",  "start": 19.650, "end": 20.233, "text": "You laugh."},
+    {"id": "h4", "speaker": "chatgpt",  "start": 20.233, "end": 21.283, "text": "Your pawn takes her."},
+    {"id": "h5", "speaker": "chatgpt",  "start": 21.283, "end": 22.083, "text": "A line opens."},
+    {"id": "h6", "speaker": "chatgpt",  "start": 22.083, "end": 23.383, "text": "Your knight is stuck."},
+    {"id": "h7", "speaker": "chatgpt",  "start": 23.383, "end": 24.700, "text": "Your rook won't flee."},
+    {"id": "h8", "speaker": "chatgpt",  "start": 24.700, "end": 27.450, "text": "Two bishops cross, there's nowhere free."},
+    {"id": "h9", "speaker": "chatgpt",  "start": 27.450, "end": 28.700, "text": "You look around."},
+    {"id": "h10","speaker": "chatgpt",  "start": 28.700, "end": 30.250, "text": "You're one move late."},
+    {"id": "h11","speaker": "chatgpt",  "start": 30.250, "end": 33.067, "text": "That, my friend, is Boden's mate.", "note": "the last word MATE must land on the slam at 32.57 s"}
+  ],
+
+  "outro_captions": {
+    "_about": "Small comic-caps captions in a black box at the bottom edge of the picture during the music edit. Our own phrases on the reference's slot times (the reference shows the lyrics of its song there; we do not use that song or its lyrics). 'GROK' is yellow.",
+    "items": [
+      {"start": 33.62, "end": 34.60, "text": "ONE MOVE"},
+      {"start": 34.90, "end": 35.50, "text": "NO DOUBT"},
+      {"start": 35.80, "end": 36.50, "text": "LET THE BOARD JUST"},
+      {"start": 36.77, "end": 37.77, "text": "FALL APART"},
+      {"start": 38.28, "end": 39.25, "text": "COLD MIND"},
+      {"start": 39.45, "end": 40.20, "text": "CLEAN LINES"},
+      {"start": 40.40, "end": 40.95, "text": "WHEN I SINK"},
+      {"start": 41.00, "end": 42.45, "text": "I STILL CLIMB"},
+      {"start": 43.10, "end": 43.85, "text": "WATCH ME.."},
+      {"start": 44.05, "end": 44.95, "text": "GROK", "color": "#F2D53C"},
+      {"start": 45.20, "end": 45.90, "text": "I WAS BUILT"},
+      {"start": 46.00, "end": 47.35, "text": "TO READ YOUR MIND"},
+      {"start": 47.95, "end": 48.60, "text": "NONE CAN"},
+      {"start": 49.00, "end": 49.60, "text": "STOP US"},
+      {"start": 49.90, "end": 51.47, "text": "I CALL CHECKMATE ONE LAST TIME"}
+    ]
+  },
+
+  "shots": [
+    {"id": "s01", "start": 0.000,  "end": 0.383,  "type": "3d",    "owner": "3d",   "what": "Dad close-up, worried; ChatGPT soft in the background; whip-pan out"},
+    {"id": "s02", "start": 0.383,  "end": 0.767,  "type": "3d",    "owner": "3d",   "what": "Over-the-shoulder: the Man's hand dangles pixel house keys over the board"},
+    {"id": "s03", "start": 0.767,  "end": 1.200,  "type": "3d",    "owner": "3d",   "what": "Snowy brick house exterior (the house at stake)"},
+    {"id": "s04", "start": 1.200,  "end": 2.133,  "type": "3d",    "owner": "3d",   "what": "Wide of the table, crane up to top-down over the board; ends top-down so it dissolves into the 2D board of s05"},
+    {"id": "s05", "start": 2.133,  "end": 3.533,  "type": "board", "owner": "2d",   "what": "Black's threat: rook e2 square red, red laser arrow e2→e1, ring on e1, yellow arrow e1→g1, king g1 square red"},
+    {"id": "s06", "start": 3.533,  "end": 5.083,  "type": "3d",    "owner": "3d",   "what": "The Man, grinning, holding up the keys"},
+    {"id": "s07", "start": 5.083,  "end": 7.100,  "type": "3d",    "owner": "3d",   "what": "Dad turns away, whip-pan (5.95) to ChatGPT leaning in; whip out at 7.10"},
+    {"id": "s08", "start": 7.100,  "end": 8.833,  "type": "3d",    "owner": "3d",   "what": "Camera glides and orbits low over the 3D board in OUR position"},
+    {"id": "s09", "start": 8.833,  "end": 9.517,  "type": "title", "owner": "2d",   "what": "SO / WHAT'S / YOUR / MOVE, one word at a time, on black"},
+    {"id": "s10", "start": 9.517,  "end": 10.267, "type": "3d",    "owner": "3d",   "what": "DeepSeek character talking (sidebar circle: DeepSeek)"},
+    {"id": "s11", "start": 10.267, "end": 12.267, "type": "board", "owner": "2d",   "what": "Qc4xd4 in cyan (queen slides, black queen vanishes); red flash at 11.25 showing the punishment Re1#"},
+    {"id": "s12", "start": 12.267, "end": 13.067, "type": "3d",    "owner": "3d",   "what": "Claude character talking (circle: Claude)"},
+    {"id": "s13", "start": 13.067, "end": 14.967, "type": "board", "owner": "2d",   "what": "h2-h3 in cyan; red flash at 14.20"},
+    {"id": "s14", "start": 14.967, "end": 15.517, "type": "3d",    "owner": "3d",   "what": "Gemini character talking (circle: Gemini)"},
+    {"id": "s15", "start": 15.517, "end": 17.183, "type": "board", "owner": "2d",   "what": "Ng5xf7 in cyan; red flash at 16.55"},
+    {"id": "s16", "start": 17.183, "end": 17.800, "type": "3d",    "owner": "3d",   "what": "ChatGPT close-up (circle: ChatGPT), green mood"},
+    {"id": "s17", "start": 17.800, "end": 19.017, "type": "3d",    "owner": "3d",   "what": "ChatGPT wide at the board; picture box shrinks 18.02–18.27 and the sidebar fades; tilt and push into the white 3D queen on c4; ends so it dissolves into s18"},
+    {"id": "s18", "start": 19.017, "end": 26.000, "type": "board", "owner": "2d",   "what": "Qxc6+ (19.4–19.6), bxc6 with orange origin square b7 (20.5–21.0), Ba6 cyan (21.0–21.5), yellow arrow a6→c8 (21.5–22.1), then zoom on the king's corner: d7 knight square amber (22.4), d8 rook square amber (23.6), king c8 cyan box (24.9) with the two bishop diagonals glowing"},
+    {"id": "s19", "start": 26.000, "end": 27.567, "type": "3d",    "owner": "3d",   "what": "ChatGPT holds up a white 3D bishop beside its head"},
+    {"id": "s20", "start": 27.567, "end": 30.000, "type": "board", "owner": "2d",   "what": "Corner view again: arrow a6→c8 redrawn (27.6–28.5)"},
+    {"id": "s21", "start": 30.000, "end": 31.367, "type": "3d",    "owner": "3d",   "what": "ChatGPT; camera tilts down to the bishop in its hand"},
+    {"id": "s22", "start": 31.367, "end": 33.083, "type": "board", "owner": "2d",   "what": "The white bishop lifts off and slams onto c8 at 32.57: gold shockwave, debris, MATE"},
+    {"id": "s23", "start": 33.083, "end": 33.367, "type": "edit",  "owner": "edit", "what": "White flash"},
+    {"id": "s24", "start": 33.367, "end": 35.633, "type": "edit",  "owner": "edit", "what": "Crash zoom into ChatGPT's screen, '!!' appears on it, fade to black"},
+    {"id": "s25", "start": 35.633, "end": 36.767, "type": "edit",  "owner": "edit", "what": "The Earth in space"},
+    {"id": "s26", "start": 36.767, "end": 36.900, "type": "edit",  "owner": "edit", "what": "White flash"},
+    {"id": "s27", "start": 36.900, "end": 38.000, "type": "edit",  "owner": "edit", "what": "ChatGPT hugging the Earth, wall of the word CHECKMATE behind"},
+    {"id": "s28", "start": 38.000, "end": 38.200, "type": "edit",  "owner": "edit", "what": "Speed-line flash"},
+    {"id": "s29", "start": 38.200, "end": 39.267, "type": "edit",  "owner": "edit", "what": "Glass-head close-up with chess pieces in the foreground"},
+    {"id": "s30", "start": 39.267, "end": 40.200, "type": "edit",  "owner": "edit", "what": "ChatGPT in front of a spiral clock"},
+    {"id": "s31", "start": 40.200, "end": 40.467, "type": "edit",  "owner": "edit", "what": "Glitch flashes"},
+    {"id": "s32", "start": 40.467, "end": 42.633, "type": "edit",  "owner": "edit", "what": "ChatGPT falling across a giant clock face with chess pieces; fade to black"},
+    {"id": "s33", "start": 42.633, "end": 43.867, "type": "edit",  "owner": "edit", "what": "Tiny ChatGPT in the dark, blue backdrop"},
+    {"id": "s34", "start": 43.867, "end": 45.100, "type": "edit",  "owner": "edit", "what": "Giant grey Grok holds a white cube with tiny ChatGPT standing on it"},
+    {"id": "s35", "start": 45.100, "end": 47.433, "type": "edit",  "owner": "edit", "what": "ChatGPT with blue rim glow, arms crossed; multi-panel backdrop"},
+    {"id": "s36", "start": 47.433, "end": 51.467, "type": "edit",  "owner": "edit", "what": "Grok portrait in a gold frame on a dark wall; ChatGPT rises in front; checkered floor"}
+  ],
+
+  "overlay": {
+    "picture_box": [
+      {"from": 0.0,   "to": 18.02, "box": [0, 326, 1080, 1288]},
+      {"from": 18.02, "to": 18.27, "ease": "out", "top_keys": [326, 343, 379, 408, 419], "to_box": [0, 420, 1080, 1080]},
+      {"from": 18.27, "to": 51.467, "box": [0, 420, 1080, 1080]}
+    ],
+    "sidebar": {"visible": [0.0, 18.27], "fade_out": [18.12, 18.27], "box": [0, 455, 218, 1010],
+      "order": ["chatgpt", "deepseek", "claude", "gemini", "grok"],
+      "circle": [
+        {"who": "deepseek", "from": 9.517,  "to": 12.267},
+        {"who": "claude",   "from": 12.267, "to": 14.967},
+        {"who": "gemini",   "from": 14.967, "to": 17.183},
+        {"who": "chatgpt",  "from": 17.183, "to": 18.27}
+      ]},
+    "caption": {"font": "Montserrat ExtraBold, uppercase", "one_word_at_a_time": true,
+      "band_a": {"until": 18.53, "baseline_y": 1565}, "band_b": {"from": 18.53, "baseline_y": 1651}},
+    "red_flashes": [11.25, 14.20, 16.55]
+  }
+}

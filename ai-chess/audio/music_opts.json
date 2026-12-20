@@ -1,0 +1,12 @@
+{
+ "_doc": "Options for audio/music.py (via tools/music.py). grid = the reference's tempo grid (measured: 101.64 BPM, beat 0 at 0.1876 s, outro downbeat 33.247 s). stops = bar indices whose preceding beat drops out (bar 4 = 9.633 -> silence under the title card, bar 8 = 19.078 -> the queen-sac reveal). dips = (start,end) muffle+duck toward the fades to black. bed_db / outro_db = section levels inside music.wav (mix.py sets the absolute bed level vs the voice). mode: auto (use music_in/outro.* if present) | synth. file_offset / file_gain_db for an owner-supplied song.",
+ "grid": {"bpm": 101.636, "first_beat": 0.1876, "beats_per_bar": 4, "outro_start": 33.247},
+ "stops": [2, 4, 8],
+ "dips": [[34.85, 35.62], [41.85, 42.66]],
+ "bed_db": -6.0,
+ "outro_db": 0.0,
+ "mode": "auto",
+ "file_offset": 0.0,
+ "file_gain_db": 0.0,
+ "dialog_reverb_db": -21
+}
