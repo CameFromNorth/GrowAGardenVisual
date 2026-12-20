@@ -1,0 +1,5 @@
+# songs supplied by the owner, and anything rendered with them: never commit
+music_in/
+out/private/
+__pycache__/
+*.pyc
