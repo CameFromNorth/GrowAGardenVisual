@@ -180,17 +180,18 @@ def render(spec, out_path, audio=None, preview=False):
             # previous phrase: slides up out of frame and goes out of focus
             if cur > 0:
                 p = phrases[cur - 1]
-                tt = ease_in_out((now - phrases[cur]["start"]) / 0.45)
+                tt = ease_out((now - phrases[cur]["start"]) / 0.22)
                 if tt < 1:
                     x0, y0, x1, y1 = p["bounds"]
                     sc = p.get("_scale", 1.0)
                     cx = W / 2 - (x0 + x1) / 2 * sc
                     cy = H * 0.42 - (y0 + y1) / 2 * sc - tt * H * 0.45
-                    lay = draw_cluster(p["words"], now, fg, sc, cx, cy, 1 - tt)
-                    layers_sharp.append(lay.filter(ImageFilter.GaussianBlur(4 + 18 * tt)))
+                    lay = draw_cluster(p["words"], now, fg, sc, cx, cy, (1 - tt) ** 2)
+                    layers_sharp.append(lay.filter(ImageFilter.GaussianBlur(10 + 20 * tt)))
 
             p = phrases[cur]
-            vis = [w for w in p["words"] if w["t"] <= now] or p["words"][:1]
+            # look ahead so the camera is already making room when a big word lands
+            vis = [w for w in p["words"] if w["t"] <= now + 0.25] or p["words"][:1]
             x0, y0, x1, y1 = cluster_bounds(vis)
             # camera: keep the growing cluster centred, zoom out as it widens
             target = min(1.7, (W * 0.88) / max(1, x1 - x0))
@@ -198,7 +199,7 @@ def render(spec, out_path, audio=None, preview=False):
                 render._cam = dict(phrase=cur, scale=target, x=(x0 + x1) / 2,
                                    y=(y0 + y1) / 2)
             cam = render._cam
-            lerp = 1 - math.exp(-6.0 / fps)
+            lerp = 1 - math.exp(-14.0 / fps)
             cam["scale"] += (target - cam["scale"]) * lerp
             cam["x"] += ((x0 + x1) / 2 - cam["x"]) * lerp
             cam["y"] += ((y0 + y1) / 2 - cam["y"]) * lerp

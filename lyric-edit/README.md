@@ -20,3 +20,11 @@ Sözler ve müzik demoya özgüdür (kendi yazdığımız sözler, `music.py` il
 - `end_fade`: sondaki kararma süresi
 
 Kendi sesine uyarlamak için sadece `t` değerlerini vuruşlara göre değiştir.
+
+## İngilizce versiyon (referans sesin vuruşlarına göre)
+
+    python3 render.py demo-en.json out/lyric-edit-en.mp4
+
+`demo-en.json` içindeki kelime zamanları, referans videodaki kelime girişlerinden
+(zemin renginin değiştiği kareler) ölçüldü. Sözler orijinaldir. Video sessiz çıkar:
+sesi TikTok'ta "Bu sesi kullan" ile ya da CapCut'ta 0:00'dan başlatarak ekle.
