@@ -13,3 +13,6 @@ ref2/
 music_in/
 out2/private/
 ref3/
+out4/private/
+out4/*.partial.mp4
+out4/*.wav

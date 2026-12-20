@@ -43,3 +43,20 @@ Not used for Stil 2 (license): every CC BY-NC-SA lichess set, chess.com pieces/s
 
 The Stil 3 reference reel (`ref3/`, another channel's video) was only *studied* (stills, pixel measurements,
 sampled colours, caption timing); none of its pixels, logo, name, texts or voice are used.
+
+## Stil 4 (`engine4/`, `scripts4/`, `out4/`)
+
+| Asset | Path | Source | License |
+|---|---|---|---|
+| Chess pieces "cburnett" (SVG) | `assets/pieces/cburnett/` (same files as Stil 1/2) | Colin M.L. Burnett, via lichess `public/piece/cburnett` | GPLv2+ (lila `COPYING.md`); shaded at render time by `engine2/sprites.py`, SVGs unmodified |
+| Poppins ExtraBold / Bold / SemiBold (captions, pops, badges, eval readout, review card) | `assets/fonts/` | Indian Type Foundry, via github.com/google/fonts `ofl/poppins` | SIL OFL 1.1 |
+| Opening list (Book classification) | `assets4/openings/a.tsv … e.tsv` | lichess-org/chess-openings (raw.githubusercontent.com) | CC0 1.0 (public domain dedication, per its README) |
+| Move-class badges, label pills, eval bar, ticker, review card, light leaks, background | `engine4/sprites4.py`, `engine4/ui.py`, `engine4/render.py` | Original, generated in code. Uses the familiar colour language of game-review tools, but no chess.com logo, icon, glyph art or wordmark | Project-owned (CC0) |
+| Music "queen-drift_140" | `assets4/music/queen-drift_140.wav` | Original, synthesized by `engine2/music.py` (no samples) | Project-owned (CC0) |
+| Sound effects | `engine2/audio.py` | Original, synthesized | Project-owned (CC0) |
+| Stockfish 17 (classification, truth checks) | `vendor/sf` | official-stockfish | GPLv3 (tool only; not distributed in the videos) |
+
+The game (Réti–Tartakower, Vienna 1910) is a historical fact. Research for Stil 4 was text-only (edit-style
+guides, chess.com's public help text on move classification, safe-zone measurements); no third-party video,
+audio or image was downloaded or used. The owner's song template (`music_in/`) is used only for the private,
+git-ignored render in `out4/private/`.
