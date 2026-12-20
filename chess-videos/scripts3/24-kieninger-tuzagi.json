@@ -1,0 +1,397 @@
+{
+  "id": "24-kieninger-tuzagi",
+  "title": "Fili Aldı, Mat Oldu! Kieninger Tuzağı",
+  "description": "Budapeşte Gambiti'nde beyaz a3 ile filimize saldırıyor. Fili kaçırmak yerine e5'i alıyoruz ve d3'te at matı tehdidi kuruyoruz. Beyaz fili alırsa Ad3 mat! Ders: bedava görünen fil bir mat tuzağı olabilir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#kieningertuzağı",
+    "#budapeştegambiti",
+    "#satrançtuzakları",
+    "#mat",
+    "#atmatı",
+    "#chesstraps",
+    "#satrançdersi"
+  ],
+  "orientation": "black",
+  "header": "Kieninger Tuzağı",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Stil 3, written from content/plan.json (kieninger-tuzagi); line re-verified with python-chess + Stockfish 1 thread d20: 1.d4 Nf6 2.c4 e5 3.dxe5 Ng4 4.Bf4 Nc6 5.Nf3 Bb4+ 6.Nbd2 Qe7 7.a3 Ngxe5 (best, not unique) 8.axb4?? Nd3# ; 8.Nxe5 Nxe5 (or 8.e3) = equal. After 7...Ngxe5 Black threatens Nd3# outright (validator threat_mate 1). Nd3#: every flight square is blocked by White's own pieces and e2 is pinned by Qe7. Alt hooks: 'Filimizi aldılar, bir hamlede oyun bitti.' / 'Bu fili alma!' / 'Budapeşte'den at matı.' Delivers: entertainment + education.",
+  "hook": {
+    "fen": "r1b1k2r/ppppqppp/2n5/4n3/1PP2B2/5N2/1P1NPPPP/R2QKB1R b KQkq - 0 8",
+    "last_move": "a3b4",
+    "title": "Fil gitti, oyun bitti",
+    "beats": [
+      {
+        "caption": "Beyaz filimizi aldı.",
+        "say": "Beyaz filimizi aldı.",
+        "actions": [
+          {
+            "type": "glow",
+            "square": "b4",
+            "color": "target",
+            "at": 0.3
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Ama atımız d3'e geliyor: mat!",
+        "highlight": [
+          "mat!"
+        ],
+        "say": "Ama atımız de üçe geliyor. Mat!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "e5d3",
+            "badge": "mate",
+            "burst": true,
+            "at": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "d4'e karşı Budapeşte Gambiti.",
+      "say": "Beyaz de dört oynuyor. Biz Budapeşte gambitiyle bir piyon veriyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "d4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Nf6"
+        },
+        {
+          "type": "move",
+          "san": "c4"
+        },
+        {
+          "type": "move",
+          "san": "e5"
+        }
+      ]
+    },
+    {
+      "caption": "Beyaz piyonu alıyor, atımız g4'e sıçrıyor.",
+      "say": "Beyaz piyonu alıyor. Atımız ge dörde sıçrıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "dxe5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Ng4"
+        },
+        {
+          "type": "line",
+          "from": "g4",
+          "to": "e5",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "e5 SAVAŞI",
+      "caption": "İki taraf da e5'e taş yığıyor.",
+      "say": "İki taraf da e beşe taş yığıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bf4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Nc6"
+        },
+        {
+          "type": "move",
+          "san": "Nf3"
+        },
+        {
+          "type": "line",
+          "from": "f4",
+          "to": "e5",
+          "color": "defend"
+        },
+        {
+          "type": "line",
+          "from": "f3",
+          "to": "e5",
+          "color": "defend"
+        },
+        {
+          "type": "line",
+          "from": "g4",
+          "to": "e5",
+          "color": "threat"
+        },
+        {
+          "type": "line",
+          "from": "c6",
+          "to": "e5",
+          "color": "threat"
+        }
+      ],
+      "hold": 1.2
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Fil b4'ten şah çekiyor, beyaz araya at koyuyor.",
+      "say": "Filimiz be dörtten şah çekiyor. Beyaz araya atını koyuyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bb4+",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Nbd2"
+        }
+      ]
+    },
+    {
+      "caption": "Vezir e7'ye: e5'e üçüncü saldırı.",
+      "say": "Vezirimiz e yediye geliyor. E beşe üçüncü saldırı.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Qe7",
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "e7",
+          "to": "e5",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "SALDIRI",
+      "caption": "Beyaz a3 ile filimize saldırıyor.",
+      "say": "Beyaz, a üç ile filimize saldırıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "a3",
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "a3",
+          "to": "b4",
+          "color": "threat"
+        },
+        {
+          "type": "glow",
+          "square": "b4",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İlk akla gelen, fili kaçırmak. Değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "Fili kaçıralım, değil mi?",
+          "tag": "İlk akla gelen",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Gerek yok! Fili bırakıp e5'i alıyoruz.",
+      "highlight": [
+        "e5'i alıyoruz."
+      ],
+      "say": "Gerek yok! Fili bırakıp, e beşi alıyoruz.",
+      "verify": {
+        "best": "Ngxe5",
+        "at": "start"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g4e5",
+          "badge": "best",
+          "burst": true,
+          "at": 0.35
+        }
+      ]
+    },
+    {
+      "tag": "GİZLİ TEHDİT",
+      "caption": "Şimdi d3'te at matı tehdidi var.",
+      "highlight": [
+        "at matı tehdidi"
+      ],
+      "say": "Şimdi de üçte bir at matı tehdidi var.",
+      "verify": {
+        "threat_mate": 1,
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "line",
+          "from": "e5",
+          "to": "d3",
+          "color": "target",
+          "at": 0.3
+        },
+        {
+          "type": "glow",
+          "square": "d3",
+          "color": "target"
+        }
+      ]
+    },
+    {
+      "tag": "TUZAK",
+      "caption": "Beyaz bunu görmeyip fili alırsa...",
+      "say": "Beyaz bunu görmeyip fili alırsa,",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a3b4",
+          "badge": "blunder",
+          "at": 0.3
+        }
+      ],
+      "dim": true
+    },
+    {
+      "tag": "MAT",
+      "caption": "At d3'e: mat!",
+      "highlight": [
+        "mat!"
+      ],
+      "say": "atımız de üçe. Mat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e5d3",
+          "badge": "mate",
+          "burst": true,
+          "at": 0.2
+        },
+        {
+          "type": "line",
+          "from": "d3",
+          "to": "e1",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "NEDEN MAT?",
+      "caption": "Şahın etrafı kendi taşlarıyla dolu.",
+      "say": "Şahın etrafı, kendi taşlarıyla dolu.",
+      "actions": [
+        {
+          "type": "glow",
+          "squares": [
+            "d1",
+            "d2",
+            "e2",
+            "f1",
+            "f2"
+          ],
+          "color": "threat",
+          "at": 0.15
+        }
+      ]
+    },
+    {
+      "tag": "AÇMAZ",
+      "caption": "Atı alacak e2 piyonu da açmazda.",
+      "highlight": [
+        "açmazda."
+      ],
+      "say": "Atı alabilecek e iki piyonu da açmazda. Arkasında şah var.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "e7",
+          "to": "e2",
+          "color": "threat",
+          "at": 0.25
+        },
+        {
+          "type": "glow",
+          "square": "e2",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "DOĞRU SAVUNMA",
+      "caption": "Beyaz atı alsaydı oyun dengede kalırdı.",
+      "say": "Beyaz fili değil de atı alsaydı, oyun dengede kalırdı.",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r1b1k2r/ppppqppp/2n5/4n3/1bP2B2/P4N2/1P1NPPPP/R2QKB1R w KQkq - 0 8",
+          "last_move": "g4e5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "f3e5",
+          "badge": "best",
+          "at": 0.45
+        },
+        {
+          "type": "move",
+          "uci": "c6e5"
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Bedava görünen fil bir mat tuzağı olabilir.",
+      "highlight": [
+        "mat tuzağı"
+      ],
+      "say": "Bedava görünen bir fil, aslında bir mat tuzağı olabilir.",
+      "verify": {
+        "fen": "r1b1k2r/ppppqppp/2n5/4n3/1PP2B2/5N2/1P1NPPPP/R2QKB1R b KQkq - 0 8",
+        "mate_in": 1
+      },
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "r1b1k2r/ppppqppp/2n5/8/1PP2B2/3n1N2/1P1NPPPP/R2QKB1R w KQkq - 1 9",
+          "last_move": "e5d3",
+          "at": 0.0
+        },
+        {
+          "type": "burst",
+          "square": "d3",
+          "color": "target",
+          "at": 0.3
+        }
+      ],
+      "hold": 0.4
+    }
+  ]
+}

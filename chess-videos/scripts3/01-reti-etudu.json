@@ -1,0 +1,488 @@
+{
+  "id": "01-reti-etudu",
+  "title": "İmkânsız Görünen Beraberlik: Réti Etüdü",
+  "description": "Şahımız iki piyona da çok uzak, siyahın piyonu vezir olmak için koşuyor. Richard Réti'nin 1921 tarihli ünlü etüdünde şah çapraz yürüyerek oyunu kurtarıyor. Ders: çapraz giden şah iki hedefe birden yaklaşır.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#oyunsonu",
+    "#rétietüdü",
+    "#satrançetüdü",
+    "#şahyürüyüşü",
+    "#satrançdersi",
+    "#endgame"
+  ],
+  "orientation": "white",
+  "header": "Réti Etüdü",
+  "start_fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+  "notes": "Stil 3, hand-written from scripts/01-reti-etudu.json and content/plan.json (reti-etudu). Hook = the end of the main line (+ Kg3 h2 Kxh2, trivially legal) with the king's zig-zag route drawn as two diagonals h8-e5-g3. Alt hooks: 'Bu şah piyona asla yetişemez… değil mi?' / 'Köşegen, düz yoldan kısa olabilir mi?' / 'Kaybedilmiş görünen oyunu tek bir fikir kurtarıyor.' Delivers: education + surprise.",
+  "hook": {
+    "fen": "8/8/2k5/8/8/6K1/7p/8 w - - 0 6",
+    "last_move": "h3h2",
+    "title": "Yetişilmez piyon",
+    "beats": [
+      {
+        "caption": "Bu şah h8'den yola çıktı.",
+        "say": "Bu şah, he sekizden yola çıktı.",
+        "actions": [
+          {
+            "type": "ghost",
+            "square": "h8",
+            "piece": "K",
+            "at": 0.1
+          },
+          {
+            "type": "line",
+            "from": "h8",
+            "to": "e5",
+            "color": "target",
+            "at": 0.3
+          },
+          {
+            "type": "line",
+            "from": "e5",
+            "to": "g3",
+            "color": "target",
+            "at": 0.6
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Ve kaçan piyonu son anda yakaladı.",
+        "highlight": [
+          "son anda yakaladı."
+        ],
+        "say": "Ve kaçan piyonu, son anda yakaladı!",
+        "actions": [
+          {
+            "type": "clear",
+            "what": "ghosts",
+            "at": 0.0
+          },
+          {
+            "type": "move",
+            "uci": "g3h2",
+            "burst": true,
+            "at": 0.35
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "ETÜT",
+      "caption": "Réti, 1921. Hamle sırası bizde.",
+      "say": "Reti'nin ünlü etüdü. Hamle sırası bizde."
+    },
+    {
+      "tag": "TEHLİKE",
+      "caption": "Siyahın piyonu vezir olmaya koşuyor.",
+      "say": "Siyahın piyonu vezir olmaya koşuyor.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "h5",
+          "to": "h1",
+          "color": "target",
+          "at": 0.2
+        },
+        {
+          "type": "glow",
+          "square": "h1",
+          "color": "threat",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "tag": "TEHLİKE",
+      "caption": "Şahı da c6'daki piyonumuzu alacak.",
+      "say": "Siyah şah da ce altıdaki piyonumuzu alacak.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "a6",
+          "to": "c6",
+          "color": "target",
+          "at": 0.3
+        },
+        {
+          "type": "glow",
+          "square": "c6",
+          "color": "threat",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "DÜZ YOL",
+      "caption": "Piyonun peşinden düz gidersek?",
+      "say": "Piyonun peşinden dümdüz gidersek?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8h7",
+          "badge": "mistake",
+          "at": 0.15
+        },
+        {
+          "type": "move",
+          "uci": "h5h4"
+        }
+      ]
+    },
+    {
+      "tag": "DÜZ YOL",
+      "caption": "Hep bir adım geride kalırız.",
+      "say": "Şahımız koşar, piyon da koşar. Ama hep bir adım geride kalırız.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h7g6",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "h4h3"
+        },
+        {
+          "type": "move",
+          "uci": "g6f5"
+        },
+        {
+          "type": "move",
+          "uci": "h3h2"
+        },
+        {
+          "type": "glow",
+          "square": "h1",
+          "color": "threat",
+          "at": 0.95
+        }
+      ]
+    },
+    {
+      "tag": "İKİNCİ DENEME",
+      "caption": "Önce kendi piyonumuzu sürsek?",
+      "say": "Peki önce kendi piyonumuzu sürsek?",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "c6c7",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "caption": "Şah b7'ye gelir, piyonumuz düşer.",
+      "say": "Siyah şah be yediye gelir. Piyonumuz düşer.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a6b7",
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "b7",
+          "to": "c7",
+          "color": "threat",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İki yol da tutmuyor. Peki şimdi ne yaparsın?",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+          "at": 0.0
+        },
+        {
+          "type": "card",
+          "text": "Bu oyun nasıl kurtulur?",
+          "tag": "Düşün",
+          "at": 0.15
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Şah g7'ye: çapraz gidiyoruz!",
+      "highlight": [
+        "çapraz gidiyoruz!"
+      ],
+      "say": "Şahımız ge yediye! Çapraz gidiyoruz.",
+      "verify": {
+        "best": "Kg7",
+        "at": "start",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8g7",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "tag": "İKİ HEDEF",
+      "caption": "Hem piyona hem c6'ya yaklaşıyoruz.",
+      "say": "Hem siyahın piyonuna, hem kendi piyonumuza yaklaşıyoruz.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "g7",
+          "to": "g4",
+          "color": "target",
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "g7",
+          "to": "e5",
+          "color": "target",
+          "at": 0.5
+        },
+        {
+          "type": "glow",
+          "square": "c6",
+          "color": "defend",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "Piyon ilerler, biz yine çapraz: f6.",
+      "say": "Piyon ilerler. Biz yine çapraz gideriz, fe altıya.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h5h4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "g7f6",
+          "badge": "great",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "YARIŞ",
+      "caption": "Siyah koşarsa, biz de e7'ye koşarız.",
+      "say": "Siyah koşmaya devam ederse, biz de e yediye koşarız.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h4h3",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "f6e7"
+        }
+      ]
+    },
+    {
+      "tag": "YARIŞ",
+      "caption": "İki taraf da vezir çıkarır: beraberlik.",
+      "highlight": [
+        "beraberlik."
+      ],
+      "say": "İki taraf da vezir çıkarır. Bu da beraberlik.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h3h2",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "c6c7"
+        },
+        {
+          "type": "move",
+          "uci": "a6b7"
+        },
+        {
+          "type": "move",
+          "uci": "e7d7"
+        },
+        {
+          "type": "move",
+          "uci": "h2h1q"
+        },
+        {
+          "type": "move",
+          "uci": "c7c8q"
+        }
+      ],
+      "hold": 0.6
+    },
+    {
+      "caption": "Bu yüzden siyah önce b6'ya gelir.",
+      "say": "Bu yüzden siyah, önce be altıya gelir.",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "8/8/k1P2K2/8/7p/8/8/8 b - - 1 2",
+          "last_move": "g7f6",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "a6b6",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "tag": "TEHDİT",
+      "caption": "Şah e5'e: şimdi c7 tehdidi var.",
+      "highlight": [
+        "c7 tehdidi"
+      ],
+      "say": "Şahımız e beşe! Şimdi piyonu ce yediye sürmekle tehdit ediyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f6e5",
+          "badge": "great",
+          "at": 0.0
+        },
+        {
+          "type": "line",
+          "from": "c6",
+          "to": "c7",
+          "color": "target",
+          "at": 0.45
+        },
+        {
+          "type": "line",
+          "from": "e5",
+          "to": "d6",
+          "color": "defend",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "Siyah piyonu alır, ama bir tempo harcar.",
+      "say": "Siyah piyonu alır, ama bir tempo harcar.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b6c6",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "tag": "KAREYE GİRDİK",
+      "caption": "Şah f4'e: piyon artık elimizde.",
+      "highlight": [
+        "artık elimizde."
+      ],
+      "say": "Şahımız fe dörde. Piyon artık elimizde.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e5f4",
+          "burst": true,
+          "at": 0.05
+        },
+        {
+          "type": "line",
+          "from": "f4",
+          "to": "g3",
+          "color": "defend",
+          "at": 0.55
+        },
+        {
+          "type": "glow",
+          "square": "h4",
+          "color": "target",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "tag": "BERABERLİK",
+      "caption": "Piyon düşer, oyun berabere!",
+      "highlight": [
+        "berabere!"
+      ],
+      "say": "Piyon ilerler, şahımız onu yakalar. Oyun berabere!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h4h3",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "f4g3"
+        },
+        {
+          "type": "move",
+          "uci": "h3h2"
+        },
+        {
+          "type": "move",
+          "uci": "g3h2",
+          "badge": "best"
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Çapraz yürüyen şah, iki işi birden yapar.",
+      "highlight": [
+        "iki işi birden"
+      ],
+      "say": "Çapraz yürüyen şah, iki işi birden yapar!",
+      "hold": 0.5,
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+          "at": 0.0
+        },
+        {
+          "type": "line",
+          "from": "h8",
+          "to": "e5",
+          "color": "target",
+          "at": 0.25
+        },
+        {
+          "type": "line",
+          "from": "e5",
+          "to": "g3",
+          "color": "target",
+          "at": 0.55
+        }
+      ]
+    }
+  ]
+}

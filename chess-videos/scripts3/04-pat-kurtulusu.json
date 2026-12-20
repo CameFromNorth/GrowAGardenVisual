@@ -1,0 +1,162 @@
+{
+  "id": "04-pat-kurtulusu",
+  "title": "Mat Olmak Üzereyken Vezirini Ver: Pat ile Kurtul!",
+  "description": "Beyazın iki ayrı mat tehdidi var ve şahımızın kaçacak karesi yok. Her savunma mat oluyor; ama vezirimizi g2'de feda edersek beyaz almak zorunda ve oyun pat ile berabere biter. Ders: şahın kıpırdayamıyorsa, son aktif taşını vermek seni kurtarabilir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#pat",
+    "#stalemate",
+    "#satrançtaktikleri",
+    "#vezirfedası",
+    "#beraberlik",
+    "#satrançdersi"
+  ],
+  "orientation": "black",
+  "header": "Pat ile Kurtuluş",
+  "start_fen": "7k/1q5p/4Q2P/8/8/8/6PP/5R1K b - - 0 1",
+  "notes": "Stil 3, hand-written from scripts/04-pat-kurtulusu.json and content/plan.json (pat-kurtulusu, composed for this series). Qxg2+ is unique (0.00 vs #-3) - verified in the script; Kxg2 is White's only legal move; the final position is stalemate (python-chess). Side lines Qf7 and Qb8 end in real mates on the board. Hook = the final stalemate position. Alt hooks: 'Vezirini bedavaya ver, oyunu kurtar.' / 'Mat olmak üzereyken tek çare.' / 'Beyaz vezir ve kale fazla, ama berabere!' Delivers: surprise + education.",
+  "hook": {
+    "fen": "7k/7p/4Q2P/8/8/8/6KP/5R2 b - - 0 2",
+    "last_move": "h1g2",
+    "title": "Mat değil, pat!",
+    "beats": [
+      {
+        "caption": "Beyazın vezir ve kalesi fazla.",
+        "say": "Beyazın bir vezir ve bir kale fazlası var.",
+        "actions": [
+          {"type": "glow", "squares": ["e6", "f1"], "color": "threat", "at": 0.3}
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Ama oyun berabere bitti. Nasıl?",
+        "highlight": ["berabere bitti."],
+        "say": "Ama bu oyun berabere bitti. Nasıl mı?",
+        "actions": [
+          {"type": "clear", "what": "glows", "at": 0.0},
+          {"type": "burst", "square": "h8", "color": "target", "at": 0.3}
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "MAT TEHDİDİ",
+      "caption": "Beyaz iki yerden mat tehdit ediyor.",
+      "say": "Beyaz iki yerden birden mat tehdit ediyor. Kaleyle fe sekiz, veziryle e sekiz.",
+      "verify": {"threat_mate": 1},
+      "actions": [
+        {"type": "line", "from": "f1", "to": "f8", "color": "threat", "at": 0.35},
+        {"type": "line", "from": "e6", "to": "e8", "color": "threat", "at": 0.7}
+      ]
+    },
+    {
+      "tag": "HAPİS",
+      "caption": "Şahımızın kaçacak karesi de yok.",
+      "say": "Üstelik şahımızın kaçacak hiçbir karesi yok.",
+      "actions": [
+        {"type": "clear", "what": "lines", "at": 0.0},
+        {"type": "line", "from": "e6", "to": "g8", "color": "threat", "at": 0.2},
+        {"type": "line", "from": "h6", "to": "g7", "color": "threat", "at": 0.4},
+        {"type": "glow", "squares": ["g8", "g7"], "color": "threat", "at": 0.5}
+      ]
+    },
+    {
+      "tag": "SAVUNMA",
+      "caption": "Vezirle f7'yi tutsak?",
+      "say": "Vezirimiz fe yediye gelip iki kareyi de tutsa?",
+      "actions": [
+        {"type": "move", "uci": "b7f7", "badge": "mistake", "at": 0.15}
+      ]
+    },
+    {
+      "tag": "MAT",
+      "caption": "Kale vezirimizi alır, e8'den mat.",
+      "highlight": ["mat."],
+      "say": "Kale vezirimizi alır. Şahımız ge sekize kaçar, vezir e sekiz, mat!",
+      "actions": [
+        {"type": "move", "uci": "f1f7", "at": 0.0},
+        {"type": "move", "uci": "h8g8"},
+        {"type": "move", "uci": "e6e8", "badge": "mate"}
+      ]
+    },
+    {
+      "tag": "SAVUNMA",
+      "caption": "Peki vezir b8'e gelirse?",
+      "say": "Peki vezirimiz be sekize gelirse?",
+      "actions": [
+        {"type": "rewind", "fen": "7k/1q5p/4Q2P/8/8/8/6PP/5R1K b - - 0 1", "at": 0.0},
+        {"type": "move", "uci": "b7b8", "badge": "mistake", "at": 0.5}
+      ]
+    },
+    {
+      "tag": "MAT",
+      "caption": "Vezir f6'dan şah çeker, g7'de mat.",
+      "highlight": ["mat."],
+      "say": "Vezir fe altıdan şah çeker. Şahımız kaçar, vezir ge yedi, yine mat!",
+      "actions": [
+        {"type": "move", "uci": "e6f6", "at": 0.0},
+        {"type": "move", "uci": "h8g8"},
+        {"type": "move", "uci": "f6g7", "badge": "mate"}
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Savunmalar işe yaramıyor. Peki sen ne yaparsın?",
+      "actions": [
+        {"type": "rewind", "fen": "7k/1q5p/4Q2P/8/8/8/6PP/5R1K b - - 0 1", "at": 0.0},
+        {"type": "card", "text": "İpucu: şahımız kıpırdayamıyor.", "tag": "Düşün", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "FEDA",
+      "caption": "Vezirimiz g2'yi alıyor. Şah!",
+      "highlight": ["Şah!"],
+      "say": "Vezirimiz ge ikideki piyonu alıyor. Şah!",
+      "verify": {"best": "Qxg2+", "at": "start", "unique_margin": 2.0},
+      "actions": [
+        {"type": "move", "uci": "b7g2", "badge": "brilliant", "burst": true, "at": 0.2}
+      ]
+    },
+    {
+      "caption": "Beyaz vezirimizi almak zorunda.",
+      "say": "Beyazın başka yasal hamlesi yok. Vezirimizi almak zorunda.",
+      "verify": {"best": "Kxg2", "at": "start"},
+      "actions": [
+        {"type": "move", "uci": "h1g2", "at": 0.55}
+      ]
+    },
+    {
+      "tag": "PAT",
+      "caption": "Sıra bizde, ama oynayacak hamlemiz yok.",
+      "say": "Sıra bizde. Ama oynayacak hiçbir hamlemiz yok!",
+      "actions": [
+        {"type": "line", "from": "e6", "to": "g8", "color": "threat", "at": 0.3},
+        {"type": "line", "from": "h6", "to": "g7", "color": "threat", "at": 0.45},
+        {"type": "glow", "square": "h8", "color": "defend", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "PAT",
+      "caption": "Şahımız şah altında değil: bu pat, berabere!",
+      "highlight": ["bu pat, berabere!"],
+      "say": "Üstelik şahımız tehdit altında değil. Bu pat, oyun berabere!",
+      "actions": [
+        {"type": "burst", "square": "h8", "color": "target", "at": 0.5}
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Şahın kıpırdayamıyorsa, son taşını feda et.",
+      "highlight": ["son taşını feda et."],
+      "say": "Şahın kıpırdayamıyorsa, son aktif taşını feda et ve patla kurtul!",
+      "hold": 0.4
+    }
+  ]
+}

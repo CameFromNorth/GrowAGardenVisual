@@ -670,8 +670,9 @@ class Renderer:
 
     # ------------------------------------------------------------ header region
     def title_at(self, t):
-        cur, prev, t_change = self.tl.titles[0][1], None, -9.0
+        cur, prev, t_change = self.tl.titles[0][1].replace("'", "\u2019"), None, -9.0
         for tc, txt in self.tl.titles:
+            txt = txt.replace("'", "\u2019")
             if tc <= t and txt != cur:
                 prev, cur, t_change = cur, txt, tc
             elif tc <= t:

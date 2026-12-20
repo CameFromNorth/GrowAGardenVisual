@@ -1,0 +1,488 @@
+{
+  "id": "15-torre-degirmen",
+  "title": "Vezirini Bıraktı, Her Şeyi Aldı: Değirmen!",
+  "description": "Torre–Lasker, Moskova 1925. Torre vezirini bırakıyor ve kale ile fil bir değirmen gibi dönerek siyahın taşlarını tek tek topluyor. Ders: açarak şah veren kale ve fil, her turda yeni bir taş kazanır.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#değirmen",
+    "#windmill",
+    "#torre",
+    "#lasker",
+    "#ünlüoyunlar",
+    "#satrançtaktikleri",
+    "#açarakşah",
+    "#chesstactics"
+  ],
+  "orientation": "white",
+  "header": "Torre’nin Değirmeni",
+  "start_fen": "r3rnk1/pb3pp1/3pp2p/1q4BQ/1P1P4/4N1R1/P4PPP/4R1K1 w - - 4 25",
+  "notes": "Stil 3, hand-written from scripts/15-torre-degirmen.json + content/plan.json (torre-degirmen). Black's moves are narrated as game moves ('oyunda'), not as forced, except where the board forces them (one legal move after each check). Verified beyond plan: after 25...Qd7 26.Qxh6 every Black reply allows mate in one (python-chess; verify block threat_mate 1 + eval_min 900 = forced mate). Final position after 34.Rxh6+: White 6 pawns vs 3 (R+R+N each side) counted on the board; plan prose said 'a pawn up', the board says three. Alt hooks: (1) 'Vezirini bırakıp karşılığında her şeyi alan oyuncu.' (2) 'Satranç tarihinin en ünlü değirmeni.' (3) 'Filin kaçarsa vezirin gider. Peki ya fil kaçmazsa?' Delivers: entertainment (famous game) + education (discovered check).",
+  "hook": {
+    "fen": "r3rn1k/pb4R1/3ppB1p/7q/1P1P4/4N3/P4PPP/4R1K1 w - - 3 29",
+    "last_move": "g8h8",
+    "title": "Değirmen dönüyor",
+    "beats": [
+      {
+        "caption": "Vezirimiz yok, ama bu kale durmuyor.",
+        "say": "Vezirimiz yok. Ama bu kale durmuyor.",
+        "actions": [
+          {
+            "type": "glow",
+            "square": "g7",
+            "color": "target",
+            "at": 0.3
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Her şahta bir taş daha alıyor!",
+        "highlight": [
+          "bir taş daha"
+        ],
+        "say": "Her şahta bir taş daha alıyor!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "g7b7",
+            "burst": true,
+            "at": 0.2
+          },
+          {
+            "type": "line",
+            "from": "f6",
+            "to": "h8",
+            "color": "threat"
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "MOSKOVA 1925",
+      "caption": "Torre, Lasker'e karşı.",
+      "say": "Torre, Lasker'e karşı. Moskova.",
+      "actions": [
+        {
+          "type": "glow",
+          "squares": [
+            "g5",
+            "h5"
+          ],
+          "color": "defend",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "tag": "TEHDİT",
+      "caption": "Siyahın h6 piyonu filimize saldırıyor.",
+      "say": "He altıdaki piyon, filimize saldırıyor.",
+      "actions": [
+        {
+          "type": "clear",
+          "what": "glows",
+          "at": 0.0
+        },
+        {
+          "type": "line",
+          "from": "h6",
+          "to": "g5",
+          "color": "threat",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "tag": "TEHDİT",
+      "caption": "Fil kaçarsa vezirimiz gider.",
+      "highlight": [
+        "vezirimiz gider."
+      ],
+      "say": "Ama fil kaçarsa, be beşteki vezir bizimkini alır.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "b5",
+          "to": "h5",
+          "color": "target",
+          "at": 0.3
+        },
+        {
+          "type": "glow",
+          "square": "h5",
+          "color": "threat",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İlk akla gelen, veziri kurtarmak. Değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "Veziri kurtaralım, değil mi?",
+          "tag": "İlk akla gelen",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Hayır! Fil f6'ya, vezir kaderine.",
+      "highlight": [
+        "Fil f6'ya,"
+      ],
+      "say": "Hayır! Fil fe altıya. Vezirimizi kaderine bırakıyoruz.",
+      "verify": {
+        "best": "Bf6",
+        "at": "start",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g5f6",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "tag": "AÇMAZ",
+      "caption": "Siyahın g7 piyonu açmazda, fili alamaz.",
+      "say": "Ge yedideki piyon açmazda. Fili alamaz.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "g3",
+          "to": "g8",
+          "color": "target",
+          "at": 0.2
+        },
+        {
+          "type": "glow",
+          "square": "g7",
+          "color": "threat",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "tag": "VEZİR KAÇARSA",
+      "caption": "Siyah vezirini kaçırırsa...",
+      "say": "Siyah vezirini kaçırırsa,",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b5d7",
+          "at": 0.3
+        }
+      ],
+      "dim": true
+    },
+    {
+      "tag": "MAT AĞI",
+      "caption": "Vezir h6'yı alır, mat kaçınılmaz.",
+      "highlight": [
+        "mat kaçınılmaz."
+      ],
+      "say": "vezirimiz he altıyı alır, ve mat kaçınılmaz.",
+      "verify": [
+        {
+          "threat_mate": 1,
+          "at": "end"
+        },
+        {
+          "eval_min": 900,
+          "for": "white",
+          "at": "end"
+        }
+      ],
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h5h6",
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "h6",
+          "to": "g7",
+          "color": "threat",
+          "at": 0.5
+        },
+        {
+          "type": "line",
+          "from": "f6",
+          "to": "g7",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "OYUNDA",
+      "caption": "Oyunda Lasker veziri aldı.",
+      "say": "Oyunda Lasker, veziri aldı.",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r3rnk1/pb3pp1/3ppB1p/1q5Q/1P1P4/4N1R1/P4PPP/4R1K1 b - - 5 25",
+          "last_move": "g5f6",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "b5h5",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "DEĞİRMEN",
+      "caption": "Şimdi değirmen dönüyor: kale g7'yi alır, şah!",
+      "highlight": [
+        "değirmen dönüyor:"
+      ],
+      "say": "Ve şimdi değirmen dönüyor! Kale ge yediyi alır, şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g3g7",
+          "burst": true,
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "tag": "AÇARAK ŞAH",
+      "caption": "Kale f7'yi alır, fil şah çeker.",
+      "say": "Şah köşeye kaçar. Kale fe yediyi alır, ve fil şah çeker!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g8h8",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "g7f7",
+          "at": 0.45
+        },
+        {
+          "type": "line",
+          "from": "f6",
+          "to": "h8",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "DEĞİRMEN",
+      "caption": "Kale geri döner, şah yine köşeye.",
+      "say": "Kale geri döner, şah yine köşeye.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8g8",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "f7g7"
+        },
+        {
+          "type": "move",
+          "uci": "g8h8"
+        }
+      ]
+    },
+    {
+      "tag": "AÇARAK ŞAH",
+      "caption": "Bu kez b7'deki fil gidiyor. Yine şah!",
+      "highlight": [
+        "b7'deki fil gidiyor."
+      ],
+      "say": "Bu kez be yedideki fil gidiyor. Yine şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g7b7",
+          "burst": true,
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "f6",
+          "to": "h8",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "DEĞİRMEN",
+      "caption": "Değirmen hiç durmuyor.",
+      "say": "Kale geri döner. Değirmen durmuyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8g8",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "b7g7"
+        },
+        {
+          "type": "move",
+          "uci": "g8h8"
+        }
+      ]
+    },
+    {
+      "tag": "SIRA VEZİRDE",
+      "caption": "Kale g5'e, yine şah! Sıra vezirde.",
+      "highlight": [
+        "Sıra vezirde."
+      ],
+      "say": "Kale ge beşe, yine şah! Şimdi sıra vezirde.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g7g5",
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "g5",
+          "to": "h5",
+          "color": "threat",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "VEZİR GERİ",
+      "caption": "Şah kaçar, kale veziri alır!",
+      "highlight": [
+        "kale veziri alır!"
+      ],
+      "say": "Şah he yediye kaçar, ve kale siyahın vezirini alır!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8h7",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "g5h5",
+          "burst": true,
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "OYUNDA",
+      "caption": "Siyah fili geri alır, kale de h6'yı.",
+      "say": "Oyunda siyah fili geri alır, ama kalemiz de he altıyı alır.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h7g6",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "h5h3"
+        },
+        {
+          "type": "move",
+          "uci": "g6f6"
+        },
+        {
+          "type": "move",
+          "uci": "h3h6"
+        }
+      ]
+    },
+    {
+      "tag": "SONUÇ",
+      "caption": "Altı piyona karşı üç: kazanılmış oyunsonu.",
+      "highlight": [
+        "kazanılmış oyunsonu."
+      ],
+      "say": "Altı piyona karşı üç. Kazanılmış bir oyunsonu!",
+      "verify": {
+        "eval_min": 3.0,
+        "for": "white",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "glow",
+          "squares": [
+            "a2",
+            "b4",
+            "d4",
+            "f2",
+            "g2",
+            "h2"
+          ],
+          "color": "defend",
+          "at": 0.2
+        },
+        {
+          "type": "glow",
+          "squares": [
+            "a7",
+            "d6",
+            "e6"
+          ],
+          "color": "threat",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Kale ve fil bir değirmen: her turda bir taş.",
+      "highlight": [
+        "her turda bir taş."
+      ],
+      "say": "Kale ve fil, bir değirmen gibi döner. Her turda bir taş!",
+      "hold": 0.4,
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "r3rn1k/pR6/3ppB1p/7q/1P1P4/4N3/P4PPP/4R1K1 b - - 0 29",
+          "last_move": "g7b7",
+          "at": 0.0
+        },
+        {
+          "type": "line",
+          "from": "f6",
+          "to": "h8",
+          "color": "threat",
+          "at": 0.3
+        },
+        {
+          "type": "burst",
+          "square": "b7",
+          "color": "target",
+          "at": 0.15
+        }
+      ]
+    }
+  ]
+}
