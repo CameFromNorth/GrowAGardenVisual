@@ -7,6 +7,9 @@
   .venv/bin/python tools/render4.py scripts4/reti-tartakower-template.json \\
         --music music_in/gotham-my-ordinary-life-template.mp3                  # -> out4/private/<id>.mp4
   .venv/bin/python tools/render4.py scripts4/x.json --remux-audio                # rebuild only the sound tracks
+  .venv/bin/python tools/render4.py scripts4/x.json --no-sfx --workers 4         # <id>.mp4 + <id>_silent.mp4 only
+  .venv/bin/python tools/render4.py scripts4/<game>-<song>.json --music music_in/song.mp3 --public-extras
+        # -> out4/private/<id>.mp4 (with the song) + out4/<id>_silent.mp4 + out4/<id>_sfx.mp4 (same cut, no song)
 
 The script's own track ("music": path) drives the beat grid; --music overrides it (third-party songs always go
 to the git-ignored out4/private/). Sync cues ("sync": beat/downbeat/drop) must land within 1 frame or the render
@@ -105,6 +108,8 @@ def music_setup(script, music_path, fps, sid, skip_check=False, music_start="aut
     m_drop = music_drop if music_drop is not None else mf.get("drop")
     bm, info = MS.beat_map(an, T4.expand(script)[0], m_start, fps, m_drop)   # ply cues -> moves (landing = sync)
     t_end = an["duration"] - bm.song_offset if mf.get("to_end") else None
+    if mf.get("end") is not None:                     # hard stop inside the song (e.g. a template's last frame)
+        t_end = float(mf["end"]) - bm.song_offset
     tl = T4.compile4(script, fps, beat_time=bm, t_end=t_end)
     rows, fails = MS.sync_report(tl, bm, fps, an)
     lines = [f"{sid} with {Path(music_path).name}: tempo {an['tempo']:.3f} bpm, drop @ {an['drop_time']:.3f}s,"
@@ -140,6 +145,10 @@ def main():
     ap.add_argument("--skip-check", action="store_true")
     ap.add_argument("--remux-audio", action="store_true")
     ap.add_argument("--only", choices=["all", "main"], default="all", help="main = only the version with music")
+    ap.add_argument("--no-sfx", action="store_true", help="skip the SFX-only version (keep <id>.mp4 + <id>_silent.mp4)")
+    ap.add_argument("--public-extras", action="store_true",
+                    help="with a third-party --music: also write out4/<id>_silent.mp4 and out4/<id>_sfx.mp4 of the same "
+                         "cut (no song in them; the song version stays in out4/private)")
     a = ap.parse_args()
 
     sp = Path(a.script)
@@ -190,13 +199,17 @@ def main():
         mux(silent, wav, outdir / f"{sid}{suffix}.mp4")
         wav.unlink()
         print("  ->", outdir / f"{sid}{suffix}.mp4")
-    if not private and a.only == "all":
-        wav = outdir / f"{sid}{suffix}_sfx.wav"
+    pubdir = ROOT / "out4"
+    if (not private and a.only == "all" and not a.no_sfx) or (private and a.public_extras):
+        wav = pubdir / f"{sid}{suffix}_sfx.wav"
         print("  audio (sfx only):", build_audio(tl, wav, "sfx"))
-        mux(silent, wav, outdir / f"{sid}{suffix}_sfx.mp4", gain_db=-0.8)
+        mux(silent, wav, pubdir / f"{sid}{suffix}_sfx.mp4", gain_db=-0.8)
         wav.unlink()
-        print("  ->", outdir / f"{sid}{suffix}_sfx.mp4")
-    if private or a.only == "main":
+        print("  ->", pubdir / f"{sid}{suffix}_sfx.mp4")
+    if private and a.public_extras:
+        silent.replace(pubdir / f"{sid}{suffix}_silent.mp4")
+        print("  ->", pubdir / f"{sid}{suffix}_silent.mp4")
+    elif private or a.only == "main":
         silent.unlink(missing_ok=True)
 
 

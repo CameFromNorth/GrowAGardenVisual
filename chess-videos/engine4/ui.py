@@ -158,12 +158,16 @@ class UI:
         ctx.clip()
         ctx.set_source_rgba(0.13, 0.11, 0.17, a)
         ctx.paint()
-        wy = y1 - h * v_draw
+        flip = bool(getattr(self.tl, "flip", False))          # board seen from Black: White's share at the top
+        wy = (y0 + h * v_draw) if flip else (y1 - h * v_draw)
         g = cairo.LinearGradient(x, 0, x + w, 0)
         g.add_color_stop_rgba(0, 0.90, 0.89, 0.95, a)
         g.add_color_stop_rgba(0.5, 1.0, 1.0, 1.0, a)
         g.add_color_stop_rgba(1, 0.86, 0.85, 0.92, a)
-        ctx.rectangle(x, wy, w, y1 - wy)
+        if flip:
+            ctx.rectangle(x, y0, w, wy - y0)
+        else:
+            ctx.rectangle(x, wy, w, y1 - wy)
         ctx.set_source(g)
         ctx.fill()
         # boundary accent line
@@ -402,7 +406,8 @@ class UI:
         ctx.restore()
 
     # ------------------------------------------------------------------ frame effects (before the UI)
-    def punch(self, img, t):
+    def punch_state(self, t):
+        """-> (scale offset s, centre x, centre y) of the zoom punch at time t (s = 0: none)."""
         s, cx, cy = 0.0, self.W / 2, self.H / 2
         for u in self.ev:
             if u.kind != "punch":
@@ -423,10 +428,43 @@ class UI:
                 elif "sq" in u.data and self.R is not None:
                     cam, _ = self.R.camera(t)
                     cx, cy = cam.to_screen(*self.tl.sq_xy(u.data["sq"]))
+        return s, cx, cy
+
+    def punch(self, img, t):
+        s, cx, cy = self.punch_state(t)
         if abs(s) < 0.002:
             return img
         M = cv2.getRotationMatrix2D((float(cx), float(cy)), 0, 1 + s)
         return cv2.warpAffine(img, M, (self.W, self.H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+    # ------------------------------------------------------------------ badge label pills (screen space)
+    def _pill_hidden(self, o, kind):
+        """one word at a time: a big pop with the same class (BRILLIANT / BLUNDER ...) replaces the pill."""
+        for u in self.ev:
+            if u.kind == "pop" and u.data.get("kind") == kind and u.t_on < o.t_off and u.t_off + 0.2 > o.t_on - 0.05:
+                return True
+        return False
+
+    def draw_pills(self, ctx, t, punch):
+        if self.R is None:
+            return
+        s, pcx, pcy = punch
+        k = self.k
+        for p in getattr(self.R, "pill_screen", []):
+            o, kind = p["o"], p["kind"]
+            if self._pill_hidden(o, kind):
+                continue
+            key = ("pill", kind, 72, p["text"])
+            _, w, h = _surf(key)
+            sc = p["scale"] * (1 + s)
+            x = pcx + (p["x"] - pcx) * (1 + s)         # follow the punch so the pill stays by its badge ...
+            y = pcy + (p["y"] - pcy) * (1 + s)
+            hw, hh = w * sc / 2 * 0.86, h * sc / 2 * 0.70   # (sprite has a shadow margin)
+            x0, x1 = TH.SAFE_LEFT * k + hw, self.W - TH.SAFE_RIGHT * k - hw
+            y0, y1 = TH.SAFE_TOP * k + hh, self.H - TH.SAFE_BOTTOM * k - hh
+            x = min(max(x, x0), x1) if x0 <= x1 else self.W / 2      # ... but never leaves the safe zone
+            y = min(max(y, y0), y1) if y0 <= y1 else self.H / 2
+            blit(ctx, key, x, y, sc, p["alpha"])
 
     def leaks(self, img, t):
         act = [u for u in self.ev if u.kind == "leak" and u.t_on <= t <= u.t_on + u.data.get("dur_s", 1.0)]
@@ -455,12 +493,14 @@ class UI:
 
     # ------------------------------------------------------------------ compose
     def apply(self, img, t):
+        ps = self.punch_state(t)
         img = self.punch(img, t)
         img = self.leaks(img, t)
         ctx = cairo.Context(self.surf)
         ctx.set_operator(cairo.OPERATOR_CLEAR)
         ctx.paint()
         ctx.set_operator(cairo.OPERATOR_OVER)
+        self.draw_pills(ctx, t, ps)
         self.draw_eval(ctx, t)
         self.draw_ticker(ctx, t)
         for u in self.ev:

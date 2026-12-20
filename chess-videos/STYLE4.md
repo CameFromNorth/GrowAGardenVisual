@@ -17,8 +17,11 @@ engine4/
                    engine-review card, zoom punch, light leaks
   validate4.py     chess truth + honest classification + text-claim + readability checks
   theme.py         palette and 1080×1920 layout (safe zones)
-tools/render4.py   render (music sync, sync report, 3 deliverables), stills, drafts, --remux-audio
+  music4.py        original track presets (drift / funk / trap / slowed) for the batch, seeded riffs
+tools/render4.py   render (music sync, sync report, 3 deliverables), stills, drafts, --remux-audio, --no-sfx
 tools/validate4.py the checks without rendering
+tools/music4.py    generates + checks the 8 batch tracks -> assets4/music/manifest.json
+scripts4/build_game.py               generic "mix" builder for any real game ending in mate (batch tool)
 scripts4/build_reti.py               classifies the game and writes both scripts (edit timings live here)
 scripts4/reti-tartakower.json        edit on our original track
 scripts4/reti-tartakower-template.json   private cut for the owner's song template
@@ -160,3 +163,127 @@ low-band attacks sit at 13.718 / 17.146 / 20.588 s, i.e. on the blunder, the bri
   "CHECKMATE" = checkmate, class pops = last ply's class, captions ≥ 0.3 s per word and inside the safe area.
 * Sync report `build/style4/sync_<id>_<song>.txt` (all sync cues within 1 frame or the render stops).
 * Contact sheets every 0.5 s in `build/style4/sheets/`.
+
+## Batch: the "mix" edit for any game (scripts4/build_game.py)
+
+The owner liked both Réti deliveries (the 27.5 s full story on our track and the 19 s tighter template cut), so
+the batch default mixes them. One command per game:
+
+```bash
+.venv/bin/python scripts4/build_game.py \
+    --pgn "1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 cxb5 11.Bxb5+ Nbd7 12.O-O-O Rd8 13.Rxd7 Rxd7 14.Rd1 Qe6 15.Bxd7+ Nxd7 16.Qb8+ Nxb8 17.Rd8#" \
+    --id opera-game --white "Paul Morphy" --black "Duke Karl / Count Isouard" --black-short "DUKE & COUNT" \
+    --event "Paris 1858" [--music funk-zugzwang_160] [--template music_in/song.mp3] [--target 26] \
+    [--hook "own hook text"] [--render --workers 4]
+# -> build/style4/classify_<id>.txt, scripts4/<id>.json (+ scripts4/<id>-template.json per --template)
+# --render -> out4/<id>.mp4 (original track) + out4/<id>_silent.mp4 ; templates -> out4/private/<id>-template.mp4
+.venv/bin/python tools/render4.py scripts4/<id>.json --frames 1,10,20        # stills first if you want
+.venv/bin/python tools/sheet2.py out4/<id>.mp4 build/style4/sheets/<id> --every 0.5 --cols 8 --rows 7 --w 200
+```
+
+Without `--music` the next unused track of `assets4/music/manifest.json` is taken and the id is written into
+its `used_by` (every video gets a different track). Everything shown is derived: moves verified with
+python-chess (must end in mate), classes from `engine4/classify.py` (cached), "Mate in N" only when the classifier
+and the validator's Stockfish depth-22 check agree and N ≤ 5 (longer: "It's a forced mate."), opening name from
+the lichess list. `validate4.py` runs before every render.
+
+**Story choices.** Key move (on the drop) = the winner's first brilliant, else great, move of the final
+combination (the forced mate, up to 16 plies, or the last 9 plies), else the start of the forced mate, else the
+mating move. Critical ply (on the build downbeat) = the loser's blunder/miss/mistake in the 6 plies before the
+key move (BLUNDER pop, red flash, "A free knight?" on captures), else simply the opponent's last move. The two
+worst other blunders/mistakes/misses before it get their own pop on a downbeat in the run-up.
+
+**Mix structure (beats; 4 = a bar; all landings on the track's detected beats, sync cues ±1 frame):**
+
+| part | length | picture |
+|---|---|---|
+| hook | 4 beats (≈1.5–1.9 s) | flash, "<Name> sacrificed the QUEEN…" (or "There was only ONE move…", "Mate in N. Can you see it?"), the key move flies in on beat 2 with its badge + pill |
+| names | 2 beats + overlap | rewind to move 1, "<White> vs <Black>" / "<place> · <year>" |
+| run-up | fitted | book 1 beat (opening name if room), middlegame 1 beat (2 beats when a beat < 0.4 s), last 4 plies before the critical one 2 beats, run-up pops on downbeats; captions never overlap a pop |
+| critical ply | 1 bar | on a downbeat: BLUNDER pop (+ "MATE IN N FOR WHITE"), slam, red flash, punch |
+| find it | 2 bars | "White to move." → "Mate in N. Find it.", riser, dim, slow camera push, glow, arrow, shatter, key move speed-ramped (inQuart 1.5 beats) |
+| drop | beat 0 of the drop | key move exactly on the drop: flash, punch, sweep, leak, BRILLIANT pop (+ "QUEEN SACRIFICE"), eval slam |
+| sequence | 2 beats per ply (1 beat if > 6 plies) | double check lines + DOUBLE CHECK text where true; long king hunts keep the whole board in view |
+| checkmate | downbeat, 1 bar | CHECKMATE pop, mate marker, blocked escape squares |
+| review | ≥ 2.5 s (6 beats at 140, 8 at 156–160) | engine-review card; the last 2 beats morph the board back to the hook position + framing (loop seam) |
+
+Length fitting (`--target`, default 26 s, kept within 22–30 s): if too long, book moves become rapid half-beat moves
+(small badges, no glow/pill), then plain middlegame moves (slow → 1 beat → half), then the earliest run of ≥ 6
+rapid moves becomes a fluid `goto` morph ("Fast-forward to move N…"); the winner's captures/checks and the replies
+are compressed last. If too short, middlegame moves slow down to 2 beats. Template cuts: the song's own pre-drop and
+post-drop lengths are used (detected drop, or `--template-drop`); spare whole bars lengthen the calm "find it" hold
+(as in the loved template cut); a short song intro drops the run-up pops and morphs the opening; no review card if
+the song ends too soon after the mate (CHECKMATE lock-off to the end, as before).
+
+**Engine fixes (affect every Stil 4 render, Réti included):**
+* badge label pills are drawn in screen space after the zoom punch (`engine4/ui.py draw_pills`): they follow the
+  punch but are clamped inside the safe zone (x 60…930, y 220…1520), so they no longer leave the frame;
+* white flashes on the same frame are combined and capped at 0.42 (`engine4/render.py WHITE_FLASH_CAP`, colour
+  flashes 0.6): the old drop frame measured median luminance 0.91 / darkest 2 % at 0.64 (washed out), with the 0.42
+  cap the Opera drop frames measure median 0.61 and darkest 2 % at 0.37 (out4/opera-game.mp4, 19.87–20.0 s), so the pieces stay visible;
+* a pill is not drawn when a big pop with the same class (BRILLIANT, BLUNDER …) overlaps it (one word at a time);
+* eval bar flips (White's share on top) when the board is shown from Black.
+
+## Song edits: an external song with a window and a main hit (private)
+
+Third-party songs live in `music_in/` (git-ignored). Renders that contain them go only to `out4/private/`
+(git-ignored); never commit either. The same cut is also written without the song as public
+`out4/<id>_silent.mp4` and `out4/<id>_sfx.mp4`.
+
+```bash
+.venv/bin/python scripts4/build_game.py --no-main --pgn "<moves>" --id <game> --white ... --black ... --event ... \
+    --song music_in/<file>.mp3 --song-name <slug> --song-hit <s> [--song-start <s>] [--song-end <s>] \
+    [--song-stop <s>] [--target 26] [--render --workers 4]
+# -> scripts4/<game>-<slug>.json ; --render -> out4/private/<game>-<slug>.mp4 + out4/<game>-<slug>_silent.mp4 + _sfx.mp4
+# (render by hand: tools/render4.py scripts4/<game>-<slug>.json --music music_in/<file>.mp3 --no-sfx --public-extras)
+```
+
+The cut is the A structure: a calm, readable set-up, then BRILLIANT exactly on the main hit, then the mate right
+after it, then the review card and loop seam, all inside the window. Every landing is on a beat detected by
+`engine2/musicsync`.
+* `--song-hit` snaps to the nearest detected beat, and the key move lands there (sync cue `drop`).
+* `--song-start` snaps to the nearest bar line, counted back in whole bars from the hit. Without it, the start is
+  chosen so that the set-up has its natural length for `--target`. When there is not enough song before the hit, the
+  cut starts with the song itself (from 0.0 s).
+* `--song-stop` is a hard end. The video ends exactly there (`music_fit.end`). The review card is dropped when it
+  does not fit after the mate (it needs at least 2.5 s).
+* `--song-end` ends the cut on the last beat before that time.
+
+First song edits. Times are song seconds. Hits are refined to the detected beat, which musicsync verifies to ±1 frame.
+
+| cut | song tempo | window | main hit (requested → beat) | mate | length |
+|---|---|---|---|---|---|
+| reti-tartakower-mythical | 109.44 bpm | 10.806 s → 36.06 s | 9.Qd8+ on ~27 → 26.333 s (beat 48, where the low end and full energy come in; 26.870 is the next beat) | 10…Kc7 11.Bd8# on a downbeat | 25.26 s |
+| opera-game-polychrome2 | 86.49 bpm | 19.134 s → 48.41 s | 16.Qb8+ on ~39 → 38.896 s (beat 56, the hard return; musicsync's own drop guess was 67.4 s) | 17.Rd8# | 29.27 s |
+| opera-game-ordinary-life | 136.71 bpm | 0.0 s → 19.12 s (whole template) | 16.Qb8+ on 14.56 → 14.559 s (beat 33; the earlier hit at 5.043 s is beat 11) | 17.Rd8# ≈ 16.3 s | 19.12 s, no review card |
+
+## Batch music (engine4/music4.py, tools/music4.py)
+
+Eight original tracks, all synthesized (no samples, riffs generated from the seed on a minor/phrygian/harmonic-minor
+scale, no melody from any song). Genres and tempi follow `content/edit_research.md` (drift phonk dominates edits,
+phonk 130–160 bpm, Brazilian "montagem" ≈130, slowed templates, low-pass + reverb 1–2 bars before the drop).
+Arrangement: intro (the video starts mid-intro) → 3-bar build (impact on its downbeat = the critical ply, riser,
+snare roll, last bar half-time low-pass + reverb "slow-mo", last beat gated) → 6-bar drop (crash every 2 bars) → end
+hit + tail. Every track has a soft broadband tick on every beat: without it librosa locked to half tempo on the
+fast tracks.
+
+```bash
+.venv/bin/python tools/music4.py            # regenerate all 8 + checks -> assets4/music/manifest.json
+.venv/bin/python tools/music4.py --check-only
+```
+
+| track | genre (drop) | bpm | drop | detected bpm / drop error |
+|---|---|---|---|---|
+| midnight-drift_145 | drift phonk | 145 | 23.172 s | 145.05 / −0.4 ms |
+| cowbell-rush_156 | drift phonk (sped-up feel) | 156 | 24.615 s | 156.01 / −3.6 ms |
+| montagem-gambit_130 | Brazilian funk / montagem | 130 | 25.846 s | 129.94 / +6.6 ms |
+| funk-zugzwang_160 | Brazilian phonk | 160 | 24.000 s | 160.00 / −3.0 ms |
+| dark-808_140 | dark trap / hard 808 | 140 | 24.000 s | 140.01 / −0.6 ms |
+| trap-fianchetto_143 | dark trap / hard 808 | 143 | 23.497 s | 142.93 / −3.4 ms |
+| slowed-sacrifice_140 | slowed + reverb → drift drop | 140 | 24.000 s | 140.05 / +3.3 ms |
+| reverb-rush_150 | slowed + reverb → funk drop | 150 | 25.600 s | 150.06 / +8.3 ms |
+
+All: −14.0 LUFS integrated, true peak −1.98 … −4.69 dBTP, 0 clipped samples; section loudness ≈ −16 (end of intro)
+→ −14 (build) → −11 LUFS (drop). Nobody has listened to them; only these numbers were measured. Seeds matter for
+the funk preset at 160 bpm: seeds 12/13/15/18 were tracked at half tempo, so `tools/music4.py` checks every track
+(a FAIL row means: try another seed).

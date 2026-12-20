@@ -1,0 +1,65 @@
+{
+ "file": "dark-808_140.wav",
+ "name": "dark-808_140",
+ "preset": "trap",
+ "drop_style": "trap",
+ "bpm": 140.0,
+ "seed": 4,
+ "root_midi": 30,
+ "scale": "phrygian",
+ "swing": 0.02,
+ "drive": 3.581,
+ "structure": [
+  [
+   "intro",
+   11
+  ],
+  [
+   "build",
+   3
+  ],
+  [
+   "drop",
+   6
+  ],
+  [
+   "end",
+   1
+  ]
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bar": 0,
+   "t": 0.0,
+   "bars": 11
+  },
+  {
+   "name": "build",
+   "bar": 11,
+   "t": 18.8571,
+   "bars": 3
+  },
+  {
+   "name": "drop",
+   "bar": 14,
+   "t": 24.0,
+   "bars": 6
+  },
+  {
+   "name": "end",
+   "bar": 20,
+   "t": 34.2857,
+   "bars": 1
+  }
+ ],
+ "drop_time": 24.0,
+ "drop_beat": 56,
+ "build_time": 18.8571,
+ "end_hit_time": 34.2857,
+ "duration": 38.5,
+ "lufs": -14.0,
+ "peak_dbfs": -5.55,
+ "true_peak_dbtp": -2.54,
+ "note": "Original synthesized track (engine4/music4.py). Ground-truth grid for QA only; the sync pipeline analyses the audio itself."
+}

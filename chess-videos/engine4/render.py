@@ -36,6 +36,10 @@ ARROW_BLACK = (0.03, 0.03, 0.035)
 SHUTTER = 0.5          # fraction of a frame interval
 
 
+WHITE_FLASH_CAP = 0.42     # max white-flash amount (0.9 washed whole frames out; measured: darkest 2 % of the frame stays <= ~0.5)
+COLOR_FLASH_CAP = 0.6
+
+
 def _surf_to_np(surf, w, h, ch=4):
     buf = surf.get_data()
     arr = np.ndarray((h, surf.get_stride() // 4, 4), np.uint8, buffer=buf)[:, :w]
@@ -175,6 +179,7 @@ class Renderer:
     """
 
     def __init__(self, tl: Timeline, W: int, H: int, grain=True, mblur=True, max_sub=40):
+        self.pill_screen = []
         self.tl, self.W, self.H = tl, W, H
         self.aspect = H / W
         self.grain = grain
@@ -514,6 +519,7 @@ class Renderer:
             lr = max(-math.radians(15), min(math.radians(15), lr))      # keep text near upright
             self._draw_mip(co, mip, sx, sy, sqpx, lr, alpha=a)
         self.badge_screen = []
+        self.pill_screen = []
         for (o, a) in badges:
             x, y = tl.sq_xy(o.sq)
             corner = o.data.get("corner", "tr")
@@ -540,6 +546,8 @@ class Renderer:
                 self._draw_mip(co, sprites4.badge_mip(kind), sx, sy, size, wob, alpha=a)
                 self.badge_screen.append((o, sx, sy, size, a))
                 if o.data.get("pill") and tau > 0.05:
+                    # the label pill is screen-space UI: recorded here, drawn by engine4/ui.py AFTER the zoom punch,
+                    # clamped inside the TikTok safe zone, and dropped when a big pop shows the same word
                     ps = max(0.85, min(1.7, sqpx / TH.SQ)) * float(o.data.get("pill_scale", 1.0))
                     pm = sprites4.pill_mip(kind, 72, o.data.get("pill_text"))      # 2x base: always down-sampled
                     pw, ph = pm.w0 * ps * 34 / 72, pm.h0 * ps * 34 / 72
@@ -548,8 +556,8 @@ class Renderer:
                     side = o.data.get("pill_side") or ("left" if sx > self.W * 0.55 else "right")
                     px_ = sx + (size * 0.45 + pw * 0.5 * psc) * (1 if side == "right" else -1)
                     py_ = sy - size * 0.05
-                    px_ = min(max(px_, pw * 0.5 + 20), self.W - pw * 0.5 - 20)
-                    self._draw_mip(co, pm, px_, py_, max(pw, ph) * psc, 0.0, alpha=a * min(1.0, u * 3))
+                    self.pill_screen.append({"o": o, "kind": kind, "text": o.data.get("pill_text"), "x": px_,
+                                             "y": py_, "scale": ps * 34 / 72 * psc, "alpha": a * min(1.0, u * 3)})
             else:
                 sc = E.outBack(min(1.0, tau / 0.28), 2.4)
                 size = sqpx * float(o.data.get("size", 0.40 if o.kind == "badge" else 0.30)) * sc
@@ -659,15 +667,21 @@ class Renderer:
                             img[..., 1],
                             cv2.warpAffine(np.ascontiguousarray(img[..., 2]), M2, (W, H), borderMode=cv2.BORDER_REPLICATE)], 2)
         img = img * self.vignette
+        # flashes: stacked white flashes (shot transition + cue on the same frame) are combined and capped so the
+        # pieces stay readable on the brightest frame; colour flashes are capped too. Fades to black are not capped.
+        white = 0.0
         for (rgb, a) in flash_at(tl, t):
             a = min(1.0, a)
             rgb = np.array(rgb, np.float32)
             if rgb.sum() > 2.9:
-                img = img + (0.97 - img) * a
+                white = 1 - (1 - white) * (1 - a)
             elif rgb.sum() < 0.05:
                 img = img * (1 - a)
             else:
+                a = min(a, COLOR_FLASH_CAP)
                 img = img * (1 - a * 0.85) + rgb * a * 0.9
+        if white > 0:
+            img = img + (0.97 - img) * min(white, WHITE_FLASH_CAP)
         if self.grain:
             fi = int(round(t * tl.fps))
             nz = np.roll(self.noise[fi % len(self.noise)], (fi * 7919) % H, axis=0)

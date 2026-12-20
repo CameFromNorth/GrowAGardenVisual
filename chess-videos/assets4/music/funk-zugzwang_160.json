@@ -1,0 +1,65 @@
+{
+ "file": "funk-zugzwang_160.wav",
+ "name": "funk-zugzwang_160",
+ "preset": "funk",
+ "drop_style": "funk",
+ "bpm": 160.0,
+ "seed": 14,
+ "root_midi": 29,
+ "scale": "dorian_b2",
+ "swing": 0.022,
+ "drive": 3.022,
+ "structure": [
+  [
+   "intro",
+   13
+  ],
+  [
+   "build",
+   3
+  ],
+  [
+   "drop",
+   6
+  ],
+  [
+   "end",
+   1
+  ]
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bar": 0,
+   "t": 0.0,
+   "bars": 13
+  },
+  {
+   "name": "build",
+   "bar": 13,
+   "t": 19.5,
+   "bars": 3
+  },
+  {
+   "name": "drop",
+   "bar": 16,
+   "t": 24.0,
+   "bars": 6
+  },
+  {
+   "name": "end",
+   "bar": 22,
+   "t": 33.0,
+   "bars": 1
+  }
+ ],
+ "drop_time": 24.0,
+ "drop_beat": 64,
+ "build_time": 19.5,
+ "end_hit_time": 33.0,
+ "duration": 37.0,
+ "lufs": -14.0,
+ "peak_dbfs": -5.9,
+ "true_peak_dbtp": -3.89,
+ "note": "Original synthesized track (engine4/music4.py). Ground-truth grid for QA only; the sync pipeline analyses the audio itself."
+}

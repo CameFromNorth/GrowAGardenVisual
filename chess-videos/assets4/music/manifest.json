@@ -1,0 +1,209 @@
+{
+ "tracks": [
+  {
+   "name": "midnight-drift_145",
+   "file": "assets4/music/midnight-drift_145.wav",
+   "genre": "drift",
+   "drop_style": "drift",
+   "bpm": 145.0,
+   "seed": 3,
+   "drop_time": 23.1724,
+   "drop_beat": 56,
+   "build_time": 18.2069,
+   "end_hit_time": 33.1034,
+   "duration": 37.259,
+   "scale": "phrygian",
+   "root_midi": 32,
+   "check": {
+    "lufs": -14.0,
+    "true_peak_dbtp": -3.01,
+    "clipped_samples": 0,
+    "detected_bpm": 145.05,
+    "detected_drop": 23.172,
+    "drop_error_ms": -0.4,
+    "ok": true
+   },
+   "used_by": [
+    "opera-game"
+   ]
+  },
+  {
+   "name": "cowbell-rush_156",
+   "file": "assets4/music/cowbell-rush_156.wav",
+   "genre": "drift",
+   "drop_style": "drift",
+   "bpm": 156.0,
+   "seed": 8,
+   "drop_time": 24.6154,
+   "drop_beat": 64,
+   "build_time": 20.0,
+   "end_hit_time": 33.8462,
+   "duration": 37.885,
+   "scale": "phrygian",
+   "root_midi": 32,
+   "check": {
+    "lufs": -14.0,
+    "true_peak_dbtp": -3.56,
+    "clipped_samples": 0,
+    "detected_bpm": 156.01,
+    "detected_drop": 24.612,
+    "drop_error_ms": -3.6,
+    "ok": true
+   },
+   "used_by": []
+  },
+  {
+   "name": "montagem-gambit_130",
+   "file": "assets4/music/montagem-gambit_130.wav",
+   "genre": "funk",
+   "drop_style": "funk",
+   "bpm": 130.0,
+   "seed": 5,
+   "drop_time": 25.8462,
+   "drop_beat": 56,
+   "build_time": 20.3077,
+   "end_hit_time": 36.9231,
+   "duration": 41.269,
+   "scale": "dorian_b2",
+   "root_midi": 33,
+   "check": {
+    "lufs": -14.0,
+    "true_peak_dbtp": -3.78,
+    "clipped_samples": 0,
+    "detected_bpm": 129.94,
+    "detected_drop": 25.853,
+    "drop_error_ms": 6.6,
+    "ok": true
+   },
+   "used_by": []
+  },
+  {
+   "name": "funk-zugzwang_160",
+   "file": "assets4/music/funk-zugzwang_160.wav",
+   "genre": "funk",
+   "drop_style": "funk",
+   "bpm": 160.0,
+   "seed": 14,
+   "drop_time": 24.0,
+   "drop_beat": 64,
+   "build_time": 19.5,
+   "end_hit_time": 33.0,
+   "duration": 37.0,
+   "scale": "dorian_b2",
+   "root_midi": 29,
+   "check": {
+    "lufs": -14.0,
+    "true_peak_dbtp": -3.89,
+    "clipped_samples": 0,
+    "detected_bpm": 160.0,
+    "detected_drop": 23.997,
+    "drop_error_ms": -3.0,
+    "ok": true
+   },
+   "used_by": [
+    "reti-tartakower-mix"
+   ]
+  },
+  {
+   "name": "dark-808_140",
+   "file": "assets4/music/dark-808_140.wav",
+   "genre": "trap",
+   "drop_style": "trap",
+   "bpm": 140.0,
+   "seed": 4,
+   "drop_time": 24.0,
+   "drop_beat": 56,
+   "build_time": 18.8571,
+   "end_hit_time": 34.2857,
+   "duration": 38.5,
+   "scale": "phrygian",
+   "root_midi": 30,
+   "check": {
+    "lufs": -14.0,
+    "true_peak_dbtp": -2.54,
+    "clipped_samples": 0,
+    "detected_bpm": 140.01,
+    "detected_drop": 23.999,
+    "drop_error_ms": -0.6,
+    "ok": true
+   },
+   "used_by": []
+  },
+  {
+   "name": "trap-fianchetto_143",
+   "file": "assets4/music/trap-fianchetto_143.wav",
+   "genre": "trap",
+   "drop_style": "trap",
+   "bpm": 143.0,
+   "seed": 9,
+   "drop_time": 23.4965,
+   "drop_beat": 56,
+   "build_time": 18.4615,
+   "end_hit_time": 33.5664,
+   "duration": 37.745,
+   "scale": "phrygian",
+   "root_midi": 28,
+   "check": {
+    "lufs": -14.0,
+    "true_peak_dbtp": -1.98,
+    "clipped_samples": 0,
+    "detected_bpm": 142.93,
+    "detected_drop": 23.493,
+    "drop_error_ms": -3.4,
+    "ok": true
+   },
+   "used_by": []
+  },
+  {
+   "name": "slowed-sacrifice_140",
+   "file": "assets4/music/slowed-sacrifice_140.wav",
+   "genre": "slowed",
+   "drop_style": "drift",
+   "bpm": 140.0,
+   "seed": 6,
+   "drop_time": 24.0,
+   "drop_beat": 56,
+   "build_time": 18.8571,
+   "end_hit_time": 34.2857,
+   "duration": 38.5,
+   "scale": "harm",
+   "root_midi": 30,
+   "check": {
+    "lufs": -14.0,
+    "true_peak_dbtp": -3.71,
+    "clipped_samples": 0,
+    "detected_bpm": 140.05,
+    "detected_drop": 24.003,
+    "drop_error_ms": 3.3,
+    "ok": true
+   },
+   "used_by": []
+  },
+  {
+   "name": "reverb-rush_150",
+   "file": "assets4/music/reverb-rush_150.wav",
+   "genre": "slowed",
+   "drop_style": "funk",
+   "bpm": 150.0,
+   "seed": 7,
+   "drop_time": 25.6,
+   "drop_beat": 64,
+   "build_time": 20.8,
+   "end_hit_time": 35.2,
+   "duration": 39.3,
+   "scale": "harm",
+   "root_midi": 32,
+   "check": {
+    "lufs": -14.0,
+    "true_peak_dbtp": -4.69,
+    "clipped_samples": 0,
+    "detected_bpm": 150.06,
+    "detected_drop": 25.608,
+    "drop_error_ms": 8.3,
+    "ok": true
+   },
+   "used_by": []
+  }
+ ],
+ "note": "Original synthesized tracks (engine4/music4.py, tools/music4.py). Nobody has listened to them; only the numbers in 'check' were measured."
+}
