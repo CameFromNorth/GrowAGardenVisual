@@ -360,6 +360,39 @@ before the key move (one ply per beat on the grid, 2 beats before the blunder an
   (≈ 2.3 fps on 4 cores: 3.8 min for a 19 s cut, ≈ 12 min for the 62 s Evergreen).
 
 
+### Full-game cuts: batch 3 (5 games, all end in mate on the board; PGNs checked with python-chess)
+
+Builder fixes (Stil 4 only: `scripts4/build_game.py`, `engine4/ui.py`; earlier videos were not re-rendered):
+* **Camera clamp, `fit_view()`**: every camera key that frames a move puts the squares it is about fully inside a safe
+  box (x 96…1040, y 236…1600) with room for the zoom punch (×1.08). The top edge moves down under a caption
+  (`TOP_CAP` 440), the hook caption (`TOP_HOOK` 500) or a big pop (`TOP_POP` 580). If the squares cannot fit, the view
+  widens up to the home span, then the centre shifts (in board space, through the board rotation). Used on the hook,
+  the critical-move shot, find-it, the mating sequence (king + every from/to), checkmate/review and the impact shot.
+* **`PILL_GAP` (18 px)**: a verdict pill is moved below (else above) any active caption or pop box
+  (`UI._text_rects` / `_clear_of_text`), so it never touches the headline text.
+* **Frame-0 hook**: full-game song cuts put the hook text/eval a lead-in early (`h0 = -(lead_s + 0.05)/beat`), so they are
+  on screen at frame 0 (before, they appeared 1 frame late).
+* **Run-up pops (MISTAKE/BLUNDER/MISS)**: the headline belongs to its ply only. In `--full-game` the next ply lands
+  ≥ 2 beats after a pop (`story["pop_after"]`), and the pop ends, with its 0.2 s fade, before the next ply lands
+  (`for = min(2.6, gap − fade)`). Before this fix a BLUNDER stayed over the reply's BRILLIANT pill (Rodzinski 9...Kd7).
+  The hero/drop pop, CHECKMATE and the find-it hold keep their timing.
+
+| id | game | song | window (song s) | key move | run-up (video s) | key / mate (video s) | length |
+|---|---|---|---|---|---|---|---|
+| alekhine-vasic-mythical-full | Alekhine–Vasić, Banja Luka 1931 (simul) | Mythical | 0.000 → 33.87 | 10.Qxe6+ on 26.333 s | 18 plies 3.32–19.68 s, median 0.54 s/ply | 26.33 / 28.47 (11.Bg6#) | 33.9 s |
+| nimzowitsch-alapin-mythical-full | Nimzowitsch–Alapin, St Petersburg 1914 | Mythical | 12.994 → 55.86 | 17.Qd8+ on 48.379 s | 32 plies 3.31–28.66 s, median 0.57 | 35.38 / 37.54 (18.Re8#) | 42.9 s |
+| glucksberg-najdorf-mythical-full | Glücksberg–Najdorf, Warsaw 1929 (Black wins) | Mythical | 8.658 → 55.86 | 21...Ne5+ on 48.379 s | 41 plies 3.24–32.99 s, median 0.56 | 39.72 / 41.88 (22...h5#) | 47.2 s |
+| schulder-boden-polychrome2-full | Schulder–Boden, England 1850s (Black wins) | Polychrome 2 | 0.000 → 48.40 | 14...Qxc3+ on 38.896 s | 27 plies 4.10–34.61 s, median 1.02 | 38.90 / 41.67 (15...Ba3#) | 48.4 s |
+| rodzinski-alekhine-polychrome2-full | Rodzinski–Alekhine, Paris 1913 (Black wins) | Polychrome 2 | 0.000 → 48.40 | 14...Be7 on 38.896 s | 27 plies 4.10–34.61 s, median 1.03 | 38.90 / 41.67 (15...Bh4#) | 48.4 s |
+
+* Facts: Nimzowitsch–Alapin's place and date are disputed (a casual game after St Petersburg 1914, per DSZ July 1914).
+  Glücksberg–Najdorf is given as 1928 or 1929, and the name is also spelled Gliksberg. Schulder–Boden was published in
+  the *Chess Player* 1852-53 (no date or venue stated), hence "England · 1850s". For Rodzinski–Alekhine, most sources
+  give 5...Qd7 (GameKnot: 5...Qe7).
+* Not fitting My Ordinary Life: Alekhine–Vasić needs 35 beats before 14.559 s, the template has 33.
+* Dropped (score or ending not reliable): Légal–Saint Brie (rook odds, reconstructed), Godai–Kieninger,
+  Schulten–Morphy (ending disputed), Alekhine–Feldt and Tarrasch–Kürschner (no full score), Fischer–Reinhard.
+
 ## Batch music (engine4/music4.py, tools/music4.py)
 
 Eight original tracks, all synthesized (no samples, riffs generated from the seed on a minor/phrygian/harmonic-minor

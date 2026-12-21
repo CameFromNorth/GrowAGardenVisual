@@ -475,7 +475,59 @@ class UI:
             y1 = min(y1, (TH.TICKER_Y - 44) * k - hh)  # never on top of the move ticker under the board
             x = min(max(x, x0), x1) if x0 <= x1 else self.W / 2      # ... but never leaves the safe zone
             y = min(max(y, y0), y1) if y0 <= y1 else self.H / 2
+            y = self._clear_of_text(t, x, y, hw, hh, y0, y1)        # ... and never touches a caption / headline
             blit(ctx, key, x, y, sc, p["alpha"])
+
+    PILL_GAP = 18                                 # px at 1080 wide: min. gap between a pill and caption text
+
+    def _text_rects(self, t):
+        """screen boxes (x0, y0, x1, y1) of the captions and big pops visible at t"""
+        k = self.k
+        out = []
+        for u in self.ev:
+            if u.t_on - 0.05 > t:
+                break
+            if u.kind == "text" and t <= u.t_off + 0.16:
+                d = u.data
+                size = int(round(float(d.get("size", 76)) * k))
+                lines = self._layout(d["text"], size, TH.CAPTION_MAXW * k)
+                lh = size * 1.18
+                cy0 = float(d.get("y", TH.CAPTION_Y)) * k - (len(lines) - 1) * lh / 2
+                sp = _word_width(" ", size)
+                wmax = max(sum(_word_width(w_, size) for w_ in ln) + sp * (len(ln) - 1) for ln in lines) * 1.1
+                out.append((self.W / 2 - wmax / 2, cy0 - size * 0.62, self.W / 2 + wmax / 2,
+                            cy0 + (len(lines) - 1) * lh + size * 0.62))
+            elif u.kind == "pop" and t <= u.t_off + 0.2:
+                d = u.data
+                size = int(round(float(d.get("size", 128)) * k))
+                _, w_, h_ = _surf(("text", d["text"], size, (1, 1, 1), (1, 1, 1), int(size * 0.06), None, 0.5,
+                                   (1, 1, 1), 0.02))
+                y = float(d.get("y", 470)) * k
+                bot = y + (size * 0.80 + size * 0.30 * 0.8 if d.get("sub") else size * 0.55)
+                out.append((self.W / 2 - w_ * 0.5, y - size * 0.6, self.W / 2 + w_ * 0.5, bot))
+        return out
+
+    def _clear_of_text(self, t, x, y, hw, hh, y0, y1):
+        """move a pill vertically (below, else above) so it keeps PILL_GAP px from every caption box"""
+        g = self.PILL_GAP * self.k
+        rects = self._text_rects(t)
+        for _ in range(4):
+            hit = None
+            for (a0, b0, a1, b1) in rects:
+                if x + hw > a0 - g and x - hw < a1 + g and y + hh > b0 - g and y - hh < b1 + g:
+                    hit = (a0, b0, a1, b1)
+                    break
+            if hit is None:
+                return y
+            below = hit[3] + g + hh
+            above = hit[1] - g - hh
+            if below <= y1 and (abs(below - y) <= abs(above - y) or above < y0):
+                y = below
+            elif above >= y0:
+                y = above
+            else:
+                y = below
+        return y
 
     def leaks(self, img, t):
         act = [u for u in self.ev if u.kind == "leak" and u.t_on <= t <= u.t_on + u.data.get("dur_s", 1.0)]

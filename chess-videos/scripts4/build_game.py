@@ -226,6 +226,7 @@ def layout_runup(items, story, rows):
             dur, gap = TIER[it[2]]
         land = nxt_land - max(nxt_gap, nxt_hold)
         if it[0] == "ply" and it[1] in pops:
+            land = min(land, nxt_land - story.get("pop_after", 0.0))  # --full-game: the headline gets 2 beats alone
             land = math.floor(land / 4 + 1e-9) * 4         # pops land on a downbeat (downbeats = crit mod 4)
             hold = 3.0
             if anc and it[1] == anc[0] and anc[1] <= land:
@@ -429,7 +430,53 @@ def fit(rows, story, beat, target_s, pre_beats_fixed=None, post_fixed=None, hook
             "find": find, "post_pos": pos, "T": T, "rev": rev, "g": g, "aux_mode": story.get("aux_mode")}
 
 
-MIN_PLY_S = 0.345       # --full-game: no ply faster than ~0.35 s (two plies per beat only when half a beat >= this)
+# Zoomed shots: every square that matters (from/to of the moving piece, glows, the king, blocked squares) must stay
+# fully visible, clear of the eval bar on the left and the frame edges, also during a zoom punch (STYLE4.md
+# "Camera clamp"). Pixel bounds at 1080x1920; the board-to-screen mapping is engine4/render.Camera's.
+VIEW_L, VIEW_R, VIEW_T, VIEW_B = 96, TH.W - 40, 236, 1600
+TOP_HOOK, TOP_CAP, TOP_POP = 500, 440, 580   # px: under the hook caption / a caption / a big pop (y 470)
+VIEW_PUNCH = 1.08          # room for a zoom punch around the frame centre
+VIEW_PAD = 0.04            # piece shadow / glow bleed around a square (squares)
+
+
+def fit_view(at, span, rot, pts, max_span=None, top=None):
+    """camera centre (and, only if they cannot fit, a wider span) so that the squares centred at pts (board units)
+    lie inside the VIEW_* box at rotation rot (degrees); top (px) keeps them below a caption / pop area."""
+    W, H = TH.W, TH.H
+    max_span = max_span or TH.HOME_SPAN
+    r = math.radians(rot)
+    c, s_ = math.cos(r), math.sin(r)
+    h = 0.5 + VIEW_PAD
+    corners = [(x + ox, y + oy) for (x, y) in pts for ox in (-h, h) for oy in (-h, h)]
+    # the punch scales the picture about the centre: shrink the allowed box accordingly
+    L = W / 2 - (W / 2 - VIEW_L) / VIEW_PUNCH
+    R = W / 2 + (VIEW_R - W / 2) / VIEW_PUNCH
+    T = H / 2 - (H / 2 - max(VIEW_T, top or 0)) / VIEW_PUNCH
+    B = H / 2 + (VIEW_B - H / 2) / VIEW_PUNCH
+    cx, cy = float(at[0]), float(at[1])
+    for _ in range(3):
+        sc = W / span
+        us = [c * (px - cx) - s_ * (py - cy) for px, py in corners]
+        vs = [s_ * (px - cx) + c * (py - cy) for px, py in corners]
+        need = max((max(us) - min(us)) * sc / (R - L), (max(vs) - min(vs)) * sc / (B - T))
+        if need <= 1.0 or span >= max_span:
+            break
+        span = min(max_span, span * need * 1.01)
+    for _ in range(12):
+        sc = W / span
+        X = [W / 2 + (c * (px - cx) - s_ * (py - cy)) * sc for px, py in corners]
+        Y = [H / 2 + (s_ * (px - cx) + c * (py - cy)) * sc for px, py in corners]
+        dx = (L - min(X)) if min(X) < L else ((R - max(X)) if max(X) > R else 0.0)
+        dy = (T - min(Y)) if min(Y) < T else ((B - max(Y)) if max(Y) > B else 0.0)
+        if abs(dx) < 0.5 and abs(dy) < 0.5:
+            break
+        ux, uy = -dx / sc, -dy / sc            # screen shift -> camera centre shift (rotate back)
+        cx += c * ux + s_ * uy
+        cy += -s_ * ux + c * uy
+    return (cx, cy), span
+
+
+MIN_PLY_S = 0.345      # --full-game: no ply faster than ~0.35 s (two plies per beat only when half a beat >= this)
 
 
 def fit_full(rows, story, beat, pre_fixed, hook_beats, aux, NB):
@@ -447,6 +494,7 @@ def fit_full(rows, story, beat, pre_fixed, hook_beats, aux, NB):
     find = find_beats(beat)
     story.pop("anchor", None)
     story["aux_mode"] = None
+    story["pop_after"] = 2.0                  # a run-up pop keeps the screen 2 beats before the next ply (no overlap)
     pos, T = post_layout(n, key, beat)
     rev = 2 * math.ceil(2.5 / beat / 2)
     if pre_fixed is None:
@@ -681,7 +729,9 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     def xy(sq):
         return sq_xy(sq, flip)
 
-    def key_(t, at, span_, rot=0.0, ease="inOutSine"):
+    def key_(t, at, span_, rot=0.0, ease="inOutSine", sqs=None, top=None):
+        if sqs:                                # zoomed keys: the squares that matter stay fully inside the frame
+            at, span_ = fit_view(at, span_, rot, [xy(s_) for s_ in sqs], top=top)
         return {"t": t, "at": [round(at[0], 3), round(at[1], 3)], "span": round(span_, 3), "span_v": round(span_, 3),
                 "rot": rot, "ease": ease}
 
@@ -702,8 +752,18 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
 
     hook_c = mid(kf, kt)
     hook_c = (hook_c[0], 4.0 + (hook_c[1] - 4.0) * 0.6)
-    hook_k0 = key_(0, hook_c, 7.8, -8)
-    hook_k1 = key_(1, (hook_c[0], hook_c[1] - 0.3), 7.0, -3, "outCubic")
+    hook_k0 = key_(0, hook_c, 7.8, -8, sqs=[kf, kt], top=TOP_HOOK)
+    hook_k1 = key_(1, (hook_c[0], hook_c[1] - 0.3), 7.0, -3, "outCubic", sqs=[kf, kt], top=TOP_HOOK)
+    # squares the closing shots must keep in view: the mating sequence, the mated king and its blocked squares
+    mv_last = bd[-2].parse_san(moves[-1])
+    m_from, m_to = chess.square_name(mv_last.from_square), chess.square_name(mv_last.to_square)
+    _kk = final.king(final.turn)
+    blocked = [chess.square_name(s_) for s_ in chess.SQUARES if chess.square_distance(s_, _kk) == 1
+               and final.piece_at(s_) is None and final.is_attacked_by(not final.turn, s_)][:4]
+    seq_sqs = [ksq]
+    for i_ in range(key + 1, len(moves)):
+        mv_ = bd[i_].parse_san(moves[i_])
+        seq_sqs += [chess.square_name(mv_.from_square), chess.square_name(mv_.to_square)]
     shots = []
 
     def shot(name, a, b, cam, dim=0.0, transition="cut", **kw):
@@ -728,7 +788,7 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
             hook_text, hl = "Can you see the MATE?", ["MATE?"]
     shot("hook: flash-forward to the key move", 0, H, {"keys": [hook_k0, hook_k1], "drift": {"rot": 0.4, "zoom": 0}},
          dim=0.15, transition="flash", flash=0.25 if full else 0.55)   # full: frame 0 stays readable
-    h0 = -round(template.get("lead_s", 0.0) / beat, 3) if (full and template) else 0.0   # song lead-in: frame 0
+    h0 = -round((template.get("lead_s", 0.0) + 0.05) / beat, 3) if (full and template) else 0.0   # song lead-in + a frame: on frame 0
     sc.add(h0, do="eval", cp=rows_k["cp_before"], label=rows_k["eval_before"], of_ply=key)
     sc.add(0, do="kick", strength=0.6)
     hook_for = max(H - 0.3, words_for(hook_text, beat, 0.0))
@@ -781,7 +841,8 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
                 return s0, hit[0] - s0
             s0 = hit[1]
         return None
-    for (it, land, dur) in lay:
+    POP_FADE = 0.2 / beat + 0.15            # beats: the pop's fade-out (0.2 s) plus a small gap, done before the next ply lands
+    for li, (it, land, dur) in enumerate(lay):
         if it[0] == "morph":
             a, b = it[1], it[2]
             sc.add(land - dur, do="ticker_hide")
@@ -799,8 +860,12 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         if i in story["early_pops"]:
             anchored = story.get("anchor") and story["anchor"][0] == i
             cue.update(slam=True, kick=0.9, sync="beat" if anchored else "downbeat")
-            sc.add(land, do="pop", text=TH.CLS[r["class"]][2], kind=r["class"], **{"for": 2.6})
-            pop_wins.append((land - 0.3, land + 2.9))
+            # the headline belongs to this ply only: it is gone (fade included) before the next ply lands, so it never
+            # sits over a later move's pill (was 2.6 beats -> BLUNDER over the reply's BRILLIANT pill)
+            nxt = next((l_ for (it_, l_, d_) in lay[li + 1:]), 0.0)
+            pop_for = max(0.6, min(2.6, nxt - land - POP_FADE))
+            sc.add(land, do="pop", text=TH.CLS[r["class"]][2], kind=r["class"], **{"for": round(pop_for, 3)})
+            pop_wins.append((land - 0.3, land + pop_for + 0.3))
             sc.add(land, do="punch", strength=0.06, sq=chess.square_name(bd[i].parse_san(moves[i]).to_square))
             downbeats_used.add(land)
         elif tier == "slow" and float(land).is_integer():
@@ -869,7 +934,8 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     if full and key - crit - 1 >= 2:          # moves follow the critical ply anywhere on the board: keep it all in view
         crit_end = home(1, 3.0, zoom=1.08, toward=c_to, amt=0.12, ease="inOutCubic")
     else:
-        crit_end = key_(1, (min(max(cc[0], 2.7), 5.3), min(max(cc[1], 2.0), 6.0)), 5.6, 6, "inOutCubic")
+        crit_end = key_(1, (min(max(cc[0], 2.7), 5.3), min(max(cc[1], 2.0), 6.0)), 5.6, 6, "inOutCubic",
+                        sqs=[chess.square_name(cmv.from_square), c_to], top=TOP_POP)
     shot("the critical move", L0 - 1, Fb,
          {"keys": [home(0, 2.5, zoom=1.12, toward=cpt, amt=0.18), crit_end],
           "drift": {"rot": 0, "zoom": 0}}, dim=0.1)
@@ -911,8 +977,9 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     fc = mid(kf, kt, ksq)
     tc = xy(kt)
     shot(f"{win_side.lower()} to move: find it", Fb, D,
-         {"keys": [key_(0, (fc[0], fc[1]), 8.4, -5),
-                   key_(1, ((fc[0] + tc[0]) / 2, min(max((fc[1] + tc[1]) / 2, 1.6), 6.4)), 6.6, -2, "inCubic")],
+         {"keys": [key_(0, (fc[0], fc[1]), 8.4, -5, sqs=[kf, kt], top=TOP_CAP),
+                   key_(1, ((fc[0] + tc[0]) / 2, min(max((fc[1] + tc[1]) / 2, 1.6), 6.4)), 6.6, -2, "inCubic",
+                        sqs=[kf, kt], top=TOP_CAP)],
           "drift": {"rot": 0, "zoom": 0}}, dim=0.3, dim_fade=1.0)
     t1 = f"{win_side} to move."
     sc.add(Fb, do="riser", dur=D - Fb)
@@ -943,8 +1010,11 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     sc.add(D - 1.5, do="ply", n=key, dur=1.5, style="fly", ease="inQuart", kick=1.4, pill=True, slam=True, sync="drop")
     # ---------------- the drop
     kc = xy(kt)
+    kc = (kc[0], max(kc[1] - 0.05, 0.4))
+    for sp_i, rot_i in ((5.6, -6), (3.8, -6), (3.8, -2)):    # the landed key piece stays whole on screen
+        kc, _ = fit_view(kc, sp_i, rot_i, [xy(kt)], max_span=sp_i)
     shot("key move on the drop", D, D + (pos[0] if pos else 4) - 1 if pos and pos[0] > 2 else D + 2,
-         {"preset": "impact", "at": [round(kc[0], 3), round(max(kc[1] - 0.05, 0.4), 3)], "span": [5.6, 3.8],
+         {"preset": "impact", "at": [round(kc[0], 3), round(kc[1], 3)], "span": [5.6, 3.8],
           "span_v": [5.6, 3.8], "rot": [-6, -2]}, dim=0.15, transition="flash", flash=0.9)
     sc.add(D, do="punch", strength=0.14, sq=kt)
     kcls = rows_k["class"]
@@ -971,8 +1041,8 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
                                                 "drift": {"rot": 0, "zoom": 0}}, dim=0.2)
     elif Dm > seq_a + 0.01:
         shot("the mating sequence", seq_a, Dm,
-             {"keys": [key_(0, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.8, 1.6), 6.4)), 6.0, 4),
-                       key_(1, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.6, 1.6), 6.4)), 5.6, 7)],
+             {"keys": [key_(0, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.8, 1.6), 6.4)), 6.0, 4, sqs=seq_sqs),
+                       key_(1, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.6, 1.6), 6.4)), 5.6, 7, sqs=seq_sqs)],
               "drift": {"rot": 0, "zoom": 0}}, dim=0.2)
     for j, p in enumerate(pos):
         i = key + 1 + j
@@ -1002,8 +1072,10 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     if not T:                                   # the key move was the mate itself
         shots[-1]["b"] = mate_at
     shot("checkmate", mate_at, E if not rev else REV,
-         {"keys": [key_(0, (min(max(kz[0], 2.5), 5.5), min(max(kz[1], 1.4), 6.6)), 4.6, 6),
-                   key_(1, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.6, 1.6), 6.4)), 6.4, 2, "outCubic")],
+         {"keys": [key_(0, (min(max(kz[0], 2.5), 5.5), min(max(kz[1], 1.4), 6.6)), 4.6, 6,
+                        sqs=[ksq, m_to] + blocked, top=TOP_POP),
+                   key_(1, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.6, 1.6), 6.4)), 6.4, 2, "outCubic",
+                        sqs=[ksq, m_from, m_to] + blocked, top=TOP_POP)],
           "drift": {"rot": 0, "zoom": 0}}, dim=0.2)
     sc.add(mate_at, do="flash", color="white", strength=0.7, tau=0.18)
     sc.add(mate_at, do="punch", strength=0.10, sq=ksq)
@@ -1024,7 +1096,8 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     if rev:
         loop = 2 if (rev - 2) * beat >= 1.8 else 0
         shot("engine review", REV, E - loop,
-             {"keys": [key_(0, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.6, 1.6), 6.4)), 6.4, 2),
+             {"keys": [key_(0, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.6, 1.6), 6.4)), 6.4, 2,
+                           sqs=[ksq, m_from, m_to] + blocked, top=TOP_POP),
                        home(1, -1.5, ease="inOutSine")], "drift": {"rot": 0, "zoom": 0}}, dim=0.65, dim_fade=0.8)
         sc.add(REV, do="ticker_hide")
         sc.add(REV, do="clear", what=["badges", "glows", "marks"])
