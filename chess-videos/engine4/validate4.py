@@ -9,7 +9,8 @@
     must name `of_ply` (the position before that ply) and match the engine
   * text claims: "mate in N" -> Stockfish mate in exactly N for the side to move on screen; "DOUBLE CHECK" -> two
     checkers; "CHECKMATE" -> checkmate; a pop with a class kind -> the last ply landed has that class;
-    "sacrificed his QUEEN" -> the game has a queen move the classifier flags as a sacrifice
+    "sacrificed his QUEEN" -> the game has a queen move the classifier flags as a sacrifice; an impact pop's
+    "MATE IN N" with `claim_ply` is checked on the position before that ply (the mate the move starts)
   * text stays inside the safe area (checked on the layout numbers) and is on screen >= 0.3 s per word
 """
 from __future__ import annotations
@@ -100,11 +101,17 @@ def check(script, tl, depth=22):
             m = MATE_RE.search(txt)
             if m:
                 n = int(m.group(1))
-                sc = eng.analyse(bd, chess.engine.Limit(depth=depth))["score"].pov(bd.turn).mate()
+                bm = bd
+                if u.data.get("claim_ply") is not None:     # impact pop: "MATE IN N" = the mate that move starts
+                    bm = chess.Board(g.get("start_fen", chess.STARTING_FEN))
+                    for s in g["moves"][:int(u.data["claim_ply"])]:
+                        bm.push_san(s)
+                sc = eng.analyse(bm, chess.engine.Limit(depth=depth))["score"].pov(bm.turn).mate()
                 if sc != n:
                     errors.append(f"'{txt}' at {u.t_on:.2f}s: engine says mate={sc} for the side to move")
                 else:
-                    notes.append(f"'{txt.strip()}' verified: mate in {n} for {'white' if bd.turn else 'black'}")
+                    notes.append(f"'{txt.strip()}' verified: mate in {n} for {'white' if bm.turn else 'black'}"
+                                 + (f" (before ply {u.data['claim_ply']})" if bm is not bd else ""))
             if "DOUBLE CHECK" in txt.upper():
                 if len(bd.checkers()) != 2:
                     errors.append(f"'{txt}' at {u.t_on:.2f}s: {len(bd.checkers())} checker(s)")
@@ -126,7 +133,8 @@ def check(script, tl, depth=22):
                 bq = chess.Board(g.get("start_fen", chess.STARTING_FEN))
                 for r, s in zip(rows, g["moves"]):
                     mv = bq.parse_san(s)
-                    if r["sacrifice"] and bq.piece_type_at(mv.from_square) == chess.QUEEN and r["class"] == "brilliant":
+                    if r["sacrifice"] and bq.piece_type_at(mv.from_square) == chess.QUEEN and (
+                            r["class"] == "brilliant" or (u.kind == "pop" and u.data.get("kind") == r["class"])):
                         ok = True
                     bq.push(mv)
                 (notes if ok else errors).append(f"'{txt.strip()}': queen sacrifice in the game "

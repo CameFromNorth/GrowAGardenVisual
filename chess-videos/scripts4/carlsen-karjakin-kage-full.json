@@ -224,9 +224,9 @@
    "cam": {"keys": [{"t": 0, "at": [5.5, 2.1], "span": 6.6, "span_v": 6.6, "rot": 3, "ease": "inOutSine"},
                     {"t": 1, "at": [5.54, 1.896], "span": 6.0, "span_v": 6.0, "rot": 5, "ease": "inOutSine"}], "drift": {"rot": 0, "zoom": 0}},
    "cues": [
-    {"at": 0.25, "do": "tag", "text": "ENGINE LINE · NOT PLAYED", "for": 9.0, "y": 262},
     {"at": 0.5, "do": "arrow", "from": "g7", "to": "h6", "draw": 0.5, "style": [0.62, 0.86, 1.0], "halo_color": [0.62, 0.86, 1.0], "dash": true, "for": 2.0},
     {"at": 1.25, "do": "ply", "n": 99, "dur": 1.0, "sync": "beat", "engine": true, "style": "slide", "knock": {"speed": 8, "grow": 1.8}},
+    {"at": 1.3198, "do": "tag", "text": "ENGINE LINE · NOT PLAYED", "for": 7.93023926564689, "y": 262},
     {"at": 3.5, "do": "arrow", "from": "f5", "to": "f7", "draw": 0.5, "style": [0.62, 0.86, 1.0], "halo_color": [0.62, 0.86, 1.0], "dash": true, "for": 2.0},
     {"at": 4.25, "do": "ply", "n": 100, "dur": 1.0, "sync": "downbeat", "engine": true, "style": "slide", "kick": 1.2}
    ]

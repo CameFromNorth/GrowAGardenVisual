@@ -490,6 +490,50 @@ between consecutive real plies before the key move.
 * Dropped: Kasparov–Topalov 1999 (the final position is +5.4, not a forced mate ≤ 6). No other modern 45+ move game
   could be verified move by move with the sources reachable here, so only one resigned-game edit was made.
 
+### Batch 4 fixes (the rows below replace the Immortal, Night Dancer and Teed–Delmar rows above)
+
+Builder and UI:
+* **Impact pop for heroes that are not brilliant/great** (`impact_pop()` in `build_game.py`, used by the full-game
+  and velocity builders). If the key move is only "best"/"excellent", the drop still gets a big pop, but it says only
+  what is true: "MATE IN N" when Stockfish proves a forced mate from that move (the validator re-checks it on the
+  board before that ply, through `claim_ply`), else "<PIECE> SACRIFICE" when a non-pawn piece is really given up,
+  else nothing. The pill under it carries the real class ("BEST MOVE"). Never a fake BRILLIANT.
+* `--source "<url …>"` is stored in `build_info.source` of every script (where the PGN came from).
+* `--song-start-exact`: start the window on the beat nearest `--song-start`, without snapping to a bar line (for a
+  song whose first bar is silent).
+* `--white-disp` / `--black-disp`: shorter names for the "X vs Y" caption (e.g. "Gukesh" for "Gukesh Dommaraju").
+* Resigned games: the "ENGINE LINE · NOT PLAYED" tag now starts after the "X resigned." caption has faded (it
+  overlapped it by half a beat before).
+* Review card: long names (PRAGGNANANDHAA) shrink to fit the card instead of running off it.
+
+Edits (seg times are seconds in `music_in/segments/seg_XX.wav`; video times in seconds):
+
+| id | game (source) | audio window, main hit | key move / mate | plies, s/ply | length |
+|---|---|---|---|---|---|
+| immortal-game-edit10-full | Anderssen–Kieseritzky, London 1851 | seg 10 from 18.51 (comp. 5:13.32), drop 56.62 | 21.Nxg7+ (BEST, pop "MATE IN 3") 38.10 / 23.Be7# 41.17 | 45, min 0.37, median 0.73 | 45.7 |
+| carlsen-ernst-night-dancer-full | Carlsen–Ernst, Wijk aan Zee 2004 | Night Dancer from 0, hit 38.71 (2nd 16.27) | 27.Qe5+ (GREAT) 38.71 / 29.Qd7# 43.43 | 57, 0.59 | 49.3 |
+| teed-delmar-edit09-full | Teed–Delmar, New York 1896 | seg 09 from 2.925 (comp. 4:19.12), drop 17.49 | 7.Qxh5+ 14.57 / 8.Bg6# 16.92 | 15, 0.58 | 22.8 |
+| caruana-carlsen-edit10-full | Caruana–Carlsen, Norway Chess, Stavanger 2024, R4 (lichess masters R0tXcLA9 = broadcast) | seg 10 from 0 (comp. 4:54.81), drop 56.62 | 66...e2 (BEST, pop "MATE IN 5") 56.62 / engine line → 70...Qg1# 67.21 | 132 real + 8 engine, 0.37 | 71.7 |
+| carlsen-gukesh-kage-full | Carlsen–Gukesh, Norway Chess, Stavanger 2025, R1 (lichess broadcast ZKCQ5mB7) | Kage from 26.76, return 91.70 (2nd 31.15) | 55.Re6+ (GREAT) 64.93 / engine line → 59.Rc6# 75.46 | 110 real + 7 engine, 0.44 | 80.7 |
+| carlsen-praggnanandhaa-edit10-full | Carlsen–Praggnanandhaa, Norway Chess, Oslo 2026, R8 (lichess broadcast H07ptBkD) | seg 10 from 10.04 (comp. 5:04.85), drop 56.62 | 48...Qd4+ (GREAT) 46.58 / engine line → 54...Bf1# 58.67 | 100 real + 8 engine, 0.37 | 63.2 |
+
+* Night Dancer: 39.30 is loud but has a weak attack; 38.71 (one beat earlier) is the strongest transient after the
+  16.27 hit (kick + snare after the stutter gap), so the drop moved there. The mate lands on the next jump, 43.43.
+* Teed–Delmar: seg 09 is almost silent for its first 2.9 s; the window now starts on the first onset (beat 5). The
+  drop stays on 17.49.
+* Immortal: the start moved one phrase later, so the run-up median is 0.73 s/ply (book moves stay at one beat). The
+  velocity edit stays at 0.38 s/ply: its song is only 17 s and is already used whole.
+* Carlsen–Gukesh: the lichess masters DB stops at 55.Re6+ (mate in 19 for the engine). The live broadcast records
+  55...Kd5 with Black's clock, after which it is mate in 4; that version is used and named in `build_info.source`.
+* Song reuse: seg 10's drop (56.62) is in three edits (Immortal, Caruana, Pragg) and Kage in two (Karjakin, Gukesh).
+  Only these tracks are long and steady enough for 100+ plies at ≥ 0.35 s/ply.
+* All six pass `validate4` with 0 errors; every output decodes with 0 errors at 1080×1920; every sync cue (drop,
+  pops, mate) is within 1 frame of its beat.
+* Dropped games: World Championship games (2021, 2023, 2024, 2026 matches) — none ends in mate ≤ 6; Gukesh–Carlsen
+  Norway 2025 R6 (mate in 17); So–Caruana Sinquefield 2022 and Ding–Praggnanandhaa Norway 2024 (mate in 6, but no
+  striking last move); Giri–Caruana 2024, Wei Yi–Carlsen 2025 (no great/brilliant finish); Gukesh–Pragg Superbet
+  2024 (blitz playoff).
+
 ## Batch music (engine4/music4.py, tools/music4.py)
 
 Eight original tracks, all synthesized (no samples, riffs generated from the seed on a minor/phrygian/harmonic-minor

@@ -396,8 +396,16 @@ class UI:
         blit(ctx, ("text", "ENGINE REVIEW", int(30 * k), (1.0, 0.84, 0.25), (0.06, 0.03, 0.12), 0, None, 0.0, None, 0.22),
              pw / 2, 52 * k, 1.0, a)
         wn, bn = g["white_short"], g["black_short"]
-        blit(ctx, ("text", wn, int(40 * k), (1, 1, 1), (0.06, 0.03, 0.12), 0, None, 0.0, None, 0.0), pw * 0.16, 118 * k, 1.0, a)
-        blit(ctx, ("text", bn, int(40 * k), (0.80, 0.76, 0.90), (0.06, 0.03, 0.12), 0, None, 0.0, None, 0.0), pw * 0.80, 118 * k, 1.0, a)
+
+        def name_key(name, col):            # long names (PRAGGNANANDHAA) shrink to stay inside their column
+            size = int(40 * k)
+            while True:
+                key_ = ("text", name, size, col, (0.06, 0.03, 0.12), 0, None, 0.0, None, 0.0)
+                if size <= int(24 * k) or _surf(key_)[1] <= pw * 0.37:
+                    return key_
+                size -= max(1, int(2 * k))
+        blit(ctx, name_key(wn, (1, 1, 1)), pw * 0.16, 118 * k, 1.0, a)
+        blit(ctx, name_key(bn, (0.80, 0.76, 0.90)), pw * 0.80, 118 * k, 1.0, a)
         blit(ctx, ("text", g.get("result", "1-0"), int(40 * k), (1.0, 0.84, 0.25), (0.06, 0.03, 0.12), 0, None, 0.0, None, 0.0),
              pw * 0.5, 118 * k, 1.0, a)
         if u.data.get("note"):                 # e.g. "KARJAKIN RESIGNED · REAL MOVES ONLY"

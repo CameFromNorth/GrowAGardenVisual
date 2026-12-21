@@ -195,6 +195,27 @@ def sure_mate(board, label, winner_white):
     return n if _SF_MATE[fen] == n else None
 
 
+def impact_pop(bd, key, row, piece, mover_white):
+    """Honest impact pop for a hero (drop) move that is NOT brilliant/great: styled like the hero pop, but the
+    headline is a verified fact and the pill under it carries the move's real class.
+      * a forced mate the move starts (classifier + Stockfish depth 22 agree, N <= 5): "MATE IN N"
+        (the validator checks it on the position BEFORE the move: `claim_ply`);
+      * else a real sacrifice (classifier flag: material really given up): "<PIECE> SACRIFICE";
+      * else no pop (the badge pill alone)."""
+    cls = row["class"]
+    if cls in ("brilliant", "great") or cls not in TH.CLS:
+        return None
+    label = f"{TH.CLS[cls][2]} MOVE"
+    sac = f"{PIECE[piece]} SACRIFICE" if (row.get("sacrifice") and piece != chess.PAWN) else None
+    mn = sure_mate(bd[key], row["eval_before"], mover_white)
+    if mn:
+        return {"text": f"MATE IN {mn}", "kind": cls, "claim_ply": key,
+                "sub": f"{TH.CLS[cls][2]} · {sac}" if sac else label}
+    if sac:
+        return {"text": sac, "kind": cls, "sub": label, "size": 104}
+    return None
+
+
 def mate_n(label, winner_white):
     m = re.fullmatch(r"(-?)M(\d+)", label or "")
     if not m:
@@ -1126,6 +1147,17 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         elif kcls == "great":
             pop["sub"] = "THE ONLY MOVE"
         sc.add(D, do="pop", **pop)
+    else:                                     # honest impact pop for a hero that is not brilliant/great
+        ip = impact_pop(bd, key, rows_k, piece_k, ww)
+        if ip:
+            ip.update({"for": 2.6, "sync": "drop"})
+            for j_, p_ in enumerate(pos):
+                if p_ < 2.9 and len(bd[key + 2 + j_].checkers()) == 2 and key + 1 + j_ != n - 1:
+                    ip["for"] = max(1.0, p_ - 0.25)
+                    break
+            if full and compact and len(pos) >= 3:
+                ip["for"] = min(ip["for"], max(1.0, pos[1] - 0.25))
+            sc.add(D, do="pop", **ip)
     # ---------------- mating sequence
     seq_a = shots[-1]["b"]
     kz = xy(ksq)
@@ -1141,8 +1173,9 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
               "drift": {"rot": 0, "zoom": 0}}, dim=0.38, dim_fade=0.6)
         sc.add(D + res_cap[0], do="text", text=res_text, hl=[f"{lose_short}", "resigned.", "mate"], hl_color="yellow",
                **{"for": res_cap[1]}, size=64)
-        sc.add(e_first + 0.25, do="tag", text="ENGINE LINE · NOT PLAYED", **{"for": Dm - e_first - 0.25 + mate_hold},
-               y=262)
+        # the tag comes in only after the caption (and its 0.16 s fade) is gone: one headline at a time
+        tag_at = max(e_first + 0.25, D + res_cap[0] + res_cap[1] + 0.25 / beat)
+        sc.add(tag_at, do="tag", text="ENGINE LINE · NOT PLAYED", **{"for": Dm - tag_at + mate_hold}, y=262)
     elif Dm > seq_a + 0.01 and len(pos) > 6:     # long king hunt: keep the whole board in view
         shot("the mating sequence", seq_a, Dm, {"keys": [home(0, 3, zoom=1.04), home(1, 5, zoom=1.1, toward=ksq, amt=0.15)],
                                                 "drift": {"rot": 0, "zoom": 0}}, dim=0.2)
@@ -1463,6 +1496,11 @@ def build_velocity(moves, rows, meta, beat, template):
         if rows_k["class"] == "brilliant" and rows_k["sacrifice"]:
             pop["sub"] = f"{PIECE[piece_k]} SACRIFICE" if piece_k != chess.PAWN else "SACRIFICE"
         sc.add(D, do="pop", **pop)
+    else:                                     # honest impact pop (builder rule, STYLE4.md "Batch 4 fixes")
+        ip = impact_pop(bd, key, rows_k, piece_k, rows_k["color"] == "white")
+        if ip:
+            ip.update({"for": max(1.0, (post[0] if post else 2) - 0.25), "sync": "drop"})
+            sc.add(D, do="pop", **ip)
     # ---- the mate
     seq_sqs = [ksq] + [chess.square_name(getattr(bd[i].parse_san(moves[i]), a)) for i in range(key + 1, n)
                        for a in ("from_square", "to_square")]
@@ -1547,6 +1585,8 @@ def main():
     ap.add_argument("--black", required=True)
     ap.add_argument("--event", required=True, help='"<place> <year>", e.g. "Paris 1858"')
     ap.add_argument("--white-short")
+    ap.add_argument("--white-disp", help="name in the 'White vs Black' caption (default: the last word of --white)")
+    ap.add_argument("--black-disp", help="name in the 'White vs Black' caption (default: the last word of --black)")
     ap.add_argument("--black-short")
     ap.add_argument("--music", help="original track: manifest name or wav (default: the next unused manifest track)")
     ap.add_argument("--template", action="append", default=[], help="third-party song (private render), repeatable")
@@ -1556,6 +1596,9 @@ def main():
     ap.add_argument("--song-name", help="slug for the song (default: file stem)")
     ap.add_argument("--song-hit", type=float, help="main hit (s, song time): the key move lands on the beat nearest to it")
     ap.add_argument("--song-start", type=float, help="window start (s); default: chosen so the cut is ~--target long")
+    ap.add_argument("--song-start-exact", action="store_true",
+                    help="start on the beat nearest to --song-start instead of the nearest bar line (counted back from"
+                         " the hit): for songs whose first bars are near-silent (start at the first musical onset)")
     ap.add_argument("--song-end", type=float, help="window end (s): the cut ends on a beat before it")
     ap.add_argument("--song-stop", type=float, help="hard stop (s): the cut is held to exactly this point (template end)")
     ap.add_argument("--song-hit2", type=float, help="an earlier hit (s, song time): the critical ply (when moves follow"
@@ -1577,6 +1620,7 @@ def main():
     ap.add_argument("--end-word", help="velocity: the one word on black at the end (default 'GG.')")
     ap.add_argument("--resign-text", help="override the resignation caption (' / ' = line break)")
     ap.add_argument("--resign-pron", default="he", help="pronoun in the default resignation caption")
+    ap.add_argument("--source", help="URL of the verifiable source of the PGN (stored in build_info.source)")
     ap.add_argument("--no-main", action="store_true", help="only write the --song / --template scripts")
     ap.add_argument("--hook", help="override the hook caption")
     ap.add_argument("--orientation", choices=["auto", "white", "black"], default="auto")
@@ -1610,8 +1654,10 @@ def main():
     meta = {"white": a.white, "black": a.black, "white_short": a.white_short or short(a.white),
             "black_short": a.black_short or short(a.black), "event_plain": ev,
             "event_disp": f"{m.group(1)} · {m.group(2)}" if m else ev, "result": "1-0" if final_white_wins else "0-1",
-            "white_disp": a.white.split()[-1] if " " in a.white and "/" not in a.white else a.white.replace(" / ", " & "),
-            "black_disp": a.black.split()[-1] if " " in a.black and "/" not in a.black else a.black.replace(" / ", " & "),
+            "white_disp": a.white_disp or (a.white.split()[-1] if " " in a.white and "/" not in a.white
+                                           else a.white.replace(" / ", " & ")),
+            "black_disp": a.black_disp or (a.black.split()[-1] if " " in a.black and "/" not in a.black
+                                           else a.black.replace(" / ", " & ")),
             "hook": a.hook, "orientation": a.orientation, "opening": opening_name(moves, rows), "key_ply": a.key_ply,
             "full_game": a.full_game}
     if eng_info:
@@ -1683,6 +1729,8 @@ def main():
         if a.song_start is not None:           # nearest bar line (counted back from the hit) to the requested start
             kreq = int(np.argmin(np.abs(bts - a.song_start)))
             k0 = hit - 4 * int(round((hit - kreq) / 4))
+            if a.song_start_exact:             # start on the beat nearest to --song-start (e.g. the first musical onset)
+                k0 = kreq
             if a.song_start <= bts[kfirst] + 1e-3:   # "--song-start 0": the whole song from its first beat
                 k0 = kfirst
         else:                                  # natural pre-drop length for the target, cut into the song before the hit
@@ -1735,6 +1783,8 @@ def main():
                "build_info": info_s, "game": game_block(meta, moves, rows), "shots": shots_s}
         scripts.append((scs, a.song))
     for sc_, tp in scripts:
+        if a.source:
+            sc_["build_info"]["source"] = a.source
         p = ROOT / "scripts4" / f"{sc_['id']}.json"
         p.write_text(jsonfmt.dumps(sc_) if hasattr(jsonfmt, "dumps") else json.dumps(sc_, indent=1, ensure_ascii=False))
         bi = sc_["build_info"]
