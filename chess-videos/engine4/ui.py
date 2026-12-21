@@ -273,7 +273,7 @@ class UI:
             a_out = 1 - (t - u.t_off) / 0.16
             if a_out <= 0:
                 return
-        hl = [h.upper() for h in d.get("hl", [])]
+        hl = [h.strip(".,!?…'\"").upper() for h in d.get("hl", [])]   # "3." / "QUEEN…" match the stripped word
         hlc = acc(d.get("hl_color", "yellow"))
         fill = acc(d.get("color", "white"))
         lines = self._layout(d["text"], size, TH.CAPTION_MAXW * k)
@@ -281,13 +281,16 @@ class UI:
         cy0 = float(d.get("y", TH.CAPTION_Y)) * k - (len(lines) - 1) * lh / 2
         sp = _word_width(" ", size)
         stag = float(d.get("stagger", 0.055))
+        inst = bool(d.get("instant"))           # fully drawn from its first frame (hook on frame 0)
+        if inst:
+            stag = 0.0
         i = 0
         for li, line in enumerate(lines):
             widths = [_word_width(wd, size) for wd in line]
             tot = sum(widths) + sp * (len(line) - 1)
             x = self.W / 2 - tot / 2
             for wd, ww in zip(line, widths):
-                tt = t - u.t_on - i * stag
+                tt = t - u.t_on - i * stag + (0.25 if inst else 0.0)
                 i += 1
                 if tt < 0:
                     x += ww + sp
@@ -354,7 +357,14 @@ class UI:
         for r in rows:
             cnt[r["class"]][0 if r["color"] == "white" else 1] += 1
         show = [c for c in order if sum(cnt[c]) > 0]
+        compact = bool(u.data.get("compact"))  # short songs: <= 5 rows, faster build-up
+        if compact:
+            keep = ["brilliant", "great", "best", "mistake", "blunder", "miss", "inaccuracy", "excellent", "good",
+                    "book", "forced"]
+            show = [c for c in order if c in [x for x in keep if sum(cnt[x]) > 0][:5]]
         tau = t - u.t_on
+        if compact:
+            tau = tau * 1.6 + 0.1
         a = min(1.0, tau / 0.15)
         if t > u.t_off:
             a *= max(0.0, 1 - (t - u.t_off) / 0.2)
@@ -462,6 +472,7 @@ class UI:
             hw, hh = w * sc / 2 * 0.86, h * sc / 2 * 0.70   # (sprite has a shadow margin)
             x0, x1 = TH.SAFE_LEFT * k + hw, self.W - TH.SAFE_RIGHT * k - hw
             y0, y1 = TH.SAFE_TOP * k + hh, self.H - TH.SAFE_BOTTOM * k - hh
+            y1 = min(y1, (TH.TICKER_Y - 44) * k - hh)  # never on top of the move ticker under the board
             x = min(max(x, x0), x1) if x0 <= x1 else self.W / 2      # ... but never leaves the safe zone
             y = min(max(y, y0), y1) if y0 <= y1 else self.H / 2
             blit(ctx, key, x, y, sc, p["alpha"])

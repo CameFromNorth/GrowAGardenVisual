@@ -5,7 +5,8 @@
         --white "Paul Morphy" --black "Duke Karl / Count Isouard" --event "Paris 1858" \\
         [--white-short MORPHY --black-short "DUKE & COUNT"] [--music <wav | manifest name>] \\
         [--template music_in/song.mp3 ...] [--hook "text"] [--target 26] [--render --workers 4]
-        [--no-main --song music_in/song.mp3 --song-name slug --song-hit 26.33 [--song-start 11] [--song-stop 19.12]]
+        [--no-main --song music_in/song.mp3 --song-name slug --song-hit 26.33 [--song-start 11] [--song-stop 19.12]
+         [--song-hit2 5.04]] [--key-ply N]
 
 What it does (all chess facts come from python-chess + engine4/classify.py, nothing is typed by hand):
   1. parses + verifies the moves (legal, the last one mates), classifies every move (Stockfish, cached) and writes
@@ -152,7 +153,7 @@ def mate_n(label, winner_white):
 
 
 # ------------------------------------------------------------------ story choices
-def choose_story(moves, rows):
+def choose_story(moves, rows, key_override=None):
     n = len(moves)
     winner_white = rows[-1]["color"] == "white"
     wc = "white" if winner_white else "black"
@@ -174,6 +175,10 @@ def choose_story(moves, rows):
             break
     if key is None:
         key = m0 if n - 1 - m0 <= 16 else n - 1
+    if key_override is not None:           # --key-ply: e.g. the second brilliant, mate right after (short songs)
+        if not 0 < key_override < n or rows[key_override]["color"] != wc:
+            raise SystemExit(f"--key-ply {key_override}: must be a ply of the winner ({wc})")
+        key = key_override
     # critical ply on the build downbeat
     cands = [i for i in range(max(1, key - 6), key) if rows[i]["color"] != wc and rows[i]["class"] in POP_CLASSES]
     rank = {"blunder": 0, "miss": 1, "mistake": 2}
@@ -209,6 +214,7 @@ def runup_items(rows, story, tiers, morphs):
 def layout_runup(items, story, rows):
     """backwards from the critical ply landing at beat 0 -> list of (item, landing beat, duration)."""
     pops = set(story["early_pops"])
+    anc = story.get("anchor")                 # (ply, landing beat rel. to the critical ply): a song's second hit
     out = []
     nxt_land, nxt_gap, nxt_hold = 0.0, TIER["slow"][1], 0.0
     for it in reversed(items):
@@ -220,6 +226,9 @@ def layout_runup(items, story, rows):
         if it[0] == "ply" and it[1] in pops:
             land = math.floor(land / 4 + 1e-9) * 4         # pops land on a downbeat (downbeats = crit mod 4)
             hold = 3.0
+            if anc and it[1] == anc[0] and anc[1] <= land:
+                land = anc[1]                              # ... or exactly on the song's second hit
+                hold = 2.0
         else:
             land = math.floor(land * 2 + 1e-9) / 2
             hold = 0.0
@@ -237,29 +246,64 @@ def runup_span(lay):
     return -(land - gap)
 
 
-def post_layout(n, key):
+def post_layout(n, key, beat=0.43):
     m = n - 1 - key
     if m == 0:
         return [], 0
-    sp = 2 if m <= 6 else 1                  # long forced mates: one ply per beat
+    sp = 2 if m <= 6 and beat <= 0.6 else 1  # long forced mates / slow songs (a beat > 0.6 s): one ply per beat
     T = 4 * math.ceil(sp * m / 4)
     pos, prev = [], 0
-    for j in range(1, m + 1):
-        p = max(prev + 1, round(T * j / m))
-        pos.append(p)
-        prev = p
+    if sp == 1 and m > 1 and T - 2 >= m - 1:  # the key move keeps the screen for 2 beats (its pop), then 1 per ply
+        for j in range(1, m + 1):
+            p = max(prev + 1, 2 + round((T - 2) * (j - 1) / (m - 1)))
+            pos.append(p)
+            prev = p
+    else:
+        for j in range(1, m + 1):
+            p = max(prev + 1, round(T * j / m))
+            pos.append(p)
+            prev = p
     pos[-1] = T
     return pos, T
 
 
-def fit(rows, story, beat, target_s, pre_beats_fixed=None, post_fixed=None, hook_beats=4):
-    """choose tiers / morphs so the edit lasts ~target seconds (or exactly pre_beats_fixed beats before the drop)."""
+FIND_MAX_S = 4.6        # the "<Side> to move / Mate in N" hold before the drop: at most ~one bar on slow songs
+
+
+def find_beats(beat):
+    """2 bars normally; on slow songs (< ~95 bpm: 2 bars > 4.6 s) one bar, so the hold stays ~3-4 s."""
+    return 8 if 8 * beat <= FIND_MAX_S else 4
+
+
+def fit(rows, story, beat, target_s, pre_beats_fixed=None, post_fixed=None, hook_beats=4, aux=None):
+    """choose tiers / morphs so the edit lasts ~target seconds (or exactly pre_beats_fixed beats before the drop).
+    aux (template/song only): beat (from the hook) of the song's second hit; the critical ply (when moves follow it)
+    or the latest run-up pop is put exactly there."""
     crit, key, n = story["crit"], story["key"], len(rows)
     g = key - crit - 1
     crit_seg = 4 * math.ceil((3 + 2 * g) / 4)
-    find = 8
-    pos, T = post_layout(n, key)
+    find = find_beats(beat)
+    story.pop("anchor", None)
+    story["aux_mode"] = None
+    if pre_beats_fixed is not None and aux is not None:
+        L0 = pre_beats_fixed - find - crit_seg
+        ext = L0 - aux
+        if g > 0 and 0 <= ext <= 2 * g + 2:          # the critical ply on the 2nd hit, the moves after it spread out
+            crit_seg += ext
+            story["aux_mode"] = "critical"
+        else:
+            for p in sorted(story["early_pops"], reverse=True):
+                m = crit - 1 - p
+                if aux + 3 + 2 * m <= L0 and aux - L0 <= -4:
+                    story["anchor"] = (p, aux - L0)
+                    story["aux_mode"] = "early pop"
+                    break
+        if story["aux_mode"] is None:
+            print(f"warning: no event fits the second hit at beat {aux} (critical ply at {L0})")
+    pos, T = post_layout(n, key, beat)
     rev = 2 * math.ceil(2.5 / beat / 2)
+    if pre_beats_fixed is None:              # main mix: room for the loop morph back to the hook (>= 1.8 s of card)
+        rev = max(rev, 2 + 2 * math.ceil(1.8 / beat / 2))
     post = T + 4 + rev if post_fixed is None else post_fixed
     tiers = {}
     for i in range(crit):                    # a middlegame move must stay readable: >= 0.4 s
@@ -282,6 +326,8 @@ def fit(rows, story, beat, target_s, pre_beats_fixed=None, post_fixed=None, hook
         return pre > pre_beats_fixed if pre_beats_fixed is not None else tot * beat > target_s + slack
 
     protected = set(story["early_pops"]) | set(range(max(0, crit - 4), crit))
+    if story.get("anchor"):                  # everything between the anchored pop and the critical ply stays readable
+        protected |= set(range(story["anchor"][0], crit))
     wc = rows[-1]["color"]
 
     def interesting(i):                      # the winner's captures / checks / castling and the reply to them
@@ -336,13 +382,17 @@ def fit(rows, story, beat, target_s, pre_beats_fixed=None, post_fixed=None, hook
     degrade(order_int, sl)
     morph_runs(sl)
     if pre_beats_fixed is not None and too_long():      # short song intro: drop run-up pops, squeeze the tail too
+        anc = story.get("anchor")
         for i in story["early_pops"]:
-            tiers[i] = "half"
-        story["early_pops"] = []
+            if not anc or i != anc[0]:
+                tiers[i] = "half"
+        story["early_pops"] = [anc[0]] if anc else []
         protected.clear()
         protected.update(range(max(0, crit - 2), crit))
-        degrade(list(range(crit)))
-        degrade(list(range(crit)))
+        if anc:
+            protected.update(range(anc[0], crit))
+        degrade([i for i in range(crit) if not (anc and i in protected)])
+        degrade([i for i in range(crit) if not (anc and i in protected)])
         morphs.clear()
         morph_runs(0.0, min_run=4, tiers_ok=("half", "beat"))
     if pre_beats_fixed is not None:          # template: use spare beats for slower middlegame moves first
@@ -361,9 +411,14 @@ def fit(rows, story, beat, target_s, pre_beats_fixed=None, post_fixed=None, hook
                 tiers[i] = "slow"
                 if total()[1] * beat > target_s + 1.5:
                     tiers[i] = "beat"
+        if total()[1] * beat < 22.0:          # very short games (< 8 moves): book moves slow down too
+            for i in reversed([j for j in range(crit) if rows[j]["class"] == "book"]):
+                if total()[1] * beat >= max(22.0, target_s - 1.5):
+                    break
+                tiers[i] = "slow"
     pre, tot, lay = total()
     return {"tiers": tiers, "morphs": morphs, "lay": lay, "pre": pre, "total": tot, "crit_seg": crit_seg,
-            "find": find, "post_pos": pos, "T": T, "rev": rev, "g": g}
+            "find": find, "post_pos": pos, "T": T, "rev": rev, "g": g, "aux_mode": story.get("aux_mode")}
 
 
 # ------------------------------------------------------------------ script
@@ -384,7 +439,7 @@ def words_for(text, beat, extra=0.15):
 def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     n = len(moves)
     bd = boards(moves)
-    story = choose_story(moves, rows)
+    story = choose_story(moves, rows, meta.get("key_ply"))
     key, crit = story["key"], story["crit"]
     ww = story["winner_white"]
     flip = meta.get("orientation", "auto") == "black" or (meta.get("orientation", "auto") == "auto" and not ww)
@@ -392,8 +447,17 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     H = 4 if 4 * beat <= 2.0 else 3              # hook ~1.5-1.9 s
     pre_fixed = template["pre"] if template else None
     post_fixed = None
-    F = fit(rows, story, beat, target_s, pre_beats_fixed=pre_fixed, hook_beats=H)
+    F = fit(rows, story, beat, target_s, pre_beats_fixed=pre_fixed, hook_beats=H,
+            aux=template.get("aux") if template else None)
+    if pre_fixed is not None and F["pre"] > pre_fixed and H == 4:     # one beat short: a 3-beat hook
+        H = 3
+        story = choose_story(moves, rows, meta.get("key_ply"))
+        key, crit = story["key"], story["crit"]
+        F = fit(rows, story, beat, target_s, pre_beats_fixed=pre_fixed, hook_beats=H,
+                aux=template.get("aux") if template else None)
     pos, T, rev = F["post_pos"], F["T"], F["rev"]
+    mate_hold = 4                             # beats of CHECKMATE before the review card
+    compact = False
     if template:
         q = template["post"]
         if T > q - 1:                         # squeeze the sequence to one ply per beat
@@ -403,19 +467,33 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
             pos[-1] = T
         avail = q - T - 4
         want = rev + (2 if rev * beat - 2 * beat < 2.0 else 0)     # room for the loop morph on slow songs
-        rev = min(avail, want) if avail * beat >= 2.5 else 0
+        left_s = (q - T) * beat + template.get("tail_s", 0.0)     # song left after the mate (to the hard stop)
+        if avail * beat >= 2.5:
+            rev = min(avail, want)
+        elif left_s >= 2.2:                   # short song: brief CHECKMATE, then a compact review card
+            mate_hold = max(2, math.ceil(0.9 / beat))
+            rev = q - T - mate_hold
+            compact = rev > 0
+            rev = max(rev, 0)
+        else:
+            rev = 0
     # ---- absolute beats: hook at 0
     span = math.ceil(runup_span(F["lay"]))
     pad = (pre_fixed - F["pre"]) if pre_fixed is not None else 0
     if pad < 0:
         raise SystemExit(f"template pre-drop too short: need {F['pre']} beats, have {pre_fixed}")
-    find = F["find"] + 4 * (pad // 4)         # template: spare whole bars make the "find it" hold calmer
-    pad = pad % 4
+    find = F["find"]
+    if not F["aux_mode"]:                     # spare whole bars may lengthen the "find it" hold, up to ~4.6 s
+        add = min(4 * (pad // 4), max(0, int((FIND_MAX_S / beat - find) // 4) * 4))
+        find += add
+        pad -= add
+    spare_bars = pad // 4 if not F["aux_mode"] else 0      # song cuts: the caller starts the window later instead
     L0 = H + 2 + span + pad                   # critical ply landing
     Fb = L0 + F["crit_seg"]                   # find-it starts
     D = Fb + find                             # the drop
     Dm = D + T                                # checkmate
-    REV = Dm + 4
+    REV = Dm + mate_hold
+    tail_b = (template.get("tail_s", 0.0) / beat + 0.3) if template and template.get("tail_s") else 0.0   # to the hard stop
     E = REV + rev if rev else (Dm + (template["post"] - T) if template else Dm + 4)
     sc = Script()
     rows_k, mv_k = rows[key], bd[key].parse_san(moves[key])
@@ -459,6 +537,8 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     short_w = meta["white_short"].title() if ww else meta["black_short"].title()
     if meta.get("hook"):
         hook_text, hl = meta["hook"], [w for w in meta["hook"].split() if w.isupper() and len(w) > 1]
+    elif rows_k["class"] == "brilliant" and rows_k["sacrifice"] and piece_k == chess.PAWN:
+        hook_text, hl = f"{short_w} found a BRILLIANT sacrifice…", ["BRILLIANT"]   # a pawn capture: the loss is elsewhere
     elif rows_k["class"] == "brilliant" and rows_k["sacrifice"]:
         hook_text, hl = f"{short_w} sacrificed the {PIECE[piece_k]}…", [f"{PIECE[piece_k]}…"]
     elif rows_k["class"] == "great":
@@ -473,8 +553,10 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
          dim=0.15, transition="flash", flash=0.55)
     sc.add(0, do="eval", cp=rows_k["cp_before"], label=rows_k["eval_before"], of_ply=key)
     sc.add(0, do="kick", strength=0.6)
+    hook_for = max(H - 0.3, words_for(hook_text, beat, 0.0))
     sc.add(0, do="text", text=hook_text, hl=hl, hl_color="brilliant" if rows_k["class"] != "great" else "great",
-           **{"for": max(H - 0.3, words_for(hook_text, beat, 0.0))}, size=84 if len(hook_text) < 30 else 76)
+           **{"for": hook_for}, size=84 if len(hook_text) < 30 else 76,
+           instant=True)                     # fully drawn on frame 0 (the thumbnail / first impression)
     sc.add(0, do="glow", sq=kf, color=list(TH.cls_rgb(rows_k["class"] if rows_k["class"] in TH.CLS else "best")),
            intensity=0.8, **{"for": 1.2})
     sc.add(0.6, do="ply", n=key, dur=1.4, style="fly", ease="inQuart", kick=1.1, pill=True, sync="beat")
@@ -492,11 +574,13 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     names = f"{meta['white_disp']} vs {meta['black_disp']}"
     hl_names = [w for w in names.split() if w not in ("vs", "&")]
     name_for = max(4.3, words_for(names, beat))
-    sc.add(H + 0.5, do="text", text=names, hl=hl_names, hl_color="yellow", **{"for": name_for},
-           size=70 if len(names) <= 24 else 60, glow=False)
-    sc.add(H + 0.9, do="text", text=meta["event_disp"], **{"for": name_for - 0.4}, size=44,
-           y=418 if len(names) <= 24 else 440, pop=False)
-    cap_free = H + 0.5 + name_for + 0.3            # next caption may start here
+    from engine4.ui import _word_width
+    nsize = next((z for z in (70, 60, 54, 48) if _word_width(names, z) <= TH.CAPTION_MAXW - 20), 48)  # one line
+    n_at = max(H + 0.5, hook_for + 0.15)          # after the hook caption (one headline at a time)
+    sc.add(n_at, do="text", text=names, hl=hl_names, hl_color="yellow", **{"for": name_for}, size=nsize, glow=False)
+    sc.add(n_at + 0.4, do="text", text=meta["event_disp"], **{"for": name_for - 0.4}, size=44,
+           y=418 if nsize >= 70 else 410, pop=False)
+    cap_free = n_at + name_for + 0.3               # next caption may start here
     # ---------------- run-up
     lay = [(it, land + L0, dur) for (it, land, dur) in F["lay"]]
     first_nonbook = None
@@ -532,7 +616,8 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         if tier in ("beat", "slow") and r["class"] in PILL_CLASSES:
             cue["pill"] = True
         if i in story["early_pops"]:
-            cue.update(slam=True, kick=0.9, sync="downbeat")
+            anchored = story.get("anchor") and story["anchor"][0] == i
+            cue.update(slam=True, kick=0.9, sync="beat" if anchored else "downbeat")
             sc.add(land, do="pop", text=TH.CLS[r["class"]][2], kind=r["class"], **{"for": 2.6})
             pop_wins.append((land - 0.3, land + 2.9))
             sc.add(land, do="punch", strength=0.06, sq=chess.square_name(bd[i].parse_san(moves[i]).to_square))
@@ -599,9 +684,10 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     if story["crit_pop"] and bd[crit].is_capture(cmv) and not bd[crit].is_en_passant(cmv):
         victim = PIECE[bd[crit].piece_type_at(cmv.to_square)].lower()
         txt = f"A free {victim}?"
-        if L0 - 2 >= cap_free:
-            sc.add(L0 - 2, do="text", text=txt, hl=["free"], hl_color="yellow", **{"for": 4.25}, size=76)
-    ccue = {"n": crit, "dur": 1.0, "kick": 0.9, "sync": "downbeat"}
+        lead = max(2.0, words_for(txt, beat))       # ends as the BLUNDER pop slams in (one headline at a time)
+        if L0 - lead >= cap_free:
+            sc.add(L0 - lead, do="text", text=txt, hl=["free"], hl_color="yellow", **{"for": lead}, size=76)
+    ccue = {"n": crit, "dur": 1.0, "kick": 0.9, "sync": "downbeat" if (D - L0) % 4 == 0 else "beat"}
     if story["crit_pop"]:
         ccue.update(slam=True, pill=True)
     sc.add(L0 - 1, do="ply", **ccue)
@@ -621,8 +707,12 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         sc.add(L0, do="pop", **pop)
     else:
         sc.add(L0, do="punch", strength=0.05, sq=c_to)
+    gg = key - crit - 1
+    sp_ = (F["crit_seg"] - 4) / (gg - 1) if gg > 1 else 2.0
+    sp_ = max(2.0, sp_)                       # spread over the segment: no dead hold before "<Side> to move"
     for j, i in enumerate(range(crit + 1, key)):            # moves between the critical ply and the key move
-        sc.add(L0 + 3 + 2 * j - 1, do="ply", n=i, dur=1.0, sync="beat", pill=rows[i]["class"] in PILL_CLASSES)
+        sc.add(L0 + 2 + round(j * sp_) - 1, do="ply", n=i, dur=1.0, sync="beat",   # a pill only for the big ones here:
+               pill=rows[i]["class"] in ("brilliant", "great", "blunder"))         # it would sit under "<Side> to move"
     # ---------------- find it (build: riser, slow-mo push, speed-ramped key move)
     mn = sure_mate(bd[key], rows_k["eval_before"], ww)
     forced = mate_n(rows_k["eval_before"], ww) is not None
@@ -633,19 +723,27 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
                    key_(1, ((fc[0] + tc[0]) / 2, min(max((fc[1] + tc[1]) / 2, 1.6), 6.4)), 6.6, -2, "inCubic")],
           "drift": {"rot": 0, "zoom": 0}}, dim=0.3, dim_fade=1.0)
     t1 = f"{win_side} to move."
-    sc.add(Fb, do="text", text=t1, **{"for": max(2.25, words_for(t1, beat))}, size=76)
     sc.add(Fb, do="riser", dur=D - Fb)
     if mn:
-        t2, hl2 = f"Mate in {mn}. Find it.", [f"{mn}."]
+        t2, hl2, t2s = f"Mate in {mn}. Find it.", [f"{mn}."], f"Mate in {mn}."
     elif forced:
-        t2, hl2 = "It's a forced mate. Find it.", ["mate."]
+        t2, hl2, t2s = "It's a forced mate. Find it.", ["mate."], "Find the mate."
     elif rows_k["ep_best"] >= 0.9:
-        t2, hl2 = "Find the winning move.", ["winning"]
+        t2, hl2, t2s = "Find the winning move.", ["winning"], "Find the win."
     else:
-        t2, hl2 = "Find the best move.", ["best"]
-    s2 = Fb + max(2.3, words_for(t1, beat) + 0.1)
-    sc.add(s2, do="text", text=t2, hl=hl2, hl_color="brilliant",
-           **{"for": max(D - 1.6 - s2, words_for(t2, beat))}, size=76)
+        t2, hl2, t2s = "Find the best move.", ["best"], "Find the best move."
+    t1n, t2n = words_for(t1, beat), words_for(t2, beat)
+    s2 = Fb + max(2.3, t1n + 0.1)
+    if find <= 4 or s2 + t2n > D - 1.0:       # one-bar hold (slow song) or no room for two readable captions:
+        #                                       both lines at once, gone before the key move lands
+        tt_ = f"{t1} / {t2s}"
+        hl2s = hl2 if t2s.startswith("Mate") else [t2s.split()[-1]]
+        sc.add(Fb, do="text", text=tt_, hl=hl2s, hl_color="brilliant",
+               **{"for": max(min(find - 1.0, D - 1.6 - Fb), words_for(tt_, beat))}, size=76)
+    else:
+        sc.add(Fb, do="text", text=t1, **{"for": max(2.25, t1n)}, size=76)
+        sc.add(s2, do="text", text=t2, hl=hl2, hl_color="brilliant",
+               **{"for": max(D - 1.6 - s2, words_for(t2, beat))}, size=76)
     sc.add(Fb + 0.5, do="glow", sq=kf, color=list(TH.cls_rgb("great")), intensity=0.75, **{"for": D - Fb - 1.0})
     sc.add(D - 4.0, do="arrow", **{"from": kf, "to": kt}, draw=1.0, style=list(TH.cls_rgb("brilliant")),
            halo_color=list(TH.cls_rgb("brilliant")), **{"for": 2.5})
@@ -662,8 +760,12 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     sc.add(D, do="sweep", angle=35, dur=1.2, intensity=0.5)
     if kcls in ("brilliant", "great"):
         pop = {"text": TH.CLS[kcls][2], "kind": kcls, "for": 2.6, "sync": "drop"}
+        for j_, p_ in enumerate(pos):          # one headline at a time: end before a DOUBLE CHECK caption
+            if p_ < 2.9 and len(bd[key + 2 + j_].checkers()) == 2 and key + 1 + j_ != n - 1:
+                pop["for"] = max(1.0, p_ - 0.25)
+                break
         if kcls == "brilliant" and rows_k["sacrifice"]:
-            pop["sub"] = f"{PIECE[piece_k]} SACRIFICE"
+            pop["sub"] = f"{PIECE[piece_k]} SACRIFICE" if piece_k != chess.PAWN else "SACRIFICE"
         elif kcls == "great":
             pop["sub"] = "THE ONLY MOVE"
         sc.add(D, do="pop", **pop)
@@ -711,8 +813,8 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
           "drift": {"rot": 0, "zoom": 0}}, dim=0.2)
     sc.add(mate_at, do="flash", color="white", strength=0.7, tau=0.18)
     sc.add(mate_at, do="punch", strength=0.10, sq=ksq)
-    sc.add(mate_at, do="pop", text="CHECKMATE", kind="mate", **{"for": 3.8 if rev else (E - mate_at - 0.2)}, y=470,
-           sync="downbeat")
+    sc.add(mate_at, do="pop", text="CHECKMATE", kind="mate",
+           **{"for": mate_hold - 0.2 if rev else (E - mate_at - 0.2 + tail_b)}, y=470, sync="downbeat")
     sc.add(mate_at, do="sfx", name="mate")
     sc.add(mate_at, do="leak", color="best", dur=3, strength=0.4)
     marks = []
@@ -721,7 +823,8 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         if chess.square_distance(s, kk) == 1 and final.piece_at(s) is None and final.is_attacked_by(not final.turn, s):
             marks.append(chess.square_name(s))
     if marks:
-        sc.add(mate_at + 0.6, do="mark", sq=marks[:4], stagger=0.3, **{"for": 3.0 if rev else E - mate_at - 0.8})
+        sc.add(mate_at + 0.6, do="mark", sq=marks[:4], stagger=0.3,
+               **{"for": max(1.0, mate_hold - 1.0) if rev else E - mate_at - 0.8 + tail_b})
     # ---------------- review card + loop back to the hook frame
     if rev:
         loop = 2 if (rev - 2) * beat >= 1.8 else 0
@@ -731,8 +834,11 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         sc.add(REV, do="ticker_hide")
         sc.add(REV, do="clear", what=["badges", "glows", "marks"])
         sc.add(REV, do="evalbar", show=False, fade=0.3)
-        sc.add(REV + 0.3, do="recap", **{"for": rev - 0.3 - (1.2 if loop else 0.2)}, y=1000,
-               footer=f"{meta['event_plain']}  ·  Stockfish 17  ·  {TH.CHANNEL}")
+        rc_ = {"compact": True} if compact else {}
+        sc.add(REV + (0.15 if compact else 0.3), do="recap",
+               **{"for": rev - (0.15 if compact else 0.3) - (1.2 if loop else 0.0 if compact else 0.2)
+                  + (tail_b if compact else 0.0)}, y=1000,
+               footer=f"{meta['event_plain']}  ·  Stockfish 17  ·  {TH.CHANNEL}", **rc_)
         if loop:                               # morph back to the hook position + framing: the loop seam
             shot("loop back to the hook", E - loop, E, {"keys": [home(0, -1.5), dict(hook_k0, t=1, ease="inOutCubic")],
                                                          "drift": {"rot": 0, "zoom": 0}}, dim=0.15, dim_fade=1.5)
@@ -766,7 +872,9 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         s.pop("_a")
     info = {"story": story, "fit": {k: F[k] for k in ("pre", "total", "crit_seg", "find", "T", "rev")},
             "beats": {"hook": H, "crit": L0, "find": Fb, "drop": D, "mate": mate_at, "review": REV if rev else None,
-                      "end": E}, "tiers": F["tiers"], "morphs": F["morphs"]}
+                      "end": E}, "tiers": F["tiers"], "morphs": F["morphs"], "aux_mode": F["aux_mode"],
+            "aux": template.get("aux") if template else None, "spare_bars": spare_bars if template else 0,
+            "compact_review": compact}
     return out_shots, bd[key].fen(), flip, info
 
 
@@ -816,6 +924,9 @@ def main():
     ap.add_argument("--song-start", type=float, help="window start (s); default: chosen so the cut is ~--target long")
     ap.add_argument("--song-end", type=float, help="window end (s): the cut ends on a beat before it")
     ap.add_argument("--song-stop", type=float, help="hard stop (s): the cut is held to exactly this point (template end)")
+    ap.add_argument("--song-hit2", type=float, help="an earlier hit (s, song time): the critical ply (when moves follow"
+                                                    " it) or the latest run-up pop lands on the beat nearest to it")
+    ap.add_argument("--key-ply", type=int, help="override the key move (0-based ply index, must be the winner's)")
     ap.add_argument("--no-main", action="store_true", help="only write the --song / --template scripts")
     ap.add_argument("--hook", help="override the hook caption")
     ap.add_argument("--orientation", choices=["auto", "white", "black"], default="auto")
@@ -844,7 +955,7 @@ def main():
             "event_disp": f"{m.group(1)} · {m.group(2)}" if m else ev, "result": "1-0" if final_white_wins else "0-1",
             "white_disp": a.white.split()[-1] if " " in a.white and "/" not in a.white else a.white.replace(" / ", " & "),
             "black_disp": a.black.split()[-1] if " " in a.black and "/" not in a.black else a.black.replace(" / ", " & "),
-            "hook": a.hook, "orientation": a.orientation, "opening": opening_name(moves, rows)}
+            "hook": a.hook, "orientation": a.orientation, "opening": opening_name(moves, rows), "key_ply": a.key_ply}
     scripts = []
     from engine2 import musicsync as MS
     if a.no_main:
@@ -916,9 +1027,18 @@ def main():
             k0 = hit - 4 * int(np.ceil(inf0["beats"]["drop"] / 4))
         if k0 < kfirst:                        # not enough song before the hit: start with the song itself
             k0 = kfirst
+        tail_s = max(0.0, float(stop - bts[last])) if a.song_stop is not None else 0.0
+
+        def tpl(k0_):
+            t_ = {"pre": hit - k0_, "post": post, "tail_s": tail_s}
+            if a.song_hit2 is not None:
+                t_["aux"] = int(np.argmin(np.abs(bts - a.song_hit2))) - k0_
+            return t_
+        shots_s, fen_s, flip_s, info_s = build(moves, rows, meta, None, tb, a.target, template=tpl(k0))
+        if a.song_start is None and info_s["spare_bars"] > 0:      # no empty bars: start the window later instead
+            k0 += 4 * info_s["spare_bars"]
+            shots_s, fen_s, flip_s, info_s = build(moves, rows, meta, None, tb, a.target, template=tpl(k0))
         pre = hit - k0
-        shots_s, fen_s, flip_s, info_s = build(moves, rows, meta, None, tb, a.target,
-                                               template={"pre": pre, "post": post})
         slug = a.song_name or Path(a.song).stem
         mf = {"start": float(bts[k0]), "drop": float(bts[hit]),   # unrounded: the start must not round past its beat
                "sparse_sfx": True, "as_mastered": True}
@@ -930,6 +1050,9 @@ def main():
                "orientation": "black" if flip_s else "white", "bpm": round(an["tempo"], 3), "seed": 9,
                "eval_start": {"cp": rows[0]["cp_before"], "label": rows[0]["eval_before"]}, "music_fit": mf,
                "song": {"file": a.song, "hit_requested": a.song_hit, "hit_beat_time": round(float(bts[hit]), 4),
+                        "hit2_requested": a.song_hit2,
+                        "hit2_beat_time": (round(float(bts[k0 + info_s["aux"]]), 4)
+                                           if info_s.get("aux") is not None else None),
                         "window_start": mf["start"], "first_beat": round(float(bts[k0]), 4), "window_end": a.song_end, "hard_stop": a.song_stop,
                         "detected_tempo": round(an["tempo"], 3)},
                "build_info": info_s, "game": game_block(meta, moves, rows), "shots": shots_s}

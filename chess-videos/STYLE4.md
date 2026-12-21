@@ -257,6 +257,37 @@ First song edits. Times are song seconds. Hits are refined to the detected beat,
 | opera-game-polychrome2 | 86.49 bpm | 19.134 s → 48.41 s | 16.Qb8+ on ~39 → 38.896 s (beat 56, the hard return; musicsync's own drop guess was 67.4 s) | 17.Rd8# | 29.27 s |
 | opera-game-ordinary-life | 136.71 bpm | 0.0 s → 19.12 s (whole template) | 16.Qb8+ on 14.56 → 14.559 s (beat 33; the earlier hit at 5.043 s is beat 11) | 17.Rd8# ≈ 16.3 s | 19.12 s, no review card |
 
+### Builder fixes after the first song edits
+
+* **Slow songs** (2 bars > 4.6 s, i.e. below ~105 bpm; Polychrome 2 at 86.5 bpm): the "<Side> to move / Mate in N"
+  hold is ONE bar (≈2.8 s), both lines in one caption ("White to move. / Mate in 4."); spare whole bars never
+  lengthen the hold any more (cap 4.6 s at every tempo). Without `--song-start` the window starts later instead; with
+  it, the spare beats go to slower run-up moves. The mating sequence on slow songs is one ply per beat.
+* **`--song-hit2 <s>`** (an earlier hit, e.g. 5.043 s in My Ordinary Life): the critical ply lands exactly there when
+  moves follow it before the key move (they are spread over the longer segment), else the latest run-up pop
+  (MISTAKE/BLUNDER of the loser) is anchored there (sync "beat").
+* **Short songs**: when ≥ 2.2 s remain after the mate (to the hard stop), CHECKMATE holds ~0.9 s and a compact review
+  card (≤ 5 rows, faster build-up) runs to the last frame; below 2.2 s CHECKMATE holds to the end as before.
+* The hook caption is fully drawn on frame 0 (`"instant": true`); the names caption starts after the hook and is sized
+  to stay on one line; "A free knight?" ends as the BLUNDER pop slams in; the key-move pop ends before a DOUBLE CHECK
+  caption, and one-ply-per-beat sequences give the key move 2 beats; badge pills never sit on the move ticker.
+* When "<Side> to move." and "Mate in N. Find it." cannot both stay readable (0.32 s/word) and gone a beat before the
+  key move lands (fast tracks, 130–160 bpm), they become one caption ("White to move. / Mate in 2.").
+* Caption highlights now match words with punctuation ("QUEEN…", "3."), so the hook's key word glows as intended.
+* Main mixes keep ≥ 1.8 s of review card plus the 2-beat loop morph back to the hook at every tempo.
+* `--key-ply N` overrides the key move (Canal: 13.Qxc6+ instead of 11.axb4, whose "sacrifice" is the a1 rook, not the capturing pawn); a pawn-capture key move never gets a "sacrificed the PAWN" hook.
+
+### Batch 2 (6 games, all end in mate on the board; PGNs checked with python-chess)
+
+| id | game | key move (drop) | main track | song cut |
+|---|---|---|---|---|
+| lasker-thomas | Ed. Lasker – G. A. Thomas, London 1912 | 11.Qxh7+ !! (king hunt, 18.Kd2#) | dark-808_140 | mythical (start 13.2 s) |
+| immortal-game | Anderssen – Kieseritzky, London 1851 | 21.Nxg7+ (start of mate in 3) | trap-fianchetto_143 | mythical (start 8.6 s) |
+| evergreen-game | Anderssen – Dufresne, Berlin 1852 | 21.Qxd7+ !! | cowbell-rush_156 | polychrome2 (start 22.25 s) |
+| peruvian-immortal | Canal – NN, Budapest 1934 | 13.Qxc6+ !! (`--key-ply 24`; 11.axb4 !! shows in the set-up) | montagem-gambit_130 | ordinary-life (hit2 5.043) |
+| gibaud-lazard | Gibaud – Lazard, Paris 1924 (Black wins) | 4…Ne3 ! (only move) | slowed-sacrifice_140 | polychrome2 (auto start) |
+| teed-delmar | Teed – Delmar, New York 1896 | 7.Qxh5+ !! | reverb-rush_150 | ordinary-life (hit2 5.043) |
+
 ## Batch music (engine4/music4.py, tools/music4.py)
 
 Eight original tracks, all synthesized (no samples, riffs generated from the seed on a minor/phrygian/harmonic-minor
