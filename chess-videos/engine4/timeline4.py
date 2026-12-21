@@ -20,7 +20,8 @@ from engine2 import timeline as T2
 
 from . import theme as TH
 
-UI_CUES = {"text", "pop", "eval", "evalbar", "title", "recap", "punch", "leak", "ticker_hide", "speed"}
+UI_CUES = {"text", "pop", "eval", "evalbar", "title", "recap", "punch", "leak", "ticker_hide", "speed", "tag", "invert",
+           "rgb", "blackout"}
 
 
 class UIEvent:
@@ -83,6 +84,10 @@ def expand(sc: dict) -> tuple[dict, list]:
             if r["san"] != sans[n]:
                 raise T2.ScriptError(f"ply {n}: classification row {r['san']} != move {sans[n]}")
             kind = r["class"]
+            eng = bool(c.get("engine"))          # --resigned-mate: a move of the engine line, not of the game
+            ef = game.get("engine_from")
+            if ef is not None and (n >= ef) != eng:
+                raise T2.ScriptError(f"ply {n} {sans[n]}: engine-line flag must be set exactly on plies >= {ef}")
             if "kind" in c and c["kind"] != kind:
                 raise T2.ScriptError(f"ply {n} {sans[n]}: script asks for badge {c['kind']!r} but the engine says {kind!r}")
             at = float(c.get("at", 0))
@@ -98,8 +103,10 @@ def expand(sc: dict) -> tuple[dict, list]:
             mc["san"] = bd.san(mv)
             new.append(mc)
             col = list(TH.cls_rgb(kind)) if kind != "mate" else list(TH.CLS["blunder"][0])
+            if eng:
+                col = list(TH.ENGINE_RGB)
             fs, ts = chess.square_name(mv.from_square), chess.square_name(mv.to_square)
-            gl_int = float(c.get("glow", 0.55 if TH.CLS[kind][3] else 0.70))
+            gl_int = float(c.get("glow", 0.40 if eng else (0.55 if TH.CLS[kind][3] else 0.70)))
             if gl_int > 0:
                 g = {"do": "glow", "sq": fs, "color": col, "intensity": gl_int * 0.6, "at": at + dur * 0.3}
                 g2 = {"do": "glow", "sq": ts, "color": col, "intensity": gl_int, "at": land}
@@ -114,7 +121,8 @@ def expand(sc: dict) -> tuple[dict, list]:
                     bdg[k] = c[k]
             if life is not None:
                 bdg["for"] = max(0.05, life - float(c.get("badge_delay", 0.0)))
-            new.append(bdg)
+            if not eng:                          # engine moves get no verdict badge (they were never played)
+                new.append(bdg)
             after = bd.copy()
             after.push(mv)
             if after.is_check() and c.get("check_glow", True):
@@ -131,7 +139,8 @@ def expand(sc: dict) -> tuple[dict, list]:
                 ui.append((tb + land, si, {"do": "eval", "cp": cp, "label": ev, "slam": bool(c.get("slam", False)),
                                            "ply": n}))
             if c.get("ticker", True):
-                ui.append((tb + land, si, {"do": "ticker", "text": _san_label(rows, n), "kind": kind, "ply": n}))
+                ui.append((tb + land, si, {"do": "ticker", "text": _san_label(rows, n), "kind": "engine" if eng else kind,
+                                           "ply": n, "engine": eng}))
         shot["cues"] = new
         tb += float(shot.get("dur", 0))
     return sc, ui

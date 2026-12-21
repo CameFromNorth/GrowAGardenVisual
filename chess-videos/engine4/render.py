@@ -426,7 +426,7 @@ class Renderer:
                     L_ = math.hypot(dx_, dy_) or 1
                     e0 = 0.5 / max(abs(dx_ / L_), abs(dy_ / L_)) + 0.05
                 e0 = float(e0)
-                halo = float(o.data.get("halo", 1.0))
+                halo = float(o.data.get("halo", 1.0)) * (0.45 if o.data.get("dash") else 1.0)
                 hc = color(o.data.get("halo_color", "white"))
                 # halo: an uneven cloud of soft blobs along the drawn part of the arrow (blurred wide in post)
                 dxh, dyh = p1[0] - p0[0], p1[1] - p0[1]
@@ -449,8 +449,20 @@ class Renderer:
                 ch_.fill()
                 _poly(cm, _arrow_poly(p0, p1, prog, shaft=0.25, head_w=0.62, head_l=0.52, start_off=s0, end_off=e0))
                 style = o.data.get("style", "black")
-                cm.set_source_rgba(*(ARROW_BLACK if style == "black" else color(style)), a)
-                cm.fill()
+                rgb_ = ARROW_BLACK if style == "black" else color(style)
+                if o.data.get("dash"):        # engine line (--resigned-mate): a ghost arrow, translucent body + dashes
+                    cm.set_source_rgba(*rgb_, 0.28 * a)
+                    cm.fill_preserve()
+                    cm.save()
+                    cm.set_dash([0.16, 0.10])
+                    cm.set_line_width(0.055)
+                    cm.set_line_join(cairo.LINE_JOIN_ROUND)
+                    cm.set_source_rgba(*rgb_, 0.95 * a)
+                    cm.stroke()
+                    cm.restore()
+                else:
+                    cm.set_source_rgba(*rgb_, a)
+                    cm.fill()
             else:
                 pv = o.data.get("pv") or _curve_ctrl(p0, p1, float(o.data.get("bend", 0.28)))
                 pts = _bezier(p0, pv, p1, 60)

@@ -393,6 +393,103 @@ Builder fixes (Stil 4 only: `scripts4/build_game.py`, `engine4/ui.py`; earlier v
 * Dropped (score or ending not reliable): Légal–Saint Brie (rook odds, reconstructed), Godai–Kieninger,
   Schulten–Morphy (ending disputed), Alekhine–Feldt and Tarrasch–Kürschner (no full score), Fischer–Reinhard.
 
+## Batch 4: trending edit audios, resigned games, velocity preset (owner's request 2026-12-21)
+
+The owner sent three new audios (an 1176 s compilation of trending edit audios with no timestamps, *Kage* and
+*Night Dancer (slowed + reverb, best part)*) and later one short reel audio (17.06 s), all in git-ignored `music_in/`.
+Song renders go only to `out4/private/`.
+
+### Audio catalogue (`build/style4/audio_catalog.md`, `.json`; cuts in `music_in/segments/seg_XX.wav`)
+
+The compilation was cut at its digital silences (< −85 dB) plus one fade (6:11), giving **30 segments**
+(seg 06 = seg 18, the same audio twice). For each: start/end in the compilation, length, librosa tempo, the onset/RMS
+hits (dB jump, beat index), an energy curve and a one-line character note. Kage, Night Dancer and the reel audio were
+analysed the same way. Research (text only): edit audios are cut so the visual "snap" sits on the drop, and the
+second or two before it are slowed (0.2–0.4×) and then snapped back on the beat. Transitions stay few, and every cut
+is on a beat marker.
+
+### `--resigned-mate`: games that ended by resignation
+
+Modern top games rarely end in mate on the board. With `--resigned-mate` the PGN may end without mate, and the builder
+does the following:
+
+* plays **every real move** (with `--full-game`), each with its engine badge, then shows the caption
+  `"<Loser> resigned. / Here's the mate he saw:"` (`--resign-text`, `--resign-pron`);
+* appends **Stockfish's forced mate** from the final position (`engine_mate_line`: depth 30, one move at a time;
+  each winner move must keep the shortest mate; at most mate in 6, `ENGINE_MAX_MATE`, else the builder stops);
+* stores `game.engine_from` (the first engine ply), `resigned`, `engine_mate_in` and `engine_depth` in the script.
+
+The engine plies are **visibly not real moves**:
+
+* they have no verdict badge and no class glow; they get a cool-blue square glow (`theme.ENGINE_RGB`);
+* each gets a dashed, translucent ghost arrow before it lands and a dashed outline on the ticker;
+* a dashed, animated `ENGINE LINE · NOT PLAYED` tag stays on screen until the review card;
+* the CHECKMATE pop gets the subtitle `ENGINE LINE`;
+* the review card counts only the real plies (`recap.upto = engine_from`) and carries the note
+  `"<LOSER> RESIGNED · ENGINE LINE NOT COUNTED"`.
+
+The key move (on the drop) is always a real move. `validate4` checks all of this (`check_engine_line`):
+
+* the last real position is a forced mate in ≤ 6 for the side that played the last real move;
+* each winner engine move shortens the mate by exactly 1, and the line ends in mate after exactly N winner moves;
+* no badge appears on an engine ply, the tickers are flagged, and the tag is on screen at every engine landing;
+* the "resigned" caption comes before the line, and the recap stops at `engine_from`.
+
+### Velocity preset (`--style velocity`, for short fast songs; id suffix `-velocity`)
+
+Free creative form on the owner's 17 s reel audio, keeping the Stil 4 board, the badges on every real move and
+9:16. In order:
+
+1. **Kinetic hook**: the key position under 3 words, one per beat (`--hook-words`, default `POV:|you're the|ENGINE.`),
+   with a short RGB split on the last word.
+2. **Whip-spin rewind**: one beat, −360° with outExpo easing.
+3. **Every ply on consecutive beats**: move 1 lands on `--song-hit1`; the start is chosen so the most telling ply
+   (a great/brilliant move, a pop, a capture/check) lands exactly on `--song-hit2`, which gets a flash, punch,
+   RGB split and leak. A camera sway runs every 8 plies.
+4. **Near-freeze on the dip before the main hit** (4–8 beats): dim, slow push-in, one caption
+   `Mate in N. Find it.`, riser glow and arrow.
+5. **The key move snaps in on the hit**: speed-ramped, then BRILLIANT pop, white flash, zoom punch, 22 px RGB split,
+   light leak and sweep.
+6. **The mate** comes 2 beats later with one **inverted-colour flash**, then CHECKMATE.
+7. **Hard cut to black** with one word (`--end-word`, default `GG.`) to the end of the song. There is no review card;
+   the badges carry the engine story.
+
+New UI cues (`engine4/ui.py`): `rgb` (channel roll, exponential decay), `invert`, `blackout`, `tag`. Readability rules
+still apply: one caption at a time, ≥ 0.3 s per word, no ply under 0.35 s.
+
+### Builder fixes
+
+* The names/event caption stays up long enough for long event lines (`words_for(event) + 0.4` beats).
+* On a one-bar find hold (4 beats at ~100 bpm), "White to move. / Mate in N." could still be up when the key move
+  landed on the drop. Now the caption falls back to "Mate in N. Find it." when the long one needs more than 3 beats.
+
+### The edits (song renders in `out4/private/`, `_silent`/`_sfx` in `out4/`)
+
+Times are video seconds. "comp." is the time in the compilation, so the owner can name the song. "s/ply" is the gap
+between consecutive real plies before the key move.
+
+| id | game | audio (comp. time of the window) | key move / mate | plies, s/ply | length |
+|---|---|---|---|---|---|
+| carlsen-karjakin-kage-full | Carlsen–Karjakin, WCh rapid tiebreak g4, New York 2016 (Karjakin resigned) | Kage 0–75.9 s, drop 63.62 s | 50.Qh6+ (BRILLIANT) 63.62, engine line 50...gxh6 51.Rxf7# 69.32 / 70.63 | 99 real + 2 engine, 0.44–0.88 (69 at 0.44) | 75.9 s |
+| peruvian-immortal-reel77059-velocity | Canal–NN, Budapest 1934 | reel 77059, whole 17.06 s; hits 1.94 / 9.55 / 13.37 | 13.Qxc6+ (BRILLIANT) 13.37, 14.Ba6# 14.89 | 27, 0.38 (1 beat at 157 bpm) | 17.06 s |
+| teed-delmar-edit09-full | Teed–Delmar, New York 1896 | seg 09, 4:16.19 → 4:41.9, drop 4:33.68 | 7.Qxh5+ 17.49 / 8.Bg6# 19.84 | 15, 0.57–1.18 | 25.7 s |
+| gibaud-lazard-edit12-full | Gibaud–Lazard, Paris 1924 (Black wins) | seg 12, 6:59.53 → 7:20.8, drop 7:12.55 | 4...Ne3 (GREAT) 13.02 / 6...Qxg3# 16.30 | 12, 0.41–0.83 | 21.2 s |
+| reti-tartakower-edit26-full | Réti–Tartakower, Vienna 1910 | seg 26, 16:18.88 → 16:47.7, drop 16:38.34 | 9.Qd8+ 19.46 / 11.Bd8# 23.24 | 21, 0.46–0.94 | 28.8 s |
+| alekhine-vasic-edit21-full | Alekhine–Vasić, Banja Luka 1931 | seg 21, 12:16.76 → 12:47.9, hit 12:39.82 (2nd hit 12:24.44: 4...Bxc3+) | 10.Qxe6+ 23.06 / 11.Bg6# 25.41 | 21, 0.54–1.20 | 31.2 s |
+| immortal-game-edit10-full | Anderssen–Kieseritzky, London 1851 | seg 10, 5:22.16 → 5:59.0, drop 5:51.43 | 21.Nxg7+ (BEST) 29.27 / 23.Be7# 32.33 | 45, 0.37–1.45 (mostly 0.37 at 163 bpm) | 36.8 s |
+| carlsen-ernst-night-dancer-full | Carlsen–Ernst, Wijk aan Zee 2004 | Night Dancer 0–49.9 s, return 39.30 (2nd hit 16.27: 11...Ngf6) | 27.Qe5+ (GREAT) 39.30 / 29.Qd7# 44.02 | 57, 0.59–1.18 | 49.9 s |
+
+* Every cue is within 1 frame of the song's beat (largest offset 33.1 ms, on the velocity edit). All scripts pass
+  `validate4` with 0 errors, and every output decodes with 0 errors at 1080×1920. Contact sheets are in
+  `build/style4/sheets/<id>_00.jpg` (every 0.5 s) and `<id>_plies.jpg` (one tile per ply).
+* The game facts were checked with python-chess and Stockfish.
+  * Carlsen–Karjakin: some sources give 48...Qh2 instead of Qf2. ChessBase and US Chess give Qf2, which is used here.
+  * Carlsen–Ernst: the famous 22.Rxh6+ is classed only "best", so the drop goes on 27.Qe5+ (great, "the only move").
+  * Immortal Game: the key 21.Nxg7+ and 22.Qf6+ are both classed "best" (other moves also mate), so the drop has
+    the impact effects but no BRILLIANT pop.
+* Dropped: Kasparov–Topalov 1999 (the final position is +5.4, not a forced mate ≤ 6). No other modern 45+ move game
+  could be verified move by move with the sources reachable here, so only one resigned-game edit was made.
+
 ## Batch music (engine4/music4.py, tools/music4.py)
 
 Eight original tracks, all synthesized (no samples, riffs generated from the seed on a minor/phrygian/harmonic-minor

@@ -77,6 +77,9 @@ def check(script, tl, depth=22):
             errors.append(f"badge {o.data['kind']} on {o.sq} at {o.t_on:.2f}s: no ply landed just before it")
             continue
         n = land[-1][1]
+        if g.get("engine_from") is not None and n >= g["engine_from"]:
+            errors.append(f"badge {o.data['kind']} on {o.sq} at {o.t_on:.2f}s: engine-line ply {n} must not get a verdict")
+            continue
         bd = chess.Board(g.get("start_fen", chess.STARTING_FEN))
         for s in g["moves"][:n]:
             bd.push_san(s)
@@ -135,6 +138,68 @@ def check(script, tl, depth=22):
             y = float(u.data.get("y", TH.CAPTION_Y if u.kind == "text" else 470))
             if y - 60 < TH.SAFE_TOP or y + 60 > TH.H - TH.SAFE_BOTTOM:
                 errors.append(f"{u.kind} '{txt.strip()}' at y={y} outside the safe area")
+        if g.get("engine_from") is not None:
+            e2_, n2_ = check_engine_line(script, tl, eng)
+            errors += e2_
+            notes += n2_
     finally:
         eng.quit()
+    return errors, notes
+
+
+def check_engine_line(script, tl, eng, depth=30):
+    """--resigned-mate: the real game stops at engine_from; the rest is Stockfish's forced mate, clearly marked."""
+    errors, notes = [], []
+    g = script["game"]
+    ef = g["engine_from"]
+    moves = g["moves"]
+    b = chess.Board(g.get("start_fen", chess.STARTING_FEN))
+    for s in moves[:ef]:
+        b.push_san(s)
+    bb = chess.Board(g.get("start_fen", chess.STARTING_FEN))
+    for s in moves[:-1]:
+        bb.push_san(s)
+    winner_white = bb.turn                     # the side that plays the mating move
+    m = eng.analyse(b, chess.engine.Limit(depth=depth))["score"].pov(winner_white).mate()
+    if m is None or not 0 < m <= 6:
+        errors.append(f"engine line: the final real position (after ply {ef}) is not a forced mate in <= 6 (mate={m})")
+    else:
+        notes.append(f"engine line: final real position {b.fen()} = forced mate in {m} for "
+                     f"{'White' if winner_white else 'Black'} (Stockfish depth {depth})")
+    prev = m
+    for i, s in enumerate(moves[ef:], ef):
+        mv = b.parse_san(s)
+        if b.turn == winner_white:
+            a_ = eng.analyse(b, chess.engine.Limit(depth=depth))["score"].pov(winner_white).mate()
+            b.push(mv)
+            after = 0 if b.is_checkmate() else eng.analyse(b, chess.engine.Limit(depth=depth))["score"].pov(winner_white).mate()
+            if a_ is None or after is None or after != a_ - 1:
+                errors.append(f"engine line ply {i} {s}: not a shortest-mate move (mate {a_} -> {after})")
+        else:
+            b.push(mv)
+    if not b.is_checkmate():
+        errors.append("engine line does not end in checkmate")
+    winner_moves = sum(1 for j in range(ef, len(moves)) if (j % 2 == 0) == (chess.Board(g.get("start_fen",
+                       chess.STARTING_FEN)).turn == winner_white))
+    if m and winner_moves != m:
+        errors.append(f"engine line has {winner_moves} winner moves, the mate is in {m}")
+    else:
+        notes.append(f"engine line {' '.join(moves[ef:])}: shortest forced mate, ends in checkmate")
+    eng_land = [u.t_on for u in tl.ui if u.kind == "ticker" and u.data.get("ply", -1) >= ef]
+    for u in tl.ui:
+        if u.kind == "ticker" and bool(u.data.get("engine")) != (u.data["ply"] >= ef):
+            errors.append(f"ticker for ply {u.data['ply']}: engine-line marking wrong")
+    tags = [u for u in tl.ui if u.kind == "tag" and "ENGINE" in u.data.get("text", "").upper()]
+    for t in eng_land:
+        if not any(u.t_on <= t <= u.t_off for u in tags):
+            errors.append(f"engine-line ply at {t:.2f}s without the ENGINE LINE tag on screen")
+    res = [u for u in tl.ui if u.kind == "text" and "resigned" in u.data["text"].lower()]
+    if not res or (eng_land and res[0].t_on > min(eng_land)):
+        errors.append("no 'resigned' caption before the engine line")
+    for u in tl.ui:
+        if u.kind == "recap" and u.data.get("upto") != ef:
+            errors.append(f"review card counts {u.data.get('upto')} plies, the game has {ef} real plies")
+    if not errors:
+        notes.append(f"engine line clearly marked: resigned caption, tag on all {len(eng_land)} engine plies, "
+                     f"dashed tickers, no verdict badges, review card = {ef} real plies")
     return errors, notes

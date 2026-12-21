@@ -44,6 +44,10 @@ def _glyph(d, glyph, R, cx, cy, white):
         w = int(R * 0.11)
         for (a0, b0, a1, b1) in ((-1, -1, 1, 1), (1, -1, -1, 1)):
             d.line((cx + a0 * R * 0.17, cy + b0 * R * 0.17, cx + a1 * R * 0.17, cy + b1 * R * 0.17), fill=white, width=w)
+    elif glyph == "dots":                 # engine line: three dots (a line that was not played)
+        r_ = R * 0.055
+        for dx in (-0.17, 0.0, 0.17):
+            d.ellipse((cx + dx * R - r_, cy - r_, cx + dx * R + r_, cy + r_), fill=white)
     elif glyph == "arrow":
         d.rectangle((cx - R * 0.24, cy - R * 0.06, cx + R * 0.06, cy + R * 0.06), fill=white)
         d.polygon([(cx + R * 0.02, cy - R * 0.20), (cx + R * 0.26, cy), (cx + R * 0.02, cy + R * 0.20)], fill=white)

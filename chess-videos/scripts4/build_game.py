@@ -29,6 +29,9 @@ What it does (all chess facts come from python-chess + engine4/classify.py, noth
      --song-hit (bar-aligned start, optional hard stop; STYLE4.md "Song edits")
   --full-game: the whole game up to the key move is played (every ply from move 1 on the beat grid, one per beat,
      never faster than ~0.35 s, slower before the blunder; no fast-forward morphs); song ids get a "-full" suffix
+  --resigned-mate: for games that ended by resignation: every real move, a "<Loser> resigned." caption, then
+     Stockfish's forced mate (<= 6) played as a marked ENGINE LINE (not counted on the review card)
+  --style velocity: a short, fast creative preset for --song cuts (STYLE4.md "Velocity preset"); id suffix "-velocity"
   7. --render: tools/render4.py for each script (out4/<id>.mp4 + out4/<id>_silent.mp4; templates/songs -> the song
      version in out4/private, plus out4/<id>_silent.mp4 and out4/<id>_sfx.mp4 of the same cut without the song)
 """
@@ -61,7 +64,7 @@ WORD_S = 0.32          # >= 0.3 s per caption word (validate4) with a margin
 
 
 # ------------------------------------------------------------------ game facts
-def parse_moves(pgn: str):
+def parse_moves(pgn: str, need_mate=True):
     s = re.sub(r"\{[^}]*\}|\([^)]*\)|\$\d+", " ", pgn)
     out = []
     for tok in s.split():
@@ -77,12 +80,59 @@ def parse_moves(pgn: str):
             b.push_san(m)
         except ValueError as e:
             raise SystemExit(f"move {i + 1} ({m}) is illegal: {e}")
-    if not b.is_checkmate():
-        raise SystemExit("the game must end in checkmate (Stil 4 edits end on CHECKMATE)")
+    if need_mate and not b.is_checkmate():
+        raise SystemExit("the game must end in checkmate (Stil 4 edits end on CHECKMATE; resigned games: --resigned-mate)")
+    if not need_mate and b.is_game_over():
+        raise SystemExit("--resigned-mate: the game already ends on the board (drop the option)")
     nw = (len(out) + 1) // 2
     if not 8 <= nw <= 40:
         print(f"warning: {nw} moves per side (builder is tuned for 8-40)")
     return out
+
+
+ENGINE_MAX_MATE = 6     # --resigned-mate: the final real position must be a forced mate in <= 6
+ENGINE_DEPTH = 30
+
+
+def engine_mate_line(moves, depth=ENGINE_DEPTH, max_n=ENGINE_MAX_MATE):
+    """--resigned-mate: the forced mate the resigning side saw, played by Stockfish 17 (Threads 1, Hash 64, fixed depth:
+    deterministic). Step by step: at every position the engine's best move at `depth`; the winner's moves must shorten
+    the mate by exactly one each time (a shortest mate), the defender plays the engine's longest defence. Returns
+    (SAN list, N, winner_white); raises if the final real position is not a forced mate in <= max_n."""
+    import chess.engine
+    b = chess.Board()
+    for m in moves:
+        b.push_san(m)
+    eng = chess.engine.SimpleEngine.popen_uci(str(C.SF))
+    try:
+        eng.configure({"Threads": 1, "Hash": 64})
+
+        def mate_for(bb):
+            sc = eng.analyse(bb, chess.engine.Limit(depth=depth))
+            return sc["score"].pov(bb.turn).mate(), sc["pv"][0]
+        m, _ = mate_for(b)
+        if m is None or m == 0:
+            raise SystemExit(f"--resigned-mate: the final position is not a forced mate at depth {depth} "
+                             f"({eng.analyse(b, chess.engine.Limit(depth=depth))['score']})")
+        winner_white = b.turn if m > 0 else not b.turn
+        N = abs(m)
+        if N > max_n:
+            raise SystemExit(f"--resigned-mate: mate in {N} > {max_n}: too long for an honest short engine line")
+        line, prev = [], N
+        while not b.is_checkmate():
+            mm, mv = mate_for(b)
+            mover_wins = b.turn == winner_white
+            dist = mm if mover_wins else -mm            # winner moves left
+            if dist is None or dist <= 0 or dist > prev:
+                raise SystemExit(f"--resigned-mate: engine line lost the mate at {b.fen()} (mate {mm})")
+            prev = dist
+            line.append(b.san(mv))
+            b.push(mv)
+            if len(line) > 2 * max_n + 1:
+                raise SystemExit("--resigned-mate: engine line too long")
+        return line, N, winner_white
+    finally:
+        eng.quit()
 
 
 def boards(moves):
@@ -155,8 +205,9 @@ def mate_n(label, winner_white):
 
 
 # ------------------------------------------------------------------ story choices
-def choose_story(moves, rows, key_override=None):
+def choose_story(moves, rows, key_override=None, ef=None):
     n = len(moves)
+    ef = n if ef is None else ef              # --resigned-mate: plies >= ef are the engine line (never the key move)
     winner_white = rows[-1]["color"] == "white"
     wc = "white" if winner_white else "black"
     # forced-mate start: first winner ply from which every later eval_before is a mate for the winner
@@ -167,8 +218,8 @@ def choose_story(moves, rows, key_override=None):
         elif rows[i]["color"] == wc:
             break
     # the final combination: the forced mate (up to 16 plies after the key move) or the last 9 plies
-    lo = max(min(m0, n - 9), n - 17)
-    window = [i for i in range(lo, n) if rows[i]["color"] == wc]
+    lo = max(min(m0, ef - 9), ef - 17) if ef < n else max(min(m0, n - 9), n - 17)
+    window = [i for i in range(lo, ef) if rows[i]["color"] == wc]
     key = None
     for cls in ("brilliant", "great"):
         c = [i for i in window if rows[i]["class"] == cls]
@@ -177,8 +228,10 @@ def choose_story(moves, rows, key_override=None):
             break
     if key is None:
         key = m0 if n - 1 - m0 <= 16 else n - 1
+        if key >= ef:                          # resigned: the hero is the winner's last real move
+            key = max(i for i in range(ef) if rows[i]["color"] == wc)
     if key_override is not None:           # --key-ply: e.g. the second brilliant, mate right after (short songs)
-        if not 0 < key_override < n or rows[key_override]["color"] != wc:
+        if not 0 < key_override < ef or rows[key_override]["color"] != wc:
             raise SystemExit(f"--key-ply {key_override}: must be a ply of the winner ({wc})")
         key = key_override
     # critical ply on the build downbeat
@@ -270,6 +323,33 @@ def post_layout(n, key, beat=0.43):
             prev = p
     pos[-1] = T
     return pos, T
+
+
+def resigned_layout(n, key, ef, beat, cap_text):
+    """--resigned-mate: landings (beats after the drop) of the plies after the key move. Real plies first (2 beats
+    each), then the resignation caption (readable, >= 3 beats), then the engine line: a dashed arrow, then the move,
+    2-3 beats apart; the mate on a downbeat (multiple of 4 after the drop). -> (pos, T, (cap_at, cap_len), first)"""
+    m_real, m_eng = ef - 1 - key, n - ef
+    pos, p = [], 0
+    for _ in range(m_real):
+        p += 2
+        pos.append(p)
+    cap_at = p + 1.0 if m_real else 2.75          # after the key move's pop (2.6 beats)
+    cap_len = max(3.0, words_for(cap_text, beat) + 0.5)
+    e0 = cap_at + cap_len + 1.5                   # arrow at cap end, the move lands 1.5 beats later
+    sp = 2.0
+    last = e0 + sp * (m_eng - 1)
+    T = 4 * math.ceil(last / 4 - 1e-9)
+    delta = T - last
+    if m_eng > 1:                                 # spare beats: a little slower engine moves first (max 3 beats)
+        add = min(delta / (m_eng - 1), 1.0)
+        sp += add
+        delta -= add * (m_eng - 1)
+    cap_len += delta                              # the rest: the caption stays longer
+    e0 += delta
+    eng = [e0 + sp * j for j in range(m_eng)]
+    eng[-1] = T
+    return pos + eng, T, (cap_at, cap_len), m_real
 
 
 FIND_MAX_S = 4.6        # the "<Side> to move / Mate in N" hold before the drop: at most ~one bar on slow songs
@@ -628,7 +708,7 @@ def words_for(text, beat, extra=0.15):
 def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     n = len(moves)
     bd = boards(moves)
-    story = choose_story(moves, rows, meta.get("key_ply"))
+    story = choose_story(moves, rows, meta.get("key_ply"), meta.get("engine_from"))
     key, crit = story["key"], story["crit"]
     ww = story["winner_white"]
     flip = meta.get("orientation", "auto") == "black" or (meta.get("orientation", "auto") == "auto" and not ww)
@@ -643,7 +723,7 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         combos = [(H, 2)] + ([(3, 2)] if H == 4 else []) + [(H, 1)] + ([(3, 1)] if H == 4 else [])
         found, err = None, None
         for H_, NB_ in combos:
-            story = choose_story(moves, rows, meta.get("key_ply"))
+            story = choose_story(moves, rows, meta.get("key_ply"), meta.get("engine_from"))
             try:
                 F_ = fit(rows, story, beat, target_s, pre_beats_fixed=pre_fixed, hook_beats=H_, aux=aux_, full=True,
                          names_beats=NB_)
@@ -663,16 +743,25 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         F = fit(rows, story, beat, target_s, pre_beats_fixed=pre_fixed, hook_beats=H, aux=aux_)
     if not full and pre_fixed is not None and F["pre"] > pre_fixed and H == 4:     # one beat short: a 3-beat hook
         H = 3
-        story = choose_story(moves, rows, meta.get("key_ply"))
+        story = choose_story(moves, rows, meta.get("key_ply"), meta.get("engine_from"))
         key, crit = story["key"], story["crit"]
         F = fit(rows, story, beat, target_s, pre_beats_fixed=pre_fixed, hook_beats=H,
                 aux=template.get("aux") if template else None)
     pos, T, rev = F["post_pos"], F["T"], F["rev"]
     mate_hold = 4                             # beats of CHECKMATE before the review card
     compact = False
+    ef = meta.get("engine_from")              # --resigned-mate: plies >= ef are the engine line
+    res = ef is not None
+    lose_short = (meta["black_short"] if ww else meta["white_short"]).title()
+    res_text = meta.get("resign_text") or f"{lose_short} resigned. / Here's the mate {meta.get('resign_pron', 'he')} saw:"
+    if res:
+        pos, T, res_cap, m_real = resigned_layout(n, key, ef, beat, res_text.replace(" / ", " "))
+        if template and T > template["post"] - 4:
+            raise SystemExit(f"--resigned-mate: the engine line needs {T + 4} beats after the drop, the song has "
+                             f"{template['post']}")
     if template:
         q = template["post"]
-        if T > q - 1:                         # squeeze the sequence to one ply per beat
+        if T > q - 1 and not res:             # squeeze the sequence to one ply per beat
             m = n - 1 - key
             T = 4 * math.ceil(m / 4)
             pos = [min(T, j + 1) for j in range(m)]
@@ -682,7 +771,7 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         left_s = (q - T) * beat + template.get("tail_s", 0.0)     # song left after the mate (to the hard stop)
         if avail * beat >= 2.5:
             rev = min(avail, want)
-        elif full and (q - 4) * beat + template.get("tail_s", 0.0) >= 2.2 and n - 1 - key <= 4:
+        elif full and not res and (q - 4) * beat + template.get("tail_s", 0.0) >= 2.2 and n - 1 - key <= 4:
             # --full-game, short song (a template): the mate lands on the bar after the drop (the key move keeps 2
             # beats unless 4 plies follow), CHECKMATE stays up to the end above a compact review card that starts
             # 2 beats after the mate -> both stay readable before the hard stop
@@ -815,6 +904,7 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     from engine4.ui import _word_width
     nsize = next((z for z in (70, 60, 54, 48) if _word_width(names, z) <= TH.CAPTION_MAXW - 20), 48)  # one line
     n_at = max(H + 0.5, hook_for + 0.15)          # after the hook caption (one headline at a time)
+    name_for = max(name_for, words_for(meta["event_disp"], beat) + 0.4)   # a long event line stays readable too
     anc_abs = (story["anchor"][1] + L0) if story.get("anchor") else None
     if F["aux_mode"] == "start":                  # the names stay up until move 1 lands on the song's second hit
         name_for = max(name_for, anc_abs - n_at - 0.25)
@@ -997,6 +1087,9 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         #                                       both lines at once, gone before the key move lands
         tt_ = f"{t1} / {t2s}"
         hl2s = hl2 if t2s.startswith("Mate") else [t2s.split()[-1]]
+        if words_for(tt_, beat) > find - 1.0 + 1e-6:
+            # one-bar hold at ~100 bpm: two lines would still be on screen when the key move lands -> one line
+            tt_ = t2 if words_for(t2, beat) <= find - 1.0 + 1e-6 else t2s
         sc.add(Fb, do="text", text=tt_, hl=hl2s, hl_color="brilliant",
                **{"for": max(min(find - 1.0, D - 1.6 - Fb), words_for(tt_, beat))}, size=76)
     else:
@@ -1013,7 +1106,7 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     kc = (kc[0], max(kc[1] - 0.05, 0.4))
     for sp_i, rot_i in ((5.6, -6), (3.8, -6), (3.8, -2)):    # the landed key piece stays whole on screen
         kc, _ = fit_view(kc, sp_i, rot_i, [xy(kt)], max_span=sp_i)
-    shot("key move on the drop", D, D + (pos[0] if pos else 4) - 1 if pos and pos[0] > 2 else D + 2,
+    shot("key move on the drop", D, D + 3 if res else (D + (pos[0] if pos else 4) - 1 if pos and pos[0] > 2 else D + 2),
          {"preset": "impact", "at": [round(kc[0], 3), round(kc[1], 3)], "span": [5.6, 3.8],
           "span_v": [5.6, 3.8], "rot": [-6, -2]}, dim=0.15, transition="flash", flash=0.9)
     sc.add(D, do="punch", strength=0.14, sq=kt)
@@ -1036,7 +1129,21 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
     # ---------------- mating sequence
     seq_a = shots[-1]["b"]
     kz = xy(ksq)
-    if Dm > seq_a + 0.01 and len(pos) > 6:     # long king hunt: keep the whole board in view
+    if res:                                   # the key move stands, the caption, then the engine line (dimmed, ghosted)
+        e_first = D + pos[m_real] - 2.25
+        if e_first > seq_a + 0.01:
+            shot("resigned", seq_a, e_first, {"keys": [home(0, 2, zoom=1.04, toward=kt, amt=0.1),
+                                                      home(1, 3, zoom=1.08, toward=ksq, amt=0.12)],
+                                             "drift": {"rot": 0, "zoom": 0}}, dim=0.2)
+        shot("the engine line", max(e_first, seq_a), Dm,
+             {"keys": [key_(0, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.6, 1.6), 6.4)), 6.6, 3, sqs=seq_sqs),
+                       key_(1, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.4, 1.6), 6.4)), 6.0, 5, sqs=seq_sqs)],
+              "drift": {"rot": 0, "zoom": 0}}, dim=0.38, dim_fade=0.6)
+        sc.add(D + res_cap[0], do="text", text=res_text, hl=[f"{lose_short}", "resigned.", "mate"], hl_color="yellow",
+               **{"for": res_cap[1]}, size=64)
+        sc.add(e_first + 0.25, do="tag", text="ENGINE LINE · NOT PLAYED", **{"for": Dm - e_first - 0.25 + mate_hold},
+               y=262)
+    elif Dm > seq_a + 0.01 and len(pos) > 6:     # long king hunt: keep the whole board in view
         shot("the mating sequence", seq_a, Dm, {"keys": [home(0, 3, zoom=1.04), home(1, 5, zoom=1.1, toward=ksq, amt=0.15)],
                                                 "drift": {"rot": 0, "zoom": 0}}, dim=0.2)
     elif Dm > seq_a + 0.01:
@@ -1051,6 +1158,14 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         after = bd[i + 1]
         cue = {"n": i, "dur": 1.0 if p - (pos[j - 1] if j else 0) >= 2 else 0.6,
                "sync": ("downbeat" if T % 4 == 0 else "beat") if is_mate else "beat"}
+        if res and i >= ef:                   # engine line: ghost arrow first, then the move (no verdict badge)
+            mv_e = bd[i].parse_san(moves[i])
+            cue.update(engine=True, style="slide", dur=1.0)
+            if not float(land).is_integer():
+                cue.pop("sync")
+            sc.add(land - 1.75, do="arrow", **{"from": chess.square_name(mv_e.from_square),
+                                               "to": chess.square_name(mv_e.to_square)}, draw=0.5,
+                   style=list(TH.ENGINE_RGB), halo_color=list(TH.ENGINE_RGB), dash=True, **{"for": 2.0})
         if bd[i].is_capture(bd[i].parse_san(moves[i])) and bd[i].piece_type_at(bd[i].parse_san(moves[i]).to_square) == piece_k:
             cue["knock"] = {"speed": 8, "grow": 1.8}
         if rows[i]["class"] in ("brilliant", "great"):
@@ -1079,7 +1194,7 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
           "drift": {"rot": 0, "zoom": 0}}, dim=0.2)
     sc.add(mate_at, do="flash", color="white", strength=0.7, tau=0.18)
     sc.add(mate_at, do="punch", strength=0.10, sq=ksq)
-    sc.add(mate_at, do="pop", text="CHECKMATE", kind="mate",
+    sc.add(mate_at, do="pop", text="CHECKMATE", kind="mate", **({"sub": "ENGINE LINE"} if res else {}),
            **{"for": mate_hold - 0.2 if rev and not (full and compact) else (E - mate_at - 0.2 + tail_b)}, y=470,
            sync="downbeat" if T % 4 == 0 else "beat")   # full + compact: CHECKMATE stays above the review card
     sc.add(mate_at, do="sfx", name="mate")
@@ -1106,7 +1221,8 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
         sc.add(REV + (0.15 if compact else 0.3), do="recap",
                **{"for": rev - (0.15 if compact else 0.3) - (1.2 if loop else 0.0 if compact else 0.2)
                   + (tail_b if compact else 0.0)}, y=1000,
-               footer=f"{meta['event_plain']}  ·  Stockfish 17  ·  {TH.CHANNEL}", **rc_)
+               footer=f"{meta['event_plain']}  ·  Stockfish 17  ·  {TH.CHANNEL}", **rc_,
+               **({"upto": ef, "note": f"{lose_short.upper()} RESIGNED  ·  ENGINE LINE NOT COUNTED"} if res else {}))
         if loop:                               # morph back to the hook position + framing: the loop seam
             shot("loop back to the hook", E - loop, E, {"keys": [home(0, -1.5), dict(hook_k0, t=1, ease="inOutCubic")],
                                                          "drift": {"rot": 0, "zoom": 0}}, dim=0.15, dim_fade=1.5)
@@ -1142,14 +1258,264 @@ def build(moves, rows, meta, music, beat, target_s=26.0, template=None):
             "beats": {"hook": H, "crit": L0, "find": Fb, "drop": D, "mate": mate_at, "review": REV if rev else None,
                       "end": E}, "tiers": F["tiers"], "morphs": F["morphs"], "aux_mode": F["aux_mode"],
             "aux": template.get("aux") if template else None, "spare_bars": spare_bars if template else 0,
-            "compact_review": compact, "full_game": full, "names_beats": NB, "hook_beats": H}
+            "compact_review": compact, "full_game": full, "names_beats": NB, "hook_beats": H,
+            "engine_from": ef}
     return out_shots, bd[key].fen(), flip, info
 
 
+# ------------------------------------------------------------------ --style velocity (a creative preset for short, fast songs)
+def assemble(shots, sc, E):
+    """shot list (abs beats a/b) + Script cues -> script shots with relative cue times (same as build())."""
+    shots.sort(key=lambda s: s["a"])
+    for a_, b_ in zip(shots, shots[1:]):
+        a_["b"] = b_["a"]
+    shots[-1]["b"] = E
+    out = []
+    for s in shots:
+        dur = round(s["b"] - s["a"], 4)
+        if dur <= 0:
+            continue
+        d = {"name": s["name"], "dur": dur, "dim": s["dim"], "transition": s["transition"], "cam": s["cam"], "cues": []}
+        for k in ("flash", "dim_fade"):
+            if k in s:
+                d[k] = s[k]
+        d["_a"] = s["a"]
+        out.append(d)
+    for (at, cue) in sorted(sc.cues, key=lambda c: c[0]):
+        tgt = out[0]
+        for s in out:
+            if s["_a"] <= at + 1e-6:
+                tgt = s
+        cue["at"] = round(at - tgt["_a"], 4)
+        tgt["cues"].append({"at": cue.pop("at"), **cue})
+    for s in out:
+        s.pop("_a")
+    return out
+
+
+def build_velocity(moves, rows, meta, beat, template):
+    """--style velocity (STYLE4.md "Velocity preset"): a velocity / speed-ramp edit for a short, fast song.
+    Kinetic-type hook over the key position (one word per beat, RGB kick on the last) -> whip-spin rewind -> EVERY ply
+    of the game on consecutive beats (move 1 on the song's first hit, the most telling ply exactly on --song-hit2) ->
+    near-freeze on the dip before the main hit (dim, slow push, one caption, arrow) -> the key move snaps in on the hit
+    (BRILLIANT, flash, punch, RGB split) -> the mate on the next beats with one inverted-colour flash -> CHECKMATE ->
+    hard cut to black with one word. Real moves only, every one with its engine badge."""
+    n = len(moves)
+    bd = boards(moves)
+    story = choose_story(moves, rows, meta.get("key_ply"))
+    key = story["key"]
+    ww = story["winner_white"]
+    flip = meta.get("orientation", "auto") == "black" or (meta.get("orientation", "auto") == "auto" and not ww)
+    win_side = "White" if ww else "Black"
+    D = template["pre"]                       # the main hit (beats from the window start)
+    q = template["post"]
+    aux = template.get("aux")
+    first = template.get("hit1")              # optional first hit (beats): move 1 lands there
+    if beat < MIN_PLY_S:
+        raise SystemExit(f"--style velocity: a beat lasts {beat:.3f} s < {MIN_PLY_S} s per ply")
+    # ---- slots: ply i lands on beat s0 + i (one per beat). The freeze before the hit lasts 4..8 beats.
+    def salience(p):
+        r = rows[p]
+        return (5 if r["class"] in ("brilliant", "great") else 4 if r["class"] in POP_CLASSES else
+                3 if r["class"] in PILL_CLASSES else 2 if ("x" in r["san"] or "+" in r["san"]) else 1)
+    best = None
+    for s0 in range(3, D):
+        fz = D - (s0 + key - 1)
+        if not 4 <= fz <= 8:
+            continue
+        sc_ = 0.0
+        if aux is not None and 0 <= aux - s0 < key:
+            sc_ += 10 * salience(aux - s0)
+        if first is not None and s0 == first:
+            sc_ += 8
+        sc_ -= abs(fz - 6) * 0.5
+        if best is None or sc_ > best[0]:
+            best = (sc_, s0, fz)
+    if best is None:
+        raise SystemExit(f"--style velocity: {key} plies before the key move do not fit {D} beats before the hit "
+                         "(one ply per beat, a 4-8 beat freeze, >= 3 beats of hook)")
+    _, s0, fz = best
+    acc_ply = (aux - s0) if (aux is not None and 0 <= aux - s0 < key) else None
+    L = s0 + key - 1                          # last run-up landing
+    m = n - 1 - key
+    post = [2 * (j + 1) for j in range(m)] if 2 * m + 3 <= q else [j + 1 for j in range(m)]
+    T = post[-1] if post else 0
+    mate_at = D + T if m else D
+    black_at = mate_at + 3 if mate_at + 3 <= D + q - 1 else D + q - 1
+    E = D + q + template.get("tail_s", 0.0) / beat
+    sc = Script()
+    shots = []
+
+    def xy(sq):
+        return sq_xy(sq, flip)
+
+    def key_(t, at, span_, rot=0.0, ease="inOutSine", sqs=None, top=None):
+        if sqs:
+            at, span_ = fit_view(at, span_, rot, [xy(s_) for s_ in sqs], top=top)
+        return {"t": t, "at": [round(at[0], 3), round(at[1], 3)], "span": round(span_, 3), "span_v": round(span_, 3),
+                "rot": rot, "ease": ease}
+
+    def home(t, rot=0.0, zoom=1.0, ease="inOutSine"):
+        return key_(t, (TH.HOME_CX, TH.HOME_CY), TH.HOME_SPAN / zoom, rot, ease)
+
+    def shot(name, a, b, cam, dim=0.0, transition="cut", **kw):
+        shots.append({"name": name, "a": a, "b": b, "cam": cam, "dim": dim, "transition": transition, **kw})
+
+    rows_k = rows[key]
+    mv_k = bd[key].parse_san(moves[key])
+    kf, kt = chess.square_name(mv_k.from_square), chess.square_name(mv_k.to_square)
+    final = bd[-1]
+    ksq = chess.square_name(final.king(final.turn))
+    piece_k = bd[key].piece_type_at(mv_k.from_square)
+    mn = sure_mate(bd[key], rows_k["eval_before"], ww)
+    # ---- hook: kinetic words over the key position (frame 0 readable), one per beat
+    h0 = -round((template.get("lead_s", 0.0) + 0.05) / beat, 3)
+    words = meta.get("hook_words") or ["POV:", "you're the", "ENGINE."]
+    hc = ((xy(kf)[0] + xy(kt)[0]) / 2, (xy(kf)[1] + xy(kt)[1]) / 2)
+    shot("hook: kinetic type", 0, s0 - 1,
+         {"keys": [key_(0, hc, 7.4, -6, sqs=[kf, kt], top=TOP_HOOK), key_(1, hc, 6.2, 4, "inOutCubic", sqs=[kf, kt],
+                                                                          top=TOP_HOOK)],
+          "drift": {"rot": 0, "zoom": 0}}, dim=0.35)
+    sc.add(h0, do="eval", cp=rows_k["cp_before"], label=rows_k["eval_before"], of_ply=key)
+    wb = s0 - 1                                # beats available for the words before the whip
+    step = max(1, wb // len(words))           # one word (group) per beat, the last one holds until the whip
+    for j, w in enumerate(words):
+        at = h0 if j == 0 else float(j * step)
+        last = j == len(words) - 1
+        end = wb - 0.1 if last else (j + 1) * step - 0.45      # gone (0.16 s fade) before the next word
+        sz = 150 if len(w) <= 7 else 118
+        sc.add(at, do="text", text=w, hl=[w] if last else [], hl_color="brilliant", size=sz if last else int(sz * 0.8),
+               instant=j == 0, **{"for": max(0.6 / beat, end - at)}, y=780)
+        sc.add(max(0, at), do="punch", strength=0.05 if not last else 0.10, sq=kt)
+        if last:
+            sc.add(at, do="rgb", strength=14, tau=0.25, **{"for": 1.2})
+            sc.add(at, do="kick", strength=0.8)
+    # ---- whip-spin rewind to move 1 (one beat)
+    shot("whip rewind", s0 - 1, s0, {"keys": [key_(0, hc, 6.2, 4), home(1, -360.0, ease="outExpo")],
+                                     "drift": {"rot": 0, "zoom": 0}}, dim=0.1)
+    sc.add(s0 - 1, do="goto", fen=chess.STARTING_FEN, dur=0.8, ease="inOutCubic")
+    sc.add(s0 - 1, do="eval", cp=rows[0]["cp_before"], label=rows[0]["eval_before"], of_ply=0)
+    # ---- run-up: every ply on its beat, sway camera, a small kick on every downbeat
+    cpt = chess.square_name(bd[max(0, key - 1)].parse_san(moves[max(0, key - 1)]).to_square)
+    seg = 8
+    a_ = s0
+    k_ = 0
+    while a_ < L + 1:
+        b_ = min(a_ + seg, L + 1)
+        r0, r1 = (-3.0, 3.0) if k_ % 2 == 0 else (3.0, -3.0)
+        z0, z1 = (1.0, 1.05) if k_ % 2 == 0 else (1.05, 1.0)
+        shot(f"flicker {k_}", a_, b_, {"keys": [home(0, r0, z0), home(1, r1, z1)], "drift": {"rot": 0, "zoom": 0}},
+             transition="cut")
+        a_ = b_
+        k_ += 1
+    for i in range(key):
+        land = s0 + i
+        r = rows[i]
+        cue = {"n": i, "dur": 0.55, "sync": "beat", "whoosh": False}
+        if r["class"] in ("brilliant", "great", "blunder", "mistake", "miss"):
+            cue["pill"] = True
+        if i == acc_ply or (first is not None and i == 0 and land == first):
+            to_ = chess.square_name(bd[i].parse_san(moves[i]).to_square)
+            cue.update(kick=1.0)
+            sc.add(land, do="flash", color="white", strength=0.32, tau=0.16)
+            sc.add(land, do="punch", strength=0.09, sq=to_)
+            sc.add(land, do="rgb", strength=10, tau=0.18, **{"for": 0.8})
+            sc.add(land, do="leak", color="brilliant" if r["class"] == "brilliant" else "great", dur=1.5, strength=0.4)
+        elif land % 4 == 0:
+            sc.add(land, do="punch", strength=0.025, tau=0.10)
+        sc.add(land - 0.55, do="ply", **cue)
+    names = f"{meta['white_disp']} vs {meta['black_disp']}"
+    n_for = max(words_for(names, beat), 2.6 / beat)
+    sc.add(s0 + 0.2, do="text", text=names, hl=[w for w in names.split() if w not in ("vs", "&")], hl_color="yellow",
+           **{"for": n_for}, size=58, glow=False)
+    sc.add(s0 + 0.5, do="text", text=meta["event_disp"], **{"for": n_for - 0.3}, size=42, y=410, pop=False)
+    # ---- freeze: the music dips -> everything slows down, one caption, arrow, speed-ramped key move
+    F0 = L + 1
+    shot("freeze", F0, D, {"keys": [home(0, 0.0, 1.0), key_(1, ((xy(kf)[0] + xy(kt)[0]) / 2, (xy(kf)[1] + xy(kt)[1]) / 2),
+                                                             6.0, -3, "inCubic", sqs=[kf, kt], top=TOP_CAP)],
+                           "drift": {"rot": 0, "zoom": 0}}, dim=0.45, dim_fade=1.5)
+    t2 = f"Mate in {mn}. Find it." if mn else f"{win_side} to move. Find it."
+    sc.add(F0, do="text", text=t2, hl=[f"{mn}."] if mn else ["it."], hl_color="brilliant",
+           **{"for": max(D - 1.0 - F0, words_for(t2, beat))}, size=84)
+    if F0 + max(D - 1.0 - F0, words_for(t2, beat)) > D - 0.4:
+        raise SystemExit("--style velocity: the freeze is too short for its caption")
+    sc.add(F0, do="riser", dur=D - F0)
+    sc.add(F0 + 0.5, do="glow", sq=kf, color=list(TH.cls_rgb("great")), intensity=0.75, **{"for": D - F0 - 1.0})
+    sc.add(D - min(3.0, fz - 1), do="arrow", **{"from": kf, "to": kt}, draw=1.0, style=list(TH.cls_rgb("brilliant")),
+           halo_color=list(TH.cls_rgb("brilliant")), **{"for": min(3.0, fz - 1) - 0.6})
+    sc.add(D - 1.5, do="shatter")
+    sc.add(D - 1.5, do="ply", n=key, dur=1.5, style="fly", ease="inQuart", kick=1.4, pill=True, slam=True, sync="drop")
+    # ---- the hit
+    kc = xy(kt)
+    for sp_i, rot_i in ((5.6, -6), (3.8, -6), (3.8, -2)):
+        kc, _ = fit_view(kc, sp_i, rot_i, [xy(kt)], max_span=sp_i)
+    shot("snap: key move on the hit", D, D + 2, {"preset": "impact", "at": [round(kc[0], 3), round(kc[1], 3)],
+                                                 "span": [5.6, 3.8], "span_v": [5.6, 3.8], "rot": [-6, -2]},
+         dim=0.1, transition="flash", flash=0.9)
+    sc.add(D, do="punch", strength=0.16, sq=kt)
+    sc.add(D, do="rgb", strength=22, tau=0.22, **{"for": 1.5})
+    sc.add(D, do="leak", color=rows_k["class"] if rows_k["class"] in ("brilliant", "great") else "best", dur=3,
+           strength=0.6)
+    sc.add(D, do="sweep", angle=35, dur=1.2, intensity=0.5)
+    if rows_k["class"] in ("brilliant", "great"):
+        pop = {"text": TH.CLS[rows_k["class"]][2], "kind": rows_k["class"], "for": max(1.0, (post[0] if post else 2) - 0.25),
+               "sync": "drop"}
+        if rows_k["class"] == "brilliant" and rows_k["sacrifice"]:
+            pop["sub"] = f"{PIECE[piece_k]} SACRIFICE" if piece_k != chess.PAWN else "SACRIFICE"
+        sc.add(D, do="pop", **pop)
+    # ---- the mate
+    seq_sqs = [ksq] + [chess.square_name(getattr(bd[i].parse_san(moves[i]), a)) for i in range(key + 1, n)
+                       for a in ("from_square", "to_square")]
+    kz = xy(ksq)
+    if m:
+        shot("mating sequence", D + 2, mate_at,
+             {"keys": [key_(0, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.6, 1.6), 6.4)), 6.0, 4, sqs=seq_sqs),
+                       key_(1, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.5, 1.6), 6.4)), 5.4, 7, sqs=seq_sqs)],
+              "drift": {"rot": 0, "zoom": 0}}, dim=0.15)
+    for j, p in enumerate(post):
+        i = key + 1 + j
+        is_mate = i == n - 1
+        cue = {"n": i, "dur": 0.8 if p - (post[j - 1] if j else 0) >= 2 else 0.55, "sync": "beat"}
+        if bd[i].is_capture(bd[i].parse_san(moves[i])) and bd[i].piece_type_at(bd[i].parse_san(moves[i]).to_square) == piece_k:
+            cue["knock"] = {"speed": 8, "grow": 1.8}
+        if bd[i + 1].is_check():
+            cue["kick"] = 1.2 if is_mate else 0.8
+        sc.add(D + p - cue["dur"], do="ply", **cue)
+    blocked = [chess.square_name(s_) for s_ in chess.SQUARES if chess.square_distance(s_, final.king(final.turn)) == 1
+               and final.piece_at(s_) is None and final.is_attacked_by(not final.turn, s_)][:4]
+    shot("checkmate", mate_at, black_at,
+         {"keys": [key_(0, (min(max(kz[0], 2.5), 5.5), min(max(kz[1], 1.4), 6.6)), 4.8, 6, sqs=[ksq] + blocked,
+                        top=TOP_POP),
+                   key_(1, (min(max(kz[0], 2.5), 5.5), min(max(kz[1] + 0.4, 1.6), 6.4)), 5.8, 2, "outCubic",
+                        sqs=[ksq] + blocked, top=TOP_POP)], "drift": {"rot": 0, "zoom": 0}}, dim=0.2)
+    sc.add(mate_at, do="invert", strength=0.85, tau=0.16, **{"for": 0.6})      # one inverted-colour flash
+    sc.add(mate_at, do="punch", strength=0.12, sq=ksq)
+    sc.add(mate_at, do="pop", text="CHECKMATE", kind="mate", **{"for": black_at - mate_at - 0.15}, y=470,
+           sync="beat")
+    sc.add(mate_at, do="sfx", name="mate")
+    if blocked:
+        sc.add(mate_at + 0.5, do="mark", sq=blocked, stagger=0.25, **{"for": black_at - mate_at - 0.5})
+    # ---- hard cut to black, one word
+    shot("hard cut to black", black_at, E, {"keys": [home(0, 0), home(1, 0)], "drift": {"rot": 0, "zoom": 0}})
+    word = meta.get("end_word") or "GG."
+    sc.add(black_at, do="blackout", text=word, **{"for": E - black_at + 1.0}, sync="beat")
+    sc.add(black_at, do="ticker_hide")
+    out = assemble(shots, sc, E)
+    info = {"story": story, "style": "velocity", "beats": {"hook": s0 - 1, "first_ply": s0, "accent_ply": acc_ply,
+                                                          "freeze": F0, "drop": D, "mate": mate_at,
+                                                          "blackout": black_at, "end": E},
+            "freeze_beats": fz, "full_game": True, "aux": aux}
+    return out, bd[key].fen(), flip, info
+
+
 def game_block(meta, moves, rows):
-    return {"white": meta["white"], "black": meta["black"], "white_short": meta["white_short"],
-            "black_short": meta["black_short"], "event": meta["event_plain"], "result": meta["result"],
-            "start_fen": chess.STARTING_FEN, "moves": moves, "classes": rows}
+    g = {"white": meta["white"], "black": meta["black"], "white_short": meta["white_short"],
+         "black_short": meta["black_short"], "event": meta["event_plain"], "result": meta["result"],
+         "start_fen": chess.STARTING_FEN, "moves": moves, "classes": rows}
+    if meta.get("engine_from") is not None:   # --resigned-mate: moves[engine_from:] were never played
+        g.update(engine_from=meta["engine_from"], resigned=meta["resigned"], engine_mate_in=meta["engine_mate_in"],
+                 engine_depth=ENGINE_DEPTH)
+    return g
 
 
 def pick_track(arg, sid):
@@ -1199,6 +1565,18 @@ def main():
                          " never faster than ~0.35 s, slower before the blunder), no fast-forward morphs; song ids get"
                          " a -full suffix (STYLE4.md 'Full-game cuts')")
     ap.add_argument("--key-ply", type=int, help="override the key move (0-based ply index, must be the winner's)")
+    ap.add_argument("--resigned-mate", action="store_true",
+                    help="the game ended by resignation: play every real move, then a caption '<Loser> resigned. Here's"
+                         " the mate he saw:' and Stockfish's forced mate (<= 6), marked as an ENGINE LINE (dashed ghost"
+                         " arrows, no verdict badges, dashed ticker, tag); the review card counts the real moves only")
+    ap.add_argument("--style", choices=["mix", "velocity"], default="mix",
+                    help="velocity: creative preset for short fast songs (kinetic hook, every ply on its beat, freeze on "
+                         "the dip, snap on the hit, inverted mate flash, cut to black; STYLE4.md 'Velocity preset')")
+    ap.add_argument("--song-hit1", type=float, help="velocity: an early hit (s): move 1 lands there if it fits")
+    ap.add_argument("--hook-words", help="velocity: hook words, '|' separated (default 'POV:|you're the|ENGINE.')")
+    ap.add_argument("--end-word", help="velocity: the one word on black at the end (default 'GG.')")
+    ap.add_argument("--resign-text", help="override the resignation caption (' / ' = line break)")
+    ap.add_argument("--resign-pron", default="he", help="pronoun in the default resignation caption")
     ap.add_argument("--no-main", action="store_true", help="only write the --song / --template scripts")
     ap.add_argument("--hook", help="override the hook caption")
     ap.add_argument("--orientation", choices=["auto", "white", "black"], default="auto")
@@ -1208,7 +1586,14 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
 
-    moves = parse_moves(a.pgn)
+    moves = parse_moves(a.pgn, need_mate=not a.resigned_mate)
+    eng_info = None
+    if a.resigned_mate:
+        line, mate_in, winner_white = engine_mate_line(moves)
+        print(f"engine line (Stockfish 17, depth {ENGINE_DEPTH}): mate in {mate_in} for "
+              f"{'White' if winner_white else 'Black'}: {' '.join(line)}")
+        eng_info = (len(moves), mate_in, winner_white)
+        moves = moves + line
     rows = C.analyse_game(chess.STARTING_FEN, moves, depth=20, multipv=4)
     tab = C.table(rows, f"{a.white} vs {a.black}, {a.event} -- Stockfish 17, depth 20, MultiPV 4, Threads 1 "
                         "(engine4/classify.py; model in STYLE4.md)")
@@ -1229,6 +1614,9 @@ def main():
             "black_disp": a.black.split()[-1] if " " in a.black and "/" not in a.black else a.black.replace(" / ", " & "),
             "hook": a.hook, "orientation": a.orientation, "opening": opening_name(moves, rows), "key_ply": a.key_ply,
             "full_game": a.full_game}
+    if eng_info:
+        meta.update(engine_from=eng_info[0], engine_mate_in=eng_info[1], resign_text=a.resign_text,
+                    resign_pron=a.resign_pron, resigned="black" if eng_info[2] else "white")
     scripts = []
     from engine2 import musicsync as MS
     if a.no_main:
@@ -1309,14 +1697,25 @@ def main():
                   "lead_s": float(bts[k0_]) if (k0_ == kfirst and bts[k0_] < 0.6) else 0.0}   # song before beat 0
             if a.song_hit2 is not None:
                 t_["aux"] = int(np.argmin(np.abs(bts - a.song_hit2))) - k0_
+            if a.song_hit1 is not None:
+                t_["hit1"] = int(np.argmin(np.abs(bts - a.song_hit1))) - k0_
             return t_
-        shots_s, fen_s, flip_s, info_s = build(moves, rows, meta, None, tb, a.target, template=tpl(k0))
+        if a.style == "velocity":
+            if a.song_start is None:
+                raise SystemExit("--style velocity needs --song-start")
+            meta.update(hook_words=a.hook_words.split("|") if a.hook_words else None, end_word=a.end_word)
+            shots_s, fen_s, flip_s, info_s = build_velocity(moves, rows, meta, tb, tpl(k0))
+            info_s.setdefault("spare_bars", 0)
+        else:
+            shots_s, fen_s, flip_s, info_s = build(moves, rows, meta, None, tb, a.target, template=tpl(k0))
         if a.song_start is None and info_s["spare_bars"] > 0:      # no empty bars: start the window later instead
             k0 += 4 * info_s["spare_bars"]
             shots_s, fen_s, flip_s, info_s = build(moves, rows, meta, None, tb, a.target, template=tpl(k0))
         pre = hit - k0
         slug = a.song_name or Path(a.song).stem
-        if a.full_game and not slug.endswith("-full"):
+        if a.style == "velocity":
+            slug += "-velocity"
+        elif a.full_game and not slug.endswith("-full"):
             slug += "-full"
         mf = {"start": float(bts[k0]), "drop": float(bts[hit]),   # unrounded: the start must not round past its beat
                "sparse_sfx": True, "as_mastered": True}
@@ -1343,7 +1742,7 @@ def main():
         st = bi["story"]
         print(f"wrote {p}\n  key ply {st['key']} {moves[st['key']]} ({rows[st['key']]['class']}), critical ply "
               f"{st['crit']} {moves[st['crit']]} ({rows[st['crit']]['class']}), run-up pops "
-              f"{[moves[i] for i in st['early_pops']]}, morphs {bi['morphs']}\n  beats {bi['beats']} at "
+              f"{[moves[i] for i in st['early_pops']]}, morphs {bi.get('morphs')}\n  beats {bi['beats']} at "
               f"{sc_['bpm']:.1f} bpm -> drop {bi['beats']['drop'] * beat:.2f}s, mate {bi['beats']['mate'] * beat:.2f}s, "
               f"end {bi['beats']['end'] * beat:.2f}s (constant-tempo estimate)")
     if a.render:

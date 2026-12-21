@@ -39,7 +39,10 @@ CLS = {
     "miss":       ((0.94, 0.32, 0.46), "x", "MISS", False),
     "forced":     ((0.56, 0.60, 0.64), "arrow", "FORCED", True),
     "mate":       ((0.12, 0.10, 0.16), "#", "CHECKMATE", False),
+    # not a verdict: marks moves the engine plays after a resignation (--resigned-mate), never moves of the game
+    "engine":     ((0.46, 0.52, 0.66), "dots", "ENGINE LINE", True),
 }
+ENGINE_RGB = (0.62, 0.86, 1.00)        # ghost colour of the engine line (dashed arrows, glows, tag outline)
 
 
 def cls_rgb(kind):

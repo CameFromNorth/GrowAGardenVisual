@@ -240,6 +240,12 @@ class UI:
             _rrect(ctx, x0 - 28 * k, cy - 44 * k, total + 56 * k, 88 * k, 44 * k)
             ctx.set_source_rgba(0.06, 0.03, 0.12, 0.62 * a)
             ctx.fill()
+            if u.data.get("engine"):            # engine line: dashed ghost outline, never a verdict pill
+                _rrect(ctx, x0 - 28 * k, cy - 44 * k, total + 56 * k, 88 * k, 44 * k)
+                ctx.set_dash([14 * k, 9 * k])
+                ctx.set_line_width(3.5 * k)
+                ctx.set_source_rgba(*TH.ENGINE_RGB, 0.95 * a)
+                ctx.stroke()
             ctx.restore()
             blit(ctx, tkey, x0 + text_w / 2, cy + 3 * k, 1.0, a)
             blit(ctx, pkey, x0 + text_w + gap + pw / 2, cy + 3 * k, 1.0, a)
@@ -350,7 +356,7 @@ class UI:
     # ------------------------------------------------------------------ recap card
     def draw_recap(self, ctx, u, t):
         k = self.k
-        rows = self.tl.game["classes"]
+        rows = self.tl.game["classes"][:u.data.get("upto")]   # --resigned-mate: the engine line is not counted
         order = ["brilliant", "great", "best", "excellent", "good", "book", "inaccuracy", "mistake", "blunder", "miss",
                  "forced"]
         cnt = {c: [0, 0] for c in order}
@@ -394,6 +400,9 @@ class UI:
         blit(ctx, ("text", bn, int(40 * k), (0.80, 0.76, 0.90), (0.06, 0.03, 0.12), 0, None, 0.0, None, 0.0), pw * 0.80, 118 * k, 1.0, a)
         blit(ctx, ("text", g.get("result", "1-0"), int(40 * k), (1.0, 0.84, 0.25), (0.06, 0.03, 0.12), 0, None, 0.0, None, 0.0),
              pw * 0.5, 118 * k, 1.0, a)
+        if u.data.get("note"):                 # e.g. "KARJAKIN RESIGNED · REAL MOVES ONLY"
+            blit(ctx, ("text", u.data["note"], int(22 * k), (0.62, 0.86, 1.0), (0.06, 0.03, 0.12), 0, None, 0.0, None,
+                       0.12), pw / 2, 162 * k, 1.0, a)
         for i, c in enumerate(show):
             ta = tau - 0.25 - i * 0.07
             if ta < 0:
@@ -414,6 +423,34 @@ class UI:
         blit(ctx, ("text", u.data.get("footer", ""), int(25 * k), (0.78, 0.74, 0.88), (0.06, 0.03, 0.12), 0, None, 0.0,
                    None, 0.04), pw / 2, ph - 50 * k, 1.0, a * min(1.0, max(0.0, (tau - 0.6) / 0.3)))
         ctx.restore()
+
+    # ------------------------------------------------------------------ engine-line tag
+    def draw_tag(self, ctx, u, t):
+        """small dashed capsule with caps text (e.g. "ENGINE LINE · NOT PLAYED") at y; marks the engine section."""
+        k = self.k
+        a = min(1.0, (t - u.t_on) / 0.2)
+        if t > u.t_off:
+            a *= max(0.0, 1 - (t - u.t_off) / 0.2)
+        if a <= 0:
+            return
+        fs = int(round(float(u.data.get("size", 34)) * k))
+        key = ("text", u.data["text"], fs, TH.ENGINE_RGB, (0.06, 0.03, 0.12), 0, None, 0.0, None, 0.10)
+        _, tw, th = _surf(key)
+        pad = int(fs * 0.45)
+        w = tw - 2 * pad + 60 * k
+        h = fs * 1.9
+        cx, cy = self.W / 2, float(u.data.get("y", 262)) * k
+        pulse = 0.85 + 0.15 * math.sin((t - u.t_on) * 5.0)
+        ctx.save()
+        _rrect(ctx, cx - w / 2, cy - h / 2, w, h, h / 2)
+        ctx.set_source_rgba(0.06, 0.03, 0.12, 0.78 * a)
+        ctx.fill_preserve()
+        ctx.set_dash([16 * k, 10 * k], (t - u.t_on) * 40 * k)
+        ctx.set_line_width(3.5 * k)
+        ctx.set_source_rgba(*TH.ENGINE_RGB, 0.95 * a * pulse)
+        ctx.stroke()
+        ctx.restore()
+        blit(ctx, key, cx, cy + 2 * k, 1.0, a)
 
     # ------------------------------------------------------------------ frame effects (before the UI)
     def punch_state(self, t):
@@ -554,11 +591,53 @@ class UI:
         f = 1 - (1 - f) * (1 - np.clip(add, 0, 1))        # screen blend
         return np.clip(f * 255 + 0.5, 0, 255).astype(np.uint8)
 
+    # ------------------------------------------------------------------ velocity effects (STYLE4.md "Velocity preset")
+    def fx(self, img, t):
+        """RGB split (chromatic offset that decays) and one inverted-colour flash, before the UI layer."""
+        for u in self.ev:
+            if u.kind == "rgb" and u.t_on <= t <= u.t_off:
+                amt = float(u.data.get("strength", 12)) * math.exp(-(t - u.t_on) / float(u.data.get("tau", 0.2)))
+                d = int(round(amt * self.k))
+                if d >= 1:
+                    img = img.copy()
+                    img[:, :, 0] = np.roll(img[:, :, 0], d, axis=1)
+                    img[:, :, 2] = np.roll(img[:, :, 2], -d, axis=1)
+            elif u.kind == "invert" and u.t_on <= t <= u.t_off:
+                a = float(u.data.get("strength", 0.85)) * math.exp(-(t - u.t_on) / float(u.data.get("tau", 0.16)))
+                if a > 0.01:
+                    f = img.astype(np.float32)
+                    img = np.clip(f + a * (255.0 - 2.0 * f) + 0.5, 0, 255).astype(np.uint8)
+        return img
+
+    def blackout(self, img, t):
+        """hard cut to black with one big word (drawn over everything)."""
+        for u in self.ev:
+            if u.kind == "blackout" and u.t_on <= t <= u.t_off:
+                ctx = cairo.Context(self.surf)
+                ctx.set_operator(cairo.OPERATOR_CLEAR)
+                ctx.paint()
+                ctx.set_operator(cairo.OPERATOR_OVER)
+                tau = t - u.t_on
+                sc = 1.0 + 0.6 * (1 - E.outExpo(min(1.0, tau / 0.18)))
+                size = int(round(float(u.data.get("size", 190)) * self.k))
+                key = ("text", u.data["text"], size, (1, 1, 1), (0.06, 0.03, 0.12), 0, None, 0.0, None, 0.04)
+                blit(ctx, key, self.W / 2, float(u.data.get("y", 900)) * self.k, sc, min(1.0, tau / 0.04))
+                self.surf.flush()
+                buf = np.ndarray((self.H, self.surf.get_stride() // 4, 4), np.uint8,
+                                 buffer=self.surf.get_data())[:, :self.W]
+                rgb = buf[..., [2, 1, 0]].astype(np.float32)
+                return np.clip(rgb + 0.5, 0, 255).astype(np.uint8)          # on black: premultiplied = final
+        return img
+
     # ------------------------------------------------------------------ compose
     def apply(self, img, t):
+        bo = self.blackout(img, t)
+        if bo is not img:
+            return bo
         ps = self.punch_state(t)
         img = self.punch(img, t)
         img = self.leaks(img, t)
+        img = self.fx(img, t)
         ctx = cairo.Context(self.surf)
         ctx.set_operator(cairo.OPERATOR_CLEAR)
         ctx.paint()
@@ -569,6 +648,8 @@ class UI:
         for u in self.ev:
             if u.kind == "recap" and u.t_on <= t <= u.t_off + 0.2:
                 self.draw_recap(ctx, u, t)
+            elif u.kind == "tag" and u.t_on <= t <= u.t_off + 0.2:
+                self.draw_tag(ctx, u, t)
         for u in self.ev:
             if u.kind == "text" and u.t_on <= t <= u.t_off + 0.16:
                 self.draw_text(ctx, u, t)
