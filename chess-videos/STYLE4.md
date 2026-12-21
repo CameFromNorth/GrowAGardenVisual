@@ -288,6 +288,78 @@ First song edits. Times are song seconds. Hits are refined to the detected beat,
 | gibaud-lazard | Gibaud – Lazard, Paris 1924 (Black wins) | 4…Ne3 ! (only move) | slowed-sacrifice_140 | polychrome2 (auto start) |
 | teed-delmar | Teed – Delmar, New York 1896 | 7.Qxh5+ !! | reverb-rush_150 | ordinary-life (hit2 5.043) |
 
+## Full-game cuts (`--full-game`, owner's request 2026-12-21)
+
+The owner asked for longer videos that show **every move from 1.e4 to the key move** ("o pozisyona gelene kadar olan
+tüm hamleleri de göstersin") and for **no more synthesized tracks of ours** ("kendi müziklerini üretme"): song cuts
+only, on the owner's songs in `music_in/`. `--full-game` keeps the existing behaviour of the builder untouched (it is
+opt-in) and changes only how the run-up is laid out:
+
+```bash
+.venv/bin/python scripts4/build_game.py --no-main --full-game --pgn "<moves>" --id <game> --white ... --black ... \
+    --white-short ... --black-short ... --event "<place> <year>" \
+    --song music_in/<file>.mp3 --song-name <slug> --song-hit <s> [--song-start <s>|0] [--song-hit2 <s>] [--song-stop <s>]
+# -> scripts4/<game>-<slug>-full.json
+.venv/bin/python tools/render4.py scripts4/<game>-<slug>-full.json --music music_in/<file>.mp3 --no-sfx --public-extras
+# -> out4/private/<game>-<slug>-full.mp4 (song) + out4/<game>-<slug>-full_silent.mp4 + _sfx.mp4 (no song)
+```
+
+* **Every ply is played on the board**, with its badge (and pill for verdict classes), on the beat grid: no
+  fast-forward morph, no half-beat book blur. One ply per beat; two per beat only when half a beat still lasts
+  ≥ 0.345 s (`MIN_PLY_S`, i.e. ≤ ~87 bpm) and only if needed to fit. The last 4 non-book plies before the critical ply
+  and the run-up pops (MISTAKE/BLUNDER/MISS of either side) get 2 beats, so the blunder reads; spare beats slow the
+  middlegame down further (latest first).
+* The story beats are kept: hook from frame 0 (key position + "<Name> sacrificed the QUEEN…", flash at frame 0 lowered
+  to 0.25 so the first frame is readable; the hook text also covers the song's lead-in before its first beat), rewind,
+  names + place/year, opening caption, BLUNDER pop, the short "<Side> to move / Mate in N" hold (≤ 4.6 s), the key move
+  exactly on the drop, the mate right after it, CHECKMATE, the review card and the loop back to the hook.
+* When it does not fit: the hook goes to 3 beats, the rewind to 1 beat (the first move starts as the rewind ends), the
+  slow-downs before the blunder are given back (the last 2 stay), the run-up pops become pills only; then the builder
+  stops with "need N beats, the window has M" (choose a later drop or start the song earlier). Never morphs.
+* `--song-start 0` now means "the whole song from its first beat" (before, it snapped to a bar line counted back from
+  the hit, which could skip the first beat).
+* **Second hit (`--song-hit2`)**: the most telling ply that can land exactly on it does, with at most a 1-beat pause
+  after it: move 1 itself when the hook + names fit before the hit ("start": the names stay up until 1.d4 lands on the
+  hit), else a run-up pop, a great/brilliant move, a verdict pill, a capture/check or the first non-book move
+  ("accent"); every hook/rewind length is tried and the best ply wins. The accent is one clean hit (white flash 0.32,
+  zoom punch, kick, short light leak, no extra text).
+* **Short songs** (the 19.12 s Ordinary Life template): the mate lands on the bar after the drop (the key move keeps 2
+  beats when ≤ 3 plies follow; with 4 plies one per beat), CHECKMATE stays up to the last frame **above** a compact
+  review card that starts 2 beats after the mate (card ≈ 1.9 s, CHECKMATE ≈ 2.8 s instead of 1.3 s of card before).
+  Only games whose whole run-up fits before 14.559 s at ≥ 0.35 s per ply are cut to it.
+
+Song facts used (librosa beats via `engine2/musicsync`, all hits on detected beats):
+* **Mythical** (109.44 bpm): drops at 4.385 s (beat 8), 26.333 s (beat 48) and **48.379 s (beat 88**, the first hit
+  after the 43.9–47.8 s break, exactly 40 beats after 26.333); energy stays high to ~95 s.
+* **Polychrome 2** (86.49 bpm): hard return 38.896 s (beat 56), **67.400 s (beat 98**, the biggest sustained section,
+  to ~86 s; musicsync's own drop), bridge 86.8–114 s, back at 114.56 s.
+* **My Ordinary Life** template (136.71 bpm): hits 5.043 s (beat 11) and 14.559 s (beat 33), hard stop 19.12 s; the
+  file's loudness is flat, so the hits are the owner's timings, snapped to beats.
+
+Nine edits (the brief said ten but listed nine). The Peruvian Immortal (Canal–NN) did not fit My Ordinary Life, so it was cut to Polychrome 2 instead; see the notes below the table.
+Times are video seconds unless marked "song"; the window is in song seconds; "s/ply" = gaps between consecutive plies
+before the key move (one ply per beat on the grid, 2 beats before the blunder and on run-up pops).
+
+| id | song | window (song s) | key move on (song s) | run-up (video s) | key / mate (video s) | length |
+|---|---|---|---|---|---|---|
+| lasker-thomas-mythical-full | Mythical | 0.000 → 40.52 s | 26.333 s | 20 plies: 3.32–19.68 s, 0.52–2.25 s/ply (median 0.54) | BRILLIANT/key 26.33 s, mate 34.97 s | 40.52 s |
+| reti-tartakower-mythical-full | Mythical | 4.385 → 36.06 s | 26.333 s | 16 plies: 3.20–15.30 s, 0.52–1.13 s/ply (median 0.55) | BRILLIANT/key 21.95 s, mate 26.22 s | 31.68 s |
+| immortal-game-mythical-full | Mythical | 10.806 → 58.00 s | 48.379 s | 40 plies: 3.28–30.85 s, 0.53–2.18 s/ply (median 0.56) | BRILLIANT/key 37.57 s, mate 41.86 s | 47.19 s |
+| evergreen-game-polychrome2-full | Polychrome 2 | 17.741 → 79.88 s | 67.400 s | 40 plies: 4.18–45.61 s, 0.69–2.72 s/ply (median 0.72) | BRILLIANT/key 49.66 s, mate 55.21 s | 62.14 s |
+| opera-game-polychrome2-full | Polychrome 2 | 2.742 → 48.41 s | 38.896 s | 30 plies: 4.09–30.44 s, 0.67–2.05 s/ply (median 0.70) | BRILLIANT/key 36.15 s, mate 38.93 s | 45.66 s |
+| peruvian-immortal-polychrome2-full | Polychrome 2 | 5.475 → 48.41 s | 38.896 s | 24 plies: 4.08–29.14 s, 0.68–2.13 s/ply (median 0.69) | BRILLIANT/key 33.42 s, mate 36.20 s | 42.93 s |
+| teed-delmar-ordinary-life-full | My Ordinary Life | 0.000 → 19.12 s | 14.559 s (2nd hit 5.043 s: accent on g5) | 12 plies: 2.83–9.36 s, 0.44–0.87 s/ply (median 0.44) | BRILLIANT/key 14.56 s, mate 16.36 s | 19.12 s |
+| gibaud-lazard-ordinary-life-full | My Ordinary Life | 0.000 → 19.12 s | 14.559 s (2nd hit 5.043 s: start on d4) | 7 plies: 5.04–9.36 s, 0.44–0.87 s/ply (median 0.85) | BRILLIANT/key 14.56 s, mate 16.36 s | 19.12 s |
+| reti-tartakower-ordinary-life-full | My Ordinary Life | 0.000 → 19.12 s | 14.559 s (2nd hit 5.043 s: accent on Nxe4) | 16 plies: 2.39–9.36 s, 0.42–0.85 s/ply (median 0.44) | BRILLIANT/key 14.56 s, mate 16.36 s | 19.12 s |
+
+* Canal–NN (`--key-ply 24`, 24 plies before 13.Qxc6+) needs 45 beats before the drop on My Ordinary Life, the template has
+  33 → cut to Polychrome 2 instead (38.896 s hit, start 5.475 s). The builder refuses rather than speeding moves up.
+* Mythical 48.379 s carries the Immortal Game (40 plies before 21.Nxg7+); Polychrome 2 67.400 s carries the Evergreen
+  (40 plies, 38.896 s would need 58 beats > 56).
+* Render: `tools/render4.py scripts4/<id>.json --music music_in/<song>.mp3 --no-sfx --public-extras --workers 4`
+  (≈ 2.3 fps on 4 cores: 3.8 min for a 19 s cut, ≈ 12 min for the 62 s Evergreen).
+
+
 ## Batch music (engine4/music4.py, tools/music4.py)
 
 Eight original tracks, all synthesized (no samples, riffs generated from the seed on a minor/phrygian/harmonic-minor
