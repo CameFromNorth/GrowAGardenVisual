@@ -108,7 +108,8 @@ def expand(sc: dict) -> tuple[dict, list]:
             fs, ts = chess.square_name(mv.from_square), chess.square_name(mv.to_square)
             gl_int = float(c.get("glow", 0.40 if eng else (0.55 if TH.CLS[kind][3] else 0.70)))
             if gl_int > 0:
-                g = {"do": "glow", "sq": fs, "color": col, "intensity": gl_int * 0.6, "at": at + dur * 0.3}
+                g = {"do": "glow", "sq": fs, "color": col, "intensity": gl_int * 0.6,
+                     "at": at + dur * float(c.get("glow_from", 0.3))}
                 g2 = {"do": "glow", "sq": ts, "color": col, "intensity": gl_int, "at": land}
                 if life is not None:
                     g["for"] = life + dur * 0.7

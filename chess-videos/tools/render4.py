@@ -57,6 +57,10 @@ def _frame(i):
 
 def build_audio(tl, wav: Path, mode, music=None, bm=None):
     from engine2 import audio as A
+    if mode == "music" and music.get("constant_gain"):       # song cuts: the song is never ducked (engine4/audio4.py)
+        from engine4 import audio4
+        return audio4.build_song(tl, wav, music["path"], bm.song_offset, lift_db=music.get("build_lift_db", 0.0),
+                                 t_drop=music.get("drop"))
     if mode == "music":
         return A.build_music(tl, wav, music["path"], bm.song_offset, music.get("gain", 0.0),
                              sparse=music.get("sparse", False), normalize=music.get("normalize", True))
@@ -66,7 +70,7 @@ def build_audio(tl, wav: Path, mode, music=None, bm=None):
 def mux(video: Path, wav: Path | None, out: Path, gain_db: float = 0.0):
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(video)]
     if wav:
-        cmd += ["-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k", "-shortest"]
+        cmd += ["-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k"]
         if gain_db:
             cmd += ["-af", f"volume={gain_db}dB"]       # headroom for AAC inter-sample overshoot
     else:
@@ -128,7 +132,8 @@ def music_setup(script, music_path, fps, sid, skip_check=False, music_start="aut
     if fails and not skip_check:
         raise SystemExit(f"{len(fails)} sync cue(s) more than 1 frame off a beat")
     music = {"path": str(music_path), "gain": 0.0, "sparse": bool(mf.get("sparse_sfx")),
-             "normalize": not mf.get("as_mastered", False)}
+             "normalize": not mf.get("as_mastered", False), "constant_gain": bool(mf.get("constant_gain")),
+             "build_lift_db": mf.get("build_lift_db") or 0.0, "drop": m_drop}
     return bm, t_end, music
 
 
