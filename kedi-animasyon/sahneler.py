@@ -187,69 +187,79 @@ def s5():
         for i, l in enumerate(L): l.location.z = (5.2, 2.4, 4.4, 1.5)[i] + zc - .9
         w.shoot(f, (.0 + .12 * math.sin(f * .05), -6.75, zc + .28), (0, 0, zc), (0, -.35, zc))
     return poz
-# ---------------------------------------------------------------- 6: tacli biftek
+# ---------------------------------------------------------------- 6: sut deneyi
+MILK = ('#f6f1e4', '#f1ead8', '#ecdfbd', '#e6cf93'); SUT = ('ÇİĞ', 'PASTÖRİZE', 'KONSERVE', 'ŞEKERLİ')
+def milk(name, r, z, col, parent): return put(mesh(name + '.sut', cyl((0, 0, z), r, .022, .015), (-r - .06, -r - .06, z - .06), (r + .06, r + .06, z + .06), .013, M.clay(col, wet=.9, rough=.25), lumps=.008, boil=.004), parent=parent)
+def etiket(i, w=.60, h=.19, size=64): return sign(f'sut{i}', SUT[i], w, h, size=size, fg=(120, 28, 24) if i == 0 else (50, 34, 24), bg=(232, 220, 190), seed=40 + i)
+def sise(name):
+    e = empty(name); g = union(cyl((0, 0, .24), .15, .24, .05), cap((0, 0, .46), (0, 0, .66), .13, .075), cyl((0, 0, .70), .085, .05, .02), k=.05)
+    put(mesh(name + '.g', g, (-.22, -.22, -.03), (.22, .22, .80), .012, M.clay('#f4efe2', wet=.6, rough=.35), lumps=.008, boil=.003), parent=e); put(mesh(name + '.k', cyl((0, 0, .765), .098, .035, .015), (-.14, -.14, .70), (.14, .14, .84), .010, M.clay('#4f7fa0'), lumps=.004, boil=.002), parent=e)
+    put(mesh(name + '.b', sub(cyl((0, 0, .25), .158, .075, .01), cyl((0, 0, .25), .12, .2, .01)), (-.2, -.2, .14), (.2, .2, .36), .010, M.clay('#4f7fa0'), lumps=.003, boil=.002), parent=e); return e
 def s6():
-    w = Set(seed=6).table(); w.back('fon_mavi'); 
-    kd = put(mesh('kaide', union(cyl((0, 0, .12), .62, .12, .03), cyl((0, 0, .34), .48, .12, .03), k=.02), (-.7, -.7, -.03), (.7, .7, .55), .018, M.clay('#d8cdb8'), lumps=.012), (0, 0, 0)); e = put(steak('e'), sc=1.22)
-    gz = M.clay('#e2b33a', rough=.35); cr = empty('tac'); zig = lambda p: inter(inter(sub(cyl((0, 0, .13), .27, .16, .01), cyl((0, 0, .13), .235, .3, .01)), lambda q: q[..., 2] - (.13 + .13 * np.abs(((np.arctan2(q[..., 1], q[..., 0]) / 6.2832 * 6) % 1) * 2 - 1))), lambda q: -q[..., 2])(p); put(mesh('tac.g', zig, (-.35, -.35, -.05), (.35, .35, .34), .010, gz, lumps=.006, boil=.002), parent=cr)
-    [put(mesh(f'tac.m{i}', ell((0, 0, 0), .035), (-.05,) * 3, (.05,) * 3, .007, M.clay(c, wet=.6), lumps=0, boil=0, takes=1), (.265 * math.cos(a), .265 * math.sin(a), .06), parent=cr) for i, (a, c) in enumerate(((-pi2 - .75, '#3f79a8'), (-pi2, '#b3262b'), (-pi2 + .75, '#4f8a4a')))]
-    isin = empty('isin', (0, 1.6, 1.55)); 
-    for i in range(14):
-        a = i / 14 * 6.2832; me = bpy.data.meshes.new('is'); r0, r1, d = .55, (1.75 if i % 2 else 1.45), .115; me.from_pydata([(r0 * math.cos(a - d * .5), 0, r0 * math.sin(a - d * .5)), (r1 * math.cos(a - d), 0, r1 * math.sin(a - d)), (r1 * math.cos(a + d), 0, r1 * math.sin(a + d)), (r0 * math.cos(a + d * .5), 0, r0 * math.sin(a + d * .5))], [], [(0, 1, 2, 3)]); me.materials.append(M.flat('#e8bf52' if i % 2 else '#d9853a', .75, name='kagitisin')); o = link(bpy.data.objects.new('is', me)); o.parent = isin; o.location.y = .01 * (i % 2); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .015
-    w.camera((0, -6.6, 1.5), (0, 0, 1.3), 50, 2.2); n = S('n6'); h = S('hayir')
+    w = Set(seed=6); plane('masa', 9, 6.5, M.tex('masa', .5, .02), (0, -2.75, 0)); put(mesh('kenar', box((0, .5, -.12), (4.5, .05, .12), .03), (-2, .4, -.3), (2, .6, .05), .03, M.flat('#5a3319', .5))); w.back('fon_krem')
+    text_tex('out/tex/tahta_sut.png', 'SÜT', 1200, 700, 'CabinSketch-Bold.ttf', 430, (232, 230, 216), (44, 64, 56), seed=6); t = put(card('tahtas', 'out/tex/tahta_sut.png', 2.5, 1.46, .04, 6, wob=.004), (0, 2.2, 1.93), (0, -1, 0))
+    for i, (x, z, a, b) in enumerate(((0, -.02, 1.36, .055), (0, 1.48, 1.36, .055), (-1.27, .73, .055, .80), (1.27, .73, .055, .80))): put(mesh(f'cerceve{i}', box((x, -.01, z), (a, .05, b), .02), (x - a - .1, -.1, z - b - .1), (x + a + .1, .1, z + b + .1), .022, M.clay('#8a5a33')), parent=t)
+    d = Human('dr'); d.root.scale = (1.06,) * 3; X = (-.84, -.28, .28, .84); r1 = lerp(RAW, COOK, .1)
+    cs = [Cat(f'c{i}', p, c, thin=.05, vox=.032, hvox=.021) for i, (p, c) in enumerate(((RAW, TABBY), (r1, GREY), (r1, GINGER), (r1, BW)))]
+    bs = [put(bowl(f'k{i}', c, .245, .12), (X[i], -1.95, 0)) for i, c in enumerate(('#5b7d5a', '#4f7fa0', '#c08a3a', '#a3553c'))]; ms = [milk(f'k{i}', .185, .098, MILK[i], bs[i]) for i in range(4)]; lb = [etiket(i, .52, .175, 55) for i in range(4)]; ss = sise('sise')
+    w.camera((0, -8.4, 1.75), (0, 0, 1.25), 50, 2.6); n, su, gr, ka = S('n6'), S('sut'), S('grup'), S('kase')
     def poz(f):
-        for q in (kd, *e.children, *cr.children): set_take(q, f // 3)
-        fall = f - h; t = max(0, fall); sag = [0, -.03, .04, .10, .13, .12, .13][min(6, t)]; put(e, (0 + J(1, f, .003), 0, .92 - sag * .5 + (0 if t else .03 * abs(math.sin(f * .4)))), (0, (4 * math.sin(f * .35) if not t else key(t, [(0, 0), (4, 16), (7, 12)])), 0), (1.22 * (1 + sag * .35), 1.22, 1.22 * (1 - sag * .7)))
-        P = [(-.12, .05, 1.36, -8), (-.12, .0, 1.40, -4), (.08, -.1, 1.50, 14), (.36, -.25, 1.40, 48), (.54, -.50, 1.02, 85), (.62, -.66, .50, 120), (.66, -.76, .26, 150), (.69, -.80, .34, 172), (.70, -.82, .27, 180)]; p = P[min(8, t)]; put(cr, (p[0] + J(2, f, .003), p[1], p[2] + (0 if t else .03 * abs(math.sin(f * .4)))), (key(t, [(0, 8), (8, 0)]), p[3] + (4 * math.sin(f * .35) if not t else 0), 20))
-        isin.rotation_euler[1] = rad(f * 2.2 if not t else h * 2.2); dz = [0, 0, .1, .5, 1.2, 2.2, 3.2][min(6, max(0, t - 3))]; isin.location.z = 1.42 - dz; isin.scale = (pop(f, -3),) * 3; vis(isin, t < 9)
-        w.L[0].data.energy; k = key(f, [(h + 1, 1), (h + 5, .62)]); w.E[:] = [420 * k, 80 * k, 240 * k]; q = key(f, [(0, 0), (n, 1)], True); w.shoot(f, (.1, -6.9 + .6 * q, 1.75), (0, 0, .85), (0, -.15, 1.0))
+        d.take(f // 3); d.mouth(('a', 'e', 'o', 'duz', 'a', 'gul', 'e', 'duz')[(f // 2) % 8] if 2 < f < n - 9 else 'gul'); d.blink(f in (9, 10, 36, 37, n - 6)); d.root.location = (0, 1.15, -.10 + .012 * math.sin(f * .5))
+        d.head.rotation_euler = (rad(key(f, [(gr - 4, 0), (gr, 11)]) + J(1, f, .5)), rad(4 * math.sin(f * .3) + J(2, f, .5)), rad(key(f, [(0, 0), (su, -8), (ka - 2, -12), (ka + 14, 14), (n, 0)]))); d.look(key(f, [(ka - 2, -.6), (ka + 14, .7), (n - 8, 0)]), key(f, [(su - 4, 0), (su, -.7), (n - 10, -.7), (n - 6, 0)]))
+        up = key(f, [(su - 5, 0), (su, 1), (gr, .9), (gr + 5, 0)]); [d.arm(sg, (sg * (.62 - .10 * up), -.36 - .16 * up, .10 + .34 * up), (-10, sg * 25, 0), 'acik') for sg in (1, -1)]
+        for i, c in enumerate(cs):
+            g = gr + (0, 2, 1, 3)[i] * 2; vis(c.root, f >= g); 
+            if f < g: continue
+            c.use(0); c.root.scale = (.37 * pop(f, g),) * 3; c.root.location = (X[i], -1.15, 0); c.side = -1 if i < 2 else 1; cat_life(c, f, i * 3, (g + 9, g + 26 + i)); fo = key(f, [(ka + 4 * i, 0), (ka + 4 * i + 3, 1)]); head_rot(c, 10 * fo, 5 * math.sin(f * .28 + i * 2), 0, f, 40 + i * 4); c.head.look(0, .5 - 1.2 * fo, .75); c.head.say(fo > .9 and (f + 2 * i) % 9 < 3)
+        for i in range(4):
+            g = ka + 4 * i; vis(ms[i], f >= g + 2); ms[i].scale = (min(1, .5 + .25 * max(0, f - g - 1)),) * 2 + (1,); set_take(ms[i], f // 3); vis(lb[i], f >= g + 3); put(lb[i], (X[i], -2.32, -.02), (-14, (-3, 2, -2, 3)[i], 0), pop(f, g + 3)); 
+        zi = [3.2, 2.2, 1.0, .10, .0, .05, 0][min(6, max(0, f - su + 3))]; q = (f - ka) / 4; i = min(3, max(0, int(q))); fr = (f - ka) % 4
+        if f < ka - 2: put(ss, (0, -1.75, zi), (0, 3 * math.sin(f * .6) * (f > su), 0), 1.05)
+        elif q < 4: k = [.35, 1, 1, .5][fr] if f >= ka else .3; put(ss, (X[i] - .42 * k, -1.90, .52 + .10 * k), (0, 105 * k, 0), .8)
+        else: k = key(f, [(ka + 16, 0), (ka + 21, 1)]); put(ss, (.6 + 1.7 * k, -1.8, .6 + .9 * k), (0, 60 * k, 0), .8)
+        vis(ss, f >= su - 3 and f < ka + 21); [set_take(o, f // 3) for o in ss.children]
+        z = key(f, [(0, 0), (n, 1)], True); w.shoot(f, (.12 - .24 * z, -8.2 + .8 * z, 1.90), (0, 0, .62), (0, key(f, [(su - 4, .7), (su, -1.6)]), 1.2))
     return poz
-# ---------------------------------------------------------------- 7: tencere + kedi
+# ---------------------------------------------------------------- 7: dort sut, dort kedi
 def s7():
-    w = Set(seed=7).table(); w.back('fon_krem'); X = -.62; tp = put(pot('tencere'), (X, .15, .46), sc=.92); fl = [[put(flame(f'f{i}{j}', .30, i * 3 + j), (X - .36 + i * .24, -.12 + .1 * (i % 2), .02)) for i in range(4)] for j in range(2)]
-    for i, (x, y) in enumerate(((-.42, -.28), (.42, -.28), (-.42, .5), (.42, .5))): put(mesh(f'ayak{i}', box((0, 0, .23), (.05, .05, .23), .02), (-.1, -.1, -.05), (.1, .1, .5), .014, M.clay('#4a4643')), (X + x, y, 0))
-    e = put(steak('e'), sc=.62); e2 = put(steak('e2', True), sc=.62); c = Cat('b', COOK, GINGER, thin=.55); c.root.location = (.80, -.1, 0); c.root.scale = (.72,) * 3; c.side = 1; B = [ball(f't{i}', .125) for i in range(6)]; hero = ball('hero', .26); lb = sign('taurin', 'TAURİN', .92, .33, size=122, fg=(120, 70, 10), bg=(240, 226, 190)); st = [steam(f'bh{i}', 1.15, .10, i) for i in range(2)]; pf = cotton('pif', .13, 9); ih = string('ih')
-    w.camera((0, -7.6, 1.7), (0, 0, 1.25), 50, 2.4); n = S('n7'); t0, az, kd = 6, S('azal'), S('kedi')
+    w = Set(seed=7).table(w=12.); X = [-2.70 + 1.8 * i for i in range(4)]; sm = X[0] + .92; w.back('fon_yesil', sm - 4.5, 9, 8, 2.4, -1.2, 1, 3); w.back('fon_pas', sm + 4.5, 9, 8, 2.36, -1.2, -1, 4); [tape(f'bant{i}', .42, .13, r, (sm, 2.28, z)) for i, (z, r) in enumerate(((3.3, 8), (2.2, -11), (1.0, 5)))]
+    cs = [Cat(f'c{i}', lerp(RAW, COOK, t), c, thin=th) for i, (t, c, th) in enumerate(((0, TABBY, 0), (.55, GREY, .35), (.8, GINGER, .55), (1., BW, .8)))]; yv = Cat('yavru', dict(COOK, scale=.8), GREY, thin=.9, vox=.032, hvox=.021); X0 = (-.05, -.18, 0, 0); sc = (.78, .74, .72, .70)
+    for i, c in enumerate(cs): c.root.location = (X[i] + X0[i], .1, 0); c.root.scale = (sc[i],) * 3; c.side = -1
+    yv.root.location = (X[1] + .58, -.35, 0); yv.side = 1
+    for i, c in enumerate(('#5b7d5a', '#4f7fa0', '#c08a3a', '#a3553c')): b = put(bowl(f'k{i}', c, .34, .14), (X[i] - .05, -1.02, 0)); milk(f'k{i}', .26, .115, MILK[i], b); put(etiket(i, .74, .23, 80), (X[i] - .05, -1.46, -.02), (-14, (-3, 2, -2, 3)[i], 0))
+    LX = [l.location.x for l in w.L]; w.camera((0, -7.4, 1.7), (0, 0, 1.0), 50, 2.3); n, sa, pa, ya, ko, se = S('n7'), S('sag'), S('past'), S('yavru'), S('kotu'), S('seker')
     def poz(f):
-        for j in range(2): [vis(q, (f // 2) % 2 == j) for q in fl[j]]; [put(q, sc=1 + J(i, f // 2, .10)) for i, q in enumerate(fl[j])]
-        [set_take(o, f // 2) for o in tp.children]; dip = key(f, [(0, 0), (4, 0), (9, 1)]); ck = f >= az + 6; vis(e, not ck); vis(e2, ck); q = e2 if ck else e; put(q, (X + .02, .10, key(f, [(0, 1.95), (3, 1.75), (8, 1.16)]) + (.035 * math.sin(f * .8) if f > 8 else 0)), (-6, 12 + 6 * math.sin(f * .55), 0))
-        # bas rol: taurin topu
-        hz = [3.4, 2.9, 2.45, 2.25, 2.38, 2.32][min(5, max(0, f - t0 + 2))]; out = key(f, [(az + 5, 0), (az + 12, 1)]); put(hero, (.28 + out * 2.2, -.5, hz + .02 * math.sin(f * .5) + out * .6), (0, 10 * math.sin(f * .4) + out * 90, 0)); vis(hero, f >= t0 - 2 and out < 1); [set_take(o, f // 3) for o in hero.children]; put(lb, (.28 + out * 2.2, -.56, hz - .66 + out * .6), (0, 5 * math.sin(f * .4 - .6), 0)); vis(lb, f >= t0 - 1 and out < 1); set_tube(ih, [(.28 + out * 2.2, -.45, hz + .2), (.28 + out * 2.2, -.45, hz + 1.), (.28 + out * 2.2, -.45, hz + 2.2)], .006); vis(ih, f >= t0 - 2 and out < 1)
-        for i, b in enumerate(B):
-            g = az + 1 + i * 4; t = (f - g) / 15; on = 0 <= t < 1; vis(b, on)
-            if on: sx = (-.35, .25, -.05, .45, -.2, .35)[i]; put(b, (X + .1 * sx + sx * 1.5 * t, -.15 - .5 * t, 1.08 + 2.5 * t - .55 * t * t), (0, 200 * t * (1 if i % 2 else -1), 0), min(1, .5 + t * 4) * (1 - .55 * max(0, t - .6) / .4))
-        for i, s_ in enumerate(st): put(s_, (X + (-.24, .26)[i], .35, (1.08, 1.0)[i]), (0, 0, 0), 1); steam_pose(s_, f + 3 * i)
-        cat_life(c, f, 3, (4, 30, 58)); lk = key(f, [(t0 - 3, 0), (t0, 1), (kd - 3, 1), (kd, 0)]); head_rot(c, -10 * lk, key(f, [(kd + 14, 0), (kd + 18, 8)]), -20 * lk * key(f, [(az - 1, .2), (az + 4, 1)]), f, 90); c.head.look(-.7 * lk, .75 * lk, .9 if lk > .5 else .6)
-        a, b_ = kd + 3, kd + 14; sn = a <= f < b_; tr = J(5, f, .012) if sn else 0; pu = key(f, [(a, 0), (b_ - 1, 1)]) * (f < b_); c.root.location = (.80 + tr, -.1, 0); c.root.scale = (.72 * (1 + .10 * pu), .72, .72 * (1 - .07 * pu)); 
-        if sn: c.head.blink(.95); c.head.root.scale = (.84 * (1 + .08 * pu),) * 3
-        else: c.head.root.scale = (.84,) * 3; (f >= b_) and c.head.blink(max(.30, blinks(f, (b_ + 8,))))
-        if f >= b_ + 2: c.head.look(0, -.75, .95); head_rot(c, 10, 8, 0, f, 90)
-        t = (f - b_) / 9; vis(pf, 0 <= t < 1); (0 <= t < 1) and put(pf, (1.22 + .22 * t, -.45, .45 + .35 * t), (0, f * 20, 0), max(.001, math.sin(math.pi * min(1, t + .15))))
-        q = key(f, [(0, 0), (n, 1)], True); px = key(f, [(kd - 2, 0), (kd + 8, 1)]); w.shoot(f, (.0 + .55 * px, -8.0 + .5 * q + 1.7 * px, 1.8 - .25 * px), (.0 + .58 * px, 0, 1.00 - .22 * px), (.3, -.5, 1.4))
+        cx = key(f, [(0, X[0]), (pa - 6, X[0] + .06), (pa + 3, X[1]), (ko - 7, X[1] + .06), (ko + 1, X[2]), (se - 5, X[2] + .08), (se + 3, X[3]), (n, X[3] + .04)])
+        for i, c in enumerate(cs):
+            on = abs(X[i] - cx) < 2.6; vis(c.root, on)
+            if not on: continue
+            c.use(0); cat_life(c, f, i * 5, ((8, 24, 44), (pa + 10, pa + 34), (ko + 3,), (se + 12, se + 26))[i], tail=(1.2, .5, .3, .15)[i])
+        a, b, d, e = cs; hp = abs(math.sin((f - sa) * .6)) * .07 * (sa <= f < pa - 4); a.root.location.z = hp; dr = key(f, [(2, 0), (6, 1), (sa - 6, 1), (sa - 2, 0)]); head_rot(a, 16 * dr + 2 * math.sin(f * 1.1) * dr, 6 * math.sin(f * .3) * (1 - dr), 0, f, 10); a.head.look(0, -.8 * dr + .1, .7); a.head.say(dr > .8 and f % 4 < 2 or sa <= f < sa + 7); 
+        if f >= sa + 7: a.head.blink(max(.45, blinks(f, (sa + 14,))))
+        lk = key(f, [(ya - 4, 0), (ya, 1)]); head_rot(b, 8 * lk, 4 * math.sin(f * .2), 22 * lk, f, 20); b.head.look(.8 * lk, -.6 * lk, .8); b.head.blink(max(.25, blinks(f, (pa + 10, pa + 34))))
+        vis(yv.root, pa - 8 <= f and abs(X[1] - cx) < 2.6); yv.use(0); yv.root.scale = (.30,) * 3; cat_life(yv, f, 9, (ya + 8, ya + 20), tail=.2); tt = key(f, [(ya + 2, 0), (ya + 12, 1)]); yv.root.rotation_euler[1] = rad(3 * math.sin(f * .7) * (1 - tt) + 7 * tt); head_rot(yv, 12 * tt, 10 * tt, -12, f, 30); yv.head.look(-.4, .3 - .8 * tt, .9); yv.head.blink(max(.45 * tt, blinks(f, (ya + 8, ya + 20))))
+        head_rot(d, 10, 7 + 3 * math.sin(f * .2), 0, f, 40); d.head.look(0, -.5, .8); d.head.blink(max(.40, blinks(f, (ko + 3,))))
+        q = key(f, [(se, 0), (se + 14, 1)]); head_rot(e, 6 + 14 * q, 5 + 8 * q, 0, f, 50); e.head.look(0, -.7, .9); e.head.blink(max(.35 + .25 * q, blinks(f, (se + 12, se + 26)))); e.root.rotation_euler[1] = rad(5 * q); e.root.scale = (.70 * (1 + .04 * q), .70, .70 * (1 - .07 * q))
+        for l, x in zip(w.L, LX): l.location.x = x + cx
+        k = 1 - .16 * key(f, [(ko - 4, 0), (se + 6, 1)]); w.E[:] = [420 * k, 80 * k, 240 * k] + w.E[3:]; z = key(f, [(0, 0), (n, 1)], True)
+        w.shoot(f, (cx + .06, -6.8 + .5 * z, 1.75), (cx, 0, .66), (cx, -.45, 1.2))
     return poz
-# ---------------------------------------------------------------- 8: sen
+# ---------------------------------------------------------------- 8: kedi degilsin
 def s8():
-    w = Set(seed=8); plane('masa', 9, 6.5, M.tex('masa', .5, .02), (0, -2.75, 0)); put(mesh('kenar', box((0, .5, -.12), (4.5, .05, .12), .03), (-2, .4, -.3), (2, .6, .05), .03, M.flat('#5a3319', .5))); w.back('fon_yesil'); d = Human('sen', skin='#e0ab84', coat='#d9a02e', hair='#4a2d1c', kind='cocuk'); d.root.location = (-.18, 1.0, -.05); d.root.scale = (1.12,) * 3
-    pl = put(bowl('tabak', '#4f7fa0', .56, .10), (-.30, -.95, 0)); e = put(steak('e', True), (-.30, -1.0, .33), (-30, 6, 0), .80); st = [steam(f'bh{i}', .56, .055, i) for i in range(2)]; c = Cat('b', COOK, GINGER, thin=.5); c.root.location = (.98, -.75, 0); c.root.scale = (.60,) * 3; c.side = 1; B = [ball(f't{i}', .135) for i in range(7)]
-    w.camera((0, -8, 1.8), (0, 0, 1.3), 50, 2.4); n = S('n8'); u, p, end = S('uret'), S('pisir'), S('son'); A = [(-1.18 + i * .36, 2.75 - .30 * ((i - 3) / 3) ** 2 * 1.6) for i in range(7)]; gr = end + 3
+    w = Set(seed=8); plane('masa', 9, 6.5, M.tex('masa', .5, .02), (0, -2.75, 0)); put(mesh('kenar', box((0, .5, -.12), (4.5, .05, .12), .03), (-2, .4, -.3), (2, .6, .05), .03, M.flat('#5a3319', .5))); w.back('fon_yesil'); d = Human('sen', skin='#e0ab84', coat='#d9a02e', hair='#4a2d1c', kind='cocuk'); d.root.location = (.62, 1.0, -.05); d.root.scale = (1.0,) * 3
+    c = Cat('b', RAW, TABBY); c.root.scale = (.70,) * 3; c.side = -1; b = put(bowl('k', '#5b7d5a', .30, .13), (-.78, -1.35, 0)); milk('k', .23, .105, MILK[0], b)
+    es = empty('esit'); put(mesh('esit.g', union(box((0, 0, .10), (.23, .055, .05), .03), box((0, 0, -.10), (.23, .055, .05), .03)), (-.32, -.12, -.22), (.32, .12, .22), .011, M.clay('#efe6d2'), lumps=.008), parent=es); cz = put(mesh('esit.c', cap((-.14, -.05, -.27), (.14, -.05, .27), .045), (-.24, -.14, -.36), (.24, .06, .36), .011, M.clay('#b3262b'), lumps=.006), parent=es)
+    so = empty('soru'); put(mesh('soru.g', union(chain([(.30 * math.cos(a), 0, .52 + .28 * math.sin(a)) for a in np.linspace(math.pi, -math.pi * .33, 12)] + [(.02, 0, .16), (0, 0, .02)], .088), ell((0, 0, -.26), .105), k=.02), (-.48, -.18, -.42), (.48, .18, .98), .015, M.clay('#f2c531'), lumps=.012), parent=so); ih = string('ih')
+    w.camera((0, -8, 1.8), (0, 0, 1.3), 50, 2.4); n, ke, ins, de, ta = S('n8'), S('kediydi'), S('insan'), S('deney'), S('tartis')
     def poz(f):
-        d.take(f // 3); d.root.location.z = -.05 + .014 * math.sin(f * .5); tap = u - 6 <= f < u + 16; tb = (f - u) % 6 if tap else 9; bx = .05 if tb == 0 else 0
-        d.mouth('duz' if f < u - 3 else 'a' if f < u + 9 else 'o' if gr <= f < gr + 9 else 'gul'); d.blink(f in (6, 7, p - 5, p - 4, gr + 14, gr + 15)); d.brow and [setattr(b.location, 'z', .60 + .035 * (u - 3 <= f < u + 12) + .03 * (gr <= f < gr + 10)) for b in d.brow]
-        th = key(f, [(p - 3, 0), (p + 2, 1)]); wob = .02 * math.sin(f * .9) * (th > .9)
-        ha = (.13, -.50 - (0 if tb == 0 else .10 if tb in (1, 5) else .16), .38); hb = (.62 - .06 * th, -.42 - .12 * th, .15 + .55 * th + wob); d.arm(1, tuple(np.array(hb) * (1, 1, 1)), (0, 8 * th, 0), 'basparmak' if th > .4 else 'acik'); d.hands[1]['basparmak'].scale = (1.3,) * 3
-        lt = key(f, [(u - 9, 0), (u - 5, 1), (u + 15, 1), (u + 19, 0)]); d.arm(-1, tuple(np.array((-.62, -.42, .12)) * (1 - lt) + np.array((-ha[0], ha[1], ha[2])) * lt), (0, 35 * lt, 0), 'acik')
-        d.head.rotation_euler = (rad(key(f, [(u - 6, 0), (u, 9), (u + 5, 9), (u + 10, -8), (p - 4, -6), (p, 2)]) + J(1, f, .4)), rad(5 * math.sin(f * .25) + J(2, f, .4)), rad(key(f, [(gr, 0), (gr + 5, 24), (n, 24)]))); d.look(key(f, [(u + 4, 0), (u + 10, -.8), (p - 6, .8), (p - 2, 0), (gr, 0), (gr + 3, 1)]), key(f, [(u - 6, 0), (u - 2, -.8), (u + 5, -.8), (u + 9, .9), (p - 5, .9), (p - 1, 0), (gr, 0), (gr + 3, -.5)]))
-        d.root.scale = (1.12 * (1 + bx), 1.12, 1.12 * (1 - bx * .5)); me_ = (1.03, -1.12, 1.18)
-        for i, b in enumerate(B):
-            g = u + 1 + [3, 2, 4, 1, 5, 0, 6][i] * 2; t = min(1, max(0, (f - g) / 7)); vis(b, f >= g); x, z = A[i]; k = 1 - (1 - t) ** 2; pos = np.array((-.18 + (x + .18) * k, -.05 - .25 * k, .80 + (z - .80) * k + .35 * math.sin(math.pi * t) + .035 * math.sin(f * .4 + i))); sc = max(.05, min(1.1, t * 2.2)) if t < 1 else 1
-            if i == 6:   # kedinin kaptigi top
-                q = key(f, [(gr, 0), (gr + 8, 1)]); pos = pos * (1 - q) + np.array(me_) * q; sc = sc * (1 - .45 * q); vis(b, g <= f < gr + 9)
-            put(b, tuple(pos), (0, (1 - t) * 300 + 8 * math.sin(f * .3 + i), 0), sc); [set_take(o, f // 3 + i) for o in b.children]
-        cat_life(c, f, 6, (10, 38)); up = key(f, [(u + 8, 0), (u + 13, 1), (gr + 7, 1), (gr + 10, 0)]); head_rot(c, -20 * up, 0, -14 * up, f, 95); c.head.look(-.4 * up, .9 * up, .55 + .4 * up); c.head.say(gr + 2 <= f < gr + 9); hp = f - gr - 9
-        if hp >= 0: k = [.12, -.06, .05, 0, 0][min(4, hp)]; c.head.root.scale = (.84 * (1 + k), .84, .84 * (1 - k)); c.head.blink(1. if hp > 3 else .6); head_rot(c, 0, 9 * math.sin(hp * .5), 0, f, 95); c.root.location.z = .05 * abs(math.sin(hp * .55))
-        else: c.head.root.scale = (.84,) * 3; c.root.location.z = 0
-        for i, s_ in enumerate(st): put(s_, ((-.56, -.08)[i], -.92, .70), (0, 0, 0), 1); steam_pose(s_, f + 3 * i)
-        q = key(f, [(0, 0), (n, 1)], True); px = key(f, [(end, 0), (end + 9, 1)]); w.shoot(f, (.1 + .35 * px, -8.5 + .5 * q + 1.1 * px, 1.95), (0 + .33 * px, 0, 1.08 - .16 * px), (.1, -.5, 1.4))
+        d.take(f // 3); d.root.location.z = -.05 + .014 * math.sin(f * .5); [set_take(o, f // 3) for q in (es, so) for o in q.children]; sk = key(f, [(ta - 4, 0), (ta, 1), (n - 8, 1), (n - 4, .3)]); wb = .02 * math.sin(f * .9) * sk
+        d.mouth('o' if ins <= f < ins + 8 else 'duz' if f < n - 10 else 'gul'); d.blink(f in (5, 6, de, de + 1, n - 7)); [setattr(q.location, 'z', .60 + .04 * (ins <= f < ins + 8) + .03 * sk) for q in d.brow]
+        [d.arm(sg, (sg * (.62 + .16 * sk), -.35 - .05 * sk, .10 + .46 * sk + wb), (-20 * sk, sg * 40 * sk, 0), 'acik') for sg in (1, -1)]
+        lc = key(f, [(ke - 4, 0), (ke, 1), (ins - 2, 1), (ins + 2, 0)]); lu = key(f, [(de - 1, 0), (de + 4, 1), (n - 10, 1), (n - 6, 0)]); d.head.rotation_euler = (rad(-9 * lu + J(1, f, .4)), rad(5 * math.sin(f * .25) + 7 * sk), rad(-24 * lc - 12 * lu)); d.look(-.9 * lc - .5 * lu, .8 * lu)
+        c.root.location = (-.72, -.45, .06 * abs(math.sin((f - ke) * .6)) * (ke <= f < ke + 6)); cat_life(c, f, 6, (3, ins + 6, n - 8)); head_rot(c, -13 * lu, key(f, [(ta, 0), (ta + 5, 13), (n - 6, 13), (n - 2, 0)]), 12 * lu + 18 * key(f, [(ins, 0), (ins + 3, 1), (de - 2, 1), (de + 2, 0)]), f, 95); c.head.look(.5 * lu, .85 * lu, .6 + .35 * lu); c.head.say(ke <= f < ke + 5 or n - 7 <= f < n - 3)
+        ez = [2.6, 1.7, 1.0, 1.10, 1.05][min(4, max(0, f - ke + 1))]; ou = key(f, [(de - 5, 0), (de, 1)]); put(es, (-.02, -.75, ez + 1.32 + ou * 2.4), (0, 4 * math.sin(f * .4), 0), 1.1); vis(es, f >= ke - 1 and ou < 1); vis(cz, f >= ins + 4 and ou < 1); cz.scale = (pop(f, ins + 4),) * 3
+        sz = [4.2, 3.5, 2.95, 2.62, 2.78, 2.70][min(5, max(0, f - de + 2))]; sw = 9 * math.sin(f * .33) * (f > de); put(so, (-.05 + sw * .008, -.35, sz), (0, sw, 0), .92); vis(so, f >= de - 2); set_tube(ih, [(-.05 + sw * .008 + .012 * sw * 0, -.35, sz + .80), (-.05, -.35, sz + 1.6), (-.05, -.35, sz + 2.6)], .006); vis(ih, f >= de - 2)
+        q = key(f, [(0, 0), (n, 1)], True); w.shoot(f, (.1, -8.7 + .5 * q, 1.95), (0, 0, 1.16), (0, -.4, 1.4))
     return poz
 ALL = dict(s1=s1, s2=s2, s3=s3, s4=s4, s5=s5, s6=s6, s7=s7, s8=s8)
 if __name__ == '__main__':

@@ -35,10 +35,10 @@ t = s[4]; i = 0; sil = s[4] + Z['dogmadi'] / FPS
 seq = 'A5 E5 C5 E5 G#5 E5 B4 E5 A5 D5 F5 D5 G#5 E5 B4 E5 A5 E5 C5 E5 F5 C5 A4 C5 E5 B4 G#4 B4'.split()
 while t < sil - .1: note('cel', seq[i % len(seq)], t, 1.1, 58 - 12 * (t - s[4]) / (sil - s[4])); t += B * (1 if t > s[4] + (sil - s[4]) * .6 else .5); i += 1
 [note('bas', q, s[4] + 4 * B * j, 1.6, 46) for j, q in enumerate(('A2', 'E2', 'D2', 'E2')) if s[4] + 4 * B * j < sil - .5]
-mel('mar', s[5], 'C5 C5 C5 E5:2 C5 E5 G5:3', 60, B / 3); [note('piz', q, s[5] + B * j * 2, .5, 70) for j in range(2) for q in C]; h = s[5] + Z['hayir'] / FPS
-[note('fag', q, h + .22 * j, .22 if j < 3 else .8, 84) for j, q in enumerate(('G3', 'F#3', 'F3', 'E3'))]
-loop([Am, Dm, E7, Am, F, Dm, E7], s[6], s[7], v=64); mel('kla', s[6] + 2 * B, 'E4 A4 C5:2 B4 A4 F4:2 - - G#4 B4 E5:2 D5 C5 B4:2 - - A4:2', 52); kd = s[6] + Z['kedi'] / FPS; [note('fag', q, kd + .9 + .25 * j, .25, 78) for j, q in enumerate(('B2', 'A#2', 'A2'))]
-e = s[7] + Z['son'] / FPS; loop([C, G, F, G, C, F, G], s[7], e + .2, v=72); u = s[7] + Z['uret'] / FPS; mel('glo', u, 'C5 E5 G5 C6 E6:2 D6 C6 A5:2 G5:2 E5 G5 C6:3', 56); mel('git', s[7], 'C4 E4 G4 E4 D4 G4 B4 G4 C4 F4 A4 F4 D4 G4 B4 G4', 44)
+loop([C, G, F, G], s[5], s[6], v=68); mel('kla', s[5] + B, 'E4 G4 C5:2 B4 A4 G4:2 - - A4 C5 B4:2 G4:2 - - E4 F4 G4:3', 56); mel('git', s[5], 'C4 E4 G4 E4 D4 G4 B4 G4 C4 F4 A4 F4 D4 G4 B4 G4', 42)
+pa, ko = s[6] + Z['past'] / FPS, s[6] + Z['kotu'] / FPS; loop([C, F, G, C], s[6], pa - .2, v=72); mel('glo', s[6] + B, 'E5 G5 C6:2 B5 A5 G5:2 E5:2 C5:2', 54)
+loop([Am, Dm, E7], pa, ko - .2, v=62); mel('fag', pa + B, 'E3:2 D3:2 C3:2 B2:2', 66); loop([Dm, E7, Am], ko, s[7], v=54, shaker=False); mel('fag', ko + .3, 'F3:2 E3:2 D3:2 B2:2 A2:4', 74)
+e = s[7] + Z['tartis'] / FPS; loop([C, Am, F, G, C, F, G], s[7], s[8] - 1.1, v=66); mel('kla', s[7] + B, 'E4 G4 A4:2 - - C5 B4 G4:2', 52); mel('mar', s[7] + Z['deney'] / FPS, 'C5 D#5 E5 G5 - G5 A#5 B5', 56)
 fn = s[8] - .95; [note('piz', q, fn, .3, 86) for q in ('G2', 'G3', 'B3', 'F4')]; [note('piz', q, fn + B, .5, 96) for q in ('C3', 'E3', 'G3', 'C4', 'E4')]; [note('glo', q, fn + B, .8, 60) for q in ('C6', 'E6')]
 mid = mido.MidiFile(ticks_per_beat=480); tr = mido.MidiTrack(); mid.tracks.append(tr); tr.append(mido.MetaMessage('set_tempo', tempo=500000))
 for k, p in P.items(): tr.append(mido.Message('program_change', channel=CH[k], program=p)); tr.append(mido.Message('control_change', channel=CH[k], control=10, value=dict(piz=50, fag=78, kla=44, glo=88, cel=64, bas=64, git=30, mar=84, sus=64)[k])); tr.append(mido.Message('control_change', channel=CH[k], control=91, value=52))
@@ -78,15 +78,15 @@ add(paper(), F_(3, Z['ikinci']), .7)
 for q in range(3): add(squish(), F_(3, Z['yassi'] + 6 * q), .9); add(tick(520 - 60 * q), F_(3, Z['yassi'] + 6 * q), .6)
 add(popp(300, .14), F_(3, Z['kucul']), .8); add(whoosh(.22, 200, 1200), F_(3, Z['kucul']), .4)
 add(whoosh(.8, 150, 1200), F_(4, Z['ucuncu'] - 6), .4); add(whoosh(.9, 150, 1000), F_(4, Z['dorduncu'] - 3), .4); w = T((Z['n5'] - Z['dogmadi']) / FPS + .2); add(bp(R.normal(size=len(w)), 250, 700) * (np.sin(np.pi * w / w[-1]) ** 2) * (.7 + .3 * np.sin(w * 5)) * .5, F_(4, Z['dogmadi'] - 2), .5)
-for q in range(6): t = T(.5); add(np.sin(2 * np.pi * (2093 * 2 ** (q * 2 / 12)) * t) * np.exp(-t * 11) * .10, F_(5, 0) + q * .05, .6, -.4 + .16 * q)
-hh = Z['hayir']; add(whoosh(.5, 500, 3000), F_(5, hh), .4, .3); 
-for q, a in ((6, 1), (7.4, .5), (8.3, .3)): t = T(.5); add(sum(np.sin(2 * np.pi * f * t) * np.exp(-t * (7 + j * 3)) for j, f in enumerate((1320, 2790, 4510))) * .22 * a, F_(5, hh + q), .8, .5)
-add(plop(80), F_(5, hh + 3), .5); add(whoosh(.6, 200, 1500), F_(5, hh + 4), .4)
-dd = Z['n7'] / FPS; add(bubble(dd, 15), F_(6, 0), .45, -.45); add(plop(100), F_(6, 8), .7, -.4); add(boing(.4, 330), F_(6, 7), .4)
-for q in range(6): add(popp(380 + 70 * q, .11), F_(6, Z['azal'] + 1 + 4 * q), .75, -.4 + .1 * q)
-kk = Z['kedi']; t = T(.9); add(bp(R.normal(size=len(t)), 300, 900) * (t / .9) ** 2 * (1 + np.sin(2 * np.pi * 24 * t)) * .35, F_(6, kk + 3), .6, .3); add(whoosh(.28, 700, 3500), F_(6, kk + 14), .9, .4)
-uu = Z['uret']
-for q in range(3): add(plop(150), F_(7, uu + 6 * q), .35)
-for q in range(7): add(popp(360 + 65 * q, .11), F_(7, uu + 1 + 2 * q), .7, -.6 + .2 * q)
-add(tick(1200), F_(7, Z['pisir']), .5, .2); g = Z['son'] + 3; add(whoosh(.5, 500, 3500), F_(7, g), .4, .4); t = T(.22); add(np.sin(2 * np.pi * (300 * t - 520 * t * t)) * np.exp(-t * 9) * .8, F_(7, g + 9), .9, .4); add(boing(.4, 420), F_(7, g + 10), .35, .4)
+def dok(d=.34): t = T(d); return (np.sin(2 * np.pi * (260 * t + 420 * t * t)) * .35 * (.5 + .5 * np.sin(2 * np.pi * 14 * t)) + bp(R.normal(size=len(t)), 500, 2600) * .5) * np.sin(np.pi * t / d) ** .7
+def gurr(d): t = T(d); return bp(R.normal(size=len(t)), 60, 420) * (.5 + .5 * np.sin(2 * np.pi * 25 * t)) * (.6 + .4 * np.sin(2 * np.pi * .9 * t)) * np.minimum(1, t * 5) * np.minimum(1, (d - t) * 5) * 1.6
+def lap(d=.07): t = T(d); return bp(R.normal(size=len(t)), 900, 3800) * np.exp(-t * 55) * .8
+add(whoosh(.35), F_(5, Z['sut'] - 3), .4); add(plop(95), F_(5, Z['sut']), .9); add(tick(2100, .12), F_(5, Z['sut']), .4)
+for q in range(4): add(popp(320 + 60 * q, .11), F_(5, Z['grup'] + 2 * q), .7, (-.5, .15, -.15, .5)[q]); add(dok(), F_(5, Z['kase'] + 4 * q), .8, -.5 + .33 * q); add(paper(.12), F_(5, Z['kase'] + 4 * q + 3), .4, -.5 + .33 * q)
+for q in range(5): add(lap(), F_(6, 6) + .2 * q, .5)
+add(gurr((Z['past'] - Z['sag']) / FPS), F_(6, Z['sag']), .55)
+for k in ('past', 'kotu', 'seker'): add(whoosh(.55, 250, 1900), F_(6, Z[k] - 5), .5)
+t = T(.32); add(np.sin(2 * np.pi * (1150 * t - 700 * t * t)) * np.sin(np.pi * t / .32) ** 2 * .22, F_(6, Z['yavru'] + 9), .7, .3); add(boing(.7, 130), F_(6, Z['seker'] + 8), .4)
+add(popp(400, .12), F_(7, Z['kediydi']), .7, -.1); add(tick(700, .1), F_(7, Z['kediydi'] + 1), .6); add(squish(), F_(7, Z['insan'] + 4), .8); add(plop(120), F_(7, Z['insan'] + 4), .7)
+add(whoosh(.4), F_(7, Z['deney'] - 4), .5); add(boing(.6, 240), F_(7, Z['deney'] + 1), .5); add(whoosh(.35, 300, 1800), F_(7, Z['tartis'] - 3), .3)
 sf.write('out/efekt.wav', X[: int(TOT * SR)], SR); print('muzik+efekt', round(TOT, 2), 'sn')

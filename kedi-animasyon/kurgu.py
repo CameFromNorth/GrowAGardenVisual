@@ -4,7 +4,7 @@ from scipy.signal import fftconvolve
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 Z = json.load(open('zaman.json')); C = json.load(open('altyazi.json')); W, H, FPS = 1080, 1920, 12; src = sys.argv[1] if len(sys.argv) > 1 else 'out/kare'; dst = sys.argv[2] if len(sys.argv) > 2 else 'out/film.mp4'
 N = [Z[f'n{i}'] for i in range(1, 9)]; ST = [sum(N[:i]) for i in range(9)]; TOT = ST[8]; R = np.random.default_rng(1)
-FT = ImageFont.truetype('font/CaveatBrush.ttf', 100); CREAM = (255, 246, 222); COL = {'ÇİĞ': (255, 120, 104), 'PİŞMİŞ': (246, 176, 98), 'TAURİNDİ': (255, 214, 74), 'HAYIR': (255, 120, 104), 'HİÇ': (255, 120, 104), 'KÜÇÜLDÜ': (246, 176, 98), 'YASSILAŞMAYA': (246, 176, 98), 'SEN': (255, 214, 74), 'ÜRETEBİLİYORSUN': (255, 214, 74), 'DOLGUN': (170, 226, 140), 'YUVARLAKTI': (170, 226, 140)}
+FT = ImageFont.truetype('font/CaveatBrush.ttf', 100); CREAM = (255, 246, 222); COL = {'ÇİĞ': (255, 120, 104), 'PİŞMİŞ': (246, 176, 98), 'SAĞLIKLI': (170, 226, 140), 'PASTÖRİZE': (150, 205, 240), 'ŞEKERLİ': (246, 176, 98), 'KÖTÜSÜ': (255, 120, 104), 'İNSAN': (255, 214, 74), 'TARTIŞILIYOR': (255, 214, 74), 'HİÇ': (255, 120, 104), 'KÜÇÜLDÜ': (246, 176, 98), 'YASSILAŞMAYA': (246, 176, 98), 'DOLGUN': (170, 226, 140), 'YUVARLAKTI': (170, 226, 140)}
 up = lambda s: s.replace('i', 'İ').replace('ı', 'I').upper()
 def caption(words, shown, var, seed):
     """her harf hafif kayik; 3 ayri cizim donusumlu (kaynayan yazi)"""
