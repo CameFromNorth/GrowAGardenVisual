@@ -564,3 +564,17 @@ All: −14.0 LUFS integrated, true peak −1.98 … −4.69 dBTP, 0 clipped samp
 → −14 (build) → −11 LUFS (drop). Nobody has listened to them; only these numbers were measured. Seeds matter for
 the funk preset at 160 bpm: seeds 12/13/15/18 were tracked at half tempo, so `tools/music4.py` checks every track
 (a FAIL row means: try another seed).
+
+## The Ernst formula (song cuts, since 2026-12-21)
+
+The owner's favourite is `carlsen-ernst-night-dancer-full`. New song cuts follow it:
+
+- One song, unchanged and continuous; one move per beat, at least 0.5 s per move; every move from move 1; a real mate on the board.
+- No puzzle prompt before the drop: no "to move" / "find it" caption, arrow or key-piece glow. The opponent's last move gets
+  its badge, then a 3-4 beat breath (`--breath`) with a slow push-in, and the key move lands on the drop. `--puzzle` brings the
+  old prompt back.
+- The song is never ducked (`music_fit.constant_gain`, `engine4/audio4.py`) and stays at least 14 LU above the move sounds.
+- Quiet intro (below about -17 LUFS): `--build-lift first,last` raises it by at most 6 dB up to the drop, volume only. Not for
+  songs that are already loud, such as Mythical.
+- Skip a near-silent song start. Double-check arrows are gone before the king moves.
+- `tools/plies4.py` draws one tile per move and checks the move order and the mate.
