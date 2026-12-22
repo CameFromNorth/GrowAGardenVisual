@@ -66,6 +66,8 @@ def sizzle(d): t = T(d); n_ = bp(R.normal(size=len(t)), 3500, 11000); return n_ 
 F_ = lambda k, f: ST[k] + f / FPS
 add(whoosh(.45), F_(0, 0), .35, -.4); add(plop(105), F_(0, 5), .8, -.5); add(plop(125), F_(0, 7), .8, .5); add(sizzle(2.4), F_(0, 8), .35, .5)
 for q in range(4): add(tick(700 + 130 * q), F_(1, Z['ayir'] + 2 * q), .35, (-1) ** q * .5)
+def tebes(d=.15): t = T(d); return bp(R.normal(size=len(t)), 2200, 7500) * (.6 + .4 * np.sin(2 * np.pi * 55 * t)) * np.sin(np.pi * np.minimum(1, t / d)) ** .6 * .55
+for i in range(8): add(tebes(.10 if i % 2 else .13), F_(1, 1 + 2 * i), .42, -.35 + .2 * (i // 2)); add(tick(900, .05), F_(1, 1 + 2 * i), .22)
 add(paper(.3), F_(1, Z['ayir'] - 1), .5); add(whoosh(.45), F_(1, Z['doktor'] - 3), .45); add(boing(.4, 260), F_(1, Z['doktor'] + 2), .4)
 for q in range(5): q == 2 or add(popp(320 + 60 * q, .11), F_(1, Z['yuzler'] + 2 * q), .7, (-.4, .2, 0, -.1, .5)[q])
 

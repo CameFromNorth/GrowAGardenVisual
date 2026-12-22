@@ -78,6 +78,27 @@ def cotton(name, r=.2, seed=0, parent=None, fuzz=520):
         c, k = cs[i % 6]; d = rr.normal(size=3); d /= np.linalg.norm(d); t = np.cross(d, rr.normal(size=3)); p = c + d * k * .9; sp = cu.splines.new('POLY'); n = 6; sp.points.add(n - 1); L = rr.uniform(.25, .75) * r
         for j in range(n): q = p + d * L * .45 * math.sin(j / (n - 1) * 2.2) + t * L * (j / (n - 1)) ** 1.3; sp.points[j].co = (*q, 1); sp.points[j].radius = 1 - .7 * j / (n - 1)
     put(link(bpy.data.objects.new(name + '.lif', cu)), parent=e); return e
+def steam(name, h=.8, r=.075, seed=0, parent=None, n=4, fuzz=420):
+    """pamuktan didilmis buhar seridi: n ayri kivrim, sirayla degisince yukari akar"""
+    e = empty(name, parent=parent); rr = np.random.default_rng(seed); sh = rr.uniform(0, 6)
+    for a in range(n):
+        q = empty(f'{name}.{a}', parent=e); T = np.linspace(0, 1, 9); ph = 2 * math.pi * a / n
+        P = [(h * .15 * (.35 + t) * math.sin(6.2 * t - ph + sh), h * .04 * math.cos(5 * t - ph), t * h) for t in T]; R = [r * (.30 + 1.0 * math.sin(math.pi * min(1, t * .93 + .10)) ** .8 * (1 + .22 * math.sin(11 * t - ph))) for t in T]
+        f0 = union(*[cap(P[i], P[i + 1], R[i], R[i + 1]) for i in range(8)], k=r * .5); f = lambda p, f0=f0, a=a: f0(p) + r * .30 * lump(p, seed + a, 1.1 / r)
+        put(mesh(f'{name}.{a}.g', f, (-h * .22 - 2 * r, -h * .05 - 2 * r, -2 * r), (h * .22 + 2 * r, h * .05 + 2 * r, h + 2 * r), r / 7, M.cotton(), lumps=r * .12, lfreq=1.6 / r, boil=0, takes=1), parent=q)
+        cu = bpy.data.curves.new(f'{name}.{a}.lif', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r * .014; cu.bevel_resolution = 0; cu.materials.append(M.flat('#f3f0e8', 1., name='lif'))
+        for i in range(fuzz):
+            t = rr.uniform(0, 1) * 7.999; j = int(t); c = np.array(P[j]) * (1 - t + j) + np.array(P[j + 1]) * (t - j); k = R[j]; d = rr.normal(size=3); d /= np.linalg.norm(d); g = np.cross(d, rr.normal(size=3)) + (0, 0, .8); L = rr.uniform(.4, 1.3) * r
+            sp = cu.splines.new('POLY'); sp.points.add(5)
+            for m in range(6): u = m / 5; w = c + d * k * .85 + d * L * .4 * math.sin(u * 2.2) + g * L * u ** 1.3; sp.points[m].co = (*w, 1); sp.points[m].radius = 1 - .7 * u
+        put(link(bpy.data.objects.new(f'{name}.{a}.lif', cu)), parent=q)
+    e['n'] = n; return e
+def steam_pose(e, f, on=True):
+    """2 karede bir sonraki kivrim"""
+    k = (f // 2) % e['n']
+    for q in e.children:
+        v = on and q.name.endswith(f'.{k}')
+        for o in q.children: o.hide_render = o.hide_viewport = not v
 def flame(name, r=.2, seed=0, parent=None):
     e = empty(name, parent=parent)
     for j, (c, k, dy) in enumerate((('#d8481c', 1., 0), ('#f0922a', .70, -.12), ('#f8d75a', .42, -.22))):
@@ -156,7 +177,8 @@ class Human:
         for sg in (1, -1):
             s.arms[sg] = tube(f'{name}.kol{sg}', [(0, 0, 0)] * 4, .13, M.clay(coat), parent=s.root)
             pal = union(ell((0, 0, .07), (.10, .06, .115)), *[cap((-.066 + i * .044, 0, .14), (-.085 + i * .058, -.01, .27 + (.02 if i in (1, 2) else 0)), .032, .026) for i in range(4)], cap((sg * -.07, -.01, .06), (sg * -.165, -.03, .15), .038, .028), k=.018)
-            fist = union(ell((0, 0, .10), (.115, .095, .115)), *[cap((-.075 + i * .05, -.085, .15), (-.075 + i * .05, -.095, .06), .032, .03) for i in range(4)], k=.02); thumb = union(fist, cap((sg * -.02, -.04, .16), (sg * -.02, -.03, .36), .044, .036), k=.03)
+            fist = union(ell((0, 0, .10), (.115, .095, .115)), *[cap((-.075 + i * .05, -.085, .15), (-.075 + i * .05, -.095, .06), .032, .03) for i in range(4)], k=.02); grip = union(box((sg * .02, .0, .125), (.105, .075, .115), .06), *[cap((sg * .085, -.075, .045 + i * .054), (sg * (-.085 + .012 * abs(i - 1.6)), -.088, .042 + i * .054), .034, .033) for i in range(4)], k=.010)
+            thumb = union(grip, cap((sg * .055, -.045, .20), (sg * -.005, -.055, .275), .058, .054), cap((sg * -.005, -.055, .275), (sg * .022, -.050, .345), .054, .046), k=.022)
             hs = {}
             for k, f in (('acik', pal), ('yumruk', fist), ('basparmak', thumb)): 
                 hs[k] = A(f'el{sg}{k}', f, (-.22, -.16, -.08), (.22, .13, .42), .0115, skin, lumps=.006, boil=.003); hs[k].hide_render = k != 'acik'

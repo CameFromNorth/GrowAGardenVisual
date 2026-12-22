@@ -52,7 +52,7 @@ def s1():
     a = Cat('a', RAW, TABBY); a.root.location = (-.80, .1, 0); a.side = -1; b = Cat('b', COOK, GINGER, thin=.6); b.root.location = (.84, .1, 0); b.side = 1
     ka = put(bowl('ka', '#5b7d5a', .44, .2), (-.74, -1.02, 0)); kb = put(bowl('kb', '#a3553c', .44, .2), (.78, -1.02, 0))
     ea = put(steak('ea'), sc=.74); eb = put(steak('eb', True), sc=.74); ia, ib = string('ia'), string('ib')
-    st = [put(cotton(f'bh{i}', .085 + .02 * i, i), sc=.0001) for i in range(3)]; w.camera((0, -8, 1.8), (0, 0, 1.2), 50, 2.2)
+    st = [steam(f'bh{i}', .62, .055, i) for i in range(2)]; w.camera((0, -8, 1.8), (0, 0, 1.2), 50, 2.2)
     def poz(f):
         for e, i, x, d in ((ea, ia, -.74, 0), (eb, ib, .78, 2)):
             z = [2.9, 2.35, 1.75, 1.15, .68, .40, .46, .42][min(7, max(0, f - d + 1))]; sw = 7 * math.sin((f - d) * 1.1) * (z > .5)
@@ -63,8 +63,7 @@ def s1():
         head_rot(a, key(f, [(0, -9), (3, -5), (7, 9), (15, 9), (19, 0)]), key(f, [(18, 0), (22, -6), (31, -6), (35, 3)]), key(f, [(15, 0), (19, 20), (28, 20), (32, 0)]), f, 10)
         head_rot(b, key(f, [(0, -9), (4, -5), (9, 10), (17, 10), (21, 3)]), key(f, [(20, 0), (24, 5), (36, 5)]), key(f, [(17, 0), (21, -22), (34, -22), (38, -4)]), f, 20)
         a.head.say(f in (24, 25, 26, 30, 31)); b.head.blink(max(blinks(f, (12, 30)), .22))
-        for i, c in enumerate(st):
-            t = ((f - 9) / 15 + i / 3) % 1 if f > 9 else 0; put(c, (.78 + .10 * math.sin(t * 5 + i), -1.05, .62 + t * .75), (0, f * 9 + i * 50, 0), max(.0001, math.sin(math.pi * t) * .95)); vis(c, f > 9); [set_take(o, f // 2 + i) for o in c.children]
+        for i, c in enumerate(st): g = key(f, [(9 + 2 * i, 0), (15 + 2 * i, 1)]); put(c, ((.50, 1.10)[i], -.95, .70), (0, 0, 0), (.5 + .5 * g, 1, max(.001, g))); steam_pose(c, f + 3 * i, g > 0)
         q = key(f, [(0, 0), (S('n1'), 1)], True); w.shoot(f, (0, -8.5 + .8 * q, 1.80 - .1 * q), (0, 0, .82), (0, -.55, 1.5))
     return poz
 # ---------------------------------------------------------------- 2: doktor
@@ -76,6 +75,13 @@ def s2():
     text_tex('out/tex/tahta.png', '1932', 1200, 700, 'CabinSketch-Bold.ttf', 430, (232, 230, 216), (44, 64, 56), seed=5)
     im = Image.open('out/tex/tahta.png'); im = Image.blend(im, im.filter(ImageFilter.GaussianBlur(9)), .25); im.save('out/tex/tahta.png')
     t = put(card('tahta', 'out/tex/tahta.png', 2.5, 1.46, .04, 6, wob=.004), (0, 2.2, 2.05), (0, 1.2, 0))
+    # tebesirle yazma: her rakam iki hamlede cikar (ust yari, alt yari)
+    text_tex('out/tex/tahta_bos.png', '', 1200, 700, 'CabinSketch-Bold.ttf', 430, (232, 230, 216), (44, 64, 56), seed=5); bos = Image.open('out/tex/tahta_bos.png'); ft = ImageFont.truetype(F + 'CabinSketch-Bold.ttf', 430); ds = [ImageDraw.Draw(bos).textlength(q, ft) + 8.6 for q in '1932']; xs = [(1200 - sum(ds)) / 2 + sum(ds[:i]) for i in range(5)]; yaz = []
+    for k in range(8):
+        o_ = bos.copy(); i = k // 2; x0, x1 = int(xs[i]) - 6 * (i > 0), int(xs[i + 1]) - 6; o_.paste(im.crop((0, 0, x0, 700)), (0, 0)) if k > 1 else None
+        if k % 2: o_.paste(im.crop((x0, 0, x1, 345)), (x0, 0))
+        o_.save(f'out/tex/tahta{k}.png'); yaz.append(put(card(f'tahta{k}', f'out/tex/tahta{k}.png', 2.5, 1.46, .04, 6, wob=.004), (0, 2.2, 2.05), (0, 1.2, 0)))
+    teb = put(mesh('tebesir', cap((0, 0, 0), (.10, -.10, .16), .030), (-.05, -.15, -.05), (.16, .05, .21), .009, M.flat('#f2efe4', .9, name='teb'), lumps=.004), (0, 2.1, 2.7))
     for i, (x, z, a, b) in enumerate(((0, -.02, 1.36, .055), (0, 1.48, 1.36, .055), (-1.27, .73, .055, .80), (1.27, .73, .055, .80))): put(mesh(f'cerceve{i}', box((x, -.01, z), (a, .05, b), .02), (x - a - .1, -.1, z - b - .1), (x + a + .1, .1, z + b + .1), .022, M.clay('#8a5a33')), parent=t)
     d = Human('dr'); d.root.location = (0, 1.15, -.10); d.root.scale = (1.06,) * 3
     cs = [Cat(f'c{i}', p, c, thin=th, vox=.032, hvox=.021) for i, (p, c, th) in enumerate(((RAW, TABBY, 0), (lerp(RAW, COOK, .2), GREY, .1), (lerp(RAW, COOK, .15), GINGER, .1), (lerp(RAW, COOK, .1), BW, .1)))]
@@ -84,8 +90,10 @@ def s2():
     sa = sign('ciG', 'ÇİĞ', .86, .48, size=185, stick=False, fg=(120, 28, 24)); sb = sign('pismis', 'PİŞMİŞ', 1.08, .48, size=160, fg=(70, 38, 18))
     for q in (sa, sb): tube(q.name + '.sap', [(0, .11, -.55), (0, .11, 0), (0, .12, .3)], .024, M.flat('#c9a56b', .7, name='cop'), parent=q)
     pa = put(bowl('pa', '#5b7d5a', .40, .13), (-.70, -2.02, 0)); pb = put(bowl('pb', '#a3553c', .40, .13), (.70, -2.02, 0)); ea = put(steak('ea'), sc=.56); eb = put(steak('eb', True), sc=.56)
-    st = [put(cotton(f'bh{i}', .07, i), sc=.0001) for i in range(2)]; w.camera((0, -8.4, 1.75), (0, 0, 1.25), 50, 2.6); n = S('n2'); dk, yz = S('doktor'), S('yuzler'); sp = S('ayir'); c1, c2 = S('cig'), S('pismis')
+    st = [steam(f'bh{i}', .46, .042, i) for i in range(2)]; w.camera((0, -8.4, 1.75), (0, 0, 1.25), 50, 2.6); n = S('n2'); dk, yz = S('doktor'), S('yuzler'); sp = S('ayir'); c1, c2 = S('cig'), S('pismis')
     def poz(f):
+        k = max(0, f - 1) // 2 if f < 17 else 8; t.hide_render = k < 8; [setattr(o_, 'hide_render', i != k) for i, o_ in enumerate(yaz)]; i = min(3, k // 2); a_ = f % 4
+        vis(teb, f < 19); put(teb, ((xs[i] + ds[i] * (.35 + .25 * (a_ % 2))) / 1200 * 2.5 - 1.25, 2.13, 2.05 + (.95 - .17 * (a_ + .5)) if f < 17 else 2.2 - .5 * (f - 17)), (0, J(9, f, 9), 0))
         mk = ('a', 'e', 'o', 'duz', 'a', 'gul', 'e', 'duz')[(f // 2) % 8] if 3 < f < c1 - 4 or c1 <= f < c1 + 8 or c2 <= f < c2 + 8 else 'gul'; d.mouth(mk); d.take(f // 3); d.blink(f in (14, 15, 40, 41, 66, 67))
         d.head.rotation_euler = (rad(key(f, [(sp - 4, 0), (sp, 12), (c1 - 6, 10), (c1, 4)]) + J(1, f, .5)), rad(4 * math.sin(f * .3) + J(2, f, .5)), rad(key(f, [(0, -8), (10, 8), (sp, 0), (c1 - 3, 0), (c1 + 2, -20), (c2 - 3, -20), (c2 + 2, 20), (n, 0)]))); d.look(key(f, [(c1 - 3, 0), (c1, -1), (c2 - 3, -1), (c2, 1), (c2 + 12, 1), (c2 + 14, 0)]), key(f, [(sp - 4, 0), (sp, -1), (c2 + 12, -.6), (c2 + 14, 0)]))
         d.root.location.z = -.10 + .012 * math.sin(f * .5) - [2.9, 2.9, 2.1, 1.0, .1, -.12, .04, 0][min(7, max(0, f - dk + 1))]
@@ -101,8 +109,7 @@ def s2():
         lp = key(f, [(sp - 2, .0001), (sp + 5, 1)]); ip.scale = (1, 1, 1.75 * lp); vis(ip, f > sp - 2); ip.location.y = -.6; put(ip, (0, -2.75, .006), (-90, 0, 0))
         for e, x, g in ((ea, -.70, c1), (eb, .70, c2)):
             z = [2.6, 1.9, 1.2, .62, .27, .33, .30][min(6, max(0, f - g + 2))]; put(e, (x, -2.10, z), (-24, (10 if x < 0 else -9) + J(4, f, .4), 0)); vis(e, f >= g - 2)
-        for i, c in enumerate(st):
-            t = ((f - c2 - 5) / 14 + i / 2) % 1; v = f > c2 + 5; put(c, (.70 + .08 * math.sin(t * 5 + i * 2), -2.05, .45 + t * .55), (0, f * 8, 0), max(.0001, math.sin(math.pi * t))); vis(c, v)
+        for i, c in enumerate(st): g = key(f, [(c2 + 5 + 2 * i, 0), (c2 + 11 + 2 * i, 1)]); put(c, ((.52, .92)[i], -2.0, .50), (0, 0, 0), (.5 + .5 * g, 1, max(.001, g))); steam_pose(c, f + 3 * i, g > 0)
         q = key(f, [(0, 0), (n, 1)], True); cl = key(f, [(0, 1), (dk - 3, .93), (dk + 4, 0)]); w.shoot(f, (.18 - .36 * q, -8.3 + .95 * q + 3.4 * cl, 2.05 - .1 * q + .55 * cl), (0, 2.0 * cl, .82 + 1.92 * cl), (0, key(f, [(dk - 3, 2.1), (dk + 3, .7), (sp - 6, .7), (sp, -.6), (c1, -.8), (c1 + 8, -1.4)]), 1.4))
     return poz
 # ---------------------------------------------------------------- 3/4: olcum
@@ -201,7 +208,7 @@ def s6():
 def s7():
     w = Set(seed=7).table(); w.back('fon_krem'); X = -.62; tp = put(pot('tencere'), (X, .15, .46), sc=.92); fl = [[put(flame(f'f{i}{j}', .30, i * 3 + j), (X - .36 + i * .24, -.12 + .1 * (i % 2), .02)) for i in range(4)] for j in range(2)]
     for i, (x, y) in enumerate(((-.42, -.28), (.42, -.28), (-.42, .5), (.42, .5))): put(mesh(f'ayak{i}', box((0, 0, .23), (.05, .05, .23), .02), (-.1, -.1, -.05), (.1, .1, .5), .014, M.clay('#4a4643')), (X + x, y, 0))
-    e = put(steak('e'), sc=.62); e2 = put(steak('e2', True), sc=.62); c = Cat('b', COOK, GINGER, thin=.55); c.root.location = (.80, -.1, 0); c.root.scale = (.72,) * 3; c.side = 1; B = [ball(f't{i}', .125) for i in range(6)]; hero = ball('hero', .26); lb = sign('taurin', 'TAURİN', .92, .33, size=122, fg=(120, 70, 10), bg=(240, 226, 190)); st = [cotton(f'bh{i}', .15, i) for i in range(4)]; pf = cotton('pif', .13, 9); ih = string('ih')
+    e = put(steak('e'), sc=.62); e2 = put(steak('e2', True), sc=.62); c = Cat('b', COOK, GINGER, thin=.55); c.root.location = (.80, -.1, 0); c.root.scale = (.72,) * 3; c.side = 1; B = [ball(f't{i}', .125) for i in range(6)]; hero = ball('hero', .26); lb = sign('taurin', 'TAURİN', .92, .33, size=122, fg=(120, 70, 10), bg=(240, 226, 190)); st = [steam(f'bh{i}', 1.15, .10, i) for i in range(2)]; pf = cotton('pif', .13, 9); ih = string('ih')
     w.camera((0, -7.6, 1.7), (0, 0, 1.25), 50, 2.4); n = S('n7'); t0, az, kd = 6, S('azal'), S('kedi')
     def poz(f):
         for j in range(2): [vis(q, (f // 2) % 2 == j) for q in fl[j]]; [put(q, sc=1 + J(i, f // 2, .10)) for i, q in enumerate(fl[j])]
@@ -211,7 +218,7 @@ def s7():
         for i, b in enumerate(B):
             g = az + 1 + i * 4; t = (f - g) / 15; on = 0 <= t < 1; vis(b, on)
             if on: sx = (-.35, .25, -.05, .45, -.2, .35)[i]; put(b, (X + .1 * sx + sx * 1.5 * t, -.15 - .5 * t, 1.08 + 2.5 * t - .55 * t * t), (0, 200 * t * (1 if i % 2 else -1), 0), min(1, .5 + t * 4) * (1 - .55 * max(0, t - .6) / .4))
-        for i, s_ in enumerate(st): t = ((f + 4) / 20 + i / 4) % 1; put(s_, (X + (.28 * math.sin(i * 2.4) + .1 * math.sin(t * 6)), .35, 1.15 + t * 1.25), (0, f * 7 + i * 60, 0), max(.001, math.sin(math.pi * t) * 1.05)); [set_take(o, f // 2) for o in s_.children]
+        for i, s_ in enumerate(st): put(s_, (X + (-.24, .26)[i], .35, (1.08, 1.0)[i]), (0, 0, 0), 1); steam_pose(s_, f + 3 * i)
         cat_life(c, f, 3, (4, 30, 58)); lk = key(f, [(t0 - 3, 0), (t0, 1), (kd - 3, 1), (kd, 0)]); head_rot(c, -10 * lk, key(f, [(kd + 14, 0), (kd + 18, 8)]), -20 * lk * key(f, [(az - 1, .2), (az + 4, 1)]), f, 90); c.head.look(-.7 * lk, .75 * lk, .9 if lk > .5 else .6)
         a, b_ = kd + 3, kd + 14; sn = a <= f < b_; tr = J(5, f, .012) if sn else 0; pu = key(f, [(a, 0), (b_ - 1, 1)]) * (f < b_); c.root.location = (.80 + tr, -.1, 0); c.root.scale = (.72 * (1 + .10 * pu), .72, .72 * (1 - .07 * pu)); 
         if sn: c.head.blink(.95); c.head.root.scale = (.84 * (1 + .08 * pu),) * 3
@@ -223,13 +230,13 @@ def s7():
 # ---------------------------------------------------------------- 8: sen
 def s8():
     w = Set(seed=8); plane('masa', 9, 6.5, M.tex('masa', .5, .02), (0, -2.75, 0)); put(mesh('kenar', box((0, .5, -.12), (4.5, .05, .12), .03), (-2, .4, -.3), (2, .6, .05), .03, M.flat('#5a3319', .5))); w.back('fon_yesil'); d = Human('sen', skin='#e0ab84', coat='#d9a02e', hair='#4a2d1c', kind='cocuk'); d.root.location = (-.18, 1.0, -.05); d.root.scale = (1.12,) * 3
-    pl = put(bowl('tabak', '#4f7fa0', .56, .10), (-.30, -.95, 0)); e = put(steak('e', True), (-.30, -1.0, .33), (-30, 6, 0), .80); st = [cotton(f'bh{i}', .09, i) for i in range(3)]; c = Cat('b', COOK, GINGER, thin=.5); c.root.location = (.98, -.75, 0); c.root.scale = (.60,) * 3; c.side = 1; B = [ball(f't{i}', .135) for i in range(7)]
+    pl = put(bowl('tabak', '#4f7fa0', .56, .10), (-.30, -.95, 0)); e = put(steak('e', True), (-.30, -1.0, .33), (-30, 6, 0), .80); st = [steam(f'bh{i}', .56, .055, i) for i in range(2)]; c = Cat('b', COOK, GINGER, thin=.5); c.root.location = (.98, -.75, 0); c.root.scale = (.60,) * 3; c.side = 1; B = [ball(f't{i}', .135) for i in range(7)]
     w.camera((0, -8, 1.8), (0, 0, 1.3), 50, 2.4); n = S('n8'); u, p, end = S('uret'), S('pisir'), S('son'); A = [(-1.18 + i * .36, 2.75 - .30 * ((i - 3) / 3) ** 2 * 1.6) for i in range(7)]; gr = end + 3
     def poz(f):
         d.take(f // 3); d.root.location.z = -.05 + .014 * math.sin(f * .5); tap = u - 6 <= f < u + 16; tb = (f - u) % 6 if tap else 9; bx = .05 if tb == 0 else 0
         d.mouth('duz' if f < u - 3 else 'a' if f < u + 9 else 'o' if gr <= f < gr + 9 else 'gul'); d.blink(f in (6, 7, p - 5, p - 4, gr + 14, gr + 15)); d.brow and [setattr(b.location, 'z', .60 + .035 * (u - 3 <= f < u + 12) + .03 * (gr <= f < gr + 10)) for b in d.brow]
         th = key(f, [(p - 3, 0), (p + 2, 1)]); wob = .02 * math.sin(f * .9) * (th > .9)
-        ha = (.13, -.50 - (0 if tb == 0 else .10 if tb in (1, 5) else .16), .38); hb = (.62 - .06 * th, -.42 - .12 * th, .15 + .55 * th + wob); d.arm(1, tuple(np.array(hb) * (1, 1, 1)), (0, 0, 0), 'basparmak' if th > .4 else 'acik')
+        ha = (.13, -.50 - (0 if tb == 0 else .10 if tb in (1, 5) else .16), .38); hb = (.62 - .06 * th, -.42 - .12 * th, .15 + .55 * th + wob); d.arm(1, tuple(np.array(hb) * (1, 1, 1)), (0, 8 * th, 0), 'basparmak' if th > .4 else 'acik'); d.hands[1]['basparmak'].scale = (1.3,) * 3
         lt = key(f, [(u - 9, 0), (u - 5, 1), (u + 15, 1), (u + 19, 0)]); d.arm(-1, tuple(np.array((-.62, -.42, .12)) * (1 - lt) + np.array((-ha[0], ha[1], ha[2])) * lt), (0, 35 * lt, 0), 'acik')
         d.head.rotation_euler = (rad(key(f, [(u - 6, 0), (u, 9), (u + 5, 9), (u + 10, -8), (p - 4, -6), (p, 2)]) + J(1, f, .4)), rad(5 * math.sin(f * .25) + J(2, f, .4)), rad(key(f, [(gr, 0), (gr + 5, 24), (n, 24)]))); d.look(key(f, [(u + 4, 0), (u + 10, -.8), (p - 6, .8), (p - 2, 0), (gr, 0), (gr + 3, 1)]), key(f, [(u - 6, 0), (u - 2, -.8), (u + 5, -.8), (u + 9, .9), (p - 5, .9), (p - 1, 0), (gr, 0), (gr + 3, -.5)]))
         d.root.scale = (1.12 * (1 + bx), 1.12, 1.12 * (1 - bx * .5)); me_ = (1.03, -1.12, 1.18)
@@ -241,7 +248,7 @@ def s8():
         cat_life(c, f, 6, (10, 38)); up = key(f, [(u + 8, 0), (u + 13, 1), (gr + 7, 1), (gr + 10, 0)]); head_rot(c, -20 * up, 0, -14 * up, f, 95); c.head.look(-.4 * up, .9 * up, .55 + .4 * up); c.head.say(gr + 2 <= f < gr + 9); hp = f - gr - 9
         if hp >= 0: k = [.12, -.06, .05, 0, 0][min(4, hp)]; c.head.root.scale = (.84 * (1 + k), .84, .84 * (1 - k)); c.head.blink(1. if hp > 3 else .6); head_rot(c, 0, 9 * math.sin(hp * .5), 0, f, 95); c.root.location.z = .05 * abs(math.sin(hp * .55))
         else: c.head.root.scale = (.84,) * 3; c.root.location.z = 0
-        for i, s_ in enumerate(st): t = (f / 16 + i / 3) % 1; put(s_, (-.30 + .13 * math.sin(i * 2.2 + t * 4), -.95, .62 + t * .6), (0, f * 8, 0), max(.001, math.sin(math.pi * t)))
+        for i, s_ in enumerate(st): put(s_, ((-.56, -.08)[i], -.92, .70), (0, 0, 0), 1); steam_pose(s_, f + 3 * i)
         q = key(f, [(0, 0), (n, 1)], True); px = key(f, [(end, 0), (end + 9, 1)]); w.shoot(f, (.1 + .35 * px, -8.5 + .5 * q + 1.1 * px, 1.95), (0 + .33 * px, 0, 1.08 - .16 * px), (.1, -.5, 1.4))
     return poz
 ALL = dict(s1=s1, s2=s2, s3=s3, s4=s4, s5=s5, s6=s6, s7=s7, s8=s8)
