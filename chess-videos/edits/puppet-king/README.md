@@ -14,11 +14,12 @@ build/edits/photo_set/venv/bin/python edits/puppet-king/giant.py 1.0 80 --mesh #
 .venv/bin/python edits/puppet-king/check.py
 ```
 
+* The subtitles are a small poem about the puppet: he thinks he is free, closes the door, runs, and the strings pull tighter until the curtain falls.
 * `plan.py`: every time (landing beat of all 66 plies, subtitles, tags). The opening freezes in the song's silences on beats 10 and 18; the camera
   flies up in the silence on 26; the puppeteer is lit on the hit on 28; 24...Rxf4 lands on the chorus (96); every later check lands on a strong beat.
 * Verse (32-92): one dive or picture per strong moment (`DIVES` in `scene.py`): 10...Qh4, 12.O-O, the pawn storm in three steps, the giant queen on
   18...Qh3, the king stepping out. In between the whole board is in view. A new collage page on every hit of the song (`_sets`), brightness in `LIFT`.
 * `scene.py`: the 2.5D stage (camera, strings, pieces, tags, film look). Motion blur is real: up to 26 instants are averaged per frame.
 * `collage.py`: book pages, diagrams, torn paper, halftone pieces, the board. `print_*.py`: the inked diagram pieces. All drawn in code.
-* `evals.json`: Stockfish 17, depth 22-26 (`engine_table.py`). "every other move loses": 24...Rxf4 -2.6, next best +3.2.
+* `evals.json`: Stockfish 17, depth 22-26 (`engine_table.py`). 24...Rxf4 -2.6, next best +3.2.
 * Fonts: Old Standard TT, Jersey 20 (SIL OFL 1.1, licences in `fonts/`).
