@@ -18,13 +18,13 @@ beats 88-200 (34.236-77.736 s), one constant gain, picture and song both loop. 4
 Between beats 126 and 166 the camera leaves the whole board six times, always arriving with a landing: with the minor pieces, 12...Qc7
 ("his queen waited."), 15...exf3 on the first beat of the chorus, 19.Kf2 Rxe6, 21...Rxe3 and, harder, 22...Rxe3. It is back within 1.8 s each time.
 
-Every dive goes into a black piece and comes out of the same piece in the next picture. Red is kept for "hate", "his queen.", "mate." and the
+Every dive goes into a black piece and comes out of the same piece in the next picture. Red is kept for "hate", "his queen", "mate." and the
 square f4; the last scene is the only one in colour.
 
-The words are a short poem in the past tense; "he", "his" and "her" always mean Fischer and his queen, and a gift is a piece he gives up:
+The words are a short poem in the past tense; "he", "his" and "her" always mean Fischer and his queen, and the prices are the real captures:
 "i hate chess." (interview on his flight to Iceland, March 2005) / 45 years earlier he was 17 and loved it / his mother stood for hours at the white
-house so he could play (Regina Fischer's protest, autumn 1960, for the team trip to the Leipzig Olympiad) / his first gift: a pawn / his queen said
-nothing / white came like a storm, he walked into it / the white king had no home / second gift: a rook, then another / the last gift: his queen /
+house so he could play (Regina Fischer's protest, autumn 1960, for the team trip to the Leipzig Olympiad) / he gave away a pawn (7...c5) / his queen said
+nothing / white came like a storm, he walked into it / the white king had no home / a rook for a bishop (21...Rxe3) / a rook for a rook (22...Rxe3) / his queen for a pawn (23...Qxf4+) /
 the storm was over, white resigned / if white touches her: mate (24.Kxf4 Bh6, marked "not played") / his last words (marked "as reported": the
 wording differs between reports).
 

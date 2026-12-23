@@ -29,13 +29,13 @@ CAPS = [
     (96.25, 100.65, [("45 years", 42, 300, 218, BLACK_INK, 1), ("earlier,", 158, 482, 218, BLACK_INK, -1), ("leipzig, 1960", 160, 572, 80, BLACK_INK, 1)], 1.25, False),
     (100.55, 105.2, [("he was 17", 42, 352, 228, BLACK_INK, 1), ("and loved it.", 42, 586, 184, BLACK_INK, -1)], 1.25, False),
     (111.4, 116.4, [("so he", 42, 354, 256, BLACK_INK, 1), ("could play.", 42, 586, 208, BLACK_INK, -1)], 1.25, False),
-    (121.2, 126.8, [("his first gift:", 42, 344, 186, BLACK_INK, 1), ("a pawn.", 42, 586, 248, BLACK_INK, -1)], 1.25, False),
+    (121.2, 126.8, [("he gave away", 42, 344, 160, BLACK_INK, 1), ("a pawn.", 42, 586, 248, BLACK_INK, -1)], 1.25, False),
     (135.55, 139.35, [("his queen", 42, 400, 176, BLACK_INK, 1), ("said nothing.", 42, 586, 132, BLACK_INK, -1)], 1.1, False),
     (139.3, 143.9, [("white came", 42, 356, 190, BLACK_INK, 1), ("like a storm.", 42, 586, 186, BLACK_INK, -1)], 1.25, False),
     (144.55, 150.0, [("he walked", 40, 334, 216, BLACK_INK, 1), ("into it.", 40, 588, 300, BLACK_INK, -1)], 1.25, False),
     (156.0, 160.9, [("the white king", 42, 384, 160, BLACK_INK, 1), ("had no home.", 42, 586, 164, BLACK_INK, -1)], 1.25, False),
-    (161.98, 165.4, [("second gift:", 42, 366, 128, BLACK_INK, 1), ("a rook.", 42, 586, 236, BLACK_INK, -1)], .75, True),
-    (165.4, 169.15, [("then", 58, 356, 240, BLACK_INK, -1), ("another.", 58, 586, 190, BLACK_INK, 1)], 1.0, False),
+    (161.98, 165.4, [("a rook for", 42, 376, 150, BLACK_INK, 1), ("a bishop.", 42, 586, 170, BLACK_INK, -1)], .75, True),
+    (165.4, 169.15, [("a rook for", 58, 366, 150, BLACK_INK, -1), ("a rook.", 58, 586, 218, BLACK_INK, 1)], 1.0, False),
 ]
 # giants behind the board: (kind, rises from beat, tips on beat, x, px per unit); the queen is not taken, she only sinks back
 GIANTS = [("pawn", 119.2, 121.5, 872, 470), ("queen", 134.7, 138.5, 872, 288), ("rook", 161.9, 163.5, 866, 410),
@@ -434,7 +434,7 @@ class Show:
             g = 1 - q * (.46 * ease(np.clip((y - 560) / 620, 0, 1)) - .10 * ease(np.clip((y - 1350) / 500, 0, 1)))
             R *= g + (1 - g) * m
             G[:] = R
-        B = [("the last gift:", 62, 520, 188, BLACK_INK), ("his queen.", 56, 760, 214, RED_INK)]
+        B = [("his queen", 60, 520, 226, RED_INK), ("for a pawn.", 60, 758, 198, BLACK_INK)]
         C = [("the storm", 84, 400, 226, BLACK_INK), ("was over.", 86, 622, 228, BLACK_INK), ("white resigned", 96, 742, 96, BLACK_INK)]
         for ref, items, starts, b1 in ((r0, B, (169.4, 169.65), 173.4), (r1, C, (173.05, 173.15, 173.5), 199)):
             for n, ((s, x, z, size, col, k), b0) in enumerate(zip(self.lay(ref, S.Queen.WALL, items), starts)):
