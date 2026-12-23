@@ -67,20 +67,23 @@ def captions():
     sh.b = BD.Board.__new__(BD.Board)
     sh.b.moves, _ = P.game()
     sh.b.t = [P.t_of(m["land"]) for m in sh.b.moves]
-    for b0, b1, lines in R.CAPS:
+    for b0, b1, lines, come, still in R.CAPS:
         n = 0
         for i in range(int(P.f_of(b0)), int(P.f_of(b1)) + 1):
             b, ok = P.b_of((i + .5) / P.FPS), True
             if not b0 <= b < b1:
                 continue
-            c, d = sh.cam(b), sh.cam(b + .08)
+            c, d = (sh.base(b), sh.base(b + .08)) if sh.on_top(b) else (sh.cam(b), sh.cam(b + .08))
             for s, x, y, size, _, side in lines:
-                dx, vx = sh.slide(b, b0, b1, side)
+                dx, vx = sh.slide(b, b0, b1, side, come=come)
                 p, q, r = c.pt(x + dx, y), c.pt(x + dx + width(s, size), y - .7 * size), d.pt(x + dx, y)
                 ok &= abs(vx) < 9 and p[0] > -12 and q[0] < P.W + 4 and q[1] > 0 and abs(r[0] - p[0]) + abs(r[1] - p[1]) < 24
             n += ok
-        print("  %-24s %6.2f-%6.2f  readable %.2f s" % (" / ".join(q[0] for q in lines), b0, b1, n / P.FPS))
-    for (a0, a1, _), (b0, b1, _) in zip(R.CAPS, R.CAPS[1:]):
+        print("  %-28s %6.2f-%6.2f  readable %.2f s" % (" / ".join(q[0] for q in lines), b0, b1, n / P.FPS))
+    for name, b0, b1, come, until in (("then his / queen.", 169.65, 173.4, 1.25, 172.9), ("white / resigned.", 173.15, 199, 1.25, 175.95), ("if white takes / the queen:", 176.7, 180.7, 1.1, 199), ("mate.", 180.0, 190, 1.0, 183.4)):
+        n = sum(abs(sh.slide(b, b0, b1, 1, come=come)[1]) < 9 and b0 <= b < min(b1, until) for b in (P.b_of((i + .5) / P.FPS) for i in range(P.NF)))
+        print("  %-28s %6.2f-%6.2f  readable %.2f s" % (name, b0, b1, n / P.FPS))
+    for (a0, a1, *_), (b0, b1, *_) in zip(R.CAPS, R.CAPS[1:]):
         assert b0 >= a1 - .2, "two captions at once"
     for m, t in zip(sh.b.moves, sh.b.t):                # both squares of every move are in the picture when it lands
         if m["land"] < 112 or m["land"] >= 168:

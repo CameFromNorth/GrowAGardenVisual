@@ -16,13 +16,14 @@ beats 88-200 (34.236-77.736 s), one constant gain, picture and song both loop. 4
     build.sh     everything in order
 
 Between beats 126 and 166 the camera leaves the whole board six times, always arriving with a landing: with the minor pieces, 12...Qc7
-("she waits."), 15...exf3 on the first beat of the chorus, 19.Kf2 Rxe6, 21...Rxe3 and, harder, 22...Rxe3. It is back within 1.8 s each time.
+("his queen waited."), 15...exf3 on the first beat of the chorus, 19.Kf2 Rxe6, 21...Rxe3 and, harder, 22...Rxe3. It is back within 1.8 s each time.
 
 Every dive goes into a black piece and comes out of the same piece in the next picture. Red is kept for "hate", "king.", "mate." and the
 square f4; the last scene is the only one in colour.
 
-On-screen facts: "i hate chess." (Fischer, interview on his flight to Iceland, March 2005); Leipzig Olympiad 1960, aged 17; Regina Fischer's
-picket of the White House in autumn 1960 so that the US team could go; "A Queen for the King" is Fischer's own heading for this game; Letelier
-resigned after 23...Qxf4+, 24.Kxf4 Bh6 is mate; the last words are marked "as reported" because the wording differs between reports.
+The words tell one story in plain past tense, line after line: "i hate chess." (Fischer, interview on his flight to Iceland, March 2005) / 45 years
+earlier, he was 17 / his mother protested at the white house so he could play (Regina Fischer's picket, autumn 1960, Leipzig Olympiad) / he gave up a
+pawn, his queen waited, white attacked, he attacked back, the king ran / he gave up a rook, then another, then his queen / white resigned / if white
+takes the queen: mate (24.Kxf4 Bh6, marked "not played") / his last words (marked "as reported": the wording differs between reports).
 
 Font: Inter Tight (The Inter Project Authors), SIL OFL 1.1, `fonts/OFL-InterTight.txt`.
