@@ -69,6 +69,7 @@ git-ignored render in `out4/private/`.
 | Righteous Regular | `edits/disco-king/fonts/` | Brian J. Bonislawsky (Astigmatic), via Google Fonts | SIL OFL 1.1 (`righteous-OFL.txt`) |
 | Inter Display (Black Italic, ExtraBold Italic) | `edits/pawn-race/fonts/` | The Inter Project Authors | SIL OFL 1.1 (`OFL-Inter.txt`) |
 | Old Standard TT (Regular, Italic, Bold) | `edits/puppet-king/fonts/` | The Old Standard Project Authors | SIL OFL 1.1 (`OFL-OldStandardTT.txt`) |
+| Inter Tight | `edits/queen-for-king/fonts/` | The Inter Project Authors | SIL OFL 1.1 (licence file in the folder) |
 | Jersey 20 Regular | `edits/puppet-king/fonts/` | The Soft Type Project Authors | SIL OFL 1.1 (`OFL-Jersey20.txt`) |
 | Photo-real chess pieces | `edits/photo_set/` | Original models, generated in code; rendered with Mitsuba 3 (BSD) and Intel Open Image Denoise (Apache 2.0) | Project-owned |
 | Pixel font, sprites and stage; handwriting, pencil and paper; dance floor and lit pieces; road, cars and HUD | each edit's own folder | Original, generated in code | Project-owned |
