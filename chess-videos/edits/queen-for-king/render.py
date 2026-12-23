@@ -55,7 +55,7 @@ MID = (111.55, 169.4)                                   # the middle of the game
 
 # ---- dives: the camera falls into a black piece and comes out of it in the next picture ------------------------------------------------
 # (beat of the cut, beats before, beats after)
-DIVES = [(105.1, .92, 1.15), (111.55, .85, 1.15), (169.4, .95, 1.35), (176.5, .85, 1.15), (183.95, .85, 1.6), (199.0, 1.0, 1.0)]
+DIVES = [(105.1, .92, 1.15), (111.55, .85, 1.15), (169.4, .95, 1.35), (P.C1, .85, 1.15), (P.C2, .85, 1.6), (P.C3, 1.0, 1.0)]
 
 
 @jit
@@ -206,7 +206,7 @@ class Show:
                 if q0 <= b < q1:
                     z *= z0 + (z1 - z0) * (b - q0) / (q1 - q0)
         else:
-            z *= 1.02 + .05 * (b - 176) / 8
+            z *= 1.02 + .06 * (b - P.C1) / (P.C2 - P.C1)
         rot = .0055 * math.sin(2 * math.pi * (b - 96) / 23.0) + kick
         x += 7 * math.sin(2 * math.pi * (b - 96) / 17.0)
         dy = 0.0
@@ -353,12 +353,12 @@ class Show:
         cam = self.cam(b)
 
         def back(R, G, cam):
-            if b < 180.7:
+            if b < P.GHOST[1] + .7:
                 for t, x, y, size, side in (("if white", 42, 392, 196, 1), ("touches her:", 42, 586, 174, -1)):
-                    a, vx = self.slide(b, 176.7, 180.7, side, come=1.1)
+                    a, vx = self.slide(b, P.C1 + .2, P.GHOST[1] + .7, side, come=1.1)
                     text(R, G, t, *cam.pt(x + a, y), size, CHALK, zoom=cam.z, rot=cam.rot, vx=vx, over=True)
-            if b >= 180.0:
-                a, vx = self.slide(b, 180.0, 190, 1, mid=182, come=1.0)
+            if b >= P.GHOST[1]:
+                a, vx = self.slide(b, P.GHOST[1], 199, 1, mid=P.GHOST[1] + 2.5, come=1.0)
                 text(R, G, "mate.", *cam.pt(36 + a, 586), 372, (.74, .020), zoom=cam.z, rot=cam.rot, vx=vx, over=True)
         self.b.ghost(R, G, b, cam, back, DARK)
 
@@ -427,7 +427,7 @@ class Show:
         R[:], G[:] = l, l
         w = S.plane(c, S.Queen.WALL)
         r0 = S.Queen.cam(int(P.f_of(171.0)))
-        r1 = S.Queen.cam(int(P.f_of(175.2)))
+        r1 = S.Queen.cam(int(P.f_of(176.6)))
         q = ease(clamp((b - 171.9) / 1.6))              # the picture gets a darker lower half, so that the white king stands out
         if q > 0:
             y = np.arange(H, dtype=np.float32)[:, None]
@@ -435,21 +435,22 @@ class Show:
             R *= g + (1 - g) * m
             G[:] = R
         B = [("his queen", 60, 520, 226, RED_INK), ("for a pawn.", 60, 758, 198, BLACK_INK)]
-        C = [("the storm", 84, 400, 226, BLACK_INK), ("was over.", 86, 622, 228, BLACK_INK), ("white resigned", 96, 742, 96, BLACK_INK)]
-        for ref, items, starts, b1 in ((r0, B, (169.4, 169.65), 173.4), (r1, C, (173.05, 173.15, 173.5), 199)):
+        C = [("white", 96, 388, 262, BLACK_INK), ("resigned.", 100, 610, 206, BLACK_INK), ("the storm was over.", 106, 730, 90, BLACK_INK)]
+        for ref, items, starts, b1 in ((r0, B, (169.4, 169.65), 173.4), (r1, C, (173.05, 173.15, 175.4), 199)):
             for n, ((s, x, z, size, col, k), b0) in enumerate(zip(self.lay(ref, S.Queen.WALL, items), starts)):
                 if b0 <= b < b1:
-                    a, vx = self.slide(b, b0, b1, (-1) ** (n + (items is B)), mid=min(175, (b0 + b1) / 2))
+                    a, vx = self.slide(b, b0, b1, (-1) ** (n + (items is B)), mid=min(176.6, (b0 + b1) / 2))
                     text_on(R, G, s, w, x + a / k, z, size, m, col, vx=vx / k)
 
     def last(self, i, b):
         l, m, i = self.plate("Last", i)
         s, _, _ = self.plate("Last", i, "s")
         c = S.Last.cam(i)
+        b -= P.C2 - 183.95                              # the times below are counted from the cut at 183.95
         w = S.plane(c, 1.05)
         T = np.ones((H, W), np.float32)
         U = np.ones((H, W), np.float32)
-        r0 = S.Last.cam(int(P.f_of(194.5)))
+        r0 = S.Last.cam(int(P.f_of(P.C2 + 10.55)))
         z0, x0 = 137, 120                               # the opening quotation mark hangs in the margin
         xq, xe = x0 + width("nothing is as", z0) - width("“nothing is as", z0), x0 + width("human touch.”", z0) - width("”", z0) - .14 * z0
         q = [("his last words:", x0, 240, 62, 185.4), ("“", xq, 372, z0, 186.6), ("nothing is as", x0, 372, z0, 186.6), ("healing as the", x0, 500, z0, 187.4), ("human touch.", x0, 628, z0, 188.2), ("”", xe, 628, z0, 188.2)]
@@ -490,11 +491,11 @@ class Show:
             self.mother(i, b)
         elif b < 169.4:
             self.board(b)
-        elif b < 176.5:
+        elif b < P.C1:
             self.queen(i, b)
-        elif b < 183.95:
+        elif b < P.C2:
             self.dark(b)
-        elif b < 199.0:
+        elif b < P.C3:
             return self.last(i, b)
         else:
             self.hook(0, 88.0)
@@ -511,9 +512,9 @@ class Show:
             return S.project(S.Mother.cam(int(P.f_of(b))), (S.Mother.QX, S.Mother.QY, .62)) if before else self.at(chess.D8, b)
         if cut == 169.4:
             return self.at(chess.F4, b) if before else S.project(S.Queen.cam(int(P.f_of(b))), (0, 0, 1.25))
-        if cut == 176.5:
+        if cut == P.C1:
             return S.project(S.Queen.cam(int(P.f_of(b))), (0, 0, .7)) if before else self.at(chess.F4, b)
-        if cut == 183.95:
+        if cut == P.C2:
             return self.at(chess.H7, b) if before else S.project(S.Last.cam(int(P.f_of(b))), (.55, -.1, .38))
         return S.project(S.Last.cam(int(P.f_of(b))), (.55, -.1, .38)) if before else (610, 1330)
 
@@ -561,10 +562,10 @@ class Show:
 
     def light(self, b):
         """exposure: base of the scene, pulse on the snare (odd beats), flashes on the big moments"""
-        base = 1.30 if b < P.HOOK[1] or b >= 199.0 else 1.06 if b < 105.1 else 1.22 if b < 111.55 else 1.06 if b < 169.4 else 1.30 if b < 176.5 else 1.0
+        base = 1.30 if b < P.HOOK[1] or b >= P.C3 else 1.06 if b < 105.1 else 1.22 if b < 111.55 else 1.06 if b < 169.4 else 1.30 if b < P.C1 else 1.0
         d = (b - 1) % 2
         k = .10 if b < P.HOOK[1] else .12 if 144 <= b < 169.4 else .050 if b < 169.4 else .04
-        base *= 1 + k * math.exp(-d / .42) if b < 184 else 1
+        base *= 1 + k * math.exp(-d / .42) if b < P.C2 else 1
         for q, a, l in ((144, .55, .45), (168, .85, .40), (96.95, .9, .35)):
             if 0 <= b - q < 3:
                 base *= 1 + a * math.exp(-(b - q) / l)

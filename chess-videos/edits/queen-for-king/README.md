@@ -1,7 +1,7 @@
 # queen-for-king
 
 Letelier - Fischer, Leipzig 1960 (all 46 plies) as a black-and-white film with very large type. Song: Stress Relief (sped up),
-beats 88-200 (34.236-77.736 s), one constant gain, picture and song both loop. 43.5 s.
+beats 88-208 (34.236-80.836 s), one constant gain, the picture loops and the last phrase has the chords of the first. 46.6 s.
 
     plan.py      beat grid, landings, when each picture is on, the game from the PGN
     shots.py     the four 3D pictures (king under the blackboard, queen at the white house, queen portrait, last scene): geometry, light, camera
@@ -25,7 +25,7 @@ The words are a short poem in the past tense; "he", "his" and "her" always mean 
 "i hate chess." (interview on his flight to Iceland, March 2005) / 45 years earlier he was 17 and loved it / his mother stood for hours at the white
 house so he could play (Regina Fischer's protest, autumn 1960, for the team trip to the Leipzig Olympiad) / he gave away a pawn (7...c5) / his queen said
 nothing / white came like a storm, he walked into it / the white king had no home / a rook for a bishop (21...Rxe3) / a rook for a rook (22...Rxe3) / his queen for a pawn (23...Qxf4+) /
-the storm was over, white resigned / if white touches her: mate (24.Kxf4 Bh6, marked "not played") / his last words (marked "as reported": the
+white resigned, the storm was over / if white touches her: mate (24.Kxf4 Bh6, marked "not played") / his last words (marked "as reported": the
 wording differs between reports).
 
 Font: Inter Tight (The Inter Project Authors), SIL OFL 1.1, `fonts/OFL-InterTight.txt`.

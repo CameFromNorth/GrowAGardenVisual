@@ -59,10 +59,11 @@ def events():
     t = P.t_of(S.Queen.HIT)                             # the white king hits the floor and bounces
     ev += [(t, 1.1 * A.s_tock(rng, True)), (t + .22, .45 * A.s_tock(rng)), (t + .37, .2 * A.s_tock(rng))]
     ev += [(P.t_of(b), .9 * A.s_tock(rng, k == 1)) for k, b in enumerate(P.GHOST)]
-    for n in range(4):
+    ev.append((P.t_of(P.GHOST[1] + .06), scratch(rng, .17)))                          # the line from the bishop to the king
+    for n in range(5):
         q = P.t_of(P.GHOST[1] + .45 + .30 * n)
         ev += [(q, scratch(rng, .05)), (q + .06, scratch(rng, .05))]
-    ev += [(P.t_of(177.4) + .07 * k, .8 * scratch(rng, .055)) for k in range(8)]
+    ev += [(P.t_of(P.C1 + .9) + .07 * k, .8 * scratch(rng, .055)) for k in range(8)]
     return [(t, x) for t, x in ev if t < P.DUR - .02]
 
 

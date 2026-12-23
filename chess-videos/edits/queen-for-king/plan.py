@@ -1,7 +1,7 @@
 """queen-for-king: every time in the edit, in beats of the song, and the game itself.
 
 Beat n of "Stress Relief (sped up)" is at 0.085 + n x 0.38842 s (checked on every beat 88-211: the attacks sit +3 ms on average).
-The cut runs from beat 88 to beat 200, both phrase starts 112 beats apart with the same chords, so the loop is musical too.
+The cut runs from beat 88 to beat 208: both are phrase starts, and the last phrase has the chords of the first one.
 """
 from pathlib import Path
 
@@ -12,7 +12,7 @@ SONG = ROOT / "music_in/stress-relief-sped-up.mp3"
 FPS, W, H = 30, 1080, 1920
 SQ, BX, BY = 122.0, 40.0, 612.0                         # board: square size, left and top edge on screen
 T, P0 = .38842, .085
-B0, B1 = 88, 200
+B0, B1 = 88, 208
 LEAD = .030                                             # the cut starts 30 ms before the beat, so its attack is whole
 NF = round((B1 - B0) * T * FPS)
 DUR = NF / FPS
@@ -35,12 +35,14 @@ def f_of(b):
 LAND = [97 + i for i in range(8)]                       # 1.d4 ... 4...O-O: the ordinary King's Indian moves, one per beat
 LAND += [112.5 + 1.5 * i for i in range(38)]            # 5.e5 on 112.5 ... 15...exf3 on 144 (chorus) ... 23...Qxf4+ on 168
 KEY = 168
-GHOST = [178.5, 180]                                    # not played: 24.Kxf4 Bh6#
+GHOST = [184, 186]                                      # not played: 24.Kxf4 Bh6#; the king takes on the first beat of a phrase
+# cuts after the sacrifice: her portrait and "white resigned" -> the blackboard -> the evening -> the first frame again
+C1, C2, C3 = 180.5, 191.95, 207.0
 # ---- pictures: (first beat with the picture on screen, last) ----------------------------------------------------------------
 HOOK = (88, 96.4)
 MOTHER = (105.1, 111.6)
-QUEEN = (169.35, 176.5)
-LAST = (183.9, 199.1)
+QUEEN = (169.35, 180.5)
+LAST = (191.9, 207.1)
 
 
 def game():

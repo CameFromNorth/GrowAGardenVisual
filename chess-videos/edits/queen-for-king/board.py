@@ -307,7 +307,11 @@ class Board:
                 sf.getCanvas().drawPath(chalk.hand.path_of(chalk.hand.wobble(p, 1.6, 90 + j, 40)), q)
             np.maximum(m, sf.makeImageSnapshot().toarray()[..., 3].astype(np.float32) / 255, out=m)
         self.xmark = mask(90, 90, lambda m: strokes(m, [[(18, 20), (72, 70)], [(70, 16), (20, 74)]], 9))
-        (xa, ya), (xb, yb) = sq_xy(chess.H6), sq_xy(chess.F4)
+        (xa, ya), (xb, yb) = sq_xy(chess.H6), sq_xy(chess.F4)                          # the bishop's line to the king
+        x0, y0, w, h = min(xa, xb) - 20, min(ya, yb) - 20, abs(xb - xa) + 40, abs(yb - ya) + 40
+        gy, gx = np.mgrid[0:int(h * k), 0:int(w * k)].astype(np.float32) / k
+        dx, dy = xb - xa, yb - ya
+        self.ray = (mask(w, h, lambda m: strokes(m, [[(xa - x0, ya - y0), (xb - x0, yb - y0)]], 11)), ((gx + x0 - xa) * dx + (gy + y0 - ya) * dy) / (dx * dx + dy * dy), x0, y0)
         self.words = mask(420, 80, lambda m: chalk.write(m, "not played", 14 * k, 58 * k, 46 * k, 5.2 * k))
         for kind in KIND.values():
             P, A, fx, fy, U = self.pc.s["r", kind][1]
@@ -335,6 +339,10 @@ class Board:
         x, y = cell(chess.F4)
         red[y, x] = .55 * clamp((b - g1) / .2)
         _plate(R, G, self.dust, I, cam.z, look["white"], look["grey"], .30, np.ones((8, 8)), red, X0, Y0, SQ)
+        a = clamp((b - g1) / .5)
+        if a > 0:
+            m, along, x0, y0 = self.ray
+            ink(R, G, m * np.clip((a * 1.05 - along) / .03, 0, 1), aff(cam.z / 2, cam.z / 2, *cam.pt(x0, y0), cam.rot, ox=0, oy=0), .95, .74, .02, H, 1)
         px = PX * cam.z
         lean = lambda x: .085 * (x - cam.lx) / 540 * min(1.3, cam.z)
 
@@ -372,14 +380,14 @@ class Board:
                 put(p, x, y)
         for p, x, y, z in move:
             put(p, x, y, 1.0, z)
-        for n, s in enumerate((chess.E4, chess.G4, chess.E5, chess.G5)):               # nowhere to go
+        for n, s in enumerate((chess.E4, chess.G4, chess.E5, chess.G5, chess.E3)):               # nowhere to go
             a = clamp((b - g1 - .45 - .30 * n) / .18)
             if a > 0:
                 x, y = cell(s)
                 sx, sy = cam.pt(X0 + (x + .5) * SQ, Y0 + (y + .5) * SQ)
                 m = self.xmark
                 ink(R, G, m, aff(cam.z / 2, cam.z / 2, sx, sy, cam.rot, ox=m.shape[1] / 2, oy=m.shape[0] / 2), a, .85, .85, H, 1)
-        a = clamp((b - 177.4) / .5)
+        a = clamp((b - plan.C1 - .9) / .5)
         if a > 0:
             m = self.words
             sx, sy = cam.pt(*look["note"])

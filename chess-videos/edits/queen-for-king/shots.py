@@ -210,10 +210,10 @@ class Queen:
     @classmethod
     def cam(cls, i):
         b = P.b_of(i / P.FPS)
-        u = (b - P.QUEEN[0]) / (P.QUEEN[1] - P.QUEEN[0])
+        v = max(0.0, b - 175.6)                          # from here on the turn runs out and the camera creeps closer
         w = io((b - 171.75) / 2.0, 2.2)                  # from her face back to the two of them
-        an = math.radians(-20 + 27 * u)
-        D = 4.55 - .55 * clamp((b - 169.2) / 3.0) + 7.9 * w
+        an = math.radians(-20 + 3.776 * (min(b, 175.6) - P.QUEEN[0] + 1.3 * (1 - math.exp(-v / 1.3))))
+        D = 4.55 - .55 * clamp((b - 169.2) / 3.0) + 7.9 * w - .034 * v * v
         t = (.0 + .70 * w, .10 * w, 1.46 - .20 * w)
         return dict(o=(t[0] + D * math.sin(an), t[1] - D * math.cos(an), t[2] + .34 + .25 * w), t=t, fov=FOV)
 
@@ -276,8 +276,9 @@ class Last:
 
 
 def keys(sh):
-    """frames that are really rendered: all of them, except in the last scene, where the camera hardly moves (the rest is interpolated)"""
-    return sorted({*range(sh.F0, sh.F1, 4 if sh is Last else 1), sh.F1 - 1})
+    """frames that are really rendered: all of them, except where the camera hardly moves (the rest is interpolated)"""
+    a = int(P.f_of(175.6)) if sh is Queen else sh.F1 if sh is not Last else sh.F0
+    return sorted({*range(sh.F0, a), *range(a, sh.F1, 4 if sh is Last else 3), sh.F1 - 1})
 
 
 SHOTS = dict(Hook=Hook, Mother=Mother, Queen=Queen, Last=Last)
