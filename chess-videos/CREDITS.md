@@ -71,6 +71,7 @@ git-ignored render in `out4/private/`.
 | Old Standard TT (Regular, Italic, Bold) | `edits/puppet-king/fonts/` | The Old Standard Project Authors | SIL OFL 1.1 (`OFL-OldStandardTT.txt`) |
 | Inter Tight | `edits/queen-for-king/fonts/` | The Inter Project Authors | SIL OFL 1.1 (licence file in the folder) |
 | Atkinson Hyperlegible Next (weight 720) | `edits/blindfold/fonts/` | The Atkinson Hyperlegible Next Project Authors | SIL OFL 1.1 (`OFL-AtkinsonHyperlegibleNext.txt`) |
+| Fraunces (variable) | `edits/last-pawn/fonts/` | The Fraunces Project Authors | SIL OFL 1.1 (`OFL-Fraunces.txt`) |
 | Jersey 20 Regular | `edits/puppet-king/fonts/` | The Soft Type Project Authors | SIL OFL 1.1 (`OFL-Jersey20.txt`) |
 | Photo-real chess pieces | `edits/photo_set/` | Original models, generated in code; rendered with Mitsuba 3 (BSD) and Intel Open Image Denoise (Apache 2.0) | Project-owned |
 | Pixel font, sprites and stage; handwriting, pencil and paper; dance floor and lit pieces; road, cars and HUD | each edit's own folder | Original, generated in code | Project-owned |
