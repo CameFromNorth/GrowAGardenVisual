@@ -65,8 +65,8 @@ git-ignored render in `out4/private/`.
 
 | Item | Where | Source | Licence |
 |---|---|---|---|
-| Shrikhand Regular | `edits/disco-king/fonts/` | Jonathan Pinhorn, Google Fonts | SIL OFL 1.1 (`shrikhand-OFL.txt`) |
-| Righteous Regular | `edits/disco-king/fonts/` | Astigmatic, Google Fonts | SIL OFL 1.1 (`righteous-OFL.txt`) |
+| Shrikhand Regular | `edits/disco-king/fonts/` | Jonny Pinhorn, via Google Fonts | SIL OFL 1.1 (`shrikhand-OFL.txt`) |
+| Righteous Regular | `edits/disco-king/fonts/` | Brian J. Bonislawsky (Astigmatic), via Google Fonts | SIL OFL 1.1 (`righteous-OFL.txt`) |
 | Inter Display (Black Italic, ExtraBold Italic) | `edits/pawn-race/fonts/` | The Inter Project Authors | SIL OFL 1.1 (`OFL-Inter.txt`) |
 | Pixel font, sprites and stage; handwriting, pencil and paper; dance floor and lit pieces; road, cars and HUD | each edit's own folder | Original, generated in code | Project-owned |
 
