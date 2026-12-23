@@ -80,7 +80,7 @@ def captions():
                 ok &= abs(vx) < 9 and p[0] > -12 and q[0] < P.W + 4 and q[1] > 0 and abs(r[0] - p[0]) + abs(r[1] - p[1]) < 24
             n += ok
         print("  %-28s %6.2f-%6.2f  readable %.2f s" % (" / ".join(q[0] for q in lines), b0, b1, n / P.FPS))
-    for name, b0, b1, come, until in (("then his / queen.", 169.65, 173.4, 1.25, 172.9), ("white / resigned.", 173.15, 199, 1.25, 175.95), ("if white takes / the queen:", 176.7, 180.7, 1.1, 199), ("mate.", 180.0, 190, 1.0, 183.4)):
+    for name, b0, b1, come, until in (("the last gift: / his queen.", 169.65, 173.4, 1.25, 172.9), ("the storm / was over.", 173.15, 199, 1.25, 175.95), ("if white / touches her:", 176.7, 180.7, 1.1, 199), ("mate.", 180.0, 190, 1.0, 183.4)):
         n = sum(abs(sh.slide(b, b0, b1, 1, come=come)[1]) < 9 and b0 <= b < min(b1, until) for b in (P.b_of((i + .5) / P.FPS) for i in range(P.NF)))
         print("  %-28s %6.2f-%6.2f  readable %.2f s" % (name, b0, b1, n / P.FPS))
     for (a0, a1, *_), (b0, b1, *_) in zip(R.CAPS, R.CAPS[1:]):

@@ -27,14 +27,14 @@ DARK = dict(white=.085, grey=.022, wall=.026, note=(628, 176))           # the b
 # ---- type behind the board: (first beat, last beat, [(words, x, baseline, size, ink, side it comes from)], beats to slide in, stays put) ----
 CAPS = [
     (96.25, 100.65, [("45 years", 42, 300, 218, BLACK_INK, 1), ("earlier,", 158, 482, 218, BLACK_INK, -1), ("leipzig, 1960", 160, 572, 80, BLACK_INK, 1)], 1.25, False),
-    (100.55, 105.2, [("he was", 42, 342, 256, BLACK_INK, 1), ("17.", 42, 586, 288, BLACK_INK, -1)], 1.25, False),
+    (100.55, 105.2, [("he was 17", 42, 352, 228, BLACK_INK, 1), ("and loved it.", 42, 586, 184, BLACK_INK, -1)], 1.25, False),
     (111.4, 116.4, [("so he", 42, 354, 256, BLACK_INK, 1), ("could play.", 42, 586, 208, BLACK_INK, -1)], 1.25, False),
-    (121.2, 126.8, [("he gave up", 42, 350, 204, BLACK_INK, 1), ("a pawn.", 42, 586, 248, BLACK_INK, -1)], 1.25, False),
-    (135.55, 139.35, [("his queen", 42, 352, 176, BLACK_INK, 1), ("waited.", 42, 586, 226, BLACK_INK, -1)], 1.1, False),
-    (139.3, 143.9, [("white", 42, 342, 280, BLACK_INK, 1), ("attacked.", 42, 586, 236, BLACK_INK, -1)], 1.25, False),
-    (144.55, 150.0, [("he attacked", 40, 338, 192, BLACK_INK, 1), ("back.", 40, 588, 290, BLACK_INK, -1)], 1.25, False),
-    (156.0, 160.9, [("the king", 42, 342, 236, BLACK_INK, 1), ("ran.", 42, 586, 300, BLACK_INK, -1)], 1.25, False),
-    (161.98, 165.4, [("he gave up", 42, 370, 145, BLACK_INK, 1), ("a rook.", 42, 586, 236, BLACK_INK, -1)], .75, True),
+    (121.2, 126.8, [("his first gift:", 42, 344, 186, BLACK_INK, 1), ("a pawn.", 42, 586, 248, BLACK_INK, -1)], 1.25, False),
+    (135.55, 139.35, [("his queen", 42, 400, 176, BLACK_INK, 1), ("said nothing.", 42, 586, 132, BLACK_INK, -1)], 1.1, False),
+    (139.3, 143.9, [("white came", 42, 356, 190, BLACK_INK, 1), ("like a storm.", 42, 586, 186, BLACK_INK, -1)], 1.25, False),
+    (144.55, 150.0, [("he walked", 40, 334, 216, BLACK_INK, 1), ("into it.", 40, 588, 300, BLACK_INK, -1)], 1.25, False),
+    (156.0, 160.9, [("the white king", 42, 384, 160, BLACK_INK, 1), ("had no home.", 42, 586, 164, BLACK_INK, -1)], 1.25, False),
+    (161.98, 165.4, [("second gift:", 42, 366, 128, BLACK_INK, 1), ("a rook.", 42, 586, 236, BLACK_INK, -1)], .75, True),
     (165.4, 169.15, [("then", 58, 356, 240, BLACK_INK, -1), ("another.", 58, 586, 190, BLACK_INK, 1)], 1.0, False),
 ]
 # giants behind the board: (kind, rises from beat, tips on beat, x, px per unit); the queen is not taken, she only sinks back
@@ -347,14 +347,14 @@ class Show:
         self.R *= g
         self.G *= g
 
-    # ---- if white takes: the same board on the blackboard ---------------------------------------------------------------------------
+    # ---- if white touches her: the same board on the blackboard ---------------------------------------------------------------------------
     def dark(self, b):
         R, G = self.R, self.G
         cam = self.cam(b)
 
         def back(R, G, cam):
             if b < 180.7:
-                for t, x, y, size, side in (("if white takes", 42, 392, 172, 1), ("the queen:", 42, 586, 206, -1)):
+                for t, x, y, size, side in (("if white", 42, 392, 196, 1), ("touches her:", 42, 586, 174, -1)):
                     a, vx = self.slide(b, 176.7, 180.7, side, come=1.1)
                     text(R, G, t, *cam.pt(x + a, y), size, CHALK, zoom=cam.z, rot=cam.rot, vx=vx, over=True)
             if b >= 180.0:
@@ -404,7 +404,7 @@ class Show:
         occ = np.maximum(m, self.house(i, l))
         back = S.plane(c, 3.0)
         for s, x, z, size, col, k, b0, side in [(*q, b0, sd) for q, b0, sd in zip(self.lay(S.Mother.cam(int(P.f_of(108.6))), 3.0, [
-                ("his mother", 44, 290, 204, BLACK_INK), ("protested", 44, 462, 204, BLACK_INK), ("at the white house", 44, 588, 121, BLACK_INK)]), (105.2, 106.1, 107.0), (1, -1, 1))]:
+                ("his mother", 44, 290, 204, BLACK_INK), ("stood for hours", 44, 446, 140, BLACK_INK), ("at the white house", 44, 588, 121, BLACK_INK)]), (105.2, 106.1, 107.0), (1, -1, 1))]:
             if b >= b0:
                 a, vx = self.slide(b, b0, 199, side, mid=108.6)
                 text_on(R, G, s, back, x + a / k, z, size, occ, col, vx=vx / k)
@@ -434,9 +434,9 @@ class Show:
             g = 1 - q * (.46 * ease(np.clip((y - 560) / 620, 0, 1)) - .10 * ease(np.clip((y - 1350) / 500, 0, 1)))
             R *= g + (1 - g) * m
             G[:] = R
-        B = [("then his", 66, 500, 262, BLACK_INK), ("queen.", 50, 790, 310, RED_INK)]
-        C = [("white", 84, 420, 270, BLACK_INK), ("resigned.", 86, 652, 220, BLACK_INK)]
-        for ref, items, starts, b1 in ((r0, B, (169.4, 169.65), 173.4), (r1, C, (173.05, 173.15), 199)):
+        B = [("the last gift:", 62, 520, 188, BLACK_INK), ("his queen.", 56, 760, 214, RED_INK)]
+        C = [("the storm", 84, 400, 226, BLACK_INK), ("was over.", 86, 622, 228, BLACK_INK), ("white resigned", 96, 742, 96, BLACK_INK)]
+        for ref, items, starts, b1 in ((r0, B, (169.4, 169.65), 173.4), (r1, C, (173.05, 173.15, 173.5), 199)):
             for n, ((s, x, z, size, col, k), b0) in enumerate(zip(self.lay(ref, S.Queen.WALL, items), starts)):
                 if b0 <= b < b1:
                     a, vx = self.slide(b, b0, b1, (-1) ** (n + (items is B)), mid=min(175, (b0 + b1) / 2))
