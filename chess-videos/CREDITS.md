@@ -60,3 +60,14 @@ The game (Réti–Tartakower, Vienna 1910) is a historical fact. Research for St
 guides, chess.com's public help text on move classification, safe-zone measurements); no third-party video,
 audio or image was downloaded or used. The owner's song template (`music_in/`) is used only for the private,
 git-ignored render in `out4/private/`.
+
+## Creative song edits (`edits/`)
+
+| Item | Where | Source | Licence |
+|---|---|---|---|
+| Shrikhand Regular | `edits/disco-king/fonts/` | Jonathan Pinhorn, Google Fonts | SIL OFL 1.1 (`shrikhand-OFL.txt`) |
+| Righteous Regular | `edits/disco-king/fonts/` | Astigmatic, Google Fonts | SIL OFL 1.1 (`righteous-OFL.txt`) |
+| Inter Display (Black Italic, ExtraBold Italic) | `edits/pawn-race/fonts/` | The Inter Project Authors | SIL OFL 1.1 (`OFL-Inter.txt`) |
+| Pixel font, sprites and stage; handwriting, pencil and paper; dance floor and lit pieces; road, cars and HUD | each edit's own folder | Original, generated in code | Project-owned |
+
+The owner's songs (`music_in/`) are used only in the private, git-ignored renders in `edits/private/`.
