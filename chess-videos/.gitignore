@@ -20,3 +20,6 @@ out5/private/
 out5/*.partial.mp4
 out5/*.wav
 out5/*_draft*
+edits/private/
+edits/out/
+edits/**/*.wav

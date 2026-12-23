@@ -12,6 +12,7 @@ fi
 .venv/bin/pip install -q --upgrade pip
 # sherpa-onnx is pinned: 2.x dropped the built-in espeak-ng frontend that the Piper voices need.
 .venv/bin/pip install -q "sherpa-onnx==1.13.8" chess pillow numpy cairosvg soundfile
+# edits/pawn-race draws with skia-python, which needs libEGL/libGLESv2 (apt-get install -y libegl1 libgles2)
 
 mkdir -p vendor/tts vendor/asr
 REL=https://github.com/k2-fsa/sherpa-onnx/releases/download
