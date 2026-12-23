@@ -16,3 +16,7 @@ ref3/
 out4/private/
 out4/*.partial.mp4
 out4/*.wav
+out5/private/
+out5/*.partial.mp4
+out5/*.wav
+out5/*_draft*
