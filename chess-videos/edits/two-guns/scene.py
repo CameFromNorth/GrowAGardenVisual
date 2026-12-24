@@ -819,13 +819,7 @@ class Stage:
         w, h = int(W * R), int(H * R)
         if s.is_flat(b):
             return s.flatshot(t, R)
-        i, g1, g2 = int(round(t * P.FPS)), first(P.GUN1), first(P.GUN2)
-        for g in (g1, g2):                              # two frames of ink: the shot itself
-            if i in (g, g + 1):
-                s.match.bare = True
-                a = K.impact(s.match.picture(g, w, h), R, i, s.match.ball2d(g), i == g, .44)
-                s.match.bare = False
-                return a
+        i = int(round(t * P.FPS))
         for q in (112, 116, 120, 124, 127, 130, 133):   # one frame of ink on every man he beats
             if i == first(q):
                 import match as A
@@ -924,7 +918,7 @@ class Stage:
 
     def clock(s, t):
         b = P.B_IN + t / P.BEAT
-        if b < 80 or 140.97 <= b < 141.74 or b >= P.SMOKE + .1:
+        if b < 80 or P.DARK - .02 <= b < P.GUN1 + .24 or P.GUN2 - .01 <= b < P.GUN2 + .24 or b >= P.SMOKE + .1:
             return None, 0
         return P.clock(t, s.plies), 1.0
 

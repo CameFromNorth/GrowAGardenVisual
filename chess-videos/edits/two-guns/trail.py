@@ -17,10 +17,10 @@ DIR = P.BUILD / "fire"
 W_, H_ = 270, 480
 J = A.J
 # scene: how strong it burns (a number or a curve over the beats)
-BURN = dict(hook=.62, go=1.0, hop=1.0, chase=1.0, duel=.95, cut1=1.0, under=1.0, feet=1.0, tunnel=.9, cut2=1.0, step=.9, cut3=1.0, spin=1.0, cut4=1.1, lob=1.0, cut5=1.1, grab=.9, smoke=.45,
-            held=lambda b: .30 + .95 * A.ramp(b, 139.70, 139.90), up=1.1, gun1=.32, turn=1.05, inside=.8, knees=lambda b: .6 + 1.2 * A.ramp(b, 145.26, 145.42), above=.55)
-STILL = ("knees", "held", "hook", "smoke")                                   # here the air goes with the camera, the fire rises freely
-UP = dict(knees=1.9, held=1.5, hook=1.0, smoke=1.0, above=.0)
+BURN = dict(hook=.62, go=1.0, hop=1.0, chase=1.0, duel=.95, cut1=1.0, under=1.0, feet=1.0, tunnel=.9, cut2=1.0, step=.9, cut3=1.0, spin=1.0, cut4=1.1, lob=1.0, cut5=1.1, smoke=.45, past=1.0,
+            held=lambda b: .30 + .95 * A.ramp(b, 137.14, 137.32), up=1.1, turn=1.0, slow=.9, inside=.8, land=1.1, above=.55)
+STILL = ("land", "held", "hook", "smoke", "turn", "slow")                                   # here the air goes with the camera, the fire rises freely
+UP = dict(land=1.5, held=1.5, hook=1.0, smoke=1.0, above=.0)
 
 
 def camera(b, shot):
@@ -39,7 +39,7 @@ def sources(b, shot):
     h, f = q[J["Head"]], F[J["Head"]]
     top = 2.0 - M.bones("rook")[J["Head"], 2] - .02
     out = [(h + f @ np.array([.105 * np.cos(a), .105 * np.sin(a), top]), .055, 1.0) for a in np.arange(6) * np.pi / 3] + [(h + f @ np.array([0, 0, top - .01]), .085, .9)]
-    for s in ("Left", "Right"):
+    for s in () if shot in ("turn", "slow") else ("Left", "Right"):
         a, t = q[J[s + "Foot"]], q[J[s + "ToeBase"]]
         out += [(a + (t - a) * k, .055, .85 if shot not in ("hook", "smoke") else .45) for k in (0, .5, 1.0)]
     return out

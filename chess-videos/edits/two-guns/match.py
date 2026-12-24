@@ -290,20 +290,23 @@ WAY["tunnel"] = [(123.1, (9.35, 2.6)), (123.75, (9.40, 6.2)), (124.0, (9.62, 7.7
 
 
 def d7(b):
-    k, q = ramp(b, 123.86, 124.0), ramp(b, 124.08, 124.42)
-    a = blend(full(pitch=20, sp=14, hp=-24, lf=34, la=33, lk=46, lr=18, rf=34, ra=33, rk=46, rr=18, Lf=10, La=66, Le=34, Rf=10, Ra=66, Re=34, fist=6), full(pitch=30, sp=26, hp=30, lf=40, la=36, lk=36, lr=18, rf=40, ra=36, rk=36, rr=18, Lf=46, La=40, Le=20, Rf=46, Ra=40, Re=20, fist=6), k)
-    a = blend(a, full(pitch=66, sp=52, hp=64, lf=66, la=34, lk=22, lr=18, rf=66, ra=34, rk=22, rr=18, Lf=86, La=24, Le=10, Rf=86, Ra=24, Re=10, fist=6), q)
-    return posed(**{**a, "kind": "pawn", "x": 9.42, "y": 9.6, "yaw": 180})
+    """he stands there like a gate; then he turns after him, too late"""
+    k, q = ramp(b, 123.86, 124.0), ramp(b, 124.10, 124.34)
+    a = blend(full(yaw=180, pitch=18, sp=14, hp=-20, lf=26, la=15, lk=40, lr=14, rf=26, ra=15, rk=40, rr=14, Lf=10, La=66, Le=34, Rf=10, Ra=66, Re=34, fist=6), full(yaw=180, pitch=24, sp=22, hp=26, lf=26, la=17, lk=30, lr=14, rf=26, ra=17, rk=30, rr=14, Lf=40, La=46, Le=20, Rf=40, Ra=46, Re=20, fist=6), k)
+    a = blend(a, full(yaw=52, pitch=-10, roll=-12, sp=-6, st=-26, hp=2, hy=-34, lf=22, la=20, lk=50, rf=-10, ra=18, rk=30, rp=20, Lf=20, La=84, Le=30, Rf=70, Ra=70, Re=20, fist=6), q)
+    return posed(**{**a, "kind": "pawn", "x": 9.42 - .25 * q, "y": 9.6 + .1 * q})
 
 
 def light_tunnel(b):
     if b < 123.80:
         return dribble(b, "tunnel", .2, .7), RB
-    y = float(key(b, "lty", [(123.80, along(123.80, "tunnel")[0][1] + .75), (124.0, 9.5), (124.16, 11.2), (124.3, 12.6)]))
-    return V(9.42, y, RB + .02), RB
+    y = float(key(b, "lty", [(123.80, along(123.80, "tunnel")[0][1] + .75), (124.0, 9.55), (124.14, 10.75), (124.3, 12.2), (124.7, 13.4)]))
+    k = ramp(b, 124.18, 124.4)
+    return V(9.42, y, RB + .02) * (1 - k) + dribble(b, "tunnel", .2, .8) * k, RB
 
 
-scene("tunnel", 123.2, 124.62, dict(hero=lambda b: runs(b, "tunnel", pitch=20, phase=.4), d7=d7), lambda b: (V(9.50 + .05 * sec(b, 123.2), 11.05, .20), V(9.46 + .30 * ramp(b, 124.0, 124.5), 8.6, .92 + .1 * ramp(b, 124, 124.5)), 70, -5 + 6 * ramp(b, 123.2, 124.5)), light_tunnel)
+scene("tunnel", 123.2, 124.16, dict(hero=lambda b: runs(b, "tunnel", pitch=20, phase=.4), d7=d7), lambda b: (V(9.47 + .04 * sec(b, 123.2), 10.98, .33), V(9.42, 9.6, .13), 58, -4 + 5 * ramp(b, 123.2, 124.1)), light_tunnel)
+scene("past", 124.16, 124.62, dict(hero=lambda b: runs(b, "tunnel", pitch=20, phase=.4), d7=d7), lambda b: (V(10.75, along(b, "tunnel")[0][1] + 2.35, .42), V(along(b, "tunnel")[0][0] - .30, along(b, "tunnel")[0][1], 1.16), 64, 7 - 8 * ramp(b, 124.16, 124.6)), light_tunnel)
 
 WAY["cut2"] = [(124.8, (8.1, 4.4)), (125.3, (8.9, 6.9)), (125.5, (9.5, 7.7)), (125.7, (10.3, 7.9)), (126.2, (12.6, 7.2))]
 scene("cut2", 124.98, 126.1, dict(hero=lambda b: runs(b, "cut2", pitch=22, lean=1.7)),
@@ -345,7 +348,7 @@ def light_step(b):
     return (V(9.42 + .02 * math.sin(b * 20), p[1] + .62, RB)) * (1 - k) + dribble(b, "step", .5, .6) * k, RB
 
 
-scene("step", 126.42, 127.62, dict(hero=hero_step, c7=c7), lambda b: (V(8.10 - .15 * ramp(b, 126.9, 127.5), 11.75, .40), V(9.52 - .55 * ramp(b, 126.98, 127.5), 8.4, 1.10), 47, 6 - 10 * ramp(b, 126.5, 127.4)), light_step)
+scene("step", 126.42, 127.36, dict(hero=hero_step, c7=c7), lambda b: (V(8.10 - .15 * ramp(b, 126.9, 127.5), 11.75, .40), V(9.52 - .55 * ramp(b, 126.98, 127.5), 8.4, 1.10), 47, 6 - 10 * ramp(b, 126.5, 127.4)), light_step)
 
 WAY["cut3"] = [(127.8, (9.9, 3.4)), (128.3, (9.4, 6.2)), (128.5, (8.8, 7.2)), (128.7, (8.55, 8.3)), (129.2, (9.2, 11.4))]
 scene("cut3", 127.92, 129.1, dict(hero=lambda b: runs(b, "cut3", pitch=24, lean=1.5)),
@@ -426,238 +429,387 @@ def light_lob(b):
     return q * (1 - k) + dribble(b, "lob", .4, .7) * k, RB
 
 
-scene("lob", 132.42, 133.66, dict(hero=hero_lob, a7=a7), lambda b: (V(5.75, 8.25 + 2.3 * ramp(b, 132.6, 133.7), .50), V(9.4, key(b, "loy", [(132.42, 7.6), (132.75, 8.1), (133.0, 8.7), (133.66, 10.7)]), key(b, "loz", [(132.42, 1.35), (132.95, 1.78), (133.66, 1.30)])), 66, -5 + 8 * ramp(b, 132.5, 133.6)), light_lob)
+scene("lob", 132.42, 133.46, dict(hero=hero_lob, a7=a7), lambda b: (V(5.75, 8.25 + 2.3 * ramp(b, 132.6, 133.7), .50), V(9.4, key(b, "loy", [(132.42, 7.6), (132.75, 8.1), (133.0, 8.7), (133.66, 10.7)]), key(b, "loz", [(132.42, 1.35), (132.95, 1.78), (133.66, 1.30)])), 66, -5 + 8 * ramp(b, 132.5, 133.6)), light_lob)
 
 WAY["cut5"] = [(133.8, (10.6, 3.2)), (134.25, (9.9, 5.9)), (134.5, (9.35, 7.2)), (134.75, (9.5, 8.6)), (135.2, (9.75, 11.3))]
 scene("cut5", 133.92, 135.1, dict(hero=lambda b: runs(b, "cut5", pitch=24, lean=1.4, phase=.3)),
       lambda b: (V(9.62, along(b, "cut5")[0][1] + key(b, "c5", [(133.92, 3.4), (134.6, 2.2), (135.1, 1.25)]), .26), V(along(b, "cut5")[0][0], along(b, "cut5")[0][1], 1.18), 74, 9 - 14 * ramp(b, 134.2, 134.9)), lambda b: (dribble(b, "cut5", .5, .55), RB))
 
-HOPS = [(112.85, 113.35), (116.85, 117.35), (118.85, 119.25), (120.9, 121.35), (122.8, 123.2), (124.62, 124.98), (126.1, 126.42), (127.62, 127.92), (129.1, 129.42), (130.66, 130.94), (132.12, 132.42), (133.66, 133.92), (135.1, 135.5)]
+HOPS = [(112.85, 113.35), (116.85, 117.35), (118.85, 119.25), (120.9, 121.35), (122.8, 123.2), (124.62, 124.98), (126.1, 126.42), (127.36, 127.92), (129.1, 129.42), (130.66, 130.94), (132.12, 132.42), (133.46, 133.92), (135.1, 135.5)]
+
+
+def _king(b):
+    R, r = keeper(b)
+    return M.fk(R, r, "king")
+
+
+def view(i):
+    """the same hop, every time seen differently and nearer: man, boots, gloves, eyes, cross"""
+    L, to = KING[i]
+    sg = 1 if to else -1
+
+    def look(joint, off, eye, fov, roll, follow=.8):
+        def f(b):
+            q, F = _king(b)
+            p = q[J[joint]] + (F[J[joint]] @ V(*off) if off else 0)
+            m = V(9.75 + follow * (p[0] - 9.75), p[1], p[2])
+            return V(m[0] + eye[0], p[1] - eye[1], eye[2]), m, fov, roll * sg * (1 - .4 * ramp(b, L, L + .3))
+        return f
+
+    def shiver(f, g):
+        def h(b):
+            e, t, fo, r = f(b)
+            v = V(math.sin(b * 211), 0, math.cos(b * 173)) * g
+            return e + v, t + v * .7, fo, r
+        return h
+    eyes_ = lambda d, fov: look("Head", (0, .08, .135), (.04 * sg, d, 1.52), fov, -6, 1.0)
+    cross = lambda d, fov: shiver(look("Head", (0, 0, .44), (.10 * sg, d, 1.75), fov, 9, 1.0), .006)
+    return [keep_cam(0), look("LeftToeBase", None, (.35, 1.75, .20), 40, -5, .7), look("RightHand" if to else "LeftHand", None, (-.2 * sg, 1.15, 1.30), 42, 8, .9), eyes_(1.25, 34),
+            lambda b: (V(6.3, 17.3, .55), V(9.55 + .5 * (keeper(b)[1][0] - 9.75), 18.5, 1.22), 50, -8 * sg), cross(1.0, 30), look("RightToeBase", None, (-.25, 1.25, .16), 40, 6, .8), look("LeftHand" if to else "RightHand", None, (.12 * sg, .80, 1.25), 40, -9, 1.0),
+            eyes_(.95, 30), lambda b: (V(10.3, 21.4, 1.25), V(9.75 + .5 * (keeper(b)[1][0] - 9.75), 17.6, 1.35), 46, 6 * sg), look("LeftToeBase", None, (.2, .95, .14), 38, -8, .9), cross(.80, 28), eyes_(.72, 24)][i]
+
+
 for i_, (a_, z_) in enumerate(HOPS):
-    scene(f"king{i_}", a_, z_, dict(king=keeper), keep_cam(i_))
+    scene(f"king{i_}", a_, z_, dict(king=keeper), view(i_))
 
 
-# ================================================================== one left.  h7 on one side, the keeper on the other
+# ================================================================== one left: h7 pulls at him from one side, the keeper rushes in from the other
 def h7_wait(b):
-    k = ramp(b, 136.6, 137.2)
+    k = ramp(b, 135.8, 136.2)
     return posed(kind="pawn_lank", x=9.45, y=13.0, yaw=180, **{**blend(WALL, GUARD, .25 + .75 * k), "hp": -10, "fist": 90 - 60 * k})
 
 
-scene("left", 135.5, 137.3, dict(h7=h7_wait, king=lambda b: posed(kind="king", x=10.15, y=15.5, yaw=180, **{**GUARD, "La": 70, "Ra": 70, "lf": 34, "rf": 34, "lk": 44, "rk": 44})),
-      lambda b: (V(9.12, 10.55 + .35 * ramp(b, 135.5, 137.3), .55), V(9.62, 13.4, 1.46), 54 - 3 * ramp(b, 135.5, 137.3), -4 + 3 * ramp(b, 135.5, 137.3)))
-
-WAY["grab"] = [(137.2, (9.2, 6.6)), (137.7, (9.4, 9.4)), (138.0, (9.5, 10.7)), (138.5, (9.5, 12.0)), (139.1, (9.5, 12.9))]
-
-
-def hero_grab(b):
-    """he drags the pawn along"""
-    p, yaw, d = along(b, "grab")
-    q = run("rook", d, p, yaw, pitch=24, phase=.2)
-    k = ramp(b, 137.72, 137.95)
-    q = M.lean(q, 8 * k, -13 * k, foot=False)
-    return M.bend(q, SPINE, roll=-10 * k, twist=16 * k)
-
-
-def h7_grab(b):
-    """he hangs on his left side, both arms round him"""
-    h = hero_grab(b)
-    p = h[1]
-    k = [(137.2, full(**{**GUARD, "yaw": 175}, x=8.1, y=11.6, z=.82)), (137.55, full(yaw=140, pitch=22, sp=20, hp=-20, lf=60, la=10, lk=70, rf=-20, ra=10, rk=40, rp=30, Lf=60, La=50, Le=30, Rf=70, Ra=50, Re=30, x=8.35, y=10.6, z=.84)),
-         (137.75, full(yaw=-48, pitch=26, sp=14, hp=4, hy=-20, lf=20, la=20, lk=50, rf=-20, ra=16, rk=40, rp=30, Lf=74, La=6, Le=36, Rf=78, Ra=4, Re=30, x=9.0, y=9.95, z=.92))]
-    q = M.keyed("h7g", b, k, kind="pawn_lank")
-    drag = posed(kind="pawn_lank", yaw=-42, pitch=34, sp=12, hp=-6, hy=-24, lf=-8, la=16, lk=30, lp=40, rf=-34, ra=14, rk=26, rp=44, Lf=78, La=2, Le=40, Rf=84, Ra=0, Re=34, fist=70, x=p[0] - .47, y=p[1] - .24, z=.90)
-    return M.mix(q, drag, ramp(b, 137.72, 137.86))
-
-
-scene("grab", 137.3, 139.0, dict(hero=hero_grab, h7=h7_grab), lambda b: (V(9.95 + .1 * sec(b, 137.3), hero_grab(b)[1][1] + key(b, "gry", [(137.3, 3.0), (137.8, 2.2), (139, 1.95)]), .48), V(hero_grab(b)[1][0] - .16, hero_grab(b)[1][1], 1.14), 64, key(b, "grr", [(137.3, -4), (137.8, 8), (139, 3)])),
-      lambda b: (dribble(b, "grab", .2, .7, .06), RB))
+scene("left", 135.5, 136.4, dict(h7=h7_wait, king=lambda b: posed(kind="king", x=10.15, y=15.5, yaw=180, **{**GUARD, "La": 70, "Ra": 70, "lf": 34, "rf": 34, "lk": 44, "rk": 44})),
+      lambda b: (V(9.12, 10.55 + .45 * ramp(b, 135.5, 136.4), .55), V(9.62, 13.4, 1.46), 54 - 4 * ramp(b, 135.5, 136.4), -4 + 4 * ramp(b, 135.5, 136.4)))
 
 
 def hero_held(b):
     """held on both sides.  He looks down; then up, and lifts the light with his foot"""
-    k, u = ramp(b, 139.72, 139.86), ramp(b, 139.98, 140.10) * (1 - ramp(b, 140.2, 140.34))
+    k, u = ramp(b, 137.16, 137.30), ramp(b, 137.36, 137.46) * (1 - ramp(b, 137.56, 137.70))
+    pull = math.exp(-max(0, b - 136.72) / .12) * (b >= 136.72)
     w = math.sin(b * 23) * (1 - k)
-    a = full(yaw=0, pitch=16 - 12 * k, roll=2.5 * w, sp=18 - 22 * k, hp=26 - 62 * k, lf=10, la=16, lk=20, rf=8 + 40 * u, ra=16 - 10 * u, rk=22 + 30 * u, rp=-10 * u, Lf=-30, La=56, Le=30, Rf=-30, Ra=56, Re=30, fist=95)
+    a = full(yaw=0, pitch=16 - 12 * k, roll=3 * w + 9 * pull, sp=18 - 22 * k, sr=8 * pull, hp=26 - 62 * k, lf=10, la=16, lk=20, rf=8 + 40 * u, ra=16 - 10 * u, rk=22 + 30 * u, rp=-10 * u, Lf=-30, La=56, Le=30, Rf=-30, Ra=56, Re=30, fist=95)
     return posed(x=9.55, y=13.2, **a)
 
 
 def h7_held(b):
-    return posed(kind="pawn_lank", yaw=-62, pitch=24, sp=16, hp=-10, hy=-16, lf=30, la=20, lk=52, rf=-22, ra=16, rk=34, rp=30, Lf=74, La=4, Le=44, Rf=80, Ra=0, Re=30, fist=80, x=8.98 + .02 * math.sin(b * 23), y=12.98)
+    return posed(kind="pawn_lank", yaw=-62, pitch=24 + 6 * math.sin(b * 9), sp=16, hp=-10, hy=-16, lf=30, la=20, lk=52, rf=-22, ra=16, rk=34, rp=30, Lf=74, La=4, Le=44, Rf=80, Ra=0, Re=30, fist=80, x=8.96 + .03 * math.sin(b * 23), y=12.98)
+
+
+WAY["rush"] = [(136.2, (14.6, 15.4)), (136.55, (12.2, 13.8)), (136.75, (10.75, 13.15)), (137.2, (10.42, 13.1))]
 
 
 def king_held(b):
-    k = ramp(b, 139.0, 139.3)
-    return posed(kind="king", yaw=70, pitch=30, sp=20, hp=-4, hy=14, lf=-24, la=16, lk=30, lp=30, rf=34, ra=20, rk=50, Lf=64, La=10, Le=36, Rf=58, Ra=8, Re=48, fist=60, x=11.0 - .60 * k + .02 * math.sin(b * 21), y=13.10)
+    p, yaw, d = along(b, "rush")
+    hold = posed(kind="king", yaw=70, pitch=30, sp=20, hp=-4, hy=14, lf=-24, la=16, lk=30, lp=30, rf=34, ra=20, rk=50, Lf=64, La=10, Le=36, Rf=58, Ra=8, Re=48, fist=60, x=p[0] + .02 * math.sin(b * 21), y=p[1])
+    return M.mix(run("king", d, p, yaw, pitch=24), hold, ramp(b, 136.60, 136.78))
 
 
-LIFT = [(140.02, (9.60, 13.72, RB)), (140.12, (9.60, 13.85, .9)), (140.3, (9.62, 13.95, 2.7)), (140.6, (9.66, 14.0, 5.4)), (140.95, (9.70, 14.0, 7.0))]
-scene("held", 139.0, 140.5, dict(hero=hero_held, h7=h7_held, king=king_held), lambda b: (V(9.62, 15.75 - .35 * ramp(b, 139, 140.4), .62), V(9.58, 13.2, 1.22 + .30 * ramp(b, 140.1, 140.5)), 58, 5 - 8 * ramp(b, 139, 140.4)),
+C1 = V(9.6, 14.0, 0)
+LIFT = [(137.40, (9.60, 13.72, RB)), (137.48, (9.60, 13.85, .9)), (137.62, (9.62, 13.95, 2.5)), (137.9, (9.66, 14.0, 4.6)), (138.6, (9.70, 14.0, 6.6))]
+scene("held", 136.4, 137.72, dict(hero=hero_held, h7=h7_held, king=king_held), lambda b: (V(9.62, 15.95 - .45 * ramp(b, 136.4, 137.7), .60), V(9.58, 13.2, 1.30 + .26 * ramp(b, 137.4, 137.7)), 60, 6 - 9 * ramp(b, 136.4, 137.7)),
       lambda b: (np.asarray(key(b, "lift", LIFT)), RB))
 
-# ================================================================== he goes up; the bass dies
-OFF = V(8.95, 13.1, 0)
-BALL1 = V(9.72, 13.75, 2.42)                            # where the left leg meets the light
-AIR = [
-    (140.45, full(yaw=0, pitch=22, sp=18, hp=-40, lf=34, la=10, lk=70, rf=30, ra=10, rk=74, Lf=-58, La=28, Le=34, Rf=-54, Ra=30, Re=34, x=.55, y=.08, z=.80)),
-    (140.72, full(yaw=-14, pitch=2, sp=-6, st=8, hp=-34, hy=-10, lf=88, la=-6, lk=98, lp=20, rf=-24, ra=4, rk=14, rp=48, Lf=40, La=70, Le=50, Rf=58, Ra=60, Re=60, x=.42, y=.10, z=1.28)),
-    (141.05, full(yaw=-44, pitch=-20, sp=-10, st=14, hp=-22, hy=-10, lf=54, la=10, lk=84, lp=30, rf=-26, ra=8, rr=8, rk=58, rp=50, Lf=10, La=84, Le=40, Rf=30, Ra=76, Re=50, x=.18, y=.14, z=1.72)),
-    (141.55, full(yaw=-66, pitch=-48, roll=-4, sp=-12, st=24, hp=12, hy=-6, lf=-12, la=12, lk=96, lp=44, rf=8, ra=16, rr=14, rk=70, rp=46, Lf=30, La=94, Le=22, Rf=-14, Ra=84, Re=34, x=.04, y=.18, z=1.86)),
-    (141.84, full(yaw=-70, pitch=-54, roll=-6, sp=-14, st=30, hp=18, hy=-6, lf=-18, la=12, lk=104, lp=46, rf=14, ra=16, rr=14, rk=76, rp=46, Lf=34, La=98, Le=18, Rf=-20, Ra=86, Re=30, x=.02, y=.20, z=1.88)),
-    (142.0, full(yaw=-84, pitch=-62, roll=-8, sp=12, st=-6, hp=30, lf=48, la=2, lk=2, lp=44, rf=-24, ra=18, rr=18, rk=100, rp=46, Lf=30, La=96, Le=14, Rf=-34, Ra=84, Re=26, x=.0, y=.22, z=1.88)),
-    (142.12, full(yaw=-86, pitch=-64, roll=-10, sp=14, st=-8, hp=30, lf=54, la=2, lk=4, lp=44, rf=-26, ra=20, rr=18, rk=104, rp=46, Lf=30, La=96, Le=16, Rf=-36, Ra=85, Re=28, x=-.05, y=.22, z=1.88)),
-    (142.55, full(yaw=-46, pitch=-30, roll=-34, sp=0, sr=-6, st=24, hp=22, hy=14, lf=30, la=8, lk=52, lp=36, rf=-30, ra=40, rr=10, rk=100, rp=46, Lf=30, La=84, Le=30, Rf=-40, Ra=92, Re=26, x=-.04, y=.30, z=1.84)),
-    (142.92, full(yaw=-20, pitch=-14, roll=-46, sp=-14, sr=-10, st=30, hp=24, hy=6, hr=10, lf=8, la=4, lk=58, lp=40, rf=-26, ra=70, rk=106, rp=50, Lf=26, La=70, Le=40, Rf=-66, Ra=84, Re=34, x=-.06, y=.36, z=1.76)),
-    (143.13, full(yaw=-16, pitch=-12, roll=-50, sp=-18, sr=-10, st=36, hp=26, hy=4, hr=12, lf=4, la=4, lk=62, lp=40, rf=-34, ra=76, rk=116, rp=50, Lf=26, La=68, Le=42, Rf=-70, Ra=82, Re=36, x=-.07, y=.38, z=1.74)),
-    (143.25, full(yaw=-2, pitch=0, roll=-60, sp=10, sr=4, st=-16, hp=22, hy=-4, hr=16, lf=-24, la=2, lk=60, lp=36, rf=62, ra=18, rk=6, rp=50, Lf=-14, La=66, Le=40, Rf=-58, Ra=74, Re=40, x=-.08, y=.40, z=1.68)),
-    (143.42, full(yaw=26, pitch=14, roll=-62, sp=20, sr=6, st=-30, hp=10, hy=-10, hr=10, lf=-34, la=0, lk=66, lp=36, rf=98, ra=16, rk=16, rp=46, Lf=-40, La=70, Le=40, Rf=-40, Ra=60, Re=50, x=-.10, y=.44, z=1.58)),
-    (143.80, full(yaw=60, pitch=20, roll=-54, sp=24, st=-20, hy=-10, lf=-10, la=6, lk=60, lp=30, rf=70, ra=16, rk=50, rp=30, Lf=-20, La=76, Le=40, Rf=10, Ra=70, Re=50, x=-.12, y=.52, z=1.15))]
+LEAP = [
+    (137.66, full(yaw=0, pitch=22, sp=18, hp=-40, lf=34, la=10, lk=70, rf=30, ra=10, rk=74, Lf=-58, La=28, Le=34, Rf=-54, Ra=30, Re=34, x=9.5, y=13.18, z=.80)),
+    (137.90, full(yaw=-10, pitch=4, sp=-6, st=8, hp=-34, hy=-8, lf=88, la=-6, lk=98, lp=20, rf=-24, ra=4, rk=14, rp=48, Lf=60, La=80, Le=40, Rf=70, Ra=70, Re=40, x=9.38, y=13.2, z=1.34)),
+    (138.25, full(yaw=-26, pitch=-14, sp=-12, st=16, hp=-26, hy=-8, lf=58, la=10, lk=84, lp=30, rf=-26, ra=8, rr=8, rk=48, rp=50, Lf=120, La=60, Le=26, Rf=100, Ra=70, Re=30, x=9.22, y=13.24, z=1.92)),
+    (138.7, full(yaw=-40, pitch=-26, sp=-14, st=20, hp=-14, hy=-8, lf=30, la=12, lk=90, lp=40, rf=-10, ra=12, rr=10, rk=60, rp=48, Lf=130, La=70, Le=20, Rf=100, Ra=80, Re=30, x=9.14, y=13.26, z=2.12))]
+
+
+def hero_leap(b):
+    return M.keyed("leap", b, LEAP)
+
+
+def h7_down(b):
+    k = [(137.66, full(yaw=-62, pitch=20, sp=10, hp=-40, lf=30, la=20, lk=52, rf=-22, ra=16, rk=34, rp=30, Lf=110, La=10, Le=30, Rf=116, Ra=8, Re=20, x=8.32, y=12.92, z=.80)),
+         (138.1, full(yaw=-70, pitch=30, sp=14, hp=-50, lf=40, la=20, lk=60, rf=-16, ra=16, rk=40, rp=30, Lf=130, La=12, Le=24, Rf=134, Ra=10, Re=16, x=8.32, y=13.3, z=.74)),
+         (138.7, full(yaw=-80, pitch=10, sp=0, hp=-52, lf=24, la=18, lk=40, rf=-10, ra=16, rk=30, rp=20, Lf=150, La=14, Le=16, Rf=154, Ra=14, Re=10, x=8.4, y=13.6, z=.82))]
+    return low(M.keyed("h7d", b, k, kind="pawn_lank"), "pawn_lank")
+
+
+def king_down(b):
+    k = [(137.66, full(yaw=70, pitch=16, sp=10, hp=-40, lf=-20, la=16, lk=30, lp=20, rf=30, ra=20, rk=50, Lf=110, La=20, Le=20, Rf=100, Ra=20, Re=30, x=10.5, y=13.3, z=.96)),
+         (138.7, full(yaw=60, pitch=2, sp=-4, hp=-50, lf=10, la=16, lk=20, rf=-6, ra=16, rk=16, Lf=150, La=20, Le=10, Rf=140, Ra=20, Re=14, x=10.55, y=13.5, z=1.05))]
+    return M.keyed("kd", b, k, kind="king")
+
+
+scene("up", 137.72, 138.32, dict(hero=hero_leap, h7=h7_down, king=king_down), lambda b: (V(9.72, 10.45 + .15 * sec(b, 137.7), .30), V(9.42, 13.4, 1.55 + 1.05 * ramp(b, 137.75, 138.4)), 66, -6 + 10 * ramp(b, 137.7, 138.6)), lambda b: (np.asarray(key(b, "lift", LIFT)), RB))
+
+# ================================================================== the volley.  Seen from the side: picture right = towards the goal.  First he strikes to the left with the left leg, he turns in the air, then to the right with the right leg
+VC = V(9.2, 13.4, 2.0)                                  # the middle of everything
+EL = 34                                                 # how steep the three lines are: gun, man, gun
+WINDL = full(pitch=-34, roll=0, sp=-14, sr=0, st=-30, hp=20, hy=16, lf=-44, la=10, lk=112, lp=46, rf=52, ra=10, rk=88, rp=30, Lf=70, La=52, Le=40, Rf=-48, Ra=60, Re=40, fist=20)
+HITL = full(pitch=-72, roll=0, sp=22, sr=0, st=20, hp=34, hy=-6, lf=45, la=3, lk=2, lp=48, rf=-14, ra=16, rr=12, rk=112, rp=44, Lf=-64, La=58, Le=24, Rf=84, Ra=46, Re=30, fist=14)
+
+
+def swapped(a):
+    """left and right change places"""
+    out = {}
+    for q, v in a.items():
+        if q in ("roll", "sr", "st", "hy", "hr", "yaw"):
+            out[q] = -v
+        elif q[0] in "lrLR" and len(q) == 2:
+            out[{"l": "r", "r": "l", "L": "R", "R": "L"}[q[0]] + q[1]] = v
+        else:
+            out[q] = v
+    return out
+
+
+WINDR, HITR = swapped(WINDL), swapped(HITL)
+MID = full(pitch=-14, roll=-10, sp=4, st=14, hp=2, hy=8, lf=62, la=20, lk=104, lp=36, rf=16, ra=30, rk=116, rp=44, Lf=20, La=92, Le=36, Rf=-10, Ra=100, Re=30, fist=10)
+at = lambda a, yaw, x=0, y=0, z=0: {**a, "yaw": yaw, "x": VC[0] + x, "y": VC[1] + y, "z": VC[2] + z}
+AIR = [(138.6, at(blend(MID, WINDL, .3), 120, 0, .10, -.10)), (138.95, at(WINDL, 160, 0, .06, .0)), (139.86, at(WINDL, 178, 0, .02, .06)), (140.0, at(HITL, 180, 0, 0, .04)), (140.24, at(blend(HITL, WINDR, .15), 186, 0, .04, .02)),
+       (141.0, at(blend(HITL, MID, .35), 196, 0, .10, -.12)), (141.55, at(MID, 262, 0, .06, .02)), (142.0, at(blend(MID, WINDR, .7), 328, 0, -.02, .08)), (142.30, at(WINDR, 352, 0, -.04, .10)), (142.42, at(WINDR, 356, 0, -.04, .09)),
+       (142.5, at(HITR, 360, 0, 0, .06)), (143.5, at(blend(HITR, full(**{**HITR, "rf": 40, "Ra": 50, "Lf": 70}), 1.0), 363, 0, .16, -.10)), (144.2, at(HITR, 366, 0, .3, -.4))]
 
 
 def hero_air(b):
-    for g in (PL.GUN1, PL.GUN2):                        # two pictures of contact
-        if g - .012 <= b < g + .10:
+    for g in (PL.GUN1, PL.GUN2):                        # contact is held
+        if g - .012 <= b < g + .12:
             b = g
-    if b >= PL.GUN2 + .10:
-        b = PL.GUN2 + (b - PL.GUN2 - .10) * .62 + .10
-    R, r = M.keyed("air", b, AIR)
-    return R, r + OFF
+    return M.keyed("air", b, AIR)
 
 
 def foot(b, side):
     q, F = M.fk(*hero_air(b))
-    f = .35 * q[J[side + "Foot"]] + .65 * q[J[side + "ToeBase"]]
-    return f, F[J[side + "Foot"]]
+    return .30 * q[J[side + "Foot"]] + .70 * q[J[side + "ToeBase"]], F[J[side + "Foot"]]
+
+
+def shotline(b):
+    """where the two guns point now: (turn round the vertical, axis, up across it, side)"""
+    y = float(key(b, "gyaw", [(138.6, 180), (141.0, 180), (141.45, 214), (142.05, 338), (142.25, 364), (142.34, 360), (147, 360)]))
+    Z, e = M.rz(y), math.radians(EL)
+    return y, Z @ V(0, math.cos(e), math.sin(e)), Z @ V(0, -math.sin(e), math.cos(e)), Z @ V(1, 0, 0)
 
 
 def contact(side):
     f, F = foot(PL.GUN1 if side == "Left" else PL.GUN2, side)
-    return f + F @ V(0, .03, .06) + V(-.02, .13, .02)
+    a = shotline(PL.GUN1 if side == "Left" else PL.GUN2)[1]
+    return f + a * .19 + V(0, 0, .02)
 
 
-def leg(b, side):
-    """hip and sole of a leg: here the gun lies"""
-    q, _ = M.fk(*hero_air(b))
-    return q[J[side + "UpLeg"]], q[J[side + "ToeBase"]]
+LONG = 2.22                                             # a gun is as long as he is tall
 
 
-def h7_air(b):
-    """the last man: he has lost his grip, the first shot takes him"""
-    k = [(140.45, full(yaw=-62, pitch=20, sp=10, hp=-40, lf=30, la=20, lk=52, rf=-22, ra=16, rk=34, rp=30, Lf=110, La=10, Le=30, Rf=116, Ra=8, Re=20, x=8.30, y=12.90, z=.80)), (140.72, full(yaw=-70, pitch=30, sp=14, hp=-50, lf=40, la=20, lk=60, rf=-16, ra=16, rk=40, rp=30, Lf=130, La=12, Le=24, Rf=134, Ra=10, Re=16, x=8.42, y=13.55, z=.74)),
-         (141.2, full(yaw=-80, pitch=4, sp=-6, hp=-46, lf=20, la=16, lk=40, rf=-10, ra=16, rk=30, rp=20, Lf=150, La=14, Le=16, Rf=154, Ra=14, Re=10, x=9.95, y=14.35, z=.86)),
-         (141.85, full(yaw=122, pitch=-2, sp=-4, hp=-30, lf=30, la=18, lk=60, rf=6, ra=16, rk=50, rp=30, Lf=120, La=30, Le=40, Rf=124, Ra=30, Re=36, x=10.22, y=14.6, z=1.06)),
-         (142.06, full(yaw=122, pitch=-10, sp=-10, hp=-34, lf=26, la=22, lk=60, rf=10, ra=20, rk=56, rp=30, Lf=110, La=50, Le=40, Rf=110, Ra=50, Re=36, x=10.25, y=14.65, z=1.12)),
-         (142.22, full(yaw=126, pitch=-44, sp=-26, hp=-50, lf=50, la=26, lk=50, rf=40, ra=26, rk=40, rp=30, Lf=90, La=90, Le=10, Rf=90, Ra=90, Re=10, x=10.62, y=14.95, z=1.16)),
-         (142.7, full(yaw=130, pitch=-78, sp=-16, hp=-34, lf=60, la=26, lk=50, rf=50, ra=26, rk=40, rp=30, Lf=110, La=100, Le=10, Rf=110, Ra=100, Re=10, x=11.5, y=15.5, z=.78)),
-         (143.3, full(yaw=130, pitch=-92, sp=0, hp=-6, lf=20, la=20, lk=30, rf=16, ra=20, rk=26, rp=30, Lf=120, La=80, Le=10, Rf=120, Ra=80, Re=10, x=12.5, y=16.1, z=.24))]
-    return low(M.keyed("h7a", b, k, kind="pawn_lank"), "pawn_lank")
+def guns(b, shot):
+    """the two apparitions at his sides -> [(which, M 3 x 4, build 0..1, hammer, drum, light in the muzzle 0..1, in front of him)]"""
+    if shot not in ("lock", "turn", "slow", "inside"):
+        return []
+    y, a, n, x = shotline(b)
+    far = float(key(b, "gfar", [(141.2, 1.0), (142.1, -1.0)]))                         # the ebony gun stays behind him, also after the turn
+    mid = contact("Left") * (1 - ramp(b, 141.0, 142.2)) + contact("Right") * ramp(b, 141.0, 142.2)
+    out = []
+    for w, up, side, fr in (("b", .56, 1, False), ("w", -.60, -1, True)):
+        muz = mid - a * (.30 if w == "b" else .16) + n * up + x * far * side * .55
+        q0, q1 = (138.98, 139.36) if w == "b" else (139.04, 139.46)
+        turn_, shift = 0.0, 0.0
+        if b < q1:                                      # they sweep in from both sides, overshoot a little and lock
+            u = min(1, max(0, (b - q0) / (q1 - q0)))
+            e = 1 - (1 - u) ** 3 * (1 + 2.2 * u)
+            turn_, shift = (1 - e) * (118 if w == "b" else -112), (1 - e) * 2.1
+        d = b - q1
+        if d >= 0:
+            turn_ += 3.4 * math.exp(-d * P.BEAT / .06) * math.sin(d * 50) * (1 if w == "b" else -1)
+        fire = [g for g in (PL.GUN1, PL.GUN2) if b >= g and (w == "b" or g == PL.GUN2)]
+        kick = math.exp(-(b - fire[-1]) * P.BEAT / .16) if fire else 0
+        R = np.stack([x, a, n], 1) @ M.rx(turn_ + 7 * kick)
+        o = muz - (R @ V(0, 1, 0)) * LONG * (1 + .07 * kick) + n * (1 if w == "b" else -1) * shift * .7 - a * shift * .5
+        first = b < 141
+        charge = ramp(b, 139.50, 139.95) if first else ramp(b, 141.95, 142.45)
+        charge = 0 if b >= (PL.GUN1 if first else PL.GUN2) else charge * (1 if (w == "b" or not first) else .55)
+        out.append((w, np.c_[R * LONG, o], ramp(b, q0 - .02, q1 + .10), charge, ramp(b, q1 - .02, q1 + .10) + (ramp(b, 142.2, 142.3) if b > 141 else 0), charge, fr))
+    return out
 
 
-def king_air(b):
-    """31...Kg8: he throws himself at the first shot"""
-    k = [(140.45, full(yaw=70, pitch=10, sp=6, hp=-40, lf=-20, la=16, lk=30, lp=20, rf=30, ra=20, rk=50, Lf=110, La=20, Le=20, Rf=100, Ra=20, Re=30, x=10.6, y=13.4, z=1.0)),
-         (141.35, full(**{**GUARD, "yaw": 178}, x=10.2, y=18.4, z=.80)), (141.95, full(**{**GUARD, "yaw": 178, "lf": 60, "rf": 60, "lk": 84, "rk": 84}, x=10.2, y=18.45, z=.70)),
-         (142.15, full(yaw=182, pitch=22, roll=-30, sp=14, sr=-14, hp=-24, hy=16, lf=64, la=30, lr=10, lk=92, lp=10, rf=20, ra=30, rk=30, rp=30, Lf=96, La=50, Le=60, Rf=80, Ra=40, Re=60, fist=5, x=10.45, y=18.45, z=.76)),
-         (142.45, full(yaw=186, pitch=10, roll=-62, sp=4, sr=-14, hp=-14, hy=20, lf=30, la=12, lk=60, lp=44, rf=-4, ra=18, rk=10, rp=50, Lf=146, La=44, Le=14, Rf=138, Ra=30, Re=28, fist=5, x=10.95, y=18.5, z=1.22)),
-         (143.10, full(yaw=188, pitch=4, roll=-80, sp=-6, sr=-12, hp=-12, hy=20, lf=6, la=6, lk=44, lp=50, rf=-10, ra=16, rk=14, rp=50, Lf=164, La=30, Le=6, Rf=156, Ra=26, Re=10, fist=5, x=11.55, y=18.55, z=1.42)),
-         (143.38, full(yaw=187, pitch=4, roll=-84, sp=-10, sr=-4, st=-8, hp=-18, hy=-20, lf=10, la=8, lk=52, lp=50, rf=-14, ra=22, rk=26, rp=50, Lf=156, La=36, Le=14, Rf=110, Ra=70, Re=10, fist=5, x=10.85, y=18.55, z=1.40)),
-         (143.66, full(yaw=182, pitch=2, roll=-84, sp=-26, sr=16, st=-36, hp=-36, hy=-62, lf=28, la=12, lk=78, lp=50, rf=-24, ra=36, rk=40, rp=50, Lf=110, La=60, Le=40, Rf=10, Ra=156, Re=4, fist=5, x=10.95, y=18.55, z=1.16)),
-         (144.10, full(yaw=180, pitch=6, roll=-88, sp=-18, sr=8, st=-24, hp=-24, hy=-62, lf=30, la=10, lk=66, lp=40, rf=0, ra=20, rk=34, rp=40, Lf=90, La=50, Le=40, Rf=24, Ra=140, Re=16, fist=5, x=11.0, y=18.55, z=.34))]
+def bullets(b, shot):
+    """one pawn from every muzzle, flying beside the light, head first -> [(which, M)]"""
+    if shot not in ("slow", "inside"):
+        return []
+    y, a, n, x = shotline(b)
+    c = light_air(b)[0]
+    out = []
+    for w, up, fr in (("b", .40, 1), ("w", -.42, -1)):
+        far = 1 - ramp(b, 143.4, 143.95) * .55
+        p = c + n * up * far + x * fr * -.30 * far - a * (.10 if w == "b" else -.12)
+        v = light_air(b + .02)[0] - light_air(b - .02)[0]
+        v = v / np.linalg.norm(v) if shot == "inside" else a
+        z = v
+        q = np.cross(z, n)
+        q /= np.linalg.norm(q)
+        R = np.stack([q, np.cross(z, q), z], 1) @ M.rz(300 * sec(b, 142.5))
+        out.append((w, np.c_[R * 3.5, p - z * .21]))
+    return out
+
+
+def side_cam(b, d=4.35, fov=43, dy=0.0, dz=0.0, roll=0.0, sway=0.0):
+    return V(VC[0] + d, VC[1] + dy + sway, VC[2] + dz - .25), V(VC[0], VC[1] + dy, VC[2] + dz), fov, roll
+
+
+scene("silence", 138.32, 138.70, {}, lambda b: (V(9.6, 5, 1), V(9.6, 10, 1), 50, 0))
+scene("drum", 138.70, 139.0, {}, lambda b: (V(1.25 - .12 * ramp(b, 138.7, 139.0), .30, -.02), V(0, .30, -.045), 26, 34 - 8 * ramp(b, 138.7, 139.0)))                  # six pawns ran into him: six cartridges
+scene("lock", 139.0, 140.0, dict(hero=hero_air), lambda b: side_cam(b, 4.85 - .35 * ramp(b, 139.0, 139.95), 47, -.30, .06, -6 + 6 * ramp(b, 139.0, 139.6)), lambda b: (contact("Left"), RB))
+scene("strike1", 140.0, 140.24, dict(hero=hero_air), lambda b: side_cam(b, 4.45, 47, -.30, .06), lambda b: (contact("Left"), RB))
+
+
+# ---- the first shot takes h7; the keeper throws himself after it
+mir = lambda p: V(2 * GX - p[0], p[1], p[2])
+
+
+def mirrored(f, *a):
+    R, r = M.mirror(f(*a))
+    return R, r + V(2 * GX, 0, 0)
+
+
+HEAD7 = V(9.95, 15.15, 1.66)
+
+
+def h7_hit(b):
+    k = [(140.2, full(yaw=172, pitch=-2, sp=-4, hp=-20, lf=24, la=20, lk=40, rf=20, ra=20, rk=40, Lf=60, La=60, Le=40, Rf=60, Ra=60, Re=40, x=9.98, y=15.35, z=.86)),
+         (140.30, full(yaw=172, pitch=-6, sp=-10, hp=-24, lf=24, la=22, lk=40, rf=20, ra=22, rk=40, Lf=70, La=70, Le=30, Rf=70, Ra=70, Re=30, x=9.98, y=15.35, z=.88)),
+         (140.44, full(yaw=170, pitch=-48, sp=-30, hp=-56, lf=54, la=28, lk=40, rf=46, ra=28, rk=36, rp=30, Lf=80, La=100, Le=10, Rf=80, Ra=100, Re=10, x=10.2, y=15.7, z=1.10)),
+         (140.8, full(yaw=166, pitch=-86, sp=-14, hp=-30, lf=70, la=28, lk=40, rf=60, ra=26, rk=36, rp=30, Lf=110, La=110, Le=10, Rf=110, Ra=110, Re=10, x=10.75, y=16.5, z=.72)),
+         (141.1, full(yaw=164, pitch=-94, sp=0, hp=-6, lf=30, la=22, lk=30, rf=26, ra=20, rk=26, rp=30, Lf=120, La=84, Le=10, Rf=120, Ra=84, Re=10, x=10.95, y=16.9, z=.24))]
+    return low(M.keyed("h7h", b, k, kind="pawn_lank"), "pawn_lank")
+
+
+KD = [(140.2, full(**{**GUARD, "yaw": 178}, x=8.75, y=18.4, z=.80)), (140.30, full(**{**GUARD, "yaw": 178, "lf": 60, "rf": 60, "lk": 84, "rk": 84}, x=8.75, y=18.45, z=.70)),
+      (140.44, full(yaw=182, pitch=22, roll=-30, sp=14, sr=-14, hp=-24, hy=16, lf=64, la=30, lr=10, lk=92, lp=10, rf=20, ra=30, rk=30, rp=30, Lf=96, La=50, Le=60, Rf=80, Ra=40, Re=60, fist=5, x=9.05, y=18.45, z=.76)),
+      (140.62, full(yaw=186, pitch=10, roll=-62, sp=4, sr=-14, hp=-14, hy=20, lf=30, la=12, lk=60, lp=44, rf=-4, ra=18, rk=10, rp=50, Lf=146, La=44, Le=14, Rf=138, Ra=30, Re=28, fist=5, x=9.75, y=18.5, z=1.22)),
+      (141.0, full(yaw=188, pitch=4, roll=-80, sp=-6, sr=-12, hp=-12, hy=20, lf=6, la=6, lk=44, lp=50, rf=-10, ra=16, rk=14, rp=50, Lf=164, La=30, Le=6, Rf=156, Ra=26, Re=10, fist=5, x=10.75, y=18.55, z=1.36))]
+
+
+def king_dive(b):
+    """31...Kg8: to the left, after the first shot (written for the right side and mirrored)"""
+    return M.keyed("kdive", b, KD, kind="king")
+
+
+scene("dive", 140.24, 141.0, dict(h7=h7_hit, king=lambda b: mirrored(king_dive, b)), lambda b: (V(10.35 - .15 * ramp(b, 140.24, 141), 12.05 + .25 * ramp(b, 140.24, 141), .62), V(9.55 - .25 * ramp(b, 140.4, 141), 16.4, 1.36), 56, 7 - 8 * ramp(b, 140.24, 140.8)),
+      lambda b: (np.asarray(key(b, "l1", [(140.24, (10.35, 12.9, 1.9)), (140.30, HEAD7), (140.36, HEAD7), (140.5, (10.0, 14.6, 2.7)), (140.75, (10.1, 13.6, 4.4)), (141.0, (10.1, 13.0, 6.0))])), RB))
+
+
+def light_turn(b):
+    """it comes back to him from above"""
+    c = contact("Right")
+    return np.asarray(key(b, "l2", [(141.0, c + V(0, -.35, 1.75)), (141.6, c + V(0, .05, 1.10)), (142.2, c + V(0, .10, .42)), (142.5, c)])), RB
+
+
+scene("turn", 141.0, 142.5, dict(hero=hero_air), lambda b: side_cam(b, 4.85 - .35 * ramp(b, 141, 142.4), 47, -.22 + .52 * ramp(b, 141.2, 142.3), .06, 5 - 5 * ramp(b, 141, 142.3), .4 * (1 - ramp(b, 141, 142.3))), light_turn)
+scene("strike2", 142.5, 142.74, dict(hero=hero_air), lambda b: side_cam(b, 4.45, 47, .30, .06), lambda b: (contact("Right"), RB))
+
+CORNER = V(GX + GW / 2 - .42, GY, GH - .30)             # the top right corner; the keeper has gone to the left
+
+
+def light_air(b):
+    c = contact("Right")
+    a = shotline(PL.GUN2)[1]
+    if b < 143.42:                                      # the long slow motion
+        return c + a * (.16 + .40 * (b - 142.7)), RB
+    if b < PL.NET:
+        u = ((b - 143.42) / (PL.NET - 143.42)) ** .95
+        s0 = V(9.55, 14.6, 2.2)
+        return s0 + (CORNER - s0) * u + V(-.30 * u * (1 - u), 0, .6 * u * (1 - u)), RB
+    d = (b - PL.NET) * P.BEAT * .5
+    out = .62 * (1 - math.exp(-d / .06)) * (1 - .3 * sm((d - .3) / .5))
+    return CORNER + V(.06 * out, .25 + out, .05 * out - .5 * max(0, d - .30) ** 2), RB
+
+
+def h7_slow(b):
+    """beaten: he is still falling"""
+    k = [(142.7, full(yaw=100, pitch=-62, roll=10, sp=-20, hp=-40, lf=60, la=26, lk=50, rf=40, ra=28, rk=40, rp=30, Lf=110, La=90, Le=16, Rf=90, Ra=96, Re=20, fist=8, x=7.0, y=13.42, z=.98)),
+         (143.5, full(yaw=100, pitch=-84, roll=6, sp=-10, hp=-24, lf=50, la=24, lk=50, rf=36, ra=26, rk=44, rp=30, Lf=130, La=90, Le=14, Rf=110, Ra=96, Re=20, fist=8, x=6.9, y=13.26, z=.62))]
+    return M.keyed("h7s", b, k, kind="pawn_lank")
+
+
+def king_slow(b):
+    """beaten: on the wrong side, stretched out on the grass"""
+    return low(posed(kind="king", yaw=64, pitch=84, roll=0, sp=-12, hp=-34, hy=-24, lf=-6, la=14, lk=26, rf=4, ra=12, rk=14, rp=50, Lf=160, La=16, Le=8, Rf=150, Ra=26, Re=16, fist=5, x=6.3, y=15.0 - .10 * sec(b, 142.7), z=.3), "king", 9)
+
+
+scene("slow", 142.74, 143.42, dict(hero=hero_air, h7=h7_slow, king=king_slow), lambda b: side_cam(b, 4.75, 49, .42 + .26 * ramp(b, 142.7, 143.6), .16 + .14 * ramp(b, 142.7, 143.6), -2 + 2 * ramp(b, 142.7, 143.4)), light_air)
+
+
+def hero_far(b):
+    """seen from the goal: he hangs there with his leg stretched, facing us"""
+    R, r = M.keyed("air", 142.5, AIR)
+    return R, r + V(0, .5 * ramp(b, 143.4, 144.2), -.5 * ramp(b, 143.4, 144.2))
+
+
+def king_glove(b):
+    """the upper hand goes for the light, in front of the lens; it is a finger short"""
+    k = [(143.38, full(yaw=187, pitch=4, roll=-84, sp=-10, sr=-4, st=-8, hp=-18, hy=-20, lf=10, la=8, lk=52, lp=50, rf=-14, ra=22, rk=26, rp=50, Lf=156, La=36, Le=14, Rf=110, Ra=70, Re=10, fist=5, x=8.90, y=19.17, z=1.02)),
+         (143.70, full(yaw=182, pitch=2, roll=-84, sp=-26, sr=16, st=-36, hp=-36, hy=-62, lf=28, la=12, lk=78, lp=50, rf=-24, ra=36, rk=40, rp=50, Lf=110, La=60, Le=40, Rf=10, Ra=156, Re=4, fist=5, x=9.0, y=19.17, z=.78)),
+         (144.10, full(yaw=180, pitch=6, roll=-88, sp=-18, sr=8, st=-24, hp=-24, hy=-62, lf=30, la=10, lk=66, lp=40, rf=0, ra=20, rk=34, rp=40, Lf=90, La=50, Le=40, Rf=24, Ra=140, Re=16, fist=5, x=9.05, y=19.17, z=.34))]
     R, r = M.keyed("kg", b, k, kind="king")
-    if shot_at(b) == "inside":                          # the upper hand goes for the light, in front of the lens; it is a finger short
-        r = r + V(-1.95, .62, -.42)
-        e, t, f, ro = CAMS["inside"](b)
+    if b < PL.NET:
+        e, t, f, ro = _inside(b)
         c = Cam_(e, t, f, ro)
-        q = c.px([light_air(b)[0]])[0]
-        off = key(b, "gl", [(143.36, 330), (143.50, 215), (143.60, 170), (143.70, 230), (143.85, 420)])
-        x, y = q[0][0] - off, q[0][1] + key(b, "gy", [(143.36, 420), (143.52, 120), (143.62, 60), (143.80, 260)])
+        q = c.px([mir(light_air(b)[0])])[0]
+        off = key(b, "gl", [(143.42, 330), (143.55, 200), (143.66, 160), (143.76, 230), (143.88, 420)])
+        x, y = q[0][0] - off, q[0][1] + key(b, "gy", [(143.42, 420), (143.56, 130), (143.66, 60), (143.84, 260)])
         v = c.fw + c.rt * ((x - c.cx) / c.f) - c.up * ((y - c.cy) / c.f)
         R, r = M.reach((R, r), "RightHand", c.eye + v * .78, pole=(-.2, .3, 1.0), k=.96, kind="king")
     return R, r
 
 
-CORNER = V(GX - GW / 2 + .42, GY, GH - .30)             # the top left corner
-
-
-def light_air(b):
-    c1, c2 = contact("Left"), contact("Right")
-    if b < 140.95:
-        return np.asarray(key(b, "lift", LIFT)), RB
-    if b < PL.GUN1:
-        return np.asarray(key(b, "l1", [(140.95, (c1[0] + .02, c1[1] + .1, 5.6)), (141.4, (c1[0] + .01, c1[1] + .03, 4.0)), (142.0, c1)])), RB
-    if b < 142.10:
-        return c1, RB
-    hit = V(10.19, 14.47, 2.02)                         # the head of h7
-    if b < 142.16:
-        return c1 + (hit - c1) * ((b - 142.10) / .06), RB
-    if b < PL.GUN2:
-        return np.asarray(key(b, "l2", [(142.16, hit), (142.32, (10.05, 14.45, 2.75)), (142.7, (9.95, 14.45, 2.95)), (143.05, (c2[0] + .05, c2[1] + .12, c2[2] + .42)), (143.25, c2)])), RB
-    if b < 143.32:
-        return c2, RB
-    if b < PL.NET:
-        x = ((b - 143.32) / (PL.NET - 143.32)) ** .92
-        return c2 + (CORNER - c2) * x + V(.30 * x * (1 - x), 0, .8 * x * (1 - x)), RB
-    d = (b - PL.NET) * P.BEAT * .5
-    out = .62 * (1 - math.exp(-d / .06)) * (1 - .3 * sm((d - .3) / .5))
-    return CORNER + V(-.06 * out, .25 + out, .05 * out - .5 * max(0, d - .30) ** 2), RB
-
-
-scene("up", 140.5, 141.0, dict(hero=hero_air, h7=h7_air, king=king_air), lambda b: (V(9.75, 10.55 + .15 * sec(b, 140.5), .30), V(9.40, 13.4, 1.55 + 1.05 * ramp(b, 140.5, 141)), 66, -6 + 10 * ramp(b, 140.5, 141)), light_air)
-scene("silence", 141.0, 141.36, {}, lambda b: (V(9.6, 5, 1), V(9.6, 10, 1), 50, 0))
-scene("drum", 141.36, 141.74, {}, lambda b: (V(1.25 - .12 * ramp(b, 141.36, 141.74), .30, -.02), V(0, .30, -.045), 26, 34 - 8 * ramp(b, 141.36, 141.74)))              # six pawns ran into him: six cartridges
-scene("gun1", 141.74, 142.36, dict(hero=hero_air, h7=h7_air, king=king_air), lambda b: (V(9.55 - .12 * ramp(b, 141.4, 142.3), 10.25 + .15 * ramp(b, 141.4, 142.3), 1.02), V(9.16, 13.8, 1.90), 57 - 2 * ramp(b, 141.4, 142.0), 9 - 7 * ramp(b, 141.5, 142.3)), light_air)
-scene("dive", 142.36, 142.76, dict(king=king_air), lambda b: (V(10.35, 14.9, .72), V(11.05, 18.5, 1.12), 58, -6 + 5 * ramp(b, 142.36, 142.76)), light_air)
-
-
-def light_turn(b):
-    """between us and him, down to his foot"""
-    c = light_air(b)[0]
-    if b >= PL.GUN2:
-        return c, RB
-    k = sm((b - 142.95) / .30)
-    q = np.asarray(key(b, "lt", [(142.45, (9.60, 14.7, 3.02)), (142.92, (9.58, 14.75, 2.52)), (143.2, (9.60, 14.75, 2.12))]))
-    return q * (1 - k) + c * k, RB * 1.15
-
-
-scene("turn", 142.76, 143.355, dict(hero=hero_air), lambda b: (V(9.40, 16.70 - .25 * ramp(b, 142.7, 143.3), .92), V(9.17, 13.5, 1.90), 60 - 1 * ramp(b, 142.7, 143.3), -11 + 5 * ramp(b, 142.7, 143.3)), light_turn)
+def _inside(b):
+    """inside the goal; the blow throws us out through the net (written for the left corner, then mirrored)"""
+    j = math.exp(-max(0, b - PL.NET) * P.BEAT / .10) * (b >= PL.NET)
+    e = key(b, "c5e", [(143.42, (9.85, 20.95, 1.70)), (143.75, (9.65, 21.05, 1.62)), (143.99, (8.9, 21.3, 1.6)), (144.02, (7.9, 22.9, 1.0)), (144.5, (8.3, 23.4, .95)), (144.8, (8.4, 23.4, .95))])
+    t = key(b, "c5t", [(143.42, (9.62, 15.0, 1.80)), (143.67, (9.2, 15.8, 1.85)), (143.84, (7.9, 17.6, 2.02)), (143.99, (6.75, 18.8, 2.05)), (144.02, (6.7, 20.6, 1.75)), (144.8, (6.6, 20.6, 1.70))])
+    w = V(math.sin(b * 190), 0, math.cos(b * 163)) * .07 * j
+    return e + w, t + w, key(b, "c5f", [(143.42, 68), (143.99, 74), (144.02, 58), (144.8, 50)]), key(b, "c5r", [(143.42, 8), (143.75, 3), (143.99, -5), (144.02, -5), (144.8, -1)])
 
 
 def inside_cam(b):
-    j = math.exp(-max(0, b - PL.NET) * P.BEAT / .10) * (b >= PL.NET)
-    e = key(b, "c5e", [(143.355, (9.85, 20.95, 1.70)), (143.70, (9.65, 21.05, 1.62)), (143.99, (8.9, 21.3, 1.6)), (144.02, (7.9, 22.9, 1.0)), (144.5, (8.3, 23.4, .95))])
-    t = key(b, "c5t", [(143.355, (9.62, 15.0, 1.80)), (143.62, (9.2, 15.8, 1.85)), (143.82, (7.9, 17.6, 2.02)), (143.99, (6.75, 18.8, 2.05)), (144.02, (6.7, 20.6, 1.75)), (144.5, (6.6, 20.6, 1.70))])
-    w = V(math.sin(b * 190), 0, math.cos(b * 163)) * .07 * j
-    return e + w, t + w, key(b, "c5f", [(143.355, 68), (143.99, 74), (144.02, 58), (144.5, 52)]), key(b, "c5r", [(143.355, 8), (143.7, 3), (143.99, -5), (144.02, -5), (144.5, -1)])
+    e, t, f, r = _inside(b)
+    return mir(e), mir(t), f, -r
 
 
-scene("inside", 143.355, 144.45, dict(hero=hero_air, king=king_air, h7=h7_air), inside_cam, light_air)
+def h7_far(b):
+    return low(posed(kind="pawn_lank", yaw=30, pitch=-88, sp=0, hp=-8, hy=30, lf=20, la=16, lk=44, rf=6, ra=14, rk=10, Lf=120, La=70, Le=20, Rf=60, Ra=70, Re=30, fist=10, x=11.0, y=15.6, z=.3), "pawn_lank", 9)
+
+
+scene("inside", 143.42, 144.75, dict(hero=hero_far, h7=h7_far, king=lambda b: mirrored(king_glove, b)), inside_cam, light_air)
+
+
 def light_ropes(b):
-    return light_air(144.45 + (b - 144.45) * .35)[0], RB
+    return light_air(144.45 + (b - 144.75) * .35)[0], RB
 
 
 def ropes_cam(b):
     """behind the net, straight at the light that hangs in it"""
     p = light_ropes(b)[0]
-    k = ramp(b, 144.45, 145.2)
-    return p + V(.16 - .10 * k, 1.34 - .10 * k, .04), p + V(.0, 0, -.01), 48 - 3 * k, -9 + 7 * k
+    k = ramp(b, 144.75, 145.5)
+    return p + V(-.16 + .10 * k, 1.34 - .10 * k, .04), p + V(.0, 0, -.01), 48 - 3 * k, 9 - 7 * k
 
 
-scene("ropes", 144.45, 145.2, {}, ropes_cam, light_ropes)
+scene("ropes", 144.75, 145.5, {}, ropes_cam, light_ropes)
 
 
-def hero_knees(b):
-    """on his knees, sliding; he lands bent, then the chest goes up and the head back"""
-    t = sec(b, 145.2)
-    k = sm((t - .02) / .20)
-    return posed(**{**blend(dict(yaw=0, pitch=22, sp=24, hp=-6, lf=34, la=17, lk=104, lp=62, rf=38, ra=21, rk=108, rp=62, Lf=-60, La=24, Le=30, Rf=-64, Ra=28, Re=26, fist=95), KNEES, k), "hr": 2.5 * math.sin(t * 9) * k}, x=9.2, y=14.6 + 2.0 * (1 - math.exp(-max(0, t) / .20)))
+# ================================================================== the smoke parts: he comes down, a gun behind each shoulder
+def hero_land(b):
+    k = [(145.4, full(yaw=0, pitch=-6, roll=4, sp=-10, hp=4, lf=52, la=10, lk=84, lp=36, rf=-10, ra=12, rk=40, rp=48, Lf=20, La=96, Le=30, Rf=10, Ra=100, Re=30, fist=20, x=9.6, y=13.0, z=2.15)),
+         (146.1, full(yaw=0, pitch=2, roll=0, sp=-6, hp=10, lf=30, la=14, lk=40, lp=30, rf=8, ra=14, rk=30, rp=40, Lf=4, La=78, Le=34, Rf=-4, Ra=82, Re=34, fist=50, x=9.6, y=13.35, z=1.30)),
+         (146.34, full(yaw=0, pitch=26, roll=0, sp=18, hp=-20, lf=62, la=20, lk=88, lp=0, rf=40, ra=22, rk=92, rp=10, Lf=-40, La=50, Le=30, Rf=-44, Ra=54, Re=30, fist=80, x=9.6, y=13.5, z=.72)),
+         (146.8, full(yaw=0, pitch=8, roll=0, sp=6, hp=0, lf=16, la=15, lk=24, lp=0, rf=-4, ra=16, rk=20, rp=6, Lf=-10, La=34, Le=26, Rf=-14, Ra=36, Re=26, fist=92, x=9.6, y=13.5, z=.98))]
+    return low(M.keyed("land", b, k), "rook", 1.4) if b > 146.25 else M.keyed("land", b, k)
 
 
-def knees_cam(b):
-    h = hero_knees(b)[1]
-    k = ramp(b, 145.2, 145.9)
-    return V(h[0] + 1.15 - .45 * k, h[1] + 2.35 - 1.05 * k, .30 + .30 * k), V(h[0] + .02, h[1] - .10 * k, 1.12 + .42 * k), 60, 8 - 5 * k
+def shoulder(b, side, tilt, up, out, back=.42, long=1.7, base=None):
+    """a gun that floats behind a shoulder: barrel up and outwards"""
+    p = (base if base is not None else hero_land(b)[1]) + V(0, 0, .46)
+    a = V(side * math.sin(math.radians(tilt)), -.10, math.cos(math.radians(tilt)))
+    a /= np.linalg.norm(a)
+    n = V(-side * a[2], 0, side * a[0])                 # the sights look outwards
+    n = n - a * (n @ a)
+    n /= np.linalg.norm(n)
+    n = -n if n[0] * side < 0 else n
+    R = np.stack([np.cross(a, n), a, n], 1)
+    return np.c_[R * long, p + V(side * out, -back, up) - a * long * .42]
 
 
-scene("knees", 145.2, 146, dict(hero=hero_knees), knees_cam)
+scene("land", 145.5, 147.0, dict(hero=hero_land), lambda b: (V(9.95 - .25 * ramp(b, 145.5, 147), 17.35 - .55 * ramp(b, 145.5, 147), .42), V(9.6, 13.4, 1.55 - .05 * ramp(b, 145.6, 146.4)), 52, 5 - 5 * ramp(b, 145.5, 146.8)))
 
 
 # ================================================================== smoke from both legs; eight men on the grass
@@ -666,7 +818,7 @@ def hero_smoke(b):
     return posed(x=9.6, y=13.4, yaw=8, pitch=2, sp=4 + s, hp=10 - s, hy=-6, hr=4, lf=4, la=14, lk=5, lr=10, rf=-6, ra=15, rk=8, rr=14, Lf=4, La=22 + s, Le=22, Rf=-4, Ra=23 + s, Re=26, fist=70)
 
 
-scene("smoke", 150, 155, dict(hero=hero_smoke), lambda b: (V(10.35 - .28 * sec(b, 150), 16.55 - .10 * sec(b, 150), .34), V(9.62, 13.4, 1.50), 56 - 2 * ramp(b, 150, 155), 5 - 5 * ramp(b, 150, 155)))
+scene("smoke", 150, 155, dict(hero=hero_smoke), lambda b: (V(10.10 - .12 * sec(b, 150), 17.35 - .10 * sec(b, 150), .40), V(9.6, 13.4, 1.62), 53 - 2 * ramp(b, 150, 155), 4 - 4 * ramp(b, 150, 155)))
 
 
 ORDER = ["g7", "f7", "e7", "d7", "c7", "b7", "a7", "h7"]                                       # as he beat them
@@ -713,51 +865,25 @@ SHOTS.sort(key=lambda x: x[1])
 
 
 # ================================================================== eyes and hands
-GUNS = dict(gun1=("Left", 141.92, 142.22, PL.GUN1), turn=("Right", 143.10, 143.36, PL.GUN2))          # leg, from, to, shot
-
-
-def gun(b, shot, cam):
-    """the leg that is a pistol now -> (leg, M 3 x 4, hammer, drum) or None.  Barrel from the hip to the sole, the drum towards the camera"""
-    if shot not in GUNS or not GUNS[shot][1] <= b < GUNS[shot][2]:
-        return None
-    side, a, z, fire = GUNS[shot]
-    h, s = leg(b, side)
-    d = s - h
-    L = np.linalg.norm(d)
-    d = d / L
-    x = -cam.fw + d * (cam.fw @ d)
-    x /= np.linalg.norm(x)
-    up = np.cross(x, d)
-    if up @ cam.up < 0:
-        x, up = -x, -up
-    kick = math.exp(-(b - fire) * P.BEAT / .10) if b >= fire else 0
-    R = np.stack([x, d, up], 1) @ M.rx(16 * kick)
-    k = 1.24 * L
-    return side, np.c_[R * k, h - d * (.06 + .10 * kick) * k + up * .02], ramp(b, a, fire - .02) * (b < fire), 1.0 + (b >= fire) * ramp(b, fire + .02, fire + .14)
-
-
-def cases(b, shot):
-    """empty cartridge cases, pawns, in slow motion through the air -> [M 3 x 4]"""
-    out = []
-    for s_, (side, a, z, fire) in GUNS.items():
-        t = (b - fire) * P.BEAT / 2.2
-        if t < 0 or shot not in dict(gun1=("gun1", "dive"), turn=("turn",))[s_]:
-            continue
-        h, s = leg(fire, side)
-        r = np.random.default_rng(3 if side == "Left" else 8)
-        away = V(-.3, -1.5, 0) if side == "Left" else V(-.5, 1.6, 0)                                  # towards the camera
-        for i in range(6):
-            p = h + (s - h) * r.uniform(.1, .5) + r.normal(0, .05, 3)
-            v = away * r.uniform(.4, 1.3) + V(r.uniform(-1.6, 1.2), 0, r.uniform(1.2, 3.8))
-            c = p + v * t - V(0, 0, 4.9 * t * t)
-            q = M.rz(r.uniform(0, 360) + 500 * t * r.uniform(.4, 1)) @ M.rx(r.uniform(0, 360) + 900 * t * r.uniform(.5, 1.2) * (1 if i % 2 else -1))
-            out.append(np.c_[q * r.uniform(1.4, 2.0), c - q @ V(0, 0, .06) * 1.7])
-    return out
-
-
 def drum(b):
     """close: the drum turns by one pawn, the knight draws back"""
-    return np.c_[np.eye(3), V(0, 0, 0)], .15 + .85 * ramp(b, 141.54, 141.66), ramp(b, 141.42, 141.54)
+    return np.c_[np.eye(3), V(0, 0, 0)], .15 + .85 * ramp(b, 138.84, 138.94), ramp(b, 138.74, 138.84)
+
+
+def beside(b, shot):
+    """the guns of the last scenes, one on each side -> like guns()"""
+    if shot == "land":
+        sway = 3 * math.sin(b * 3)
+        return [("b", shoulder(b, -1, 33 + sway, .10, .34), 1.0, 0, 1, 0, False), ("w", shoulder(b, 1, 33 - sway, .10, .34), 1.0, 0, 1, 0, False)]
+    if shot == "smoke":
+        p, out = hero_smoke(b)[1], []
+        for w, side, t0 in (("w", 1, 150.0), ("b", -1, 152.42)):
+            if b >= t0:
+                e = 1 - (1 - min(1, (b - t0) / .5)) ** 3
+                m = shoulder(b, side, 14 + 40 * (1 - e) + 2 * math.sin(b * 2 + side), -.42 + .03 * math.sin(b * 2.4 + side), .78 + .9 * (1 - e), .10, 1.62, p)
+                out.append((w, m, ramp(b, t0, t0 + .5), 0, 1, 0, False))
+        return out
+    return []
 
 
 def eyes(n, b, shot):
@@ -765,14 +891,12 @@ def eyes(n, b, shot):
     if n == "hero":
         if shot == "eyes":
             return .10 + 1.15 * ramp(b, 103.98, 104.06), 0, .1
-        if shot in ("held", "grab"):
-            return .55 + .7 * ramp(b, 139.70, 139.84), 0, .9 * ramp(b, 139.70, 139.84)
-        if shot in ("up", "gun1"):
-            return .95, .1, .2
-        if shot == "turn":
-            return 1.2, .12, .1
-        if shot == "knees":
-            return max(.12, 1 - 1.1 * ramp(b, 145.24, 145.4)), 0, .5
+        if shot == "held":
+            return .55 + .75 * ramp(b, 137.14, 137.28), 0, .9 * ramp(b, 137.14, 137.28)
+        if shot in ("up", "lock", "strike1"):
+            return .95, 0, .2
+        if shot in ("turn", "strike2", "slow", "land"):
+            return 1.2, 0, .1
         if shot in ("smoke", "hook", "away"):
             return .7, 0, 0
         if shot == "lob":
@@ -780,8 +904,8 @@ def eyes(n, b, shot):
         return .85, 0, -.2
     if n == "king":
         return 1.25, -.6 if shot == "inside" else 0, .4 if shot in ("inside", "dive", "up") else -.1
-    if n in PL.MEN and shot in ("lob", "tunnel", "duel", "gun1", "step"):
-        return 1.3, 0, .9 if shot == "lob" else -.7 if shot == "tunnel" else 0
+    if n in PL.MEN and shot in ("lob", "tunnel", "past", "duel", "dive", "step"):
+        return 1.3, 0, .9 if shot == "lob" else -.7 if shot in ("tunnel", "past") else 0
     if n in PL.MEN and shot == "above":
         return .05, 0, 0
     if n == "queen":
@@ -789,7 +913,7 @@ def eyes(n, b, shot):
     return .9, 0, 0
 
 
-SLOW = dict(drum=2.2, gun1=2.6, dive=2.2, turn=2.2, inside=1.5, silence=2.6)                            # how much slower than life: for cloth, fire and rain
+SLOW = dict(lock=1.6, strike1=2.2, dive=1.4, turn=2.6, strike2=2.6, slow=3.0, inside=1.6, land=1.4)                            # how much slower than life: for cloth, fire and rain
 WIND = dict(hook=(1.6, .5, .1), away=(1.6, .5, .1), smoke=(1.3, .6, .1), wall=(1.0, -.4, 0), queen=(-.9, .3, 0), aim=(-1.0, .5, 0), open=(1.0, 0, 0))
 
 
@@ -798,19 +922,19 @@ def hands(n, shot):
         import poses
         return poses.BEATEN[n][1]
     if n == "hero":
-        return dict(hook=("fist", "fist"), away=("fist", "fist"), eyes=("fist", "fist"), up=("open", "open"), gun1=("open", "spread"), turn=("spread", "claw"), inside=("open", "spread"), knees=("fist", "fist"), held=("fist", "fist"), smoke=("half", "half"), under=("spread", "spread")).get(shot, ("run", "run"))
+        return dict(hook=("fist", "fist"), away=("fist", "fist"), eyes=("fist", "fist"), up=("open", "open"), lock=("spread", "spread"), strike1=("spread", "spread"), turn=("spread", "spread"), strike2=("spread", "spread"), slow=("spread", "spread"), inside=("spread", "spread"), land=("half", "half"), held=("fist", "fist"), smoke=("half", "half"), under=("spread", "spread")).get(shot, ("run", "run"))
     if n == "king":
         return "spread", "spread"
     if n == "bishop":
         return "blade", "half"
-    if n in PL.MEN and shot in ("grab", "held"):
+    if n in PL.MEN and shot == "held":
         return "claw", "claw"
     if n in PL.MEN and shot in ("wall", "eight", "go", "left"):
         return "fist", "fist"
     return ("spread", "spread") if n in PL.MEN else ("half", "half")
 
 
-KICKS = [(112.0, .7), (115.42, .5), (116.0, 1.2), (118.0, .5), (120.45, .6), (122.0, .6), (124.0, .7), (125.5, .5), (127.0, .6), (128.5, .5), (130.0, .7), (131.5, .4), (133.0, .5), (133.4, .5), (134.5, .5), (140.70, .8), (142.0, 1.4), (143.25, 1.4)]
+KICKS = [(112.0, .7), (115.42, .5), (116.0, 1.2), (118.0, .5), (120.45, .6), (122.0, .6), (124.0, .7), (125.5, .5), (127.0, .6), (128.5, .5), (130.0, .7), (131.5, .4), (133.0, .5), (133.4, .5), (134.5, .5), (136.74, .8), (137.44, .5), (137.74, .7), (139.46, .9), (140.32, .9), (146.34, 1.0)]
 
 
 def cams(b, shot=None):
@@ -854,7 +978,7 @@ if __name__ == "__main__":
         who = [x for x in CASTS[n]]
         for i, x in enumerate(who):
             for y in who[i + 1:]:
-                if n in ("wall", "eight", "go", "above", "held", "grab"):
+                if n in ("wall", "eight", "go", "above", "held"):
                     continue
                 c = min(((*gap(limbs(x, b, n), limbs(y, b, n)), b) for b in np.arange(lo + 1e-3, hi, .5 / P.FPS / P.BEAT)), key=lambda q: q[0])
                 if c[0] < .05:

@@ -141,10 +141,6 @@ class Type:
             if ta - .16 <= t < tb + .10:
                 top, bot, big = s.PLACE.get(a, (232, 456, 200))
                 s.block(c, tx, top, bot, [t - P.T(o) if o > P.B_IN else 9.0 for o in on], 1 - smooth((t - tb + .19) / .14), big=big)
-        for i, tx in P.COUNT.items():                   # one. two. three.: under the row, on the hit
-            ta, tb = P.T(P.LAND[i]), P.T(P.LAND[i] + 1.4)
-            if ta - .16 <= t < tb + .10:
-                s.block(c, "{" + tx + "}", 350, 520, [t - ta], 1 - smooth((t - tb + .19) / .14), big=215)
         k = smooth((t - P.T(156.5)) / .3) * smooth((P.T(160.6) - t) / .15)
         if k > 0:                                       # small: this game was never played
             f = s.font(46)

@@ -28,7 +28,7 @@ class Hud:
     # ------------------------------------------------------------ the row of eight
     def shown(s, b):
         """how much of the row is there"""
-        if b < 107.9 or 140.97 <= b < 141.74 or b > 146.4:
+        if b < 107.9 or P.DARK - .02 <= b < P.GUN1 + .24 or P.GUN2 - .01 <= b < P.GUN2 + .24 or b > 146.4:
             return 0.0
         return sm((146.4 - b) / .3)
 
@@ -82,11 +82,13 @@ class Hud:
             c.restore()
 
     # ------------------------------------------------------------ the small board
-    SIZE, PX, PY = 356, 46, 1228                        # its place: lower left, over the grass
+    SIZE, PX, PY = 356, 46, 1140                        # its place: lower left, over the grass
 
     def place(s, b):
         """how far it has slid in (0..1)"""
-        return sm((b - 111.05) / .3) * sm((136.9 - b) / .3)
+        if 140.24 <= b < 141.0:                         # once more: the double check
+            return 1.0
+        return sm((b - 111.05) / .3) * sm((137.9 - b) / .3)
 
     def panel(s, a, small, b, k):
         """small: float picture of the board (square) -> laid on the picture as a slanted panel"""

@@ -16,23 +16,24 @@ S_IN = PHASE + B_IN * BEAT                              # the film starts here i
 # landings.  32 = 17.Bf6, 33 = 17...Qxb2, 34 = 18.Rxg7+ ... 60 = 31.Rxh7+ (double check), 62 = 32.Rh8 mate
 KICK = 80
 LAND = {i: KICK + i / 2 for i in range(32)} | {32: 96, 33: 98}
-TAKES = {34: 112, 36: 116, 40: 120, 44: 124, 48: 127, 52: 130, 56: 133, 60: 142.0}                 # the eight men of the seventh rank
+TAKES = {34: 112, 36: 116, 40: 120, 44: 124, 48: 127, 52: 130, 56: 133, 60: 140}                 # the eight men of the seventh rank
 MEN = ["a7", "b7", "c7", "d7", "e7", "f7", "g7", "h7"]
 KINDS = ["pawn", "bishop", "pawn", "pawn", "knight", "pawn", "pawn", "pawn"]
 LAND |= TAKES
 LAND |= {35: 113} | {i: 117 + (i - 37) for i in (37, 38, 39)} | {i: 121 + (i - 41) for i in (41, 42, 43)}
 for a in (44, 48, 52):
     LAND |= {a + k: LAND[a] + .75 * k for k in (1, 2, 3)}
-LAND |= {57: 133.75, 58: 134.5, 59: 135.25, 61: 142.6, 62: 144}
+LAND |= {57: 133.75, 58: 134.5, 59: 135.25, 61: 140.3, 62: 144}
 AIM = 96
 OPEN = 98                                               # Qxb2: from now on the goal is open when the rook leaves
 STOP = 104                                              # time stops
 RUN = 111.2
 LEFT = 136                                              # one left
-GUN1 = 142.0                                            # left leg: 31.Rxh7+
-GUN2 = 143.25                                           # right leg
+DARK = 138.32                                           # everything black, the guns come
+GUN1 = 140                                              # left leg, first gun: 31.Rxh7+, double check
+GUN2 = 142.5                                            # right leg, second gun: the rook leaves h7
 NET = 144                                               # 32.Rh8 mate
-BOARD = 146
+BOARD = 147
 SMOKE = 150
 ABOVE = 155
 DUR = T(B_END)
@@ -47,12 +48,12 @@ SUBS = [
     (98.6, 103.4, "if the rook leaves,|the goal is open.", (98.6, 100.6)),
     (104, 107.8, "he could|{end it} now.", (104, 105)),
     (108, 111.1, "he wanted|{all eight.}", (108, 109)),
-    (136, 138.6, "{one} left.", (136,)),
     (147, 150, "{mate.}", (147,)),
     (150, 155, "you can stop|{one gun.}|{not two.}", (150, 151, 152.5)),
     (155.3, 160.7, "eight defenders.|{nobody left.}", (155.3, 157.5)),
 ]
-COUNT = {34: "one.", 36: "two.", 40: "three.", 44: "four.", 48: "five.", 52: "six.", 56: "seven."}
+# the count stands behind the men, as large as the picture allows: from, to, word
+COUNT = [(112, 113.35, "one."), (116, 117.35, "two."), (120, 121.35, "three."), (124, 125.3, "four."), (127, 128.2, "five."), (130, 131.3, "six."), (133, 134.3, "seven."), (136, 137.72, "one left.")]
 
 
 class Piece:
