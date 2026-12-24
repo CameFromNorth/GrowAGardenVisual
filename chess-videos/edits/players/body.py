@@ -18,7 +18,8 @@ JOINTS = ["Hips", "LHipJoint", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase"
           "RightShoulder", "RightArm", "RightForeArm", "RightHand", "RightFingerBase", "RightHandFinger1", "RThumb"]
 PARENT = [-1, 0, 1, 2, 3, 4, 0, 6, 7, 8, 9, 0, 11, 12, 13, 14, 15, 13, 17, 18, 19, 20, 21, 20, 13, 24, 25, 26, 27, 28, 27]
 J = {n: i for i, n in enumerate(JOINTS)}
-KINDS = ("rook", "queen", "king", "pawn", "bishop", "knight")
+PAWNS = dict(a="pawn_tall", b="pawn_lank", c="pawn_barrel", d="pawn", e="pawn_bull", f="pawn_small", g="pawn_bull", h="pawn_lank")      # file -> build: one family, every one another man
+KINDS = ("rook", "queen", "king", "pawn", "bishop", "knight", "pawn_tall", "pawn_barrel", "pawn_small", "pawn_bull", "pawn_lank")
 SOLE = .025                                             # the bare foot stands this high: sole and studs
 
 # muscle 0..1, weight 0..1 (.5 = average), ideal proportions 0..1, height of the figure up to the crown of a human head in metres, extra targets
@@ -27,10 +28,15 @@ MAKE = dict(
     queen=dict(muscle=.74, weight=.36, ideal=1.0, tall=1.92, t={"torso/torso-vshape-incr": .45, "torso/measure-waist-circ-decr": .75, "torso/measure-shoulder-dist-incr": .30, "arms/measure-upperarm-length-incr": .20}),
     king=dict(muscle=.90, weight=.52, ideal=.9, tall=1.96, t={"torso/torso-vshape-incr": .50, "torso/measure-waist-circ-decr": .25, "torso/measure-shoulder-dist-incr": .55, "arms/measure-upperarm-length-incr": .35, "arms/measure-lowerarm-length-incr": .35}),
     pawn=dict(muscle=.92, weight=.62, ideal=.35, tall=1.64, t={"torso/torso-vshape-incr": .35, "torso/measure-shoulder-dist-incr": .30, "legs/measure-thigh-circ-incr": .35, "legs/measure-calf-circ-incr": .35}),
+    pawn_tall=dict(muscle=.62, weight=.20, ideal=.85, tall=1.80, t={"torso/measure-waist-circ-decr": .30, "arms/measure-upperarm-length-incr": .25, "arms/measure-lowerarm-length-incr": .25}),
+    pawn_barrel=dict(muscle=.72, weight=1.0, ideal=.10, tall=1.60, t={"torso/torso-scale-depth-incr": .45, "torso/measure-waist-circ-incr": .75, "torso/torso-scale-horiz-incr": .45, "stomach/stomach-pregnant-incr": .42, "legs/measure-thigh-circ-incr": .5, "legs/measure-calf-circ-incr": .5}),
+    pawn_small=dict(muscle=.84, weight=.46, ideal=.25, tall=1.49, t={"torso/torso-vshape-incr": .30, "legs/measure-calf-circ-incr": .30}),
+    pawn_bull=dict(muscle=1.0, weight=.64, ideal=.55, tall=1.71, t={"torso/torso-vshape-incr": .80, "torso/measure-shoulder-dist-incr": .85, "torso/torso-muscle-pectoral-incr": .8, "torso/torso-muscle-dorsi-incr": .6, "legs/measure-thigh-circ-incr": .3}),
+    pawn_lank=dict(muscle=.74, weight=.34, ideal=1.0, tall=1.71, t={"torso/torso-vshape-incr": .35, "torso/measure-waist-circ-decr": .45, "torso/torso-scale-vert-decr": .35, "arms/measure-lowerarm-length-incr": .35}),
     bishop=dict(muscle=.62, weight=.22, ideal=1.0, tall=1.95, t={"torso/torso-vshape-incr": .30, "torso/measure-waist-circ-decr": .55, "arms/measure-upperarm-length-incr": .25, "arms/measure-lowerarm-length-incr": .25}),
     knight=dict(muscle=1.0, weight=.55, ideal=.9, tall=1.90, t={"torso/torso-vshape-incr": .65, "torso/measure-waist-circ-decr": .20, "torso/measure-shoulder-dist-incr": .60, "neck/measure-neck-circ-incr": .8, "torso/torso-muscle-pectoral-incr": .6}),
 )
-ALL = {"legs/measure-upperleg-height-incr": .30, "legs/measure-lowerleg-height-incr": .38, "legs/l-lowerleg-muscle-incr": .55, "legs/r-lowerleg-muscle-incr": .55, "legs/l-upperleg-muscle-incr": .45,
+ALL = {"legs/measure-upperleg-height-incr": .62, "legs/measure-lowerleg-height-incr": .74, "legs/l-lowerleg-muscle-incr": .55, "legs/r-lowerleg-muscle-incr": .55, "legs/l-upperleg-muscle-incr": .45,
        "legs/r-upperleg-muscle-incr": .45, "hands/l-hand-scale-incr": .45, "hands/r-hand-scale-incr": .45, "feet/l-foot-scale-incr": .30, "feet/r-foot-scale-incr": .30, "arms/l-upperarm-shoulder-muscle-incr": .60,
        "arms/r-upperarm-shoulder-muscle-incr": .60, "arms/l-lowerarm-muscle-incr": .75, "arms/r-lowerarm-muscle-incr": .75, "arms/l-upperarm-muscle-incr": .65, "arms/r-upperarm-muscle-incr": .65, "hip/hip-scale-horiz-decr": .25}
 

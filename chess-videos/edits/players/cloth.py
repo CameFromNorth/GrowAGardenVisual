@@ -38,7 +38,7 @@ def rings(V, F, n=None):
 
 
 @nb.njit(cache=True, fastmath=True)
-def step(X, U, near, A0, A1, NA0, NA1, BV0, BV1, BN0, BN1, ring, E, L, B, LB, F, pin, gap, far, wind, gust, t0, dt, n, cb, ce, drag, fric, it):
+def step(X, U, near, A0, A1, BV0, BV1, BN0, BN1, BH0, BH1, ring, E, L, B, LB, K, LK, F, pin, gap, far, wind, gust, t0, dt, n, cb, ce, drag, fric, it):
     """one film frame in n small steps.  A0, A1: where the pins want to be;  BV, BN: body points and normals at the start and the end of the frame"""
     N = len(X)
     P = np.empty_like(X)
@@ -108,6 +108,23 @@ def step(X, U, near, A0, A1, NA0, NA1, BV0, BV1, BN0, BN1, ring, E, L, B, LB, F,
                 X[b, 0] += wb * m * dx
                 X[b, 1] += wb * m * dy
                 X[b, 2] += wb * m * dz
+            # a hem folds, but it does not turn over: a point keeps away from the one a hand's breadth further up
+            for e in range(len(K)):
+                a, b = K[e, 0], K[e, 1]
+                dx, dy, dz = X[a, 0] - X[b, 0], X[a, 1] - X[b, 1], X[a, 2] - X[b, 2]
+                d = math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-12
+                if d < LK[e]:
+                    wa, wb = 1 - pin[a], 1 - pin[b]
+                    q = wa + wb
+                    if q <= 0:
+                        continue
+                    m = .30 * (d - LK[e]) / q / d
+                    X[a, 0] -= wa * m * dx
+                    X[a, 1] -= wa * m * dy
+                    X[a, 2] -= wa * m * dz
+                    X[b, 0] += wb * m * dx
+                    X[b, 1] += wb * m * dy
+                    X[b, 2] += wb * m * dz
             # not into the body
             for i in range(N):
                 j = near[i]
@@ -129,13 +146,15 @@ def step(X, U, near, A0, A1, NA0, NA1, BV0, BV1, BN0, BN1, ring, E, L, B, LB, F,
                 bx, by, bz = BV0[j, 0] + k * (BV1[j, 0] - BV0[j, 0]), BV0[j, 1] + k * (BV1[j, 1] - BV0[j, 1]), BV0[j, 2] + k * (BV1[j, 2] - BV0[j, 2])
                 nx, ny, nz = BN0[j, 0] + k * (BN1[j, 0] - BN0[j, 0]), BN0[j, 1] + k * (BN1[j, 1] - BN0[j, 1]), BN0[j, 2] + k * (BN1[j, 2] - BN0[j, 2])
                 h = (X[i, 0] - bx) * nx + (X[i, 1] - by) * ny + (X[i, 2] - bz) * nz
-                if h > far[i]:                          # cloth under other cloth stays close to the body
-                    m = .5 * (far[i] - h)
+                under = BH0[j] + k * (BH1[j] - BH0[j])  # another garment lies in between
+                g = max(gap[i], under + .0060) if under > 0 else gap[i]
+                if h > max(far[i], g + .008):           # cloth under other cloth stays close to the body
+                    m = .5 * (max(far[i], g + .008) - h)
                     X[i, 0] += m * nx
                     X[i, 1] += m * ny
                     X[i, 2] += m * nz
-                if h < gap[i]:
-                    m = gap[i] - h
+                if h < g:
+                    m = g - h
                     X[i, 0] += m * nx
                     X[i, 1] += m * ny
                     X[i, 2] += m * nz
@@ -159,10 +178,45 @@ def step(X, U, near, A0, A1, NA0, NA1, BV0, BV1, BN0, BN1, ring, E, L, B, LB, F,
                     U[i, c] *= 40 / v
 
 
+@nb.njit(cache=True, fastmath=True)
+def height(X, near, BV, BN, ring, most):
+    """how high this garment stands over every point of the body, 0 where there is none"""
+    H = np.zeros(len(BV))
+    for i in range(len(X)):
+        j = near[i]
+        h = (X[i, 0] - BV[j, 0]) * BN[j, 0] + (X[i, 1] - BV[j, 1]) * BN[j, 1] + (X[i, 2] - BV[j, 2]) * BN[j, 2]
+        H[j] = max(H[j], min(h, most))
+    for _ in range(4):                                  # close the holes between the points
+        K = H.copy()
+        for j in range(len(H)):
+            if H[j] <= 0:
+                a, n = 0.0, 0
+                for m in range(ring.shape[1]):
+                    q = ring[j, m]
+                    if q < 0:
+                        break
+                    if H[q] > 0:
+                        a += H[q]
+                        n += 1
+                if n > 1:
+                    K[j] = a / n
+        H = K
+    for _ in range(2):
+        K = H.copy()
+        for j in range(len(H)):
+            for m in range(ring.shape[1]):
+                q = ring[j, m]
+                if q < 0:
+                    break
+                K[j] = max(K[j], .9 * H[q])
+        H = K
+    return H
+
+
 class Cloth:
     """one garment: where it starts, how long its threads are, where it is held"""
 
-    def __init__(self, V, F, pin, gap, body_F, body_V, far=None, loose=1.0, cb=6e-7, ce=2e-9, drag=1.6):
+    def __init__(self, V, F, pin, gap, body_F, body_V, far=None, up=None, loose=1.0, cb=6e-7, ce=2e-9, drag=1.6):
         self.F, self.pin, self.gap = F.astype(np.int32), pin.astype(np.float64), gap.astype(np.float64)
         self.far = np.full(len(V), 9.0) if far is None else far.astype(np.float64)
         self.E, self.B = topology(V, F)
@@ -173,20 +227,36 @@ class Cloth:
         from scipy.spatial import cKDTree
         self.near0 = cKDTree(body_V).query(V)[1].astype(np.int32)
         self.cb, self.ce, self.drag = cb, ce, drag
+        self.K, self.LK = np.zeros((0, 2), np.int32), np.zeros(0)
+        if up is not None:                              # up: for every point the way back to the collar, the shoulder or the waistband
+            t = cKDTree(V)
+            K, LK = [], []
+            for h, k in ((.045, .80), (.085, .78)):
+                d, j = t.query(V + h * up)
+                m = (d < .012) & (np.arange(len(V)) != j)
+                K.append(np.stack([np.where(m)[0], j[m]], 1))
+                LK.append(np.linalg.norm(V[K[-1][:, 0]] - V[K[-1][:, 1]], axis=1) * k)
+            self.K, self.LK = np.concatenate(K).astype(np.int32), np.concatenate(LK)
 
-    def run(self, frames, fps, wind, gust=.25, n=14, it=2, settle=0):
-        """frames: list or generator of (pinned places, body points, body normals); wind: function(frame) -> 3 or one vector -> positions per frame"""
+    def run(self, frames, fps, wind, gust=.25, n=14, it=2, settle=0, heights=None):
+        """frames: list or generator of (pinned places, body points, body normals); wind: function(frame) -> 3 or one vector -> positions per frame
+        heights: an empty list gets the height of this garment over the body for every frame; a full one is the garment that lies below"""
         X = U = near = last = None
         out = []
         dt = 1 / fps / n
         W = wind if callable(wind) else (lambda i: np.asarray(wind, float))
+        give = heights is not None and not heights
+        none = np.zeros(len(self.ring))
         for i, fr in enumerate(frames):
             fr = tuple(np.ascontiguousarray(q, np.float64) for q in fr)
             if X is None:
                 X, U, near, last = fr[0].copy(), np.zeros_like(fr[0]), self.near0.copy(), fr
-            step(X, U, near, last[0], fr[0], last[0], fr[0], last[1], fr[1], last[2], fr[2], self.ring, self.E, self.L, self.B, self.LB, self.F, self.pin, self.gap, self.far,
+            h0, h1 = (none, none) if give or heights is None else (heights[max(0, i - 1)], heights[i])
+            step(X, U, near, last[0], fr[0], last[1], fr[1], last[2], fr[2], h0, h1, self.ring, self.E, self.L, self.B, self.LB, self.K, self.LK, self.F, self.pin, self.gap, self.far,
                  np.asarray(W(i), float), gust, i / fps, dt, n, self.cb, self.ce, self.drag, .55, it)
             last = fr
+            if give:
+                heights.append(height(X, near, fr[1], fr[2], self.ring, .055))
             if i >= settle:
                 out.append(X.astype(np.float32))
         return out

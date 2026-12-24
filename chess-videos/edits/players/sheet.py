@@ -114,7 +114,7 @@ def stand(r):
 
 
 def sprint(r):
-    return pose(r, hips=(14, 20, -4), spine=(-16, 8, 2), chest=(-16, 6, 0), look=(.04, 1, -.10), larm=((-.62, -.72, -.10), (-.18, -.05, -1)), rarm=((.42, .62, -.62), (-.18, .62, .78)),
+    return pose(r, hips=(14, 20, -4), spine=(-16, 8, 2), chest=(-16, 6, 0), look=(.04, 1, -.10), larm=((-.60, -.74, -.16), (-.16, .10, -1)), rarm=((.46, .56, -.68), (-.34, .74, .52)),
                 lleg=((-.08, .96, .16), (-.04, .52, -.86)), rleg=((.12, -.50, -.86), (.04, -.96, -.02)), lfoot=(-.06, .72, .68), rfoot=(.05, -.55, -.85), shrug=(6, 10))
 
 
@@ -151,76 +151,143 @@ def shot(players, P, light, scale, bg, eyes=None, **k):
 
 
 def scene_a(s):
+    """the hero, front and back"""
     w, h = int(W * s), int(H * s)
-    p = Player("rook", "w", "d1")
+    p = Player("rook", "w", "g3")
     R = stand(p.rest)
     root = drop(p, R, p.rest[0].copy())
-    key, rim = (-.50, .62, .72), (.62, -.70, .30)
-    f = p.bake(R, root, hands=("fist", "fist"), wind=(3.4, -1.6, 0), gust=.6, hold=22)
-    P = RA.camera((0, 7.2, 1.15), (0, 0, 1.03), 5650, (W, H))
-    turned = turn(180, 0, 0)
+    key, rim = (.72, .48, .66), (-.62, -.70, .35)
+    f = p.bake(R, root, hands=("fist", "fist"), wind=(-3.4, -1.6, 0), gust=.6, hold=22)
+    P = RA.camera((0, 5.2, .92), (.02, 0, 1.04), 3420, (W, H))
     Rb = R.copy()
-    Rb[0] = turned @ R[0]
-    b = p.bake(Rb, root * [-1, -1, 1], hands=("fist", "fist"), wind=(3.4, 1.6, 0), gust=.6, hold=22)
-    f.root, b.root = f.root, b.root
-    im = night(w, h, .5, .40, 1.15, ((.09, .055), (.91, .055)))
+    Rb[0] = turn(176, 0, 0) @ R[0]
+    b = p.bake(Rb, root * [-1, -1, 1], hands=("fist", "fist"), wind=(-3.4, 1.6, 0), gust=.6, hold=22)
+    im = night(w, h, .5, .40, 1.15, ((.10, .050), (.90, .050)))
     im, X, Y, m = pitch(P, w, h, s, im, light=1.2)
-    qs = []
-    for q, dx, dy in ((f, .47, 0), (b, -.47, 0)):
-        q.move = np.array([dx, dy, 0.0])
-        qs.append((q, 0))
+    for q, d in ((f, (.315, .32, 0)), (b, (-.44, -.95, 0))):
+        q.move = np.array(d, float)
         im = shadow(im, X, Y, m, q.at(0)["skin"], key)
-    return shot(qs, P, dict(key=key, rim=rim), s, im)[0]
+    return shot([(b, 0), (f, 0)], P, dict(key=key, rim=rim), s, im)[0]
 
 
 def scene_b(s):
+    """sprint, low camera"""
     w, h = int(W * s), int(H * s)
-    p = Player("rook", "w", "d1")
+    p = Player("rook", "w", "g3")
     R = sprint(p.rest)
     root = p.rest[0] + [0, 0, -.06]
-    b = p.bake(R, root, hands=("blade", "fist"), wind=(0, -8.5, .6), gust=.35, hold=26)
-    P = RA.camera((.62, 2.15, .42), (.02, .15, 1.13), 1560, (W, H), roll=math.radians(-9))
+    b = p.bake(R, root, hands=("run", "run"), wind=(0, -8.5, .6), gust=.35, hold=26)
+    P = RA.camera((-1.02, 2.06, .36), (.03, .14, 1.08), 1640, (W, H), roll=math.radians(8))
     im = speed(night(w, h, .50, .38, 1.35, ((.10, .07), (.90, .10)), beams=False), .5, .36, 170, 4, .55)
     im, X, Y, m = pitch(P, w, h, s, im, light=1.0)
     im = shadow(im, X, Y, m, b.at(0)["skin"], (-.35, .45, .85))
-    return shot([(b, 0)], P, dict(key=(-.62, .62, .62), rim=(.72, -.62, .30)), s, im)[0]
+    return shot([(b, 0)], P, dict(key=(-.70, .50, .62), rim=(.72, -.62, .30)), s, im)[0]
 
 
 def scene_c(s):
+    """in the air, the left leg cocked"""
     w, h = int(W * s), int(H * s)
-    p = Player("rook", "w", "d1")
+    p = Player("rook", "w", "g3")
     R = volley(p.rest)
-    root = np.array([0, 0, 1.55])
-    b = p.bake(R, root, hands=("spread", "open"), wind=(1.5, -3.0, 2.0), gust=.5, hold=26)
-    P = RA.camera((-.55, 3.05, .62), (-.05, 0, 1.52), 1900, (W, H), roll=math.radians(24))
+    b = p.bake(R, np.array([0, 0, 1.55]), hands=("spread", "spread"), wind=(1.5, -3.0, 2.0), gust=.5, hold=26)
+    P = RA.camera((.50, 2.55, .62), (-.02, 0, 1.53), 1600, (W, H), roll=math.radians(-40))
     im = speed(night(w, h, .52, .46, 1.5, ((.86, .08),), beams=True, seed=8), .55, .46, 130, 7, .45, .34)
-    return shot([(b, 0)], P, dict(key=(.55, .62, .60), rim=(-.55, -.70, .50)), s, im, eyes=[(1.1, -.4, .1)])[0]
+    return shot([(b, 0)], P, dict(key=(.62, .55, .62), rim=(-.60, -.62, .45)), s, im, eyes=[(1.1, -.3, .2)])[0]
 
 
 def scene_d(s):
+    """the black queen slides in"""
     w, h = int(W * s), int(H * s)
-    p = Player("queen", "b", "f4")
+    p = Player("queen", "b", "b2")
     R = slide(p.rest)
     root = drop(p, R, np.array([0, 0, .3]))
     b = p.bake(R, root, hands=("claw", "open"), wind=(0, -6.0, .4), gust=.4, hold=26)
-    P = RA.camera((.72, 2.45, .40), (.0, .18, .62), 1330, (W, H), roll=math.radians(7))
-    im = night(w, h, .46, .40, 1.5, ((.12, .10), (.88, .07)))
+    P = RA.camera((.46, 2.18, .26), (.02, .10, .66), 1500, (W, H), roll=math.radians(7))
+    im = night(w, h, .50, .42, 1.5, ((.12, .10), (.88, .07)))
     im, X, Y, m = pitch(P, w, h, s, im, light=1.35)
     im = shadow(im, X, Y, m, b.at(0)["skin"], (-.35, .35, .85))
     return shot([(b, 0)], P, dict(key=(-.60, .55, .62), rim=(.70, -.60, .40)), s, im)[0]
 
 
 def scene_e(s):
+    """the goalkeeper"""
     w, h = int(W * s), int(H * s)
-    p = Player("king", "b", "f8")
+    p = Player("king", "b", "g8")
     R = dive(p.rest)
     b = p.bake(R, np.array([0, 0, 1.25]), hands=("spread", "spread"), wind=(-4.5, -1.0, -.5), gust=.4, hold=26)
-    P = RA.camera((1.15, 3.0, .75), (.28, .1, 1.42), 1640, (W, H), roll=math.radians(-26))
+    P = RA.camera((1.15, 3.0, .75), (.20, .1, 1.40), 1560, (W, H), roll=math.radians(-26))
     im = speed(night(w, h, .50, .45, 1.4, ((.14, .08),), seed=5), .42, .42, 120, 9, .40, .36)
     return shot([(b, 0)], P, dict(key=(.45, .70, .55), rim=(-.62, -.60, .50)), s, im)[0]
 
 
-SCENES = dict(a_front_back=scene_a, b_sprint=scene_b, c_volley=scene_c, d_tackle=scene_d, e_dive=scene_e)
+def hip(r):
+    """weight on one leg, one hand on the hip"""
+    return pose(r, hips=(10, 0, 5), spine=(-8, -4, -7), chest=(-4, -2, -3), look=(.10, 1, -.02), larm=((-.40, .02, -1), (-.08, .22, -1)), rarm=((.72, -.34, -.62), (-.70, .42, -.46)),
+                lleg=((-.26, .06, -1), (-.20, -.06, -1)), rleg=((.05, .06, -1), (.06, -.06, -1)), lfoot=(-.45, 1, 0), rfoot=(.25, 1, 0), shrug=(2, 8), rhand=((-.60, .10, -.60), (.2, .9, .2)))
+
+
+def ready(r):
+    """the goalkeeper pulls at his gloves"""
+    return pose(r, hips=(-6, 2, 0), spine=(4, 0, 0), chest=(4, 2, 0), look=(-.10, 1, -.06), larm=((-.46, .22, -.92), (.72, .62, .30)), rarm=((.46, .16, -.92), (-.66, .66, .12)),
+                lleg=((-.24, .08, -1), (-.16, -.04, -1)), rleg=((.24, .02, -1), (.16, -.10, -1)), lfoot=(-.40, 1, 0), rfoot=(.40, 1, 0))
+
+
+def proud(r):
+    return pose(r, hips=(12, -3, 0), spine=(-4, -5, 0), chest=(-4, -3, 0), look=(-.62, .80, -.10), larm=((-.52, -.10, -1), (-.20, .24, -1)), rarm=((.52, -.10, -1), (.22, .24, -1)),
+                lleg=((-.22, .10, -1), (-.14, -.02, -1)), rleg=((.20, -.04, -1), (.12, -.14, -1)), lfoot=(-.35, 1, 0), rfoot=(.45, 1, 0), shrug=(6, 6))
+
+
+def calm(r):
+    return pose(r, hips=(-10, 0, -3), spine=(6, 2, 4), chest=(4, 2, 2), look=(-.06, 1, -.04), larm=((-.34, -.14, -1), (.16, .34, -1)), rarm=((.34, -.14, -1), (-.16, .36, -1)),
+                lleg=((-.10, .04, -1), (-.10, -.06, -1)), rleg=((.18, .12, -1), (.10, -.02, -1)), lfoot=(-.25, 1, 0), rfoot=(.35, 1, 0))
+
+
+def small(r):
+    """ready to jump"""
+    return pose(r, hips=(-14, 22, 0), spine=(8, 8, 0), chest=(6, 4, 0), look=(.10, 1, .10), larm=((-.62, .10, -.78), (.30, .66, -.30)), rarm=((.62, -.20, -.74), (.22, .66, -.62)),
+                lleg=((-.42, .52, -.74), (-.10, -.40, -.92)), rleg=((.46, .06, -.88), (.20, -.52, -.84)), lfoot=(-.40, 1, 0), rfoot=(.50, 1, 0))
+
+
+def crossed(r):
+    """arms over the chest"""
+    return pose(r, hips=(4, -2, 0), spine=(-2, -3, 0), chest=(0, -2, 0), look=(.0, 1, -.10), larm=((-.40, .42, -.86), (.86, .34, .20)), rarm=((.40, .48, -.84), (-.88, .28, .06)),
+                lleg=((-.20, .06, -1), (-.14, -.06, -1)), rleg=((.20, .02, -1), (.14, -.10, -1)), lfoot=(-.40, 1, 0), rfoot=(.40, 1, 0), shrug=(6, 6))
+
+
+def team(crew, side, s, eye, tgt, f, seed=6, key=(.66, .55, .66), rim=(-.62, -.70, .35), glow=1.35):
+    """crew: (kind, square, pose, (x, y), turned, hands)"""
+    w, h = int(W * s), int(H * s)
+    P = RA.camera(eye, tgt, f, (W, H))
+    im = night(w, h, .5, .36, glow, ((.10, .050), (.90, .050)), seed=seed)
+    im, X, Y, m = pitch(P, w, h, s, im, light=1.25)
+    qs = []
+    for kind, sq, f_, (x, y), yaw, hands in crew:
+        p = Player(kind, side, sq)
+        R = f_(p.rest)
+        R[0] = turn(yaw, 0, 0) @ R[0]
+        q = p.bake(R, drop(p, R, p.rest[0].copy()), hands=hands, wind=(-3.0, -1.2, 0), gust=.6, hold=20)
+        q.move = np.array([x, y, 0.0])
+        im = shadow(im, X, Y, m, q.at(0)["skin"], key)
+        qs.append((q, 0))
+    return shot(qs, P, dict(key=key, rim=rim), s, im)[0]
+
+
+def scene_f(s):
+    """White"""
+    rel, fist = ("relaxed", "relaxed"), ("fist", "fist")
+    return team([("bishop", "f6", calm, (1.16, -1.55), -8, rel), ("knight", "c3", proud, (-1.12, -1.55), 14, fist), ("king", "g1", ready, (.60, -.78), -4, ("half", "half")), ("queen", "h5", hip, (-.60, -.80), 4, rel),
+                 ("rook", "g3", stand, (.0, .12), 0, fist), ("bishop", "d3", crossed, (.12, -2.5), 0, rel)], "w", s, (0, 4.75, .80), (0, 0, 1.06), 2650)
+
+
+def scene_g(s):
+    """Black's wall of eight on one line, seen along the line"""
+    fist, rel = ("fist", "fist"), ("relaxed", "relaxed")
+    men = [("pawn", "a7", crossed), ("bishop", "b7", stand), ("pawn", "c7", crossed), ("pawn", "d7", stand), ("knight", "e7", crossed), ("pawn", "f7", small), ("pawn", "g7", crossed), ("pawn", "h7", hip)]
+    crew = [(k, q, f, (-.98 * i, -.62 * i - .05 * (i % 2)), -14, rel if f is hip else fist) for i, (k, q, f) in enumerate(men)]
+    return team(crew, "b", s, (.95, 2.55, .74), (-.62, -.40, 1.12), 1900, key=(.30, .75, .62), rim=(-.70, -.62, .35), glow=1.6)
+
+
+SCENES = {"1_hero_front_back": scene_a, "2_hero_sprint": scene_b, "3_hero_volley": scene_c, "4_white": scene_f, "5_black_wall": scene_g, "6_queen_tackle": scene_d, "7_keeper_dive": scene_e}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

@@ -187,11 +187,70 @@ def ramp(x, a, b):
     return t * t * (3 - 2 * t)
 
 
-def shirt(V, F, W, R, long=False, h=.0112):
+def longer(v, t, w, below, by, h, V, W):
+    """sew more rows of cloth to the hem"""
+    b = border(t)
+    b = b[(v[b[:, 0], 2] < below) & (v[b[:, 1], 2] < below)]
+    nx = {}
+    for p, q in b:
+        nx.setdefault(int(p), []).append(int(q))
+        nx.setdefault(int(q), []).append(int(p))
+    s0 = int(b[0, 0])
+    loop, prev, cur = [s0], -1, s0
+    while True:
+        c = [q for q in nx[cur] if q != prev]
+        prev, cur = cur, c[0]
+        if cur == s0:
+            break
+        loop.append(cur)
+    # which way round do the triangles run?
+    e = {(int(f[i]), int(f[(i + 1) % 3])) for f in t for i in range(3)}
+    if (loop[0], loop[1]) in e:
+        loop = loop[::-1]
+    L = np.array(loop)
+    n, rows = len(L), max(1, int(round(by / (h * .92))))
+    c = v[L].mean(0)
+    out, tri, last = [], [], L
+    r = v[L] - c
+    r[:, 2] = 0
+    r /= np.linalg.norm(r, axis=1, keepdims=True)
+    for k in range(1, rows + 1):
+        p = v[L] + r * (.10 * by * k / rows) - np.array([0, 0, by * k / rows])
+        new = len(v) + len(out) * n + np.arange(n)
+        out.append(p)
+        for i in range(n):
+            j = (i + 1) % n
+            a, b_, c_, d = last[i], last[j], new[i], new[j]
+            tri += [(a, b_, c_), (b_, d, c_)] if (i + k) % 2 else [(a, b_, d), (a, d, c_)]
+        last = new
+    v2 = np.concatenate([v] + out)
+    d, i = cKDTree(V).query(np.concatenate(out), k=6)
+    q = 1 / (d + 2e-3) ** 2
+    q /= q.sum(1, keepdims=True)
+    w0 = (W[i] * q[..., None]).sum(1)
+    hip = np.zeros_like(w0)
+    hip[:, J["Hips"]] = 1
+    t2 = np.concatenate([t, np.array(tri, t.dtype)])
+    # no dent at the seam
+    A, z = lap(t2, len(v2)), v2[:, 2].copy()
+    m = ramp(-z, -below - .10, -below - .02)[:, None]
+    for _ in range(60):
+        v2 = v2 + .5 * m * (A @ v2 - v2)
+    v2[:, 2] = z
+    return v2, t2, np.concatenate([w, .5 * w0 + .5 * hip])
+
+
+def shirt(V, F, W, R, long=False, h=.0112, neck=.098):
+    """neck: radius of the neck, the collar lies round it"""
     arm, leg, ta, tl = along(V, W, R)
-    c, a = R[J["Neck"]] + np.array([0, 0, -.030]), np.array([0, np.sin(.46), np.cos(.46)])
+    a = np.array([0, np.sin(.46), np.cos(.46)])
+    near = (arm["l"] + arm["r"] < .25) & (np.abs(V[:, 0]) < .2)
+    d = (V - R[J["Neck"]]) @ a
+    wide_ = lambda q: np.abs(V[near & (np.abs(d - q) < .007), 0]).max(initial=0)
+    off = next((q for q in np.arange(-.075, .05, .003) if wide_(q) < 1.17 * neck + .004), -.027)              # how low the neckline can be cut without slipping off the shoulders
+    c = R[J["Neck"]] + a * off
     hem = R[J["LeftUpLeg"], 2] - .060
-    cut = 1.90 if long else .66
+    cut = 1.90 if long else .72
     f = np.minimum(-(V - c) @ a, V[:, 2] - hem)
     L = np.linalg.norm(R[J["LeftForeArm"]] - R[J["LeftArm"]])
     for s in "lr":
@@ -206,13 +265,14 @@ def shirt(V, F, W, R, long=False, h=.0112):
         return np.where(out, t, 0)
 
     def wrap(p):
-        return .007 + .010 * ramp(-p[:, 2], -zw - .06, -hem) + .004 * ramp(side_t(p), .1, .6)
+        return .007 + .010 * ramp(-p[:, 2], -zw - .06, -hem) + .002 * ramp(side_t(p), .1, .6)
 
     def wide(p):
         low = ramp(-p[:, 2], -zc, -zw + .02)
-        return .010 + .016 * low + (.018 if not long else .012) * ramp(side_t(p), .08, .55)
+        return .010 + .016 * low + (.0055 if not long else .007) * ramp(side_t(p), .15, .65)
     lim = lambda p: np.where((np.abs(p[:, 0]) > abs(A0["l"][0]) * .80) & (p[:, 2] > zc - .30), 1.0, 0.0)
     v, t, w = garment(V, F, W, f, wrap, wide, h, floor=hem + .012, shape=lambda p: boxy(p, hem + .012, zc - .055, lim(p), .72))
+    v, t, w = longer(v, t, w, hem + .03, .062, h, V, W)
     return dict(V=v, F=t, W=w, hem=hem, sleeve=cut)
 
 

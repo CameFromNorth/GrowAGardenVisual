@@ -185,13 +185,16 @@ def king():
     return m.done()
 
 
-def pawn():
+def pawn(r=.138, tall=1.0):
+    """a ball on a collar; r and tall make the difference within the family"""
     m = Mesh()
     ring(m, .080, -.058, -.018, .044)
     lathe(m, [(.080, -.018), (.074, -.008), (.076, .004)], (0,))
-    r, z = .138, .118
+    z = .118 * r / .138
     t = np.linspace(math.asin(.076 / r), np.pi, 34)
-    lathe(m, np.c_[r * np.sin(t), z - r * np.cos(t)], (0,))
+    q = np.c_[r * np.sin(t), z - r * np.cos(t)]
+    q[:, 1] = q[0, 1] + (q[:, 1] - q[0, 1]) * tall
+    lathe(m, q, (0,))
     return m.done()
 
 
@@ -287,19 +290,29 @@ def knight():
     return np.asarray(v, float), f.astype(np.int32), np.zeros((0, 2), np.int32)
 
 
-HEADS = dict(rook=rook, queen=queen, king=king, pawn=pawn, bishop=bishop, knight=knight)
+HEADS = dict(rook=rook, queen=queen, king=king, pawn=pawn, bishop=bishop, knight=knight,
+             pawn_tall=lambda: pawn(.126, 1.07), pawn_barrel=lambda: pawn(.148, .93), pawn_small=lambda: pawn(.144), pawn_bull=lambda: pawn(.140, .97), pawn_lank=lambda: pawn(.130, 1.03))
+
+WIDE = dict(rook=(1.15, 1.15, 1.02), queen=(1.13, 1.13, 1.0), king=(1.14, 1.14, 1.0), pawn=(1.14, 1.14, 1.08), bishop=(1.16, 1.16, 1.03), knight=(1.10, 1.06, 1.06))       # against the first drawing
 
 # visor: middle height, half height, half angle (degrees), slant (rise per metre along the arc), how much the lower edge drops to the middle,
 #        brow (how much the upper edge drops to the middle; 0 = the shadow begins straight under the ledge of the battlements or the crown)
 # eyes: distance of the middle from the nose line (metres along the arc), height, half length, half height, tilt (degrees, inner corner down)
 FACE = dict(
-    rook=dict(visor=(.150, .0500, 86, .0, .012, .0), eye=(.0530, .149, .0450, .0185, 17)),
-    queen=dict(visor=(.1485, .0470, 84, .0, .016, .0), eye=(.0500, .146, .0420, .0160, 22)),
-    king=dict(visor=(.1430, .0465, 86, .0, .014, .0), eye=(.0530, .141, .0440, .0175, 19)),
-    pawn=dict(visor=(.130, .036, 70, .0, .010, .012), eye=(.0520, .130, .0410, .0195, 13)),
-    bishop=dict(visor=(.120, .0250, 84, .20, .004, .004), eye=(.0500, .120, .0410, .0150, 12)),
+    rook=dict(visor=(.147, .0530, 86, .0, .012, .0), eye=(.0570, .1465, .0530, .0245, 18)),
+    queen=dict(visor=(.1450, .0505, 84, .0, .016, .0), eye=(.0550, .1435, .0510, .0215, 23)),
+    king=dict(visor=(.1395, .0500, 86, .0, .014, .0), eye=(.0570, .1380, .0530, .0235, 19)),
+    pawn=dict(visor=(.130, .042, 78, .0, .0, .012), eye=(.0560, .130, .0490, .0245, 14)),
+    bishop=dict(visor=(.120, .0320, 84, .17, .004, .004), eye=(.0550, .120, .0500, .0200, 13)),
     knight=dict(visor=(9, 0, 0, 0, 0, 0), eye=(.098, .128, .027, .0125, 0)),                  # his eyes sit at the sides: place from the front, height
 )
+
+# the pawns look at the world with the same eyes, but every one in his own way
+for _k, _v, _e in (("pawn_tall", (.128, .036, 78, .0, .0, .010), (.0520, .128, .0460, .0190, 9)), ("pawn_barrel", (.122, .041, 76, .0, .0, .004), (.0610, .120, .0500, .0215, 6)),
+                   ("pawn_small", (.132, .047, 78, .0, .0, .010), (.0575, .131, .0510, .0290, 17)), ("pawn_bull", (.120, .040, 78, .0, .0, .018), (.0560, .117, .0500, .0215, 24)),
+                   ("pawn_lank", (.128, .039, 78, .0, .0, .012), (.0530, .128, .0470, .0225, 19))):
+    FACE[_k] = dict(visor=_v, eye=_e)
+    WIDE[_k] = WIDE["pawn"]
 
 if __name__ == "__main__":
     for k, f in HEADS.items():

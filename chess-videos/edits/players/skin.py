@@ -102,6 +102,7 @@ HANDS = dict(
     open=dict(bend=(0, -10, -8), spread=4, step=0, thumb=(-6, -4, 0)),
     blade=dict(bend=(6, -8, -6), spread=-6, step=2, thumb=(8, 6, 14)),
     fist=dict(bend=(74, 92, 62), spread=-5, step=3, thumb=(26, 40, 44)),
+    run=dict(bend=(52, 66, 40), spread=-3, step=7, thumb=(16, 26, 30)),
     half=dict(bend=(40, 52, 34), spread=-2, step=6, thumb=(14, 22, 22)),
     spread=dict(bend=(-8, -8, -4), spread=15, step=0, thumb=(-14, -6, -12)),
     claw=dict(bend=(4, 38, 30), spread=11, step=2, thumb=(0, 18, -4)),
