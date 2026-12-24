@@ -29,7 +29,7 @@ Measured: 180.1 bpm, beat k at 0.017 + k x 0.3331 s. It feels like a waltz: 3 be
 | 29 | 9.7 | 12...Bf5: the first fool takes his place, a thin red line to b1 lights up and fades | |
 | 33-35 | 11.0-11.9 | everything goes dark, all pieces freeze, one spotlight remains on the black queen | "he gave away / **his queen.**" |
 | 36 | 12.0 | **14...Qxc3+**: full light, hard hit, the camera falls onto c3 | |
-| 39 | 13.0 | 15.bxc3: the queen is thrown out of the light, the diagonal f8-a3 opens in red | |
+| 39 | 13.0 | 15.bxc3: the queen is thrown out of the light, b2 is empty now, so the diagonal a3-c1 to the king is open: it lights up in red | |
 | 42 | 14.0 | **15...Ba3 mate**: the bishop slides in and stops dead. Both red diagonals cross in front of the king: f5-b1 and a3-c1. Small crosses on b1, b2 and c2 | "two fools. / **mate.**" |
 | 45 | 15.0 | the white king tips over, the spotlight closes on the two bishops, in the same pose as frame one, so that the film loops | small: "schulder - boden, 1853" |
 
