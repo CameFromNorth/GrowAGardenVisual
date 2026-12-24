@@ -19,7 +19,7 @@ import heads as H
 import raster as RA
 from raster import project, raster
 
-SKIN, SHIRT, SHORTS, SOCK, BOOT, SOLE, STUD, HEAD, GLOVE = range(9)
+SKIN, SHIRT, SHORTS, SOCK, BOOT, SOLE, STUD, HEAD, GLOVE, METAL, ACCENT, PAWN, GRIP, BORE, CHECK, GLOW, FRAME = range(17)
 HERE = Path(__file__).resolve().parent
 hexc = lambda s: tuple(int(s[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
@@ -31,10 +31,32 @@ PAL = dict(
        BOOT: ("2a68ff", "1238b8", "0a1f6e", "a9c6ff"), SOLE: ("fbfcff", "9fb0d8", "6d7fae", "ffffff"), STUD: ("dfe6f7", "8fa0c8", "5a6a96", "ffffff"), HEAD: ("f6f8fd", "a9b9dc", "66779f", "ffffff"), GLOVE: ("1f5cff", "1238b8", "0a1f6e", "8fb0ff")},
     b={SKIN: ("343c50", "141926", "0b0e17", "dfe8fa"), SHIRT: ("2b3142", "12161f", "090b12", "8a9bc0"), SHORTS: ("262c3b", "10131c", "080a10", "8a9bc0"), SOCK: ("262c3b", "10131c", "080a10", "8a9bc0"),
        BOOT: ("2b3142", "12161f", "090b12", "dfe8fa"), SOLE: ("e9effb", "95a3c0", "596580", "ffffff"), STUD: ("cfd8ea", "7c89a5", "4b566e", "ffffff"), HEAD: ("3a4358", "151a27", "0a0d15", "e9f0ff"), GLOVE: ("e9effb", "95a3c0", "596580", "ffffff")})
+# the pistols
+PAL["w"] |= {METAL: ("f6f8fd", "a9b9dc", "66779f", "ffffff"), ACCENT: ("1f5cff", "1238b8", "0a1f6e", "9dbcff"), PAWN: ("333c54", "131826", "0a0d15", "e9f0ff"), GRIP: ("f6f8fd", "a9b9dc", "66779f", "ffffff"), BORE: ("0b1230", "0b1230", "0b1230", "0b1230"), GLOW: ("dff0ff",) * 4}
+PAL["b"] |= {METAL: ("2b3142", "12161f", "090b12", "dfe8fa"), ACCENT: ("e9effb", "95a3c0", "596580", "ffffff"), PAWN: ("e9effb", "95a3c0", "596580", "ffffff"), GRIP: ("2b3142", "12161f", "090b12", "dfe8fa"), BORE: ("05070d",) * 4, GLOW: ("ffffff",) * 4}
+
+
+for _s in "wb":
+    PAL[_s][FRAME] = PAL[_s][METAL]
+
+
+def line_colours(side, prop):
+    """colour of inner and outer lines on every material: dark ink on light things, light ink on dark ones"""
+    ink = np.array(INK_W)
+    i, o = np.repeat(ink[None], 17, 0), np.repeat(ink[None], 17, 0)
+    if side == "b":
+        i[:], o[:] = hexc("66749b"), hexc("eef3ff")
+        for m in (GLOVE, SOLE, STUD, ACCENT, PAWN):
+            i[m] = hexc("39456a")
+        if prop:
+            o[ACCENT] = o[PAWN] = ink
+    else:
+        i[PAWN], o[PAWN] = hexc("8492ba"), hexc("eef3ff")     # Black's pawns, taken along
+    return i.astype(np.float64), o.astype(np.float64)
 
 
 def palette(side):
-    t = np.zeros((9, 4, 3), np.float32)
+    t = np.zeros((17, 4, 3), np.float32)
     for m, c in PAL[side].items():
         t[m] = [hexc(x) for x in c]
     return t
@@ -114,17 +136,24 @@ class Static:
         cs = [(c, 1) for c in chains(a["L"][a["LT"] == 1])] + [(c, 2) for c in chains(a["L"][a["LT"] == 2])]
         import kit_edges
         for o, g in ((n0, "shirt"), (n0 + n1, "shorts")):
-            cs += [([q + o for q in c], 3) for c in chains(kit_edges.border(a[g + "_F"]))]
+            if len(a[g + "_F"]):
+                cs += [([q + o for q in c], 3) for c in chains(kit_edges.border(a[g + "_F"]))]
         self.ci = np.concatenate([np.array(c, np.int32) for c, _ in cs])
         self.co = np.concatenate([[0], np.cumsum([len(c) for c, _ in cs])]).astype(np.int32)
         self.ct = np.array([t for _, t in cs], np.uint8)
+        vm = np.zeros(n0 + n1 + n2, np.uint8)
+        vm[self.F] = self.mat[:, None]
+        self.cm = vm[self.ci[self.co[:-1]]]
         self.io, self.iw = a["ink_o"], a["ink_wd"]
+        self.white = player.side == "w"
+        self.pal, self.lines = palette(player.side), line_colours(player.side, player.kind == "prop")
+        if player.kind == "prop":
+            self.par, self.word, self.wh, self.wc = np.zeros(20), np.zeros((8, 8), np.float32), 1.0, 1.0
+            return
         r = a["REST"]
         f = H.FACE[player.build]
         self.par = np.array([*f["visor"], *f["eye"], r[J["Neck"], 2], r[J["LowerBack"], 2], r[J["Spine1"], 2], r[J["LeftUpLeg"], 2], abs(r[J["LeftUpLeg"], 0]), r[J["LeftLeg"], 2], float(player.kind == "knight"), 0, 0], np.float64)
         self.word, self.wh, self.wc = word(player.square)
-        self.pal = palette(player.side)
-        self.white = player.side == "w"
 
 
 _static = {}
@@ -139,8 +168,8 @@ def static(p):
 
 # ---- lines -----------------------------------------------------------------------------------------------------------------------------
 @nb.njit(cache=True, fastmath=True)
-def contour(V, N, F, TE, nE, C):
-    """the lines where the surface turns away from the eye C -> points, normals, start of every chain"""
+def contour(V, N, F, TE, nE, C, mat):
+    """the lines where the surface turns away from the eye C -> points, normals, start of every chain, its material"""
     n = len(V)
     g = np.empty(n, np.float32)
     for i in range(n):
@@ -148,7 +177,7 @@ def contour(V, N, F, TE, nE, C):
         if g[i] == 0:
             g[i] = 1e-9
     l1, l2 = np.full(nE, -1, np.int32), np.full(nE, -1, np.int32)
-    ea, eb = np.empty(nE, np.int32), np.empty(nE, np.int32)
+    ea, eb, em = np.empty(nE, np.int32), np.empty(nE, np.int32), np.zeros(nE, np.uint8)
     act = np.empty(len(F) * 2, np.int32)
     na = 0
     for t in range(len(F)):
@@ -163,7 +192,7 @@ def contour(V, N, F, TE, nE, C):
                 if l1[e] < 0 and l2[e] < 0:
                     act[na] = e
                     na += 1
-                    ea[e], eb[e] = a, b
+                    ea[e], eb[e], em[e] = a, b, mat[t]
                 if p < 0:
                     p = e
                 else:
@@ -177,6 +206,7 @@ def contour(V, N, F, TE, nE, C):
     P = np.empty((na + na, 3), np.float32)
     M = np.empty((na + na, 3), np.float32)
     off = np.empty(na + 1, np.int32)
+    cm = np.zeros(na + 1, np.uint8)
     off[0] = 0
     m = c = 0
     for run in range(2):
@@ -201,14 +231,16 @@ def contour(V, N, F, TE, nE, C):
             if m - s < 3:
                 m = s
                 continue
+            cm[c] = em[e0]
             c += 1
             off[c] = m
-    return P[:m], M[:m], off[:c + 1]
+    return P[:m], M[:m], off[:c + 1], cm[:c]
 
 
 @nb.njit(cache=True, fastmath=True)
 def strokes(P, M, off, typ, cw, Pm, sx, Z, OB, obj, ink, far0, far1, L, col_out, col_in, wid, seed, C):
     """3D chains -> ink.  Z: inverse depth of the finished picture, OB: object number per pixel;  ink: (h, w, 4) premultiplied, at the final size
+    col_out, col_in: colour of every chain where it is an outer or an inner line
     typ: 0 contour, 1 hem or sole edge, 2 edge of a hard piece, 3 hem of cloth, 5 muscle;  cw: width of every chain
     far0, far1: step in depth (metres) from which a line begins to be, and is, an outer line"""
     H_, W_ = Z.shape
@@ -381,7 +413,7 @@ def strokes(P, M, off, typ, cw, Pm, sx, Z, OB, obj, ink, far0, far1, L, col_out,
                     rm = max(r0, r1) + 1
                     ex, ey = x1 - x0, y1 - y0
                     l2 = ex * ex + ey * ey + 1e-9
-                    cr, cg, cb = col_in[0] + out * (col_out[0] - col_in[0]), col_in[1] + out * (col_out[1] - col_in[1]), col_in[2] + out * (col_out[2] - col_in[2])
+                    cr, cg, cb = col_in[c, 0] + out * (col_out[c, 0] - col_in[c, 0]), col_in[c, 1] + out * (col_out[c, 1] - col_in[c, 1]), col_in[c, 2] + out * (col_out[c, 2] - col_in[c, 2])
                     for v in range(max(0, int(min(y0, y1) - rm)), min(h, int(max(y0, y1) + rm) + 1)):
                         for u in range(max(0, int(min(x0, x1) - rm)), min(w, int(max(x0, x1) + rm) + 1)):
                             q = ((u + .5 - x0) * ex + (v + .5 - y0) * ey) / l2
@@ -820,6 +852,16 @@ def shade(I, S, F, N, NS, A, mat, own, PAL, WHITE, PARS, WORD, WSZ, RAW, BK, Lk,
                         cr, cg, cb = (.122, .361, 1.0) if tn == 0 else (.071, .220, .722)
                     else:
                         cr, cg, cb = (.93, .96, 1.0) if tn == 0 else (.56, .63, .76)
+            elif m == GLOW:
+                glow = 2 if a0 < -.5 and WHITE[o] else 3
+            elif m == CHECK:
+                k = ACCENT if (int(math.floor(a0 / .0165 + 1e-4)) + int(math.floor(a1 / .0165 + 1e-4))) % 2 == 0 else METAL
+                use = 0
+                cr, cg, cb = pal[k, tn, 0], pal[k, tn, 1], pal[k, tn, 2]
+            elif m == GRIP:                             # a band of small chess squares, like on the shirt
+                if .138 < a1 < .186 and (int(math.floor((a1 - .138) / .024)) + int(math.floor(a0 / .7854))) % 2 == 0:
+                    use = 0
+                    cr, cg, cb = pal[ACCENT, tn, 0], pal[ACCENT, tn, 1], pal[ACCENT, tn, 2]
             elif m == BOOT:
                 # chess squares on the outside of the heel, laces over the instep
                 if a3 > -9:
@@ -836,12 +878,12 @@ def shade(I, S, F, N, NS, A, mat, own, PAL, WHITE, PARS, WORD, WSZ, RAW, BK, Lk,
                 cr, cg, cb = pal[mm, tn, 0], pal[mm, tn, 1], pal[mm, tn, 2]
             # hard highlights on what is polished
             sp = 0.0
-            if m in (SKIN, HEAD, BOOT, SOLE) and use != 1 and tn == 0:
+            if m in (SKIN, HEAD, BOOT, SOLE, METAL, ACCENT, PAWN, GRIP) and use != 1 and tn == 0:
                 hx, hy, hz = Lk[0] + ex, Lk[1] + ey, Lk[2] + ez
                 q = 1 / math.sqrt(hx * hx + hy * hy + hz * hz)
                 nh = (nx * hx + ny * hy + nz * hz) * q
                 if WHITE[o]:
-                    sp = 1.0 if nh > (.988 if m != HEAD else .991) else 0.0
+                    sp = 1.0 if nh > (.988 if m not in (HEAD, METAL, GRIP) else .991 if m == HEAD else .984) else 0.0
                 else:
                     sp = 1.0 if nh > .955 else .38 if nh > .915 else 0.0
             if sp > 0:
@@ -941,7 +983,7 @@ def render(players, P, light=None, size=(1080, 1920), scale=1.0, ss=2, eyes=None
         NS[:n0] = soften(N[:n0], s.F[:t0][(s.mat[:t0] == SKIN) | (s.mat[:t0] == SOCK) | (s.mat[:t0] == GLOVE) | ((s.mat[:t0] == HEAD) & (s.par[17] > 0))], 5)
         Vs.append(V), Ns.append(N), NSs.append(NS), As.append(s.A)
         f = s.F
-        gone.append(b.player.hidden(hide[k]) if hide is not None and hide[k] else None)
+        gone.append(b.player.hidden(hide[k]) if hide is not None and k < len(hide) and hide[k] else None)
         if gone[k]:                                     # left out: triangles without area
             m = gone[k][0][f].any(1)
             f = np.where(m[:, None], f[:, :1], f)
@@ -983,7 +1025,7 @@ def render(players, P, light=None, size=(1080, 1920), scale=1.0, ss=2, eyes=None
     WORD = np.zeros((len(sts), 440, 700), np.float32)
     for k, s in enumerate(sts):
         WORD[k] = cv2.resize(s.word, (700, 440), interpolation=cv2.INTER_AREA)
-    FACES = np.array([(1.0, 0, 0)] * len(players) if eyes is None else [e or (1.0, 0, 0) for e in eyes], np.float64)
+    FACES = np.array([(eyes[k] if eyes is not None and k < len(eyes) and eyes[k] else (1.0, 0, 0)) for k in range(len(players))], np.float64)
     PARS = np.stack([s.par for s in sts])
     for k in range(len(sts)):                           # far away the eyes grow, or they would be lost
         g = 1 + .55 * min(1.0, max(0.0, (430 - ppm[k] / scale) / 300))
@@ -1003,23 +1045,23 @@ def render(players, P, light=None, size=(1080, 1920), scale=1.0, ss=2, eyes=None
     ink = np.zeros((h, w, 4), np.float32)
     for k, s in enumerate(sts):
         # black: a strong white outline, and only few and darker lines inside
-        wid = np.array([5.4, 3.0, 3.0, 2.5, 3.0, 3.1] if s.white else [5.4, 2.2, 2.5, 2.1, 2.2, 2.3]) * lines
+        wid = np.array([5.4, 3.0, 3.0, 2.5, 3.0, 3.1] if s.white else [5.4, 2.2, 2.5, 2.1, 2.2, 2.3]) * lines * getattr(players[k][0].player, "pen", 1.0)
         far = (.05, .25) if s.white else (.12, .42)
-        ci, co = (np.array(INK_W), np.array(INK_W)) if s.white else (np.array(hexc("66749b")), np.array(hexc("eef3ff")))
+        ci, co = s.lines
         o = offs[k]
         VV, NN = Vs[k], Ns[k]
         LV, IV = VV[s.ci], inks[k][0]
         if gone[k]:
             LV[gone[k][0][s.ci]] = C
             IV = np.where(gone[k][1][:, None], C, IV).astype(np.float32)
-        cp, cn, cf = contour(VV, NN, Fs[k] - offs[k], s.TE, s.nE, C.astype(np.float32))
+        cp, cn, cf, cm = contour(VV, NN, Fs[k] - offs[k], s.TE, s.nE, C.astype(np.float32), s.mat)
         one = np.ones(max(len(cf), len(s.co)), np.float32)
-        strokes(cp, cn, cf, np.zeros(len(cf), np.uint8), one, P, scale, Z, oid, k, ink, *far, Lk, co, ci, wid, 3.1 * k, C)
-        strokes(LV, NN[s.ci], s.co, s.ct, one, P, scale, Z, oid, k, ink, *far, Lk, co, ci, wid, 3.1 * k + 1, C)
+        strokes(cp, cn, cf, np.zeros(len(cf), np.uint8), one, P, scale, Z, oid, k, ink, *far, Lk, co[cm], ci[cm], wid, 3.1 * k, C)
+        strokes(LV, NN[s.ci], s.co, s.ct, one, P, scale, Z, oid, k, ink, *far, Lk, co[s.cm], ci[s.cm], wid, 3.1 * k + 1, C)
         if detail:                                      # muscles: not on the smallest figures
             f = s.iw * detail * float(np.clip((ppm[k] / scale - 130) / 170, 0, 1))
-            if f.max() > .05:
-                strokes(IV, inks[k][1], s.io, np.full(len(s.io), 5, np.uint8), f, P, scale, Z, oid, k, ink, *far, Lk, co, ci if s.white else np.array(hexc("8492ba")), wid, 3.1 * k + 2, C)
+            if len(f) and f.max() > .05:
+                strokes(IV, inks[k][1], s.io, np.full(len(s.io), 5, np.uint8), f, P, scale, Z, oid, k, ink, *far, Lk, *[np.repeat(np.array([INK_W if s.white else hexc("8492ba")]), len(f), 0)] * 2, wid, 3.1 * k + 2, C)
     if detail:
         nv, gr, ob = down(nvw), cv2.resize(GR, (w, h), interpolation=cv2.INTER_NEAREST), cv2.resize(oid.astype(np.float32), (w, h), interpolation=cv2.INTER_NEAREST)
         z1 = cv2.resize(Z, (w, h), interpolation=cv2.INTER_NEAREST)
@@ -1041,7 +1083,7 @@ def render(players, P, light=None, size=(1080, 1920), scale=1.0, ss=2, eyes=None
     out |= dict(id=q, depth=np.where(zz > 0, 1 / np.maximum(zz, 1e-9), np.inf).astype(np.float32), normal=cv2.resize(nrm, (w, h), interpolation=cv2.INTER_NEAREST), rim_color=light["rim_color"])
     if want_velocity:
         P0 = np.asarray(P if prev is None else prev, float)
-        Vp = np.concatenate([np.concatenate([q["skin"], q["shirt"], q["shorts"]]) for q in (b.at(max(0, i - 1) if not isinstance(i, tuple) else i) for b, i in players)]).astype(np.float32)
+        Vp = np.concatenate([np.concatenate([q["skin"], q["shirt"], q["shorts"]]) for q in (b.at(b.before(i)) for b, i in players)]).astype(np.float32)
         S0 = project(Vp, P0, scale * ss, scale * ss)
         vel = np.zeros((Hb, Wb, 2), np.float32)
         velocity(I, S, F, (S - S0)[:, :2] / ss, vel)

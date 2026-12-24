@@ -22,7 +22,7 @@ from body import JOINTS, KINDS, PARENT, J               # noqa: E402,F401
 def assets(name):
     f = B.BUILD / f"{name}.npz"
     if not f.exists():                                  # built once, in the environment that has the mesh tools
-        subprocess.run([str(B.BUILD / "venv/bin/python"), str(Path(__file__).with_name("assets.py")), name.replace("_gk", "")], check=True)
+        subprocess.run([str(B.BUILD / "venv/bin/python"), str(Path(__file__).with_name("assets.py")), name], check=True)
     return dict(np.load(f))
 
 
@@ -115,8 +115,9 @@ class Player:
             self._g["shorts"] = CL.Cloth(V, a["shorts_F"], pin, np.full(len(V), .0050), a["body_F"], a["body_V"], up=up, far=np.where(V[:, 2] > hem - .012, .0135, np.where(V[:, 2] > hem - .05, .0135 + (hem - .012 - V[:, 2]) * 2.2, 9.0)), loose=self.loose[1], cb=self.stiff)
         return self._g
 
-    def bake(self, R, root, fps=30, hands=("relaxed", "relaxed"), wind=(0, 0, 0), gust=.25, roll=26, hold=14, n=14):
+    def bake(self, R, root, fps=30, hands=("relaxed", "relaxed"), wind=(0, 0, 0), gust=.25, roll=26, hold=14, n=14, floor=.004):
         """R[f, 31, 3, 3], root[f, 3] -> Baked: motion and falling cloth.  roll: frames from the rest pose into the first one, hold: frames to settle in it
+        floor: height of the ground, for the cloth of a man who lies on it
         wind: metres per second, one vector or a function of the frame (a runner whose root really moves needs none)"""
         from scipy.spatial.transform import Rotation, Slerp
         R, root = np.asarray(R, float), np.asarray(root, float)
@@ -128,7 +129,7 @@ class Player:
         for i in range(roll + hold):
             k = min(1.0, i / max(1, roll))
             k = k * k * (3 - 2 * k)
-            seq.append((np.stack([s([k]).as_matrix()[0] for s in sl]), root[0] - v0 * (roll + hold - i)))
+            seq.append((np.stack([s([k]).as_matrix()[0] for s in sl]), root[0] - v0 * (roll + hold - i) + [0, 0, max(0.0, self.rest[0, 2] - root[0, 2]) * (1 - k)]))
         seq += [(R[f], root[f]) for f in range(len(R))]
         Q = [self.duals(r_, p_, hands(max(0, i - roll - hold)) if callable(hands) else hands) for i, (r_, p_) in enumerate(seq)]
         body = [self.part("body", q) for q in Q]
@@ -137,7 +138,7 @@ class Player:
         out, under = {}, []
         for g in ("shorts", "shirt"):
             c = self.garments()[g]
-            out[g] = np.stack(c.run(((self.part(g, q), b, m) for q, b, m in zip(Q, body, nor)), fps, lambda i: W(max(0, i - roll - hold)), gust, n, settle=roll + hold, heights=under))
+            out[g] = np.stack(c.run(((self.part(g, q), b, m) for q, b, m in zip(Q, body, nor)), fps, lambda i: W(max(0, i - roll - hold)), gust, n, settle=roll + hold, heights=under, floor=lambda i: floor if i >= roll else -9.0))
         return Baked(self, R, root, fps, Q[roll + hold:], out, hands)
 
 
@@ -148,6 +149,9 @@ class Baked:
         self.player, self.R, self.root, self.fps, self.Q, self.cloth, self.hands = player, R, root, fps, Q, cloth, hands
         self.n = len(R)
         self.move = np.zeros(3)                         # the whole figure, moved in the world
+
+    def before(self, i):
+        return i if isinstance(i, tuple) else max(0, i - 1)
 
     def quats(self, i):
         if isinstance(i, tuple):                        # an explicit (R, root)

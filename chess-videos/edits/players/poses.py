@@ -101,3 +101,51 @@ def pose(rest, hips=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), look=None, head
     for j in range(31):
         R[j] = G[PARENT[j]].T @ G[j]
     return R
+
+
+# ---- beaten: eight men on the grass, every one in his own way ------------------------------------------------------------------------------
+def body(fwd, up):
+    """frame of the hips from the direction of the chest and of the spine"""
+    u = unit(np.asarray(up, float))
+    f = np.asarray(fwd, float)
+    f = unit(f - np.dot(f, u) * u)
+    return np.stack([np.cross(f, u), f, u], 1)
+
+
+BEATEN = dict(
+    # on his back, arms wide, one knee up
+    a7=(dict(hips=body((.05, 0, 1), (0, 1, 0)), look=(.55, .10, .83), larm=((-.93, .30, -.16), (-.72, .69, .02)), rarm=((.95, .12, -.20), (.90, -.42, .05)),
+             lleg=((-.34, -.94, .02), (-.20, -.98, -.06)), rleg=((.30, -.62, .72), (.08, -.60, -.80)), lfoot=(-.55, -.40, .73), rfoot=(.25, -.95, -.10)), ("relaxed", "open")),
+    # sits, leans on his hands, the head hangs
+    b7=(dict(hips=body((0, .86, .50), (0, -.42, .90)), spine=(0, 10, 0), chest=(0, 14, 0), look=(.05, .66, -.75), larm=((-.46, -.52, -.72), (-.24, -.30, -.92)), rarm=((.46, -.52, -.72), (.24, -.30, -.92)),
+             lleg=((-.28, .96, -.02), (-.20, .98, -.03)), rleg=((.30, .80, .52), (.16, .79, -.59)), lfoot=(-.45, .30, .84), rfoot=(.30, .95, 0), lhand=((-.50, -.85, -.10), (0, 0, 1)), rhand=((.50, -.85, -.10), (0, 0, 1))), ("open", "open")),
+    # flat on his belly
+    c7=(dict(hips=body((0, .03, -1), (0, 1, .02)), look=(.93, .20, -.30), larm=((-.84, .52, -.12), (-.30, .95, -.04)), rarm=((.88, -.44, -.14), (.55, -.83, -.02)),
+             lleg=((-.36, -.93, .0), (-.30, -.95, .02)), rleg=((.40, -.91, .0), (.30, -.95, .04)), lfoot=(-.50, -.80, -.30), rfoot=(.50, -.80, -.30)), ("relaxed", "relaxed")),
+    # on all fours, looks at the grass
+    d7=(dict(hips=body((0, .20, -.98), (0, .98, .20)), spine=(0, -6, 0), chest=(0, -4, 0), look=(.0, .30, -.95), larm=((-.20, .16, -.97), (-.02, -.02, -1)), rarm=((.20, .16, -.97), (.02, -.02, -1)),
+             lleg=((-.18, .10, -.98), (-.05, -.99, -.06)), rleg=((.18, .10, -.98), (.05, -.99, -.06)), lfoot=(.0, -.85, -.52), rfoot=(.0, -.85, -.52), lhand=((-.25, .96, -.08), (0, 0, 1)), rhand=((.25, .96, -.08), (0, 0, 1))), ("open", "open")),
+    # sinks back on his heels, the arms hang
+    e7=(dict(hips=body((0, 1, -.10), (0, .06, 1)), spine=(0, 16, 0), chest=(0, 18, 0), look=(.10, .52, -.85), larm=((-.34, .06, -.94), (-.18, .40, -.90)), rarm=((.34, .06, -.94), (.18, .40, -.90)),
+             lleg=((-.40, .88, -.26), (.16, -.98, -.04)), rleg=((.40, .88, -.26), (-.16, -.98, -.04)), lfoot=(.10, -.95, -.30), rfoot=(-.10, -.95, -.30)), ("relaxed", "relaxed")),
+    # curled up on his side
+    f7=(dict(hips=body((1, -.05, 0), (.12, 1, .03)), spine=(0, 22, 0), chest=(0, 24, 0), look=(.62, -.75, .10), larm=((.72, -.45, -.16), (.55, .70, .05)), rarm=((.74, -.52, .22), (.20, -.92, -.10)),
+             lleg=((.90, .42, -.02), (-.38, -.92, .0)), rleg=((.93, .20, .20), (-.45, -.88, -.12)), lfoot=(.55, -.80, .05), rfoot=(.55, -.80, .0)), ("half", "half")),
+    # on one knee, the fist on the ground
+    g7=(dict(hips=body((0, .42, -.90), (0, .90, .42)), spine=(4, 8, 0), chest=(4, 6, -8), look=(.0, .40, -.90), larm=((-.55, .10, -.82), (.30, .72, .62)), rarm=((.22, .20, -.95), (.02, .02, -1)),
+             lleg=((-.30, .93, .02), (-.04, -.12, -.99)), rleg=((.14, .02, -.99), (.10, -.99, -.10)), lfoot=(-.25, 1, 0), rfoot=(.05, -.80, -.60)), ("relaxed", "fist")),
+    # the last one: stretched out, still reaching
+    h7=(dict(hips=body((-.15, .20, -.97), (0, .97, .16)), spine=(0, -8, 0), chest=(-8, -14, 0), look=(.10, .97, .10), larm=((-.70, .42, -.58), (.10, .98, -.18)), rarm=((.22, .96, .10), (.10, .99, -.06)),
+             lleg=((-.78, -.60, -.10), (.22, -.97, .02)), rleg=((.20, -.98, -.06), (.14, -.99, .0)), lfoot=(-.30, -.85, -.40), rfoot=(.25, -.88, -.40)), ("open", "spread")),
+)
+
+
+def beaten(player, square=None, yaw=0.0, at=(0, 0), z=0.0):
+    """a man on the grass: his own pose (square a7 to h7, default: the one on his back), turned by yaw degrees, over the place at -> R, root, hands"""
+    kw, hands = BEATEN[square or player.square]
+    R = pose(player.rest, **kw)
+    R[0] = turn(yaw, 0, 0) @ R[0]
+    root = np.array([at[0], at[1], 0.0])
+    Q = player.duals(R, root, hands)
+    low = min(player.part("", Q)[:, 2].min(), player.part("body", Q)[:, 2].min() - .014)                    # what he wears lies under him
+    return R, root + [0, 0, z - low], hands

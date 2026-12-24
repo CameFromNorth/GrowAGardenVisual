@@ -38,7 +38,7 @@ def rings(V, F, n=None):
 
 
 @nb.njit(cache=True, fastmath=True)
-def step(X, U, near, A0, A1, BV0, BV1, BN0, BN1, BH0, BH1, ring, E, L, B, LB, K, LK, F, pin, gap, far, wind, gust, t0, dt, n, cb, ce, drag, fric, it):
+def step(X, U, near, A0, A1, BV0, BV1, BN0, BN1, BH0, BH1, ring, E, L, B, LB, K, LK, F, pin, gap, far, wind, gust, t0, dt, n, cb, ce, drag, fric, it, floor):
     """one film frame in n small steps.  A0, A1: where the pins want to be;  BV, BN: body points and normals at the start and the end of the frame"""
     N = len(X)
     P = np.empty_like(X)
@@ -168,6 +168,11 @@ def step(X, U, near, A0, A1, BV0, BV1, BN0, BN1, BH0, BH1, ring, E, L, B, LB, K,
                     X[i, 0] -= f * tx
                     X[i, 1] -= f * ty
                     X[i, 2] -= f * tz
+        for i in range(N):                              # the ground: what lies on it stays where it is
+            if X[i, 2] < floor:
+                X[i, 2] += min(floor - X[i, 2], .003)
+                X[i, 0] = P[i, 0] + .3 * (X[i, 0] - P[i, 0])
+                X[i, 1] = P[i, 1] + .3 * (X[i, 1] - P[i, 1])
         q = 1 / dt
         for i in range(N):
             for c in range(3):
@@ -238,8 +243,9 @@ class Cloth:
                 LK.append(np.linalg.norm(V[K[-1][:, 0]] - V[K[-1][:, 1]], axis=1) * k)
             self.K, self.LK = np.concatenate(K).astype(np.int32), np.concatenate(LK)
 
-    def run(self, frames, fps, wind, gust=.25, n=14, it=2, settle=0, heights=None):
-        """frames: list or generator of (pinned places, body points, body normals); wind: function(frame) -> 3 or one vector -> positions per frame
+    def run(self, frames, fps, wind, gust=.25, n=14, it=2, settle=0, heights=None, floor=None):
+        """floor: function(frame) -> height of the ground
+        frames: list or generator of (pinned places, body points, body normals); wind: function(frame) -> 3 or one vector -> positions per frame
         heights: an empty list gets the height of this garment over the body for every frame; a full one is the garment that lies below"""
         X = U = near = last = None
         out = []
@@ -253,7 +259,7 @@ class Cloth:
                 X, U, near, last = fr[0].copy(), np.zeros_like(fr[0]), self.near0.copy(), fr
             h0, h1 = (none, none) if give or heights is None else (heights[max(0, i - 1)], heights[i])
             step(X, U, near, last[0], fr[0], last[1], fr[1], last[2], fr[2], h0, h1, self.ring, self.E, self.L, self.B, self.LB, self.K, self.LK, self.F, self.pin, self.gap, self.far,
-                 np.asarray(W(i), float), gust, i / fps, dt, n, self.cb, self.ce, self.drag, .55, it)
+                 np.asarray(W(i), float), gust, i / fps, dt, n, self.cb, self.ce, self.drag, .55, it, -9.0 if floor is None else floor(i))
             last = fr
             if give:
                 heights.append(height(X, near, fr[1], fr[2], self.ring, .055))

@@ -14,6 +14,8 @@ import toon as T                                        # noqa: E402
 from body import BUILD, J                               # noqa: E402
 from players import Player                              # noqa: E402
 from poses import pose, turn, unit                      # noqa: E402
+from props import Case, Gun                             # noqa: E402
+from skin import rot                                    # noqa: E402
 
 W, H = 1080, 1920
 OUT = BUILD / "sheet"
@@ -177,7 +179,7 @@ def scene_b(s):
     R = sprint(p.rest)
     root = p.rest[0] + [0, 0, -.06]
     b = p.bake(R, root, hands=("run", "run"), wind=(0, -8.5, .6), gust=.35, hold=26)
-    P = RA.camera((-1.02, 2.06, .36), (.03, .14, 1.08), 1640, (W, H), roll=math.radians(8))
+    P = RA.camera((-1.02, 2.06, .36), (.02, .14, 1.06), 1880, (W, H), roll=math.radians(8))
     im = speed(night(w, h, .50, .38, 1.35, ((.10, .07), (.90, .10)), beams=False), .5, .36, 170, 4, .55)
     im, X, Y, m = pitch(P, w, h, s, im, light=1.0)
     im = shadow(im, X, Y, m, b.at(0)["skin"], (-.35, .45, .85))
@@ -190,7 +192,7 @@ def scene_c(s):
     p = Player("rook", "w", "g3")
     R = volley(p.rest)
     b = p.bake(R, np.array([0, 0, 1.55]), hands=("spread", "spread"), wind=(1.5, -3.0, 2.0), gust=.5, hold=26)
-    P = RA.camera((.50, 2.55, .62), (-.02, 0, 1.53), 1600, (W, H), roll=math.radians(-40))
+    P = RA.camera((.50, 2.55, .62), (.075, 0, 1.55), 1500, (W, H), roll=math.radians(-40))
     im = speed(night(w, h, .52, .46, 1.5, ((.86, .08),), beams=True, seed=8), .55, .46, 130, 7, .45, .34)
     return shot([(b, 0)], P, dict(key=(.62, .55, .62), rim=(-.60, -.62, .45)), s, im, eyes=[(1.1, -.3, .2)])[0]
 
@@ -215,7 +217,7 @@ def scene_e(s):
     p = Player("king", "b", "g8")
     R = dive(p.rest)
     b = p.bake(R, np.array([0, 0, 1.25]), hands=("spread", "spread"), wind=(-4.5, -1.0, -.5), gust=.4, hold=26)
-    P = RA.camera((1.15, 3.0, .75), (.20, .1, 1.40), 1560, (W, H), roll=math.radians(-26))
+    P = RA.camera((1.15, 3.0, .75), (.27, .1, 1.42), 1560, (W, H), roll=math.radians(-26))
     im = speed(night(w, h, .50, .45, 1.4, ((.14, .08),), seed=5), .42, .42, 120, 9, .40, .36)
     return shot([(b, 0)], P, dict(key=(.45, .70, .55), rim=(-.62, -.60, .50)), s, im)[0]
 
@@ -275,19 +277,107 @@ def team(crew, side, s, eye, tgt, f, seed=6, key=(.66, .55, .66), rim=(-.62, -.7
 def scene_f(s):
     """White"""
     rel, fist = ("relaxed", "relaxed"), ("fist", "fist")
-    return team([("bishop", "f6", calm, (1.16, -1.55), -8, rel), ("knight", "c3", proud, (-1.12, -1.55), 14, fist), ("king", "g1", ready, (.60, -.78), -4, ("half", "half")), ("queen", "h5", hip, (-.60, -.80), 4, rel),
-                 ("rook", "g3", stand, (.0, .12), 0, fist), ("bishop", "d3", crossed, (.12, -2.5), 0, rel)], "w", s, (0, 4.75, .80), (0, 0, 1.06), 2650)
+    return team([("bishop", "f6", calm, (1.02, -2.1), -8, rel), ("knight", "c3", proud, (-1.04, -2.1), 14, fist), ("king", "g1", ready, (.62, -.90), -4, ("half", "half")), ("queen", "h5", hip, (-.62, -.90), 4, rel),
+                 ("rook", "g3", stand, (.0, .12), 0, fist)], "w", s, (0, 4.75, .72), (0, 0, 1.04), 2720)
 
 
 def scene_g(s):
-    """Black's wall of eight on one line, seen along the line"""
-    fist, rel = ("fist", "fist"), ("relaxed", "relaxed")
-    men = [("pawn", "a7", crossed), ("bishop", "b7", stand), ("pawn", "c7", crossed), ("pawn", "d7", stand), ("knight", "e7", crossed), ("pawn", "f7", small), ("pawn", "g7", crossed), ("pawn", "h7", hip)]
-    crew = [(k, q, f, (-.98 * i, -.62 * i - .05 * (i % 2)), -14, rel if f is hip else fist) for i, (k, q, f) in enumerate(men)]
-    return team(crew, "b", s, (.95, 2.55, .74), (-.62, -.40, 1.12), 1900, key=(.30, .75, .62), rim=(-.70, -.62, .35), glow=1.6)
+    """the wall: eight men, seen from the hero's side"""
+    rel, fist = ("relaxed", "relaxed"), ("fist", "fist")
+    return team([("pawn", "f7", small, (.02, .55), 0, ("claw", "fist")), ("pawn", "c7", crossed, (.56, -.42), -4, fist), ("pawn", "d7", stand, (-.56, -.40), 4, fist), ("pawn", "g7", crossed, (-1.02, -1.45), 8, fist), ("pawn", "h7", hip, (1.06, -1.50), -8, rel),
+                 ("pawn", "a7", crossed, (.0, -1.50), 0, fist), ("knight", "e7", crossed, (-.52, -2.45), 10, fist), ("bishop", "b7", stand, (.54, -2.5), -6, fist)], "b", s, (0, 4.9, 1.95), (0, -.3, 1.08), 2700, glow=1.6)
 
 
-SCENES = {"1_hero_front_back": scene_a, "2_hero_sprint": scene_b, "3_hero_volley": scene_c, "4_white": scene_f, "5_black_wall": scene_g, "6_queen_tackle": scene_d, "7_keeper_dive": scene_e}
+def chart(side, rows, s, mpp=236.0):
+    """everyone from head to foot, all on the same scale, with his square"""
+    import skia
+    w, h = int(W * s), int(H * s)
+    im = night(w, h, .5, .45, 1.25, (), beams=False)
+    rh = H / len(rows)
+    key, rim = (.60, .60, .62), (-.62, -.70, .35)
+    for r, row in enumerate(rows):
+        foot = rh * (r + 1) - 74                         # the ground of this row in the 1080 x 1920 picture
+        y = np.arange(h) / s
+        for q in range(0, 10):                          # lines every 25 cm
+            d = np.abs(y - (foot - q * .25 * mpp))
+            im += (np.clip(1.3 - d, 0, 1) * (.16 if q % 4 == 0 else .06))[:, None, None] * np.array([.35, .6, 1.0], np.float32)
+        qs = []
+        for i, (kind, square, f, hands) in enumerate(row):
+            p = Player(kind, side, square)
+            R = f(p.rest)
+            q = p.bake(R, drop(p, R, p.rest[0].copy()), hands=hands, wind=(-2.5, -1.2, 0), gust=.5, hold=18, roll=20)
+            q.move = np.array([((len(row) - 1) / 2 - i) * W / len(row) / mpp, 0, 0])
+            qs.append((q, 0))
+        D = 14.0
+        P = RA.camera((0, D, 1.0), (0, 0, 1.0), mpp * D, (W, H))
+        P = np.array([[1, 0, 0], [0, 1, foot - mpp * 1.0 - H / 2], [0, 0, 1.0]]) @ P
+        L = T.render(qs, P, dict(key=key, rim=rim), size=(W, H), scale=s, lines=1.35)
+        im = T.compose(L, im)
+        S_ = skia.Surface(w, h)
+        c = S_.getCanvas()
+        c.scale(s, s)
+        ft = skia.Font(skia.Typeface.MakeFromFile(str(Path(T.HERE) / "fonts/Saira-CondensedBlackItalic.ttf")), 50)
+        for i, m in enumerate(row):
+            c.drawString(m[1], W / len(row) * (i + .5) - ft.measureText(m[1]) / 2, foot + 50, ft, skia.Paint(Color=skia.ColorWHITE, AntiAlias=True))
+        a = S_.toarray()[..., 3:].astype(np.float32) / 255
+        im = im * (1 - a) + a * np.array([.93, .96, 1.0], np.float32)
+    return im.astype(np.float32)
+
+
+REL, FIST = ("relaxed", "relaxed"), ("fist", "fist")
+
+
+def scene_h(s):
+    return chart("w", [[("king", "g1", ready, ("half", "half")), ("rook", "g3", stand, FIST), ("queen", "h5", hip, REL)], [("bishop", "f6", calm, REL), ("knight", "c3", proud, FIST), ("rook", "e1", crossed, FIST), ("bishop", "d3", crossed, FIST)]], s, 292.0)
+
+
+def scene_i(s):
+    return chart("b", [[("pawn", "a7", calm, REL), ("bishop", "b7", crossed, FIST), ("pawn", "c7", stand, FIST), ("pawn", "d7", crossed, FIST)],
+                       [("knight", "e7", proud, FIST), ("pawn", "f7", stand, FIST), ("pawn", "g7", crossed, FIST), ("pawn", "h7", hip, REL)],
+                       [("king", "g8", ready, ("half", "half")), ("queen", "b2", hip, REL), ("knight", "f8", crossed, FIST), ("rook", "d8", stand, FIST)]], s)
+
+
+def scene_j(s):
+    """the pair of pistols and the cartridges"""
+    w, h = int(W * s), int(H * s)
+    im = night(w, h, .5, .46, 1.5, (), beams=False)
+    im = speed(im, .5, .46, 150, 12, .40, .40)
+    D, px = 6.0, 905.0                                  # a long lens: pixels per metre
+    P = RA.camera((D, 0, 0), (0, 0, 0), px * D, (W, H))
+    side = lambda flip, tilt, yaw: rot((1, 0, 0), tilt) @ rot((0, 0, 1), yaw) @ (np.diag([-1.0, -1, 1]) if flip else np.eye(3))
+    g, k, c = Gun("w"), Gun("b"), Case("w")
+    put = lambda R, at: np.c_[R, np.asarray(at, float) - R @ np.array([0, .46, -.08])]
+    items = [(g, (put(side(False, 9, -14), (0, .0, .595)), 0.0, .12)), (k, (put(side(True, -9, 14), (0, .0, -.02)), 1.0, .30))]
+    for (yy, zz, ax, an, sc) in ((-.36, -.56, (1, .2, .3), 205, 1.75), (.02, -.72, (1, -.4, .2), 118, 2.1), (.38, -.53, (.6, .3, 1), 38, 1.65), (.25, -.90, (.3, 1, .4), 250, 1.4), (-.30, -.93, (1, .6, -.5), 322, 1.5)):
+        R = rot(ax, an) * sc
+        items.append((c, np.c_[R, np.array([0, yy, zz]) - R @ np.array([0, 0, .06])]))
+    return shot(items, P, dict(key=(.72, .30, .66), rim=(-.55, -.45, .60)), s, im)[0]
+
+
+def scene_k(s):
+    """both legs are pistols"""
+    from players import fk
+    w, h = int(W * s), int(H * s)
+    p = Player("rook", "w", "g3")
+    R, root = volley(p.rest), np.array([0, 0, 1.55])
+    b = p.bake(R, root, hands=("spread", "spread"), wind=(1.5, -3.0, 2.0), gust=.5, hold=26)
+    q = fk(p.rest, R, root)[1]
+
+    def lay(hip, to, up, size):
+        y = unit(np.asarray(to, float))
+        x = unit(np.cross(y, up))
+        return np.c_[np.stack([x, y, np.cross(x, y)], 1) * size, hip - y * .05]
+    P = RA.camera((.42, 2.75, .70), (.24, 0, 1.52), 1330, (W, H), roll=math.radians(-34))
+    im = speed(night(w, h, .52, .46, 1.7, ((.86, .08),), beams=True, seed=8), .55, .46, 170, 7, .60, .30)
+    items = [(b, 0), (Gun("w"), (lay(q[J["LeftUpLeg"]], (-.74, .62, .26), (0, -.5, 1), 1.16), 1.0, .2)), (Gun("b"), (lay(q[J["RightUpLeg"]], (-.86, .38, -.34), (.1, -.5, 1), 1.16), 0.0, .1))]
+    c = Case("w")
+    for (x, y, z, ax, an, sc) in ((.05, .75, 1.22, (1, .2, .3), 205, 1.5), (.52, .70, 1.06, (1, -.4, .2), 118, 1.6), (-.12, .80, .90, (.6, .3, 1), 38, 1.4)):
+        M = rot(ax, an) * sc
+        items.append((c, np.c_[M, np.array([x, y, z]) - M @ np.array([0, 0, .06])]))
+    return shot(items, P, dict(key=(.62, .55, .62), rim=(-.60, -.62, .45)), s, im, eyes=[(1.1, -.3, .2)], hide=[("LeftUpLeg", "RightUpLeg")])[0]
+
+
+SCENES = {"1_hero_front_back": scene_a, "2_hero_sprint": scene_b, "3_hero_volley": scene_c, "4_white": scene_f, "5_black_wall": scene_g, "6_white_lineup": scene_h, "7_black_lineup": scene_i, "8_queen_tackle": scene_d, "9_keeper_dive": scene_e, "10_pistols": scene_j, "11_two_guns": scene_k}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
@@ -296,7 +386,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     for n, f in SCENES.items():
-        if a.names and not any(n.startswith(q) for q in a.names):
+        if a.names and not any(n.startswith(q.rstrip("_") + "_") for q in a.names):
             continue
         t = time.time()
         im = finish(f(a.scale))

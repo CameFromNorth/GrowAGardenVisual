@@ -296,6 +296,9 @@ def build(kind, keeper=False):
         ww = rigid(len(hv), nj, helm)
         P.add(hv * H.WIDE[kind] + top, hf, ww, HEAD, 11, np.hstack([hv, np.zeros((len(hv), 1))]), hl, 2)
     d = P.done()
+    if kind == "knight":                                # his head once more with few triangles, for the hammer of the pistol
+        import fast_simplification as fs
+        sv, sf = fs.simplify(hv.astype(np.float32), hf, target_reduction=1 - 7000 / len(hf), agg=3)
     i4, w4 = four(d.pop("W"))
     out = dict(REST=R, JPAR=np.concatenate([PARENT, fpar, [J["Neck"]]]), JREST=np.vstack([R, fpos, top + [0, 0, -.03]]), TIPS=tips, TOP=top, i4=i4, w4=w4, V=d["V"].astype(np.float32), A=d["A"].astype(np.float32), B=d["B"].astype(np.float32), F=d["F"].astype(np.int32),
                mat=d["mat"], grp=d["grp"], L=d["L"].astype(np.int32), LT=d["LT"])
@@ -311,16 +314,17 @@ def build(kind, keeper=False):
     cf = F[keep[F].all(1)]
     cv, cf, cw = K.compact(V, cf, Wb)
     i, w = four(np.hstack([cw, np.zeros((len(cv), 1))]))
+    if kind == "knight":
+        out |= dict(small_V=sv.astype(np.float32), small_F=sf.astype(np.int32))
     out |= dict(body_V=cv.astype(np.float32), body_F=cf.astype(np.int32), body_i4=i, body_w4=w)
     return out
 
 
 if __name__ == "__main__":
-    for k in sys.argv[1:] or B.KINDS:
+    for name in sys.argv[1:] or (*B.KINDS, "king_gk"):  # _gk: a goalkeeper of any kind
         t0 = time.time()
-        for gk in (False, True):
-            if gk and k != "king":
-                continue
+        k, gk = name.replace("_gk", ""), name.endswith("_gk")
+        for gk in (gk,):
             a = build(k, gk)
             np.savez(B.BUILD / f"{k}{'_gk' * gk}.npz", **a)
             print(k, "gk" * gk, "skin and hard parts", a["V"].shape[0], "points", a["F"].shape[0], "triangles; shirt", len(a["shirt_V"]), "shorts", len(a["shorts_V"]), "body", len(a["body_V"]), "height %.2f m" % a["V"][:, 2].max(), "%.0f s" % (time.time() - t0), flush=True)
