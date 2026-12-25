@@ -18,7 +18,7 @@ Already checked in code: all moves are legal, 15.bxc3 is the only legal move, an
 - Type: heavy condensed poster letters, white, one red word per line.
 
 ## Timing
-Measured: 180.1 bpm, beat k at 0.017 + k x 0.3331 s. It feels like a waltz: 3 beats = 1 bar (1.0 s), the strongest accents every 6 beats (2.0 s). Loudness is almost even, there is no big drop, so **the picture has to make the drop itself: darkness and stillness before the queen sacrifice.** Check this grid before you build on it.
+Measured: 180.1 bpm, beat k at 0.042 + k x 0.3335 s. It feels like a waltz: 3 beats = 1 bar (1.0 s), the strongest accents every 6 beats (2.0 s). Loudness is almost even, there is no big drop, so **the picture has to make the drop itself: darkness and stillness before the queen sacrifice.** Check this grid before you build on it.
 
 | Beat | Second | Picture | Words |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Measured: 180.1 bpm, beat k at 0.017 + k x 0.3331 s. It feels like a waltz: 3 be
 | 36 | 12.0 | **14...Qxc3+**: full light, hard hit, the camera falls onto c3 | |
 | 39 | 13.0 | 15.bxc3: the queen is thrown out of the light, b2 is empty now, so the diagonal a3-c1 to the king is open: it lights up in red | |
 | 42 | 14.0 | **15...Ba3 mate**: the bishop slides in and stops dead. Both red diagonals cross in front of the king: f5-b1 and a3-c1. Small crosses on b1, b2 and c2 | "two fools. / **mate.**" |
-| 45 | 15.0 | the white king tips over, the spotlight closes on the two bishops, in the same pose as frame one, so that the film loops | small: "schulder - boden, 1853" |
+| 45 | 15.0 | the white king tips over, the spotlight closes on the two bishops, in the same pose as frame one, so that the film loops | small: "boden's mate" |
 
 "He" is Black, the player. Keep every line on screen long enough to read. If the table is too tight anywhere, shorten the words, never the moves.
 
