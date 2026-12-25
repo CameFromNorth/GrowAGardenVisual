@@ -130,7 +130,7 @@ def spot(P, cx, cy, r, k):
 def veil(R, G, y0, y1, k):
     """darkens the picture from row y0 (nothing) to y1 (k) and below: ground for words"""
     h, w = R.shape
-    for y in range(max(0, int(min(y0, y1))), h):
+    for y in range(max(0, int(y0)) if y1 > y0 else 0, h if y1 > y0 else min(h, int(y0) + 1)):        # y1 above y0: the upper part
         u = min(1.0, max(0.0, (y - y0) / (y1 - y0)))
         f = 1 - k * u * u * (3 - 2 * u)
         for x in range(w):
@@ -201,8 +201,8 @@ def load(p):
 
 
 class Pieces:
-    """w, b, r sprites as mip levels, and their shadows.  w has a thin dark contour, b a thin light keyline"""
-    LINE = dict(w=(.016, .020, .85), b=(.021, .80, .92), r=None)        # width in units, tone, strength
+    """w, b, r sprites as mip levels, and their shadows.  w has a thin dark contour, b is lit from behind on both sides"""
+    LINE = dict(w=(.016, .020, .85), b=(.007, .30, .70), r=None)        # width in units, tone, strength
 
     def __init__(self, gain=dict(w=2.10, b=1.15, r=1.0)):
         self.s, self.sh = {}, {}
@@ -217,6 +217,16 @@ class Pieces:
                     l = np.where(l > .80, .80 + (1 - np.exp(-(l - .80) / .50)) * .50, l)
                     d = cv2.distanceTransform((a > .5).astype(np.uint8), cv2.DIST_L2, 5)
                     l = l * (1 - .50 * np.exp(-(d / (.016 * U)) ** 1.5))
+                if c == "b":                            # edge light: two lamps behind him, up on the left and lower on the right
+                    m_ = (a > .5).astype(np.uint8)
+                    d = cv2.distanceTransform(m_, cv2.DIST_L2, 5) / U
+                    q = cv2.GaussianBlur(a, (0, 0), .030 * U)
+                    gy, gx = np.gradient(q)
+                    n = np.hypot(gx, gy) + 1e-6
+                    nx, ny = -gx / n, -gy / n           # outwards
+                    w = np.clip(-.80 * nx - .60 * ny, 0, 1) ** 1.2 * 1.0 + np.clip(.96 * nx - .28 * ny, 0, 1) ** 1.6 * .72 + .10
+                    w = cv2.GaussianBlur(w.astype(np.float32), (0, 0), .012 * U)
+                    l = l * 1.12 + w * (.92 * np.exp(-(d / .016) ** 1.7) + .16 * np.exp(-(d / .055) ** 1.3))
                 l = np.ascontiguousarray(l, dtype=np.float32)
                 if self.LINE[c]:
                     wd, tone, strong = self.LINE[c]
@@ -252,8 +262,16 @@ class Pieces:
                 out = np.maximum(out, cv2.GaussianBlur(b, (0, 0), (.022 + .10 * (z0 + z1) / 2) * U) * (1 - .55 * (z0 + z1) / 2))
             yy, xx = np.mgrid[:a.shape[0], :a.shape[1]].astype(np.float32)
             foot = np.exp(-np.maximum(0, np.hypot((xx - fx - .02 * U) / .36, (yy - fy - .035 * U) / .13) / U - .82) ** 2 * 26)
-            self.sh[k] = (np.maximum(np.clip(out, 0, 1) * .80, foot * .90).astype(np.float32), fx, fy, U)
+            self.sh[k] = (np.maximum(np.clip(out, 0, 1) * .90, foot * .97).astype(np.float32), fx, fy, U)
 
+        # the mirror image in the stone: upside down, gone after half a square
+        self.mir = {}
+        for (c, k), lev in self.s.items():
+            P, A, fx, fy, U = self.s["r" if c == "b" else c, k][1]
+            h = (fy - np.arange(A.shape[0])[:, None]) / U   # height above the foot
+            f = (np.clip(1 - h / .62, 0, 1) ** 1.6 * (h > -.02)).astype(np.float32)
+            b = lambda v: cv2.GaussianBlur(v, (0, 0), .012 * U)
+            self.mir[c, k] = (np.ascontiguousarray(b(P * f)), np.ascontiguousarray(b(A * f)), fx, fy, U)
         # the contour of light: a thin line outside the silhouette, its glow, and a little of it on the edge of the piece itself
         self.halo, self.edge = {}, {}
         for k in KIND.values():
@@ -269,6 +287,11 @@ class Pieces:
             b = np.minimum(np.minimum(xx, a.shape[1] - 1 - xx), np.minimum(yy, a.shape[0] - 1 - yy)) / U
             self.halo[k] = ((h * np.clip(b / .18, 0, 1)).astype(np.float32), fx + m, fy + m, U)
             self.edge[k] = ((np.exp(-(i / .030) ** 1.4) * a * .60).astype(np.float32), fx + m, fy + m, U)
+
+    def mirror(self, L, E, c, k, x, y, px, alpha, rot, gain, ylim=H):
+        P, A, fx, fy, U = self.mir[c, k]
+        s = px / U
+        sprite(L, E, P, A, aff(s, -s, x, y + .012 * px, rot, 0.0, ox=fx, oy=fy), alpha * (.55 if c == "b" else 1), gain, ylim)
 
     def light(self, E, k, x, y, px, amt=1.0, rot=0.0, shear=0.0, inner=False):
         """the hero's contour: under the piece the halo, over it (inner) the light on its edge"""

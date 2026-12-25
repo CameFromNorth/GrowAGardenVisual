@@ -30,8 +30,9 @@ def f_of(b):
 
 
 # ---- pictures that are not the board: first and last beat ----------------------------------------------------------------------------------
-HOOK, ROW, END = (88, 91), (91, 94), (152, 161)
-VOLLEY = (144, 148)
+HOOK, ROW, END = (88, 91), (91, 94), (153, 161)
+SLAM, TOPPLE = (147.7, 149.25), (151.5, 153)            # Rh8 mate in 3D; between them the position from above
+VOLLEY = (144, 147.7)
 FALL = 94.0                                             # the board falls into place
 STOP = (141.0, 143.4)                                   # the bass is gone: black and white
 MEN = ["a7", "b7", "c7", "d7", "e7", "f7", "g7", "h7"]
@@ -46,16 +47,16 @@ WORDS = [
     (98.0, 102.0, [("he waited", 0, 124), ("in the corner.", 0, 146)], "top"),
     (109.0, 111.6, [("gun one.", 1, 226)], "top"),
     (112.0, 113.9, [("gun two.", 1, 226)], "top"),
-    (115.0, 117.35, [("if he left,", 0, 112), ("black had mate.", 0, 146)], "top"),
-    (121.0, 121.95, [("no.", 1, 260)], "low"),
+    (115.0, 117.35, [("only he", 0, 124), ("stopped the mate.", 0, 140)], "top"),
+    (121.0, 121.95, [("no.", 1, 250)], "mid"),
     (122.1, 125.8, [("he wanted", 0, 132), ("all eight.", 1, 206)], "low"),
     (141.0, 142.52, [("you can stop", 0, 124), ("one gun.", 0, 160)], "top"),
     (142.6, 143.95, [("not two.", 1, 244)], "top"),
-    (148.0, 151.7, [("mate.", 1, 330)], "low"),
-    (152.4, 160.9, [("he got", 0, 170), ("all eight.", 1, 262)], "photo"),
+    (153.1, 160.9, [("he got", 0, 170), ("all eight.", 1, 262)], "photo"),
 ]
 # ---- drawn strips over the empty part of the board: name, first and last beat, middle of the strip on the screen, height ---------------------
-STRIPS = [("eyes", 121.0, 122.0, 1420, 340), ("knight", 126.0, 127.6, 1440, 330), ("bishop", 133.0, 134.2, 1410, 380), ("lob", 135.0, 136.2, 1410, 380)]
+STRIPS = [("eyes", 121.0, 122.0, 1420, 340), ("knight", 126.0, 127.6, 1440, 330), ("bishop", 133.0, 134.1, 1410, 380), ("lob", 135.0, 136.2, 1410, 380)]
+CLIP0 = dict(volley=4, eyes=10, knight=7, bishop=8, lob=8)                                  # file picture with which a clip begins (the eyes blaze up on 13, the knight is taken on 9, a7 on 10)
 
 
 def moves():

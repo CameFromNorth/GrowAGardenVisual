@@ -25,6 +25,11 @@ LUT = _curve()
 
 
 @jit
+def _u8(v):
+    return 0 if v < 0 else 255 if v > 254.5 else int(v + .5)
+
+
+@jit
 def _develop(L, E, BL, BE, vig, gr, gx, gy, amp, ex, lut, hard, out):
     h, w = L.shape
     gh, gw = gr.shape
@@ -41,15 +46,18 @@ def _develop(L, E, BL, BE, vig, gr, gx, gy, amp, ex, lut, hard, out):
             q = d / 255.0
             d += gr[(y + gy) % gh, (x + gx) % gw] * amp * (1.0 + 2.6 * q * (1 - q))
             d = 0.0 if d < 0 else 255.0 if d > 255 else d
+            q = d / 255.0                               # warm where the lamp falls, cool where it does not
+            t = (1 - hard) * 4 * q * (1 - q)
+            dr, dg, db = d + t * (13.0 * q - 5.5), d + t * (4.0 * q - 1.0), d + t * (10.0 - 21.0 * q)
             e = max(0.0, E[y, x] + BE[y >> 2, x >> 2] * .38)
             if e > .002:
                 a = min(1.0, e) ** .72
                 k = min(1.0, max(0.0, (e - 1.0) / 1.5))
                 r, g, b = a * (.122 + k * .75), a * (.361 + k * .58), a
-                out[y, x, 0], out[y, x, 1], out[y, x, 2] = int(255 - (255 - d) * (1 - r) + .5), int(255 - (255 - d) * (1 - g) + .5), int(255 - (255 - d) * (1 - b) + .5)
+                q = 1 - hard * a                        # on white paper the blue is ink, not light
+                out[y, x, 0], out[y, x, 1], out[y, x, 2] = _u8(255 - (255 - dr * q) * (1 - r)), _u8(255 - (255 - dg * q) * (1 - g)), _u8(255 - (255 - db * q) * (1 - b))
             else:
-                q = int(d + .5)
-                out[y, x, 0], out[y, x, 1], out[y, x, 2] = q, q, q
+                out[y, x, 0], out[y, x, 1], out[y, x, 2] = _u8(dr), _u8(dg), _u8(db)
 
 
 def grain(seed=7, n=1400):

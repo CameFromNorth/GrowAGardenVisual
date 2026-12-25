@@ -5,13 +5,14 @@ import chess
 import cv2
 import numpy as np
 
+import marble
 import plan
 from draw import H, KIND, W, Pieces, _bil, _box, aff, beam, jit, shine
 
 SQ, X0, Y0 = plan.SQ, plan.BX, plan.BY
 PX = SQ * 1.13                                          # pixels per unit of the pieces
 FOOT = .835
-LIGHT_SQ, DARK_SQ, NIGHT = .50, .165, .0030
+NIGHT = .0022
 
 ease = lambda u: u * u * (3 - 2 * u)
 clamp = lambda u: min(1.0, max(0.0, u))
@@ -58,7 +59,7 @@ class Cam:
 
 
 @jit
-def _plate(L, E, T, I, z, light, dark, night, tone, blue, x0, y0, sq, S, amt):
+def _plate(L, E, T, I, z, night, tone, blue, x0, y0, sq, S, G, amt):
     """night, and on it the squares with their light.  S: middle x, y, radius of the spot, light outside and inside of it"""
     h, w = L.shape
     th, tw = T.shape
@@ -74,20 +75,17 @@ def _plate(L, E, T, I, z, light, dark, night, tone, blue, x0, y0, sq, S, amt):
             d = max(max(-bx, bx - B), max(-by, by - B))
             L[y, x] = night * (1 + 3.0 * math.exp(-max(0.0, d) / 90.0) * f)
             E[y, x] = 0.0
-            if d > 7 + e:
+            if d > 13 + e:
                 continue
             fx, fy = min(max(bx, 0.0), B - 1e-6) / sq, min(max(by, 0.0), B - 1e-6) / sq
             i, j = int(fx), int(fy)
-            u, v = (fx - i) * sq, (fy - j) * sq
-            a, b = (dark, light) if (i + j) % 2 else (light, dark)
-            c = a * tone[j, i]
-            m = min(min(u, sq - u), min(v, sq - v))
-            if m < e:
-                c = c * (.5 + .5 * m / e) + b * (.5 - .5 * m / e)
-            c *= T[int(by * .5 + 5000) % th, int(bx * .5 + 5000) % tw] * f
+            c = _bil(T, min(max(bx, .3), B - .8) * 2 - .5, min(max(by, .3), B - .8) * 2 - .5) * tone[j, i] * f
+            # polish: a soft lamp is mirrored in the stone; it stays where the eye wants it, not on the board
+            g = G[2] * math.exp(-((x - G[0]) / 520.0) ** 2 - ((y - G[1]) / 330.0) ** 2)
+            c += g * (.55 + .45 * f)
             if d > 0:                                   # the edge of the plate
-                k = min(1.0, max(0.0, (7 - d) / (2 * e) + .5))
-                L[y, x] += (.030 * f - L[y, x]) * k * amt
+                k = min(1.0, max(0.0, (13 - d) / (2 * e) + .5))
+                L[y, x] += ((.055 if d < 4 else .022 + .060 * math.exp(-((d - 11) / 1.3) ** 2)) * f - L[y, x]) * k * amt
             else:
                 L[y, x] += (c - L[y, x]) * amt
                 E[y, x] = blue[j, i] * amt
@@ -121,15 +119,6 @@ def _flush(L, E, PA, AA, x0, x1, y0, y1, gain):
             PA[y, x] = 0
 
 
-def noise_tile(seed, n=1024):
-    r = np.random.default_rng(seed)
-    a = np.zeros((n, n), np.float32)
-    for s, k in ((.8, .35), (3, .30), (14, .6)):
-        q = cv2.GaussianBlur(np.tile(r.normal(0, 1, (n, n)).astype(np.float32), (2, 2)), (0, 0), s)[n // 2:n // 2 + n, n // 2:n // 2 + n]
-        a += k * (q - q.mean()) / q.std()
-    return a / a.std()
-
-
 class Board:
     def __init__(self):
         self.moves = plan.moves()
@@ -157,7 +146,7 @@ class Board:
             m.update(after=look(), hero=hero, bishop=bishop, king=king)
         self.end = b
         self.pc = Pieces()
-        self.paper = (1 + .010 * noise_tile(4)).astype(np.float32)
+        self.stone = marble.board()
         self.PA, self.AA = np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)
 
     # ---- where everything is at time t
@@ -217,11 +206,11 @@ class Board:
             a = clamp((t - self.t[i]) / .06 + 1) * (1 - .8 * clamp(u * 2) if k is not None else 1)
             for s in (m["a"], m["b"]):
                 x, y = cell(s)
-                tone[y, x] = 1 + (.42 if (x + y) % 2 else -.24) * a
+                tone[y, x] = 1 + (.45 if (x + y) % 2 else -.22) * a
         hx, hy, sp = self.hero_at(t)
         for f in look.get("tone", ()):
             f(tone, blue)
-        _plate(L, E, self.paper, I, cam.z, LIGHT_SQ, DARK_SQ, NIGHT, tone, blue, X0, Y0, SQ, np.array(spot, float), look.get("amt", 1.0))
+        _plate(L, E, self.stone, I, cam.z, NIGHT, tone, blue, X0, Y0, SQ, np.array(spot, float), np.array([330.0 - .30 * (cam.x - 540) * cam.z, 760.0 - .30 * (cam.y - 945) * cam.z, .085]), look.get("amt", 1.0))
         lum = lambda x, y: spot[3] + (spot[4] - spot[3]) * math.exp(-((x - spot[0]) ** 2 + (y - spot[1]) ** 2) / spot[2] ** 2)
         gain = lambda x, y: .30 + .70 * lum(x, y)
         # light on the squares round the hero
@@ -280,6 +269,15 @@ class Board:
         bs = self.moves[i]["bishop"] if i >= 32 else None
         lean = lambda x: .055 * (x - cam.x) / 540 * min(1.3, cam.z)
         pulse = 1 + .5 * clamp(sp / 14)
+
+        end = int(min(H, max(0, cam.pt(X0, Y0 + 8 * SQ)[1])))
+        for n, (y, x, s, p, a) in enumerate(items):
+            z, al = place[n]
+            if a is None and al > 0:
+                self.pc.mirror(L, E, "w" if p.isupper() else "b", KIND[p.lower()], *cam.pt(x, y + z * SQ), px, .30 * al, cam.rot, gain(x, y), end)
+        if mv:
+            s, p, x, y, z = mv
+            self.pc.mirror(L, E, "w" if p.isupper() else "b", KIND[p.lower()], *cam.pt(x, y + z * SQ), px, .22, cam.rot, gain(x, y), end)
 
         def one(s, p, x, y, z, rot=0.0, al=1.0):
             c, kd = "w" if p.isupper() else "b", KIND[p.lower()]
