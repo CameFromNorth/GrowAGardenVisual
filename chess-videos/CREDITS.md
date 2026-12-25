@@ -74,6 +74,7 @@ git-ignored render in `out4/private/`.
 | Fraunces (variable) | `edits/last-pawn/fonts/` | The Fraunces Project Authors | SIL OFL 1.1 (`OFL-Fraunces.txt`) |
 | Saira Condensed Black Italic | `edits/stoppage-time/fonts/`, `edits/players/fonts/` | The Saira Project Authors | SIL OFL 1.1 (`OFL-Saira.txt`) |
 | Jersey 20 Regular | `edits/puppet-king/fonts/` | The Soft Type Project Authors | SIL OFL 1.1 (`OFL-Jersey20.txt`) |
+| Lilita One | `edits/merry-chessmas/fonts/` | Juan Montoreano | SIL OFL 1.1 |
 | Human bodies of the players: base mesh, morph targets, skeleton, weights | read from a clone by `edits/players/`, not in the repository | MakeHuman / MPFB assets (makehumancommunity/mpfb2) | CC0 1.0 |
 | Recorded movements used as a base for the players | read from a clone by `edits/two-guns/`, not in the repository | CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, created with funding from NSF EIA-0196217), BVH conversion by Bruce Hahne | free for use, the raw data may not be resold |
 | Heads, kit, pistols and ink renderer of the players | `edits/players/` | Original, generated in code | Project-owned |
