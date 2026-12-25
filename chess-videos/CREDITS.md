@@ -75,12 +75,14 @@ git-ignored render in `out4/private/`.
 | Saira Condensed Black Italic | `edits/stoppage-time/fonts/`, `edits/players/fonts/` | The Saira Project Authors | SIL OFL 1.1 (`OFL-Saira.txt`) |
 | Jersey 20 Regular | `edits/puppet-king/fonts/` | The Soft Type Project Authors | SIL OFL 1.1 (`OFL-Jersey20.txt`) |
 | Lilita One | `edits/merry-chessmas/fonts/` | Juan Montoreano | SIL OFL 1.1 |
-| League Gothic | `edits/two-fools/fonts/` | The League Gothic Project Authors | SIL OFL 1.1 |
+| League Gothic | `edits/two-fools/fonts/`, `edits/golden-pawn-paper/fonts/` | The League Gothic Project Authors | SIL OFL 1.1 |
 | Bodoni Moda | `edits/fools-carousel/fonts/` | The Bodoni Moda Project Authors | SIL OFL 1.1 |
 | Cormorant | `edits/two-queens/fonts/` | The Cormorant Project Authors | SIL OFL 1.1 |
 | Instrument Serif | `edits/glass-heart/fonts/` | The Instrument Serif Project Authors | SIL OFL 1.1 |
 | Young Serif | `edits/golden-pawn/fonts/` | The Young Serif Project Authors | SIL OFL 1.1 |
 | Caudex | `edits/snow-king/fonts/` | Caudex authors, see `OFL-Caudex.txt` | SIL OFL 1.1 |
+| Gloock | `edits/golden-pawn-paper/fonts/`, `edits/pawn-two-looks/fonts/` | see `Gloock-OFL.txt` in the folder | SIL OFL 1.1 |
+| Bricolage Grotesque | `edits/pawn-two-looks/fonts/` | see `BricolageGrotesque-OFL.txt` in the folder | SIL OFL 1.1 |
 | Human bodies of the players: base mesh, morph targets, skeleton, weights | read from a clone by `edits/players/`, not in the repository | MakeHuman / MPFB assets (makehumancommunity/mpfb2) | CC0 1.0 |
 | Recorded movements used as a base for the players | read from a clone by `edits/two-guns/`, not in the repository | CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, created with funding from NSF EIA-0196217), BVH conversion by Bruce Hahne | free for use, the raw data may not be resold |
 | Heads, kit, pistols and ink renderer of the players | `edits/players/` | Original, generated in code | Project-owned |
