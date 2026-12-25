@@ -67,7 +67,7 @@ def yaw_of(p, s, fool=False):
 
 
 def dur(i):
-    return .24 / P.T if i < 23 else {P.QUEEN: .34, P.SHUT: .42, P.MATE: .50}[i] / P.T
+    return .35 / P.T if i < 23 else {P.QUEEN: .45, P.SHUT: .50, P.MATE: .60}[i] / P.T
 
 
 def state(b):
@@ -138,13 +138,16 @@ def swing(b):
             q = 1.15 if m["i"] == P.MATE else .8
             if d > 0:
                 w = 2 * math.pi * 1.95
-                a += q * math.exp(-d / (1.9 if m["i"] == P.MATE else 1.0)) * math.sin(w * d)
-                c += .30 * q * math.exp(-d / 1.5) * math.sin(w * 1.07 * d + .6)
+                calm = 1.9 if m["i"] == P.MATE else .28          # above the board it has to hang still again when the next man moves
+                a += q * math.exp(-d / calm) * math.sin(w * d)
+                c += .30 * q * math.exp(-d / min(calm, 1.5)) * math.sin(w * 1.07 * d + .6)
             elif d > -dur(m["i"]) * P.T:                # in the air it stays behind
                 a -= .55 * math.sin(math.pi * clamp(1 + d / (dur(m["i"]) * P.T)))
-    return a + .04 * math.sin(2 * math.pi * t * .9), c + .03 * math.sin(2 * math.pi * t * .7 + 1)
+    k = ease((b - P.DARK) / 3)                          # and stir a little when we are near
+    return a + .04 * k * math.sin(2 * math.pi * t * .9), c + .03 * k * math.sin(2 * math.pi * t * .7 + 1)
 
 
+FLY = .32                                               # seconds after the landing until a taken piece is out of the picture
 LEAD = lambda i: .13 if i == P.SHUT else .05
 
 
@@ -183,17 +186,17 @@ def pieces(b):
         if p == "K" and tk > 0:
             a = float(LEAN[min(len(LEAN) - 1, int(tk * 480))])
             r = .425 * S * (1 if a >= 0 else -1)
-            put(p, s, x, y - r, 0, Rot((1, 0, 0), a) @ Tr(0, r, 0), math.radians(60))
+            put(p, s, x, y - r, 0, Rot((1, 0, 0), a) @ Tr(0, r, 0), math.radians(81))
             continue
         if p == "P" and s == sq("h2") and tk > T_CAUGHT:
             y -= nudge(tk - T_CAUGHT)
-        if p == "n" and s == sq("f2") and not CUT_HIGH <= b < CUT_BACK and b < CUT_END:
-            put(p, s, x, y, fool=True, yaw=FOOL_LOW)    # in profile for the low camera too
+        if p == "n" and s == sq("f2") and not CUT_HIGH <= b < CUT_BACK:
+            put(p, s, x, y, fool=True, yaw=FOOL_LOW if b < CUT_END else FOOL_END)    # in profile for the low camera too
             continue
-        put(p, s, x, y, fool=fool, yaw=math.radians(-30 if b < CUT_CORNER else 60) if p == "K" and s == sq("h1") else None)          # his cross faces the camera
+        put(p, s, x, y, fool=fool, yaw=math.radians(-30 if b < CUT_CORNER else 81) if p == "K" and s == sq("h1") else None)          # his cross faces the camera
     for m in GAME:                                      # taken: knocked away, out of the picture
         t = P.t_of(b) - P.t_of(m["land"]) + LEAD(m["i"])  # the blow comes just before the taker stands
-        if m["cap"] is None or not 0 <= t < (1.6 if m["i"] == P.SHUT else .75):
+        if m["cap"] is None or not 0 <= t < (1.6 if m["i"] == P.SHUT else FLY + LEAD(0)):
             continue
         p = m["before"][m["cap"]]
         x, y = xy(m["cap"])
@@ -204,7 +207,7 @@ def pieces(b):
             d = xy(m["b"]) - xy(m["a"])
             d = d / np.linalg.norm(d) * .25 + np.array([1.0 if x > 0 else -1.0, -.12])                        # out to the nearer side
             d /= np.linalg.norm(d)
-            v, up, spin = 12.0, 3.4, 12.0
+            v, up, spin = 15.0, 3.0, 12.0
         g = 14.0 if m["i"] == P.SHUT else 16.0
         X, Y = x + d[0] * v * t, y + d[1] * v * t
         z = h + up * t - .5 * g * t * t
@@ -234,55 +237,73 @@ def frame(eye, t, pts, margin=.985):
 
 EDGE = 4.40
 CORNERS = [np.array([x, y, 0]) for x in (-EDGE, EDGE) for y in (-EDGE + .2, EDGE - .2)]
-CUT_HIT, CUT_CORNER, CUT_HIGH, CUT_BACK, CUT_END = 30.0, 34.0, 38.6, 41.2, 44.0
+CUT_HIT, CUT_CORNER, CUT_HIGH, CUT_BACK, CUT_END = 54.0, 63.0, 71.0, 76.2, 82.0
+DIP = (30.85, 34.95)                                    # here the camera goes down to the fool and back; before and after it only comes nearer
 K3 = np.array([KING[0], KING[1], 0])
 
 
-def high(az, el=54.5, dist=27.0, t=(0, .42, 0)):
-    t = np.array(t, float)
-    o = orbit(t, dist, az, el)
-    return dict(o=o, t=t, fov=frame(o, t, CORNERS), focus=np.array([0, -.4, .4]), f=.05)
+def _plate():
+    t = np.array([0, .30, 0])
+    o = orbit(t, 27.0, -1.6, 67.5)
+    return dict(o=o, t=t, fov=frame(o, t, CORNERS, .93), focus=np.array([0, -.4, .4]), f=.05)
 
 
-FOOL_LOW = math.radians(-74)
+PLATE = _plate()                                        # the camera of the opening
+_t = np.array([0, .40, 0])
+_o = orbit(_t, 26.0, -1.2, 66.0)
+HIGH = dict(o=_o, t=_t, fov=frame(_o, _t, CORNERS, .95), focus=np.array([-1.5, 2.0, .3]), f=.05)              # and of the mate from above
+BIG = 1.10                                              # the still pictures are this much larger than the film, for the push
+narrow = lambda fov, z: 2 * math.degrees(math.atan(math.tan(math.radians(fov / 2)) / z))
+
+
+def zoom(b):
+    """slow push without a new 3D picture: the lens gets longer"""
+    if CUT_HIGH <= b < CUT_BACK:
+        return 1.0 + .06 * ease((b - CUT_HIGH + 1.5) / 7.5)
+    u = clamp((b + 1) / 49.0)
+    return 1.0 + (BIG - 1) * (.5 * u + .5 * ease(u))
+
+
+FOOL_LOW, FOOL_END = math.radians(-74), math.radians(58)
 
 
 def corner(b):
     """beside the king in his corner, looking along his first rank through his own men"""
-    u = clamp((b - 34) / 10)
-    a = math.radians(10.5 - 7.5 * u)
-    D = 3.85 - .50 * ease((b - 34) / 2.4) - .02 * (b - 36)
-    o = K3 + D * np.array([-math.cos(a), math.sin(a), 0]) + [0, 0, 1.62 + .16 * u]
+    u = clamp((b - CUT_CORNER) / 19)
+    a = math.radians(11 - 8 * u)
+    D = 3.95 - .52 * ease((b - CUT_CORNER) / 3.6) - .010 * (b - 66)
+    o = K3 + D * np.array([-math.cos(a), math.sin(a), 0]) + [0, 0, 1.60 + .20 * u]
     t = K3 + [0.0, -.36, .84]
-    q = ease((b - 36.9) / 1.0) if b < CUT_BACK else 1.0  # sharp on the fool when he lands, then on the king
+    q = ease((b - 67.6) / 1.6)                          # sharp on the fool when he lands, then on the king
     return dict(o=o, t=t, fov=64.0, focus=mixv([FOOL[0], FOOL[1], 1.0], K3 + [-.05, 0, 1.1], q), f=.024 - .006 * q)
 
 
 def camera(b):
     """dict(o eye, t target, fov vertical, focus point, f aperture radius)"""
-    if b < CUT_HIT:                                     # the whole board, from Black's side, turning with the waltz; then down to the queen
-        c = high(1.7 * math.sin(2 * math.pi * b / 24))
-        u = ease((b - 26.6) / 3.2)
-        if u > 0:
+    if b < CUT_HIT:                                     # the whole board, from Black's side; a dip to the fool on g4; then down to the queen
+        c = dict(PLATE, fov=narrow(PLATE["fov"], zoom(b)))
+        if DIP[0] <= b < DIP[1]:
+            d = ease((b - DIP[0]) / 1.35) * (1 - ease((b - 33.0) / (DIP[1] - 33.0)))
+            t = mixv(PLATE["t"], (-1.60, 1.12, .25), d)
+            c = dict(o=orbit(t, 27.0, -1.6 - 6 * d, 67.5 - 15 * d), t=t, fov=narrow(PLATE["fov"], zoom(b) * (1 + .62 * d)), focus=mixv(PLATE["focus"], (-2.5, .5, .6), d), f=.05)
+        if b >= P.AGAIN:                                # after the black the camera is already on its way
+            u = .36 + .64 * ease((b - P.AGAIN) / 5.7)
             q = dict(o=np.array([1.25, .35, 1.95]), t=np.array([-2.05, 2.95, .92]), fov=48.0, focus=np.array([-1.5, 2.5, .9]), f=.030)
             v = u ** .8
             o = mixv(c["o"], q["o"], u) + np.array([.0, -.5, -2.0]) * math.sin(math.pi * u)
             c = dict(o=o, t=mixv(c["t"], q["t"], v), fov=c["fov"] * (1 - u) + q["fov"] * u, focus=mixv(c["focus"], q["focus"], v), f=.05 * (1 - u) + q["f"] * u)
         return c
     if b < CUT_CORNER:                                  # low, from outside the first rank
-        u = (b - 30) / 4
-        o = np.array([-.55 - .75 * u, 7.65 - .15 * u, 1.18 + .12 * u])
+        u = (b - CUT_HIT) / (CUT_CORNER - CUT_HIT)
+        o = np.array([-.45 - 1.05 * u, 7.70 - .30 * u, 1.14 + .16 * u])
         return dict(o=o, t=np.array([-2.75, 3.1, .88]), fov=48.0, focus=np.array([-2.9, 3.5, .9]), f=.030)
-    if CUT_HIGH <= b < CUT_BACK:                        # the mate from above, slowly closer
-        u = ease((b - CUT_HIGH) / 2.6)
-        t = mixv((0, .40, 0), (-.25, .55, 0), u)
-        o = orbit(t, 27.0, -2 + 2 * u, 66.0)
-        return dict(o=o, t=t, fov=frame(o, mixv((0, .4, 0), t, 0), CORNERS) * (1 - .05 * u), focus=np.array([-2.5, 2.5, .3]), f=.05)
+    if CUT_HIGH <= b < CUT_BACK:
+        return dict(HIGH, fov=narrow(HIGH["fov"], zoom(b)))
     if b < CUT_END:
         return corner(b)
-    u = clamp((b - CUT_END) / 3.6)                      # the fool in the foreground, the king behind him
-    o = np.array([-.52 - .15 * u, -2.55 + .25 * u, 1.62])
-    return dict(o=o, t=np.array([-2.72, 2.95, .80]), fov=54.0, focus=np.array([-1.72, 2.55, .98]), f=.030)
+    u = clamp((b - CUT_END) / 8.0)                      # the fool in the foreground, the king leans free against the dark behind him
+    o = np.array([2.10 - .66 * u, .84 - .52 * u, 1.14 + .14 * u])                                              # far enough to the left for the bell to hang free of the crown
+    return dict(o=o, t=np.array([-2.75, 2.47 - .02 * u, .92]), fov=56.0, focus=np.array([-1.5, 2.5, .98]), f=.024)
 
 
 # ---- light -----------------------------------------------------------------------------------------------------------------------------
@@ -295,34 +316,30 @@ BACK = np.array([4.0, -.35, 2.15])                      # behind the fool
 def light(b):
     """how bright every lamp is"""
     n = np.arange(NB)
-    L = dict(key=1.0, rim=1.0, fill=1.0, curtain=.22, top=.45, rim_w=1.0, star=0.0, star_at=(-1.5, 2.5), prison=0.0, edge=0.0, slide=0.0, key_at=(-9.4, 2.2, 11.0))
-    run = .75 + .25 * np.cos(2 * np.pi * (n / 6 - b / 3))                                                       # a slow run round the ring
-    L["bulbs"] = run * np.clip((b + .9) * NB / 3.0 - n, 0, 1) if b < 4 else run
-    up = ease((b + .6) / 2.2)
-    if b < 4:
-        for q in ("key", "rim", "fill", "curtain", "top"):
-            L[q] *= .22 + .78 * up
+    L = dict(key=1.0, rim=.70, fill=1.0, curtain=.22, top=.45, rim_w=1.0, star=0.0, star_at=(-1.5, 2.5), prison=0.0, edge=0.0, edge_at=(1.6, 4.6, 7.2), rim_r=True, front=0.0,
+             slide=0.0, key_at=(-9.4, 2.2, 11.0), bulbs=np.ones(NB))
+    run = .75 + .25 * np.cos(2 * np.pi * (n / 6 - b / 6))                                                       # a slow run round the ring; above the board comp.py does it
+    hit = lambda q, l: math.exp(-max(0.0, b - q) / l) if b >= q else 0.0
     if P.DARK <= b < CUT_HIT:                           # the bulbs go out one after the other, one lamp stays on the queen
-        u = ease((b - P.DARK) / 2.4)
-        L["bulbs"] = run * np.clip(1 - ((b - P.DARK) * NB / 2.5 - n), 0, 1)
+        u = ease((b - P.DARK) / 1.25)
+        L["bulbs"] = np.clip(1 - ((b - P.DARK) * NB / 1.35 - n), 0, 1)
         for q in ("key", "rim", "fill", "curtain", "top"):
-            L[q] *= 1 - .955 * u
-        L["rim"] *= 1 - ease((b - P.DARK) / 1.0)        # the panel would come into the picture
-        L["star"] = .9 * u
-        if b > 30 - dur(P.QUEEN):
-            L["star_at"] = tuple(travel(GAME[P.QUEEN], (b - 30) / dur(P.QUEEN) + 1)[0])
+            L[q] *= (1 - u) if b < P.AGAIN or q == "rim" else .045
+        L["star"] = .9 * (1 + .5 * hit(P.AGAIN, .35)) if b >= P.AGAIN else 0.0
+        if b > CUT_HIT - dur(P.QUEEN):
+            L["star_at"] = tuple(travel(GAME[P.QUEEN], (b - CUT_HIT) / dur(P.QUEEN) + 1)[0])
     if CUT_HIT <= b < CUT_CORNER:
-        f = 1 + .9 * math.exp(-(b - 30) / .5) + .35 * math.exp(-max(0, b - 33) / .4) * (b >= 33)
-        L.update(key=.62 * f, rim=.55 * f, rim_w=.5, fill=.7, top=.25, curtain=.20, key_at=(3.5, 9.5, 9.5))
+        f = 1 + .9 * hit(54, .6) + .35 * hit(60, .5)
+        L.update(key=.62 * f, rim=.55 * f, rim_w=.5, fill=.7, top=.25, curtain=.20, key_at=(3.5, 9.5, 9.5), bulbs=run)
     if CUT_CORNER <= b < CUT_HIGH or CUT_BACK <= b:
-        h = clamp((b - 35.96) / .05)                    # the hard lamp strikes when the fool lands
-        L.update(key=.0, rim=.75 * (1 - h) + 1.0 * h, rim_w=.30, fill=.34, top=.10, curtain=.17, prison=h * (1.0 + .5 * math.exp(-max(0, b - 36) / .5)), edge=.5 + .5 * h, star=.62 * ease((b - 34.15) / .35) if b < 38 else .3)
-        q = P.MATE
-        L["star_at"] = tuple(travel(GAME[q], clamp((b - 36) / dur(q) + 1))[0])                                 # a follow spot stays on the fool
+        h = clamp((b - 65.95) / .06)                    # the hard lamp strikes when the fool lands
+        L.update(key=.0, rim=.75 * (1 - h) + 1.0 * h, rim_w=.30, fill=.34, top=.10, curtain=.17, front=.45 + .85 * h, prison=h * (1.0 + .3 * hit(66, .6)),
+                 edge=.5 + .5 * h, star=.62 * ease((b - 63.2) / .7) if b < CUT_HIGH else .3)
+        L["star_at"] = tuple(travel(GAME[P.MATE], clamp((b - 66) / dur(P.MATE) + 1))[0])                       # a follow spot stays on the fool
         L["bulbs"] = run * (.42 + .10 * h)
     if CUT_HIGH <= b < CUT_BACK:
-        L.update(key=.46, rim=.10, rim_w=1.0, fill=1.0, top=.0, slide=ease((b - CUT_HIGH) / .5), star=0.0, edge=0.0, prison=.0, key_at=(-9.4, 2.2, 11.0))
+        L.update(key=.46, rim=.10, fill=1.0, top=.0, curtain=.17, slide=1.0)
     if b >= CUT_END:                                    # the ring starts again, as in the first picture
-        L["bulbs"] = run * np.maximum(.10, np.clip((b - CUT_END - .3) * NB / 5.0 - n, 0, 1))
-        L.update(prison=.30, star=0.0, edge=.6, rim=1.2, rim_w=.25, key=.06, key_at=(6.5, 7.0, 7.5))
+        L["bulbs"] = run * np.maximum(.10, np.clip((b - CUT_END - .8) * NB / 9.0 - n, 0, 1))
+        L.update(prison=.55, star=0.0, edge=.9, edge_at=(-6.2, 1.2, 8.2), rim=.35, rim_r=False, rim_w=.5, fill=.30, front=.75, curtain=.13)
     return L

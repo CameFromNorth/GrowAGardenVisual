@@ -118,7 +118,7 @@ def matter(img, Z, cam, P0, P1, rad, col):
     r2 = np.maximum(np.sqrt(r * r + (cam.coc(zm)) ** 2), .55 * cam.h / H0)
     L = np.hypot(a[:, 0] - b[:, 0], a[:, 1] - b[:, 1])
     al = np.clip((r / r2) ** 1.0 * (2 * r + .35 * L * r / r2) / (2 * r2 * .5 + L), 0, 1) if False else np.clip((r / r2) ** 2 * (1 + L / (2 * r2)) / (1 + L / (2 * r)), .0, 1)
-    al = np.clip(al * 1.6, 0, 1) * (zm > .45)
+    al = np.clip(al * 1.6, 0, 1) * np.clip((zm - .7) / .8, 0, 1)
     o = np.argsort(-zm)
     _solid(img, Z, a[o], b[o], r2[o], np.broadcast_to(np.asarray(col, float), (len(a), 3))[o].copy(), al[o])
 

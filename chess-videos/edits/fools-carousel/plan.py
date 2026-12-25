@@ -5,15 +5,16 @@ ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build/edits/fools-carousel"
 PGN = ROOT / "edits/games/nn-greco-1620.pgn"
 SONG = ROOT / "music_in/fools-on-parade.mp3"
-FPS, W, H, NF = 30, 1080, 1920, 477
+FPS, W, H, NF = 30, 1080, 1920, 902                     # beat 90; the song (48 beats) runs a second time from beat 48
 DUR = NF / FPS
 T, P0 = .3335, .042
 t_of = lambda b: P0 + b * T
 b_of = lambda t: (t - P0) / T
 
-LAND = [4 + i for i in range(23)] + [30, 33, 36]
+LAND = [2 + 2 * i for i in range(23)] + [54, 60, 66]
 QUEEN, SHUT, MATE = 23, 24, 25                          # plies 12...Qg1+, 13.Nxg1, 13...Nf2#
-DARK, FALL = 26.5, 40.6
+AGAIN = 48                                              # the song starts again
+DARK, FALL = 46.5, 77.1                                  # the song fades to silence here: the house goes dark, on beat 48 one lamp strikes
 
 
 def game():

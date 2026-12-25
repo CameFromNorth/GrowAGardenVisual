@@ -44,63 +44,65 @@ OCC_R = np.array([PROF[k] for k, _ in MEN]).astype(np.float64)
 
 @jit
 def _march(out, Z, eye, fw, rt, up, tanv, src, dst, half, reach, oxy, prof, fog, off, gain, g, side, nb):
-    """light scattered on the way through one cone of light; half size"""
+    """light scattered on the way through one cone of light; half size.  Plain numbers only, so that numba makes no arrays"""
     h, w = out.shape
-    ax = dst - src
-    L = math.sqrt((ax * ax).sum())
-    ax = ax / L
+    ax, ay, az = dst[0] - src[0], dst[1] - src[1], dst[2] - src[2]
+    L = math.sqrt(ax * ax + ay * ay + az * az)
+    ax, ay, az = ax / L, ay / L, az / L
     n = fog.shape[0]
+    qx, qy, qz = eye[0] - src[0], eye[1] - src[1], eye[2] - src[2]
+    qa = qx * ax + qy * ay + qz * az
+    m = 44
     for j in range(h):
         for i in range(w):
             u, v = (2 * (i + .5) / w - 1) * tanv * w / h, (1 - 2 * (j + .5) / h) * tanv
-            d = fw + u * rt + v * up
-            d = d / math.sqrt((d * d).sum())
-            q = eye - src                               # where the ray is close to the axis
-            b = (d * ax).sum()
+            dx, dy, dz = fw[0] + u * rt[0] + v * up[0], fw[1] + u * rt[1] + v * up[1], fw[2] + u * rt[2] + v * up[2]
+            l = math.sqrt(dx * dx + dy * dy + dz * dz)
+            dx, dy, dz = dx / l, dy / l, dz / l
+            b = dx * ax + dy * ay + dz * az             # where the ray is close to the axis
             den = max(1e-4, 1 - b * b)
-            qa, qd = (q * ax).sum(), (q * d).sum()
+            qd = qx * dx + qy * dy + qz * dz
             tc = (b * qa - qd) / den
             R = half * reach * 1.25 + .1
             t0, t1 = max(.2, tc - R / math.sqrt(den) - 1.0), min(tc + R / math.sqrt(den) + 1.0, 60.0)
             t1 = min(t1, Z[j, i])
             if t1 <= t0:
                 continue
-            m = 56
             dt = (t1 - t0) / m
             s = 0.0
             jit_ = ((i * 7 + j * 13 + (i >> 2) * 5) % 16) / 16.0
             hg = (1 - g * g) / (1 + g * g + 2 * g * b) ** 1.5                                               # light that comes towards us is brighter
             for k in range(m):
                 t = t0 + (k + jit_) * dt
-                p = eye + t * d
-                r = p - src
-                a = (r * ax).sum()
+                px, py, pz = eye[0] + t * dx, eye[1] + t * dy, eye[2] + t * dz
+                if pz < 0:
+                    continue
+                rx, ry, rz = px - src[0], py - src[1], pz - src[2]
+                a = rx * ax + ry * ay + rz * az
                 if a < .02 or a > reach:
                     continue
-                c = r - a * ax
-                rr = math.sqrt((c * c).sum()) / (half * a + .035)
-                if rr > 1.25 or p[2] < 0:
+                cx, cy, cz = rx - a * ax, ry - a * ay, rz - a * az
+                rr = math.sqrt(cx * cx + cy * cy + cz * cz) / (half * a + .035)
+                if rr > 1.25:
                     continue
                 e = min(1.0, max(0.0, (1.25 - rr) / .55))
-                e = e * e * (3 - 2 * e) * (1 / (a + 1.2) ** .9)
-                e *= min(1.0, (reach - a) / 1.2)
+                e = e * e * (3 - 2 * e) * (1 / (a + 1.2) ** .9) * min(1.0, (reach - a) / 1.2)
                 if nb > 0:                              # bars before the lamp
-                    f = (c * side).sum() / (half * a) * nb / 2 + .25
+                    f = (cx * side[0] + cy * side[1] + cz * side[2]) / (half * a) * nb / 2 + .25
                     f = abs(f - math.floor(f) - .5) * 2
                     e *= min(1.0, max(0.0, (.60 - f) / .12 + .5))
-                sx, sy = p[0] - src[0], p[1] - src[1]
-                l2 = sx * sx + sy * sy
-                for o in range(len(oxy)):               # behind one of the men
-                    f = ((oxy[o, 0] - src[0]) * sx + (oxy[o, 1] - src[1]) * sy) / l2
+                l2 = rx * rx + ry * ry
+                for o in range(oxy.shape[0]):           # behind one of the men
+                    f = ((oxy[o, 0] - src[0]) * rx + (oxy[o, 1] - src[1]) * ry) / l2
                     if 0 < f < 1:
-                        qx, qy, qz = src[0] + f * sx - oxy[o, 0], src[1] + f * sy - oxy[o, 1], src[2] + f * (p[2] - src[2])
-                        iz = int(qz / .02)
+                        iz = int((src[2] + f * rz) / .02)
                         if 0 <= iz < prof.shape[1]:
-                            e *= min(1.0, max(0.0, (math.sqrt(qx * qx + qy * qy) - prof[o, iz]) / .030 + .5))
-                x, y, z = (p[0] + off[0]) * 9.0, (p[1] + off[1]) * 9.0, (p[2] + off[2]) * 9.0
-                f1 = fog[int(math.floor(x)) % n, int(math.floor(y)) % n, int(math.floor(z)) % n]
-                x, y, z = (p[0] + 1.7 * off[0]) * 3.1, (p[1] + off[1]) * 3.1, (p[2] + .6 * off[2]) * 3.1
-                f2 = fog[int(math.floor(x)) % n, int(math.floor(y)) % n, int(math.floor(z)) % n]
+                            x, y = src[0] + f * rx - oxy[o, 0], src[1] + f * ry - oxy[o, 1]
+                            e *= min(1.0, max(0.0, (math.sqrt(x * x + y * y) - prof[o, iz]) / .030 + .5))
+                if e < 1e-5:
+                    continue
+                f1 = fog[int(math.floor((px + off[0]) * 9.0)) % n, int(math.floor((py + off[1]) * 9.0)) % n, int(math.floor((pz + off[2]) * 9.0)) % n]
+                f2 = fog[int(math.floor((px + 1.7 * off[0]) * 3.1)) % n, int(math.floor((py + off[1]) * 3.1)) % n, int(math.floor((pz + .6 * off[2]) * 3.1)) % n]
                 s += e * max(.15, 1 + .22 * f1 + .30 * f2)
             out[j, i] += gain * s * dt * hg
 
@@ -128,7 +130,7 @@ def beams(b):
         out.append((C.BACK, np.array([-2.0, 2.7, .85]), .170, 14.0, .014 * L["prison"], 0))
     if L["star"] > .002:
         x, y = L["star_at"]
-        out.append((np.array([x + .9, y - 1.6, 11.0]), np.array([x, y, .5]), .068, 11.2, .10 * L["star"], 0))
+        out.append((np.array([x + .9, y - 1.6, 11.0]), np.array([x, y, .5]), .068, 11.2, .07 * L["star"], 0))
     return out
 
 
@@ -139,7 +141,7 @@ def air(l, z, b, c):
     A = np.zeros((H // 2, W // 2), np.float32)
     t = P.t_of(b)
     bs = beams(b)
-    n = 0 if b < 33 else len(MEN)
+    n = 0 if b < 60 else len(MEN)
     for s, d, half, reach, gain, nb_ in bs:
         q = np.cross((d - s) / np.linalg.norm(d - s), [0, 0, 1.0])
         _march(A, zz, c["o"], f, r, u, tv, np.asarray(s, float), np.asarray(d, float), half, reach, OCC_XY[:n], OCC_R[:n], fog3(), np.array([.05 * t, .03 * t, -.04 * t]), gain, .35, q / np.linalg.norm(q), float(nb_))
@@ -182,58 +184,78 @@ def bloom(l):
     hot = np.maximum(s - .9, 0)
     g = lambda v, k: cv2.GaussianBlur(v, (0, 0), k)
     B = .085 * g(hot, 2.2) + .060 * g(hot, 8) + .055 * g(hot, 28) + .022 * g(s, 5) + .016 * g(s, 45)
-    return l * .965 + cv2.resize(B, (W, H), interpolation=cv2.INTER_LINEAR)
+    return cv2.resize(B, (W, H), interpolation=cv2.INTER_LINEAR)
 
 
 A1 = np.array([[.59719, .35458, .04823], [.07600, .90834, .01566], [.02840, .13383, .83777]], np.float32)
 A2 = np.array([[1.60475, -.53108, -.07367], [-.10208, 1.10813, -.00605], [-.00327, -.07276, 1.07602]], np.float32)
 
 
-def aces(l):
-    v = l @ A1.T
-    v = (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .4329510) + .238081)
-    return np.clip(v @ A2.T, 0, 1)
-
-
 @lru_cache(None)
 def _grain():
     r = np.random.default_rng(7)
     a = cv2.GaussianBlur(r.normal(0, 1, (1500, 1500)).astype(np.float32), (0, 0), .75)
-    return a / a.std()
+    return (a / a.std()).astype(np.float32)
 
 
 @lru_cache(None)
 def _vig():
     y, x = np.mgrid[:H, :W].astype(np.float32)
     x, y = (x - W / 2) / (W / 2), (y - H / 2) / (H / 2)
-    return (1 - .16 * x * x - .30 * np.abs(y) ** 3)[..., None]
+    return (1 - .16 * x * x - .30 * np.abs(y) ** 3).astype(np.float32)
+
+
+@jit
+def _print(l, B, vig, gr, a0, b0, ex, T1, T2, words, has, out):
+    """bloom, lens shading, ACES film curve, sRGB, type and grain in one pass"""
+    h, w = vig.shape
+    for y in range(h):
+        for x in range(w):
+            e = ex * vig[y, x] * 1.9
+            r, g, b = (l[y, x, 0] * .965 + B[y, x, 0]) * e, (l[y, x, 1] * .965 + B[y, x, 1]) * e, (l[y, x, 2] * .965 + B[y, x, 2]) * e
+            u0, u1, u2 = T1[0, 0] * r + T1[0, 1] * g + T1[0, 2] * b, T1[1, 0] * r + T1[1, 1] * g + T1[1, 2] * b, T1[2, 0] * r + T1[2, 1] * g + T1[2, 2] * b
+            u0 = (u0 * (u0 + .0245786) - .000090537) / (u0 * (.983729 * u0 + .4329510) + .238081)
+            u1 = (u1 * (u1 + .0245786) - .000090537) / (u1 * (.983729 * u1 + .4329510) + .238081)
+            u2 = (u2 * (u2 + .0245786) - .000090537) / (u2 * (.983729 * u2 + .4329510) + .238081)
+            n = gr[(y + a0) % gr.shape[0], (x + b0) % gr.shape[1]] * .0085
+            m, v0, v1, v2 = 0.0, 0.0, 0.0, 0.0
+            for c in range(3):
+                v = T2[c, 0] * u0 + T2[c, 1] * u1 + T2[c, 2] * u2
+                v = min(1.0, max(0.0, v))
+                v = 12.92 * v if v <= .0031308 else 1.055 * v ** .4166667 - .055
+                if has:                                 # the type lies on the finished picture: always the same white and gold
+                    v = v * (1 - words[y, x, 3]) + words[y, x, c]
+                m += v / 3
+                if c == 0:
+                    v0 = v
+                elif c == 1:
+                    v1 = v
+                else:
+                    v2 = v
+            n *= 1 - .55 * m
+            out[y, x, 0], out[y, x, 1], out[y, x, 2] = (
+                np.uint8(min(255.0, max(0.0, (v0 + n) * 255 + .5))), np.uint8(min(255.0, max(0.0, (v1 + n) * 255 + .5))), np.uint8(min(255.0, max(0.0, (v2 + n) * 255 + .5))))
 
 
 def develop(l, i, ex=1.0, words=None):
-    l = bloom(l) * ex * _vig()
-    v = aces(l * 1.9)
-    v = np.where(v <= .0031308, 12.92 * v, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - .055)
-    if words is not None:                               # the type lies on the finished picture: always the same white and gold
-        v = v * (1 - words[..., 3:]) + words[..., :3]
-    r = np.random.default_rng(900 + i)
-    a, b = r.integers(0, 400, 2)
-    g = _grain()
-    g = np.vstack([g, g])[a:a + H, b:b + W]
-    v = v + (g * .0085 * (1 - .55 * v.mean(2)))[..., None]
-    return (np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)
+    q = np.random.default_rng(900 + i)
+    a, b = (int(v) for v in q.integers(0, 1400, 2))
+    out = np.empty((H, W, 3), np.uint8)
+    _print(np.ascontiguousarray(l, dtype=np.float32), bloom(l), _vig(), _grain(), a, b, ex, A1, A2, words if words is not None else np.zeros((1, 1, 4), np.float32), words is not None, out)
+    return out
 
 
 # ---- words --------------------------------------------------------------------------------------------------------------------------------
 IVORY, GOLD, RED = (1.0, .955, .875), "gold", (.86, .10, .08)
 # (first beat, last beat, [(baseline, size, [(words, colour, italic)])])
 WORDS = [
-    (3.6, 12.6, [(258, 128, [("the king hid", IVORY, 0)]), (388, 93, [("behind ", IVORY, 0), ("his own men.", GOLD, 1)])]),
-    (13.6, 21.6, [(258, 100, [("nobody watched", IVORY, 0)]), (396, 136, [("the fool.", GOLD, 1)])]),
-    (27.0, 33.4, [(258, 118, [("he gave away", IVORY, 0)]), (400, 136, [("his queen.", GOLD, 1)])]),
-    (36.25, 38.6, [(258, 128, [("locked in", IVORY, 0)]), (392, 104, [("by ", IVORY, 0), ("his own men.", GOLD, 1)])]),
-    (38.75, 99, [(330, 215, [("mate.", GOLD, 1)])]),
+    (5.5, 16.8, [(258, 128, [("the king hid", IVORY, 0)]), (388, 93, [("behind ", IVORY, 0), ("his own men.", GOLD, 1)])]),
+    (25.5, 38.8, [(258, 100, [("nobody watched", IVORY, 0)]), (396, 136, [("the fool.", GOLD, 1)])]),
+    (48.6, 58.3, [(258, 118, [("he gave away", IVORY, 0)]), (400, 136, [("his queen.", GOLD, 1)])]),
+    (63.4, 70.9, [(258, 128, [("locked in", IVORY, 0)]), (392, 104, [("by ", IVORY, 0), ("his own men.", GOLD, 1)])]),
+    (71.5, 99, [(330, 215, [("mate.", GOLD, 1)])]),
 ]
-SMALL = (43.6, 99, 408, 38, "greco, 1620    \u00b7    CamefromXegave")
+SMALL = (82.4, 99, 424, 53, "greco, 1620    \u00b7    CamefromXegave")
 TRACK = .012
 
 
@@ -261,12 +283,13 @@ def words(b):
     """premultiplied RGBA of the type on screen, or None"""
     out = None
     b0, b1, y, size, t = SMALL
+    T_ = 560                                            # all type stands in the upper 560 rows
     for b0, b1, lines in WORDS + [(b0, b1, [(y, size, [(t, IVORY, 0)])])]:
         if not b0 <= b < b1:
             continue
-        out = np.zeros((H, W, 4), np.float32) if out is None else out
+        out = np.zeros((T_, W, 4), np.float32) if out is None else out
         for n, (y, size, parts) in enumerate(lines):
-            u = ease((b - b0 - .45 * n) / .75) * (1 - ease((b - b1 + .6) / .6))
+            u = ease((b - b0 - .8 * n) / 1.1) * (1 - ease((b - b1 + .9) / .9))
             if u <= 0:
                 continue
             tot = sum(line(s, size, it)[3] for s, _, it in parts)
@@ -274,26 +297,66 @@ def words(b):
             for s, col, it in parts:
                 m, ox, oy, wd = line(s, size, it)
                 M = np.float32([[.5, 0, x - ox], [0, .5, y - oy]])
-                a = cv2.warpAffine(m, M, (W, H), flags=cv2.INTER_AREA) * u
+                a = cv2.warpAffine(m, M, (W, T_), flags=cv2.INTER_AREA) * u
                 if col == GOLD:                         # leaf gold: light from above, a band of reflection
-                    yy = (np.arange(H, dtype=np.float32)[:, None] - (y - .72 * size)) / (.74 * size)
+                    yy = (np.arange(T_, dtype=np.float32)[:, None] - (y - .72 * size)) / (.74 * size)
                     k = np.clip(yy, 0, 1)
                     t = .78 + .30 * np.exp(-((k - .30) / .16) ** 2) - .16 * np.exp(-((k - .58) / .12) ** 2) + .10 * k
                     c = [np.clip(t * q, 0, 1) for q in (.985, .775, .400)]
                 else:
-                    c = [np.full((H, 1), q, np.float32) for q in col]
+                    c = [np.full((T_, 1), q, np.float32) for q in col]
                 sh = cv2.GaussianBlur(a, (0, 0), 9) * .55       # a breath of shadow under the letters
                 out *= (1 - np.maximum(a, sh))[..., None]
                 for j in range(3):
                     out[..., j] += a * c[j]
                 out[..., 3] += np.maximum(a, sh)
                 x += wd
-    return out
+    return np.vstack([out, np.zeros((H - T_, W, 4), np.float32)]) if out is not None else None
+
+
+def ring(b, c, H_=H // 4, W_=W // 4):
+    """the slow run of light round the bulbs above the board: a factor per pixel (quarter size)"""
+    f, r, u, tv = basis(c)
+    q = np.c_[_BULBS, np.zeros(len(_BULBS))]
+    n = np.arange(len(q))
+    a = .23 * (np.cos(2 * np.pi * (n / 6 - b / 6)) - .15)
+    M = np.zeros((H_, W_), np.float32)
+    for k, p in enumerate(q):
+        x, y, d = project(c, p)
+        x, y, s = x / 4, y / 4, .19 / d / tv * H / 2 / 4
+        m = int(3 * s) + 1
+        x0, x1, y0, y1 = max(0, int(x) - m), min(W_, int(x) + m + 1), max(0, int(y) - m), min(H_, int(y) + m + 1)
+        if x1 > x0 and y1 > y0:
+            yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            M[y0:y1, x0:x1] += a[k] * np.exp(-((xx + .5 - x) ** 2 + (yy + .5 - y) ** 2) / (s * s))
+    return 1 + cv2.resize(M, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
+
+
+from assets import BUILD as _B                          # noqa: E402
+_BULBS = np.load(_B / "bulbs.npy")
+
+
+def lit(b, c):
+    """0..1 per pixel: which part of the ring already burns when the film begins"""
+    f, r, u, tv = basis(c)
+    y, x = np.mgrid[:H // 4, :W // 4].astype(np.float32) * 4 + 2
+    d = f + ((x - W / 2) / (W / 2) * tv * W / H)[..., None] * r - ((y - H / 2) / (H / 2) * tv)[..., None] * u
+    p = c["o"] - d * (c["o"][2] / d[..., 2])[..., None]
+    a = (np.arctan2(p[..., 1], p[..., 0]) + 2.356194 + .02) % 6.283185
+    q = (np.arctan2(_BULBS[:, 1], _BULBS[:, 0]) + 2.356194 + .02) % 6.283185
+    k = np.interp(a, np.sort(q), np.arange(len(q))[np.argsort(q)])
+    n = (b + .75) * len(q) / 2.6
+    return cv2.resize(np.clip((n - k) / 1.5, 0, 1).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
 
 
 def finish(l, z, b, i=0, ex=1.0, type_=True, cam=None):
     c = cam or C.camera(b)
-    l = air(l.astype(np.float32), z.astype(np.float32), b, c)
+    l = l.astype(np.float32)
+    if b < C.CUT_HIT or C.CUT_HIGH <= b < C.CUT_BACK:
+        k = float(b < P.DARK) if b < C.CUT_HIT else 1
+        if k > 0:
+            l = l * (1 + k * (ring(b, c) - 1))
+    l = air(l, z.astype(np.float32), b, c)
     return develop(l, i, ex, words(b) if type_ else None)
 
 

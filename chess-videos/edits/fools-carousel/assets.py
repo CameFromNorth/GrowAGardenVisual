@@ -106,21 +106,26 @@ def light_pieces():
     import fast_simplification as fs
     for k in KINDS:
         V, F = read(ROOT / f"build/edits/photo_set/mesh/{k}.ply")
-        v, f = fs.simplify(V, F, target_reduction=1 - (170000 if k == "knight" else 120000) / len(F), agg=2)
+        if k == "king":                                  # his cross is brass and made in cross(), the turned one goes
+            F = F[V[F][..., 2].max(1) < 1.7035]
+        v, f = fs.simplify(V, F, target_reduction=1 - (110000 if k == "knight" else 62000) / len(F), agg=2)
         write(f"piece_{k}", v, f)
+        v, f = fs.simplify(V, F, target_reduction=1 - (24000 if k == "knight" else 15000) / len(F), agg=3)
+        write(f"piece_{k}_lo", v, f)                    # for the pictures from high above
         print(k, len(F), "->", len(f))
 
 
 # ---- pieces ----------------------------------------------------------------------------------------------------------------------
 def rings():
     for k, R in R0.items():
-        write(f"ring_{k}", *join(torus(R * .792, .0225, .208, sq=.9), torus(R * .905, .0125, .121)))
+        for lo, n, m in (("", 168, 16), ("_lo", 56, 8)):
+            write(f"ring_{k}{lo}", *join(torus(R * .792, .0225, .208, n, m, sq=.9), torus(R * .905, .0125, .121, n, m)))
 
 
-def ruff():
+def ruff(per=44, nr=34, lo=""):
     """pleated velvet collar round the neck of the knight: round organ folds, a little uneven; the neck is oval, so the collar is too"""
-    n, nr, z, amp, wide = 29, 34, .392, .030, .150
-    nt = n * 44
+    n, z, amp, wide = 29, .392, .030, .150
+    nt = n * per
     q = np.random.default_rng(8)
     a = np.linspace(0, 2 * np.pi, nt, endpoint=False)
     wob = lambda k, s: sum(q.normal(0, s) * np.sin(m * a + q.uniform(0, 6.28)) for m in range(2, k))
@@ -135,17 +140,16 @@ def ruff():
         P.append(np.stack([.030 + ax * rr * np.cos(t), ay * rr * np.sin(t),
                            z + .15 * (ax * np.cos(t)) + dz * s + am * amp * g * np.sin(w) - .070 * s ** 1.4 + .006 * max(0, (s - .8) / .2) ** 2], 1))
     P = np.array(P).transpose(1, 0, 2)
-    write("ruff", P.reshape(-1, 3), grid(P, wrap_u=True))
+    write("ruff" + lo, P.reshape(-1, 3), grid(P, wrap_u=True))
 
 
 HOOK = np.array([-.355, 0, 1.232])                      # the bell of the knight hangs here, before his forehead
 BELL_R = .092
 
 
-def bell():
+def bell(nu=260, nv=160, lo=""):
     """a small jingle bell with its eye, hem and slit; origin = the point where it hangs.  And the golden stem that carries it"""
     r = BELL_R
-    nu, nv = 260, 160
     u, v = np.linspace(0, 2 * np.pi, nu, endpoint=False), np.linspace(1e-3, np.pi - 1e-3, nv)
     U, Vv = np.meshgrid(u, v, indexing="ij")
     d = np.stack([np.sin(Vv) * np.cos(U), np.sin(Vv) * np.sin(U), np.cos(Vv)], -1)
@@ -161,25 +165,24 @@ def bell():
     P = d * rad[..., None] - np.array([0, 0, r + .030])
     a = np.linspace(0, 2 * np.pi, 60)
     eye = tube(np.stack([.021 * np.cos(a), 0 * a, .021 * np.sin(a) - .016], 1), .0062)
-    write("bell", *join((P.reshape(-1, 3), grid(P, wrap_u=True)), eye))
+    write("bell" + lo, *join((P.reshape(-1, 3), grid(P, wrap_u=True)), eye))
     t = np.linspace(0, 1, 70)
     b = lambda p0, p1, p2, p3: ((1 - t) ** 3)[:, None] * p0 + (3 * t * (1 - t) ** 2)[:, None] * p1 + (3 * t * t * (1 - t))[:, None] * p2 + (t ** 3)[:, None] * p3
     c = b(*(np.array(q) for q in ((-.030, 0, 1.03), (.035, 0, 1.36), (-.300, 0, 1.47), (-.355, 0, 1.232))))   # out of the forelock, over the brow
     e = np.linspace(-1.0, 3.4, 30)
     hk = np.stack([-.355 - .013 * np.cos(e) + .013, 0 * e, 1.232 + .013 * np.sin(e)], 1)                      # small curl at the end
-    write("hook", *join(tube(c, np.interp(t, [0, .15, 1], [.020, .0145, .0075])), tube(hk, .0074)))
+    write("hook" + lo, *join(tube(c, np.interp(t, [0, .15, 1], [.020, .0145, .0075])), tube(hk, .0074)))
 
 
-def cross():
+def cross(n=260, lo=""):
     """brass cross of the kings, and the brass ball on the queens"""
-    n = 260
     hh, hw, arm, dep, fl = .172, .150, .040, .046, .34
     x, y = np.meshgrid(np.linspace(-hw - .02, hw + .02, n), np.linspace(-hh - .02, hh + .02, n), indexing="ij")
     sd = lambda a, b, L: np.minimum((arm + fl * np.abs(b) ** 1.25 - np.abs(a)) * .94, L - np.abs(b))
     d = np.maximum(sd(x, y, hh), sd(y, x, hw))
     bev = .022
     h = dep * np.sqrt(np.clip(1 - (1 - np.clip(d / bev, 0, 1)) ** 2, 0, 1))
-    k = d > -.0006
+    k = d > -.0006 * 260 / n
     parts = []
     for s in (1, -1):
         P = np.stack([x, s * h, y + 1.824], -1)
@@ -188,9 +191,9 @@ def cross():
         parts.append((P.reshape(-1, 3), f if s < 0 else f[:, ::-1]))
     v, f = join(*parts)
     u, f = np.unique(f, return_inverse=True)
-    write("cross", v[u], f.reshape(-1, 3))
+    write("cross" + lo, v[u], f.reshape(-1, 3))
     a = np.linspace(-np.pi / 2 + .25, np.pi / 2, 60)
-    write("orb", *lathe(np.stack([.074 * np.cos(a), 1.632 + .074 * np.sin(a)], 1)))
+    write("orb" + lo, *lathe(np.stack([.074 * np.cos(a), 1.632 + .074 * np.sin(a)], 1), 120 if not lo else 40))
 
 
 # ---- the brass rim ------------------------------------------------------------------------------------------------------------------
@@ -222,8 +225,7 @@ def path(off, n):
 BULB_S = BAND + .125                                    # the bulbs sit here, seen from the edge of the playing area
 
 
-def rim():
-    n = 5600
+def rim(n=5600, m_=46, lo=""):
     prof = [(0, 0), (.004, .012), (.014, .030), (.030, .037), (.046, .030), (.056, .014),                            # inner bead
             (.064, -.012), (.085, -.034), (.125, -.042), (.165, -.034), (.186, -.012),                               # channel of the bulbs
             (.194, .016), (.206, .034), (.222, .040), (.238, .034), (.248, .022),                                    # second bead
@@ -231,7 +233,7 @@ def rim():
             (.358, .004), (.370, .012), (.384, .008), (.396, -.012), (.402, -.050), (.400, -.12)]                    # outer edge
     prof = np.array(prof)
     k = np.r_[0, np.cumsum(np.hypot(*np.diff(prof, axis=0).T))]
-    q = np.linspace(0, k[-1], 56)
+    q = np.linspace(0, k[-1], m_)
     ps, pz = np.interp(q, k, prof[:, 0]), np.interp(q, k, prof[:, 1])
     P = np.zeros((n, len(ps), 3))
     per = None
@@ -257,11 +259,14 @@ def rim():
                 h = np.maximum(h, np.clip(1 - (rr / .30) ** 2, 0, 1) ** .5 * .9)
             zz += .014 * h - .005
         P[:, j] = np.c_[xy, zz]
-    write("rim", P.reshape(-1, 3), grid(P, wrap_u=True)[:, ::-1])
+    write("rim" + lo, P.reshape(-1, 3), grid(P, wrap_u=True)[:, ::-1])
     xy, l = path(BULB_S, n)
     i = (np.arange(NB) + .5) * n // NB
     B = xy[i.astype(int)]
-    np.save(BUILD / "bulbs.npy", B)
+    if not lo:
+        np.save(BUILD / "bulbs.npy", B)
+    if lo:
+        B = np.load(BUILD / "bulbs.npy")
     pr = [(.0, .078)] + [(.040 * math.sin(a), .038 + .040 * math.cos(a)) for a in np.linspace(.12, 2.45, 22)] + [(.021, -.004), (.021, -.03)]
     v, f = lathe(pr, 40)
     V, F, uv = [], [], []
@@ -270,16 +275,17 @@ def rim():
         F.append(f[:, ::-1] + m * len(v))
         uv.append(np.tile([(m + .5) / NB, .5], (len(v), 1)))
     write("bulbs", np.concatenate(V), np.concatenate(F), np.concatenate(uv))
-    v, f = join(torus(.036, .0095, -.010, 48, 14), torus(.026, .008, .004, 48, 12))
-    write("cups", *join(*[(v + [x, y, -.022], f) for x, y in B]))
+    v, f = join(torus(.036, .0095, -.010, *((20, 6) if lo else (40, 10))), torus(.026, .008, .004, *((20, 6) if lo else (40, 10))))
+    write("cups" + lo, *join(*[(v + [x, y, -.022], f) for x, y in B]))
     # the wooden body under the rim: a moulded box
     pr = np.array([(.395, -.10), (.385, -.14), (.36, -.17), (.355, -.55), (.365, -.62), (.42, -.68), (.47, -.72), (.49, -.78), (.49, -.95)])
-    P = np.zeros((1200, len(pr) * 6, 3))
-    t = np.linspace(0, len(pr) - 1, len(pr) * 6)
+    nb, ns = (400, 2) if lo else (1000, 4)
+    P = np.zeros((nb, len(pr) * ns, 3))
+    t = np.linspace(0, len(pr) - 1, len(pr) * ns)
     for j, u in enumerate(t):
-        xy, l = path(BAND + np.interp(u, range(len(pr)), pr[:, 0]), 1200)
-        P[:, j] = np.c_[xy, np.full(1200, np.interp(u, range(len(pr)), pr[:, 1]))]
-    write("body", P.reshape(-1, 3), grid(P, wrap_u=True)[:, ::-1])
+        xy, l = path(BAND + np.interp(u, range(len(pr)), pr[:, 0]), nb)
+        P[:, j] = np.c_[xy, np.full(nb, np.interp(u, range(len(pr)), pr[:, 1]))]
+    write("body" + lo, P.reshape(-1, 3), grid(P, wrap_u=True)[:, ::-1])
 
 
 def curtain():
@@ -412,7 +418,7 @@ def board(px=640):
 
 def main():
     MESH.mkdir(parents=True, exist_ok=True)
-    light_pieces(), rings(), ruff(), bell(), cross(), rim(), curtain(), board()
+    light_pieces(), rings(), ruff(), ruff(14, 12, "_lo"), bell(), bell(60, 40, "_lo"), cross(), cross(80, "_lo"), rim(), rim(2000, 30, "_lo"), curtain(), board()
     print("assets done")
 
 

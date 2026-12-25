@@ -18,7 +18,7 @@ SXY, SZ = 1.07, 1.20                                     # statues: the compact 
 TOPZ = {k: v * SZ for k, v in dict(p=.68, n=.86, b=.915, r=.79, q=.955, k=1.03).items()}
 HX, HY, RC = 5.5, 6.0, 2.2                               # pitch edge (advertising boards), corner radius
 GOAL_W, GOAL_H, GOAL_D = 3.3, 1.36, 1.05                 # goal: width, height, depth
-BALL_R = .145
+BALL_R = .175
 BLUE = (.02, .16, 1.0)
 
 
@@ -553,27 +553,32 @@ TIERS = [(1.5, .42, .26, .125, 20), (7.0, 3.75, .25, .175, 22)]        # start o
 
 
 def person_mesh(arms):
-    """about forty triangles: hips, shoulders, head, two arms"""
-    V, F = [], []
+    """a small rounded figure, quads only: coat, shoulders, head, two arms"""
+    V, F, part = [], [], []
 
-    def box(c, h, tw=1.0, rot=0.0):
-        k = len(V)
-        for z in (-1, 1):
-            w = 1 if z < 0 else tw
-            for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-                q = np.array([x * h[0] * w, y * h[1] * w, z * h[2]])
-                q = np.array([q[0] * math.cos(rot) - q[2] * math.sin(rot), q[1], q[0] * math.sin(rot) + q[2] * math.cos(rot)])
-                V.append(q + c)
-        F.extend([[k, k + 1, k + 5, k + 4], [k + 1, k + 2, k + 6, k + 5], [k + 2, k + 3, k + 7, k + 6], [k + 3, k, k + 4, k + 7], [k + 4, k + 5, k + 6, k + 7]])
-    box(np.array([0, 0, .11]), (.040, .030, .11), 1.35)                 # body
-    nb = len(V)
-    box(np.array([0, 0, .262]), (.022, .024, .030), .8)                 # head
-    nh = len(V)
+    def loft(rings, sides, k, frame=None):
+        """rings: (height, half width x, half width y, offset x, offset y)"""
+        n0 = len(V)
+        t = np.arange(sides) * 2 * np.pi / sides + np.pi / sides
+        for h, a, b, ox, oy in rings:
+            for c, s in zip(np.cos(t), np.sin(t)):
+                q = np.array([ox + a * c, oy + b * s, h])
+                V.append(q if frame is None else frame(q))
+                part.append(k)
+        for i in range(len(rings) - 1):
+            for j in range(sides):
+                F.append([n0 + i * sides + j, n0 + i * sides + (j + 1) % sides, n0 + (i + 1) * sides + (j + 1) % sides, n0 + (i + 1) * sides + j])
+    loft([(0, .046, .036, 0, 0), (.09, .044, .034, 0, 0), (.165, .058, .036, 0, 0), (.200, .050, .032, 0, 0), (.218, .020, .018, 0, 0), (.232, .014, .014, 0, 0)], 8, 0)
+    r, c = .0285, .262
+    loft([(c + r * 1.12 * math.sin(t), max(r * .92 * math.cos(t), .001), max(r * math.cos(t), .001), 0, 0) for t in np.linspace(-1.35, 1.571, 6)], 8, 1)
     for s in (-1, 1):
         up = arms == 3 or (arms == 1 and s > 0)
-        box(np.array([s * (.068 if up else .062), -.012, .265 if up else .150]), (.012, .012, .068), .8, -s * (.18 if up else .12))
-    part = np.r_[np.zeros(nb), np.ones(nh - nb), np.full(len(V) - nh, .0)]
-    return np.array(V), np.array(F), part
+        a = math.radians(158 if up else 14) * s
+        ca, sa = math.cos(a), math.sin(a)
+        sh = np.array([s * .054, 0, .182])
+        loft([(-.004, .012, .012, 0, 0), (.065, .011, .011, 0, 0), (.125, .009, .009, 0, 0), (.140, .002, .002, 0, 0)], 6, 0,
+             lambda q: sh + np.array([q[0] * ca + q[2] * sa, q[1] - q[2] * (.35 if not up else .12), q[0] * sa - q[2] * ca]))
+    return np.array(V), np.array(F), np.array(part, float)
 
 
 def build_crowd(seed=5, phones=.13):
@@ -613,7 +618,7 @@ def build_crowd(seed=5, phones=.13):
     N = Nodes("crowd")
     a = N.n("ShaderNodeAttribute", 0, _set=dict(attribute_name="col"))
     m = N.out(N.n("ShaderNodeBsdfDiffuse", Color=a))
-    obj("crowd", mesh("crowd", np.vstack(Vs), np.vstack(Fs), False, m, dict(col=np.vstack(Cs))))
+    obj("crowd", mesh("crowd", np.vstack(Vs), np.vstack(Fs), True, m, dict(col=np.vstack(Cs))))
     # phone lights: small bright cards held up in the crowd
     q = np.where(r.random(n) < phones)[0]
     c = np.c_[P[q] + D[q] * .10, zz[q] + r.uniform(.26, .40, len(q))]
@@ -983,3 +988,60 @@ def hanging_drops(n=420, seed=6):
         o.data = me
         return o
     return obj("hang", me)
+
+
+# ------------------------------------------------------------------------------------------------ film: light per beat, fragments
+def cold_rim(objs):
+    """a cold light from behind that only the black statues receive"""
+    c = bpy.data.collections.new("black statues")
+    for o in objs:
+        c.objects.link(o)
+    out = []
+    for i, (x, y, z, e) in enumerate(((-6.5, 11.5, 5.0, 520), (7.5, 11.0, 4.6, 420), (-9.0, -1.0, 5.5, 150))):
+        o = lamp(f"rim{i}", (x, y, z), (x * .1, 1.0, .5), 5.5, 1.0, e, (.50, .74, 1.0), None, False)
+        o.light_linking.receiver_collection = c
+        out.append((o, e))
+    return out
+
+
+def light(goal=0.0, vision=0.0, hero=7.0, at=(0, 0, 0), flash=0.0, rim=1.0, rims=()):
+    """light of a frame, mixed from the three states"""
+    V = dict(flood0=.20, flood1=.45, flood2=.12, flood3=.10, flood4=.12, flood5=.20)
+    H = dict(flood0=1.5, flood1=1.35, flood2=.75, flood3=.25, flood4=.8, flood5=.6)
+    warm, blue = np.array([1, .965, .92]), np.array([.22, .42, 1.0])
+    for n, (o, p) in LAMPS.items():
+        k = (1 + (H[n] - 1) * goal) * (1 - vision) + V[n] * vision
+        o.data.energy = p * k * (1 + flash)
+        a = V[n] * vision / max(k, 1e-6)
+        o.data.color = tuple(warm * (1 - a) + blue * a)
+    for o, e in rims:
+        o.data.energy = e * rim * (1 - .45 * vision)
+    m = lambda a, b, c: (a + (b - a) * goal) * (1 - vision) + c * vision
+    set_value("phones", "power", m(26, 60, 5))
+    set_value("ribbon", "power", m(.16, .16, .05))
+    set_value("show", "power", m(26, 60, 0) * (1 + 2 * flash))
+    set_value("led", "power", m(1.6, 1.9, .10))
+    set_value("screen", "power", 0.0)                     # the picture on the screen is drawn in finish.py
+    set_value("hero", "power", hero)
+    x, y, z = at
+    point("glow", (x, y, z + .16), 14 * vision + 5 * (1 - vision) * (1 + 1.5 * flash), (.05, .22, 1.0), .3)
+    point("rim", (.75, 4.7, 1.9), 26 * vision, (.45, .68, 1.0), .25)
+
+
+def fracture(V, F, n=24, seed=0):
+    """split a statue into n cells -> [(centre, verts, faces)]"""
+    r = np.random.default_rng(seed)
+    c = V[F].mean(1)
+    S = c[r.choice(len(c), n, replace=False)] * [.8, .8, 1]
+    from scipy.spatial import cKDTree
+    q = cKDTree(S).query(c + r.normal(0, .012, c.shape))[1]
+    out = []
+    for i in range(n):
+        f = F[q == i]
+        if len(f) < 20:
+            continue
+        u, inv = np.unique(f, return_inverse=True)
+        v = V[u]
+        m = v.mean(0)
+        out.append((m, v - m, inv.reshape(-1, 3)))
+    return out
