@@ -37,6 +37,6 @@ Without the song: edits/out/fischer-13_sfx.mp4, _silent.mp4, fischer-13-b_sfx.mp
 Other songs, same story and picture, opening a (YouTube blocked the Little Dark Age film; these two songs run without a block in queen-for-king and puppet-king):
 
     SONG=sr   Stress Relief (sped up)     edits/private/fischer-13-sr.mp4   40.8 s   song from 141.41 s   18.Bxb6 at 160.09 s, mate at 177.2 s
-    SONG=dc   Discord (Eurobeat remix)    planned as edits/private/fischer-13-dc.mp4, not rendered yet; 41.7 s, song from 45.83 s, 18.Bxb6 at 64.15 s, mate at 82.4 s
+    SONG=dc   Discord (Eurobeat remix)    edits/private/fischer-13-dc.mp4   41.7 s   song from  45.83 s   18.Bxb6 at  64.15 s, mate at  82.4 s
 
 Font: Inter Tight (The Inter Project Authors), SIL OFL 1.1, `fonts/OFL-InterTight.txt`.

@@ -65,7 +65,7 @@ def events():
         ev.append((t - .8 * S.glide(m), (.5 if big else .22) * swell(rng, S.glide(m), .8)))
         ev.append((t - .02, (1.0 if big else .75) * knock(rng, m["cap"] or big)))
         if m["cap"]:
-            ev.append((t - .10, .8 * burst(rng, .7, 26)))
+            ev.append((t - .25, .8 * burst(rng, .7, 26)))
         if big:
             ev.append((t, .35 * burst(rng, .5, 9)))
     ev += [(P.SAC - .02, boom(rng)), (P.SAC, burst(rng, 1.6, 70)), (P.KICK(1), .8 * boom(rng, 2.2)), (P.FALL, .8 * boom(rng, 3.4, 80, 24)), (P.MATE - .02, .9 * boom(rng, 4.0, 62, 26)), (P.MATE + .9, .5 * boom(rng, 2.5, 50, 28))]

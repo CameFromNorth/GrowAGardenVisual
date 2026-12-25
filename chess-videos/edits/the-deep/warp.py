@@ -23,8 +23,8 @@ def rot(d):
     return (np.eye(3) + s * K + (1 - c) * K @ K) @ Z
 
 
-def view(t, w, h):
-    p = S.Proj(t, w, h)
+def view(t, w, h, true=True):
+    p = S.Proj(t, w, h, true)
     return np.r_[p.eye, p.f, p.r, p.u, p.k, w / 2, h / 2].astype(np.float64)
 
 
@@ -124,6 +124,26 @@ def find(I, V, T, MV, k, x, y):
 
 
 @nb.njit(cache=True, fastmath=True)
+def beside(I, x, y):
+    h, w = I.shape[:2]
+    i, j = min(w - 1, int(x + .5)), min(h - 1, int(y + .5))
+    lo = hi = I[j, i, 3]
+    m = max(12, w // 26)
+    for s in range(-m, m + 1):
+        k = i + s
+        if 0 <= k < w:
+            lo, hi = min(lo, I[j, k, 3]), max(hi, I[j, k, 3])
+    if hi - lo < .3:
+        return x, y
+    for s in range(m + 1):
+        for g in (-1, 1):
+            k = i + g * s
+            if 0 <= k < w and I[j, k, 3] > hi - .35 * (hi - lo):
+                return float(k) + g * 1.0, y
+    return x, y
+
+
+@nb.njit(cache=True, fastmath=True)
 def blend(out, A, Va, Ma, B, Vb, Mb, T, wa, weight):
     h, w, n = out.shape
     for y in range(h):
@@ -150,6 +170,9 @@ def blend(out, A, Va, Ma, B, Vb, Mb, T, wa, weight):
                     au, av, ea, ba = u0, v0, be, bd
                 else:
                     bu, bv, eb, bb = u0, v0, be, bd
+            if ea >= 1.6 and eb >= 1.6:                  # a place no picture shows: stretch what lies behind over it
+                au, av = beside(A, float(x), float(y))
+                bu, bv = beside(B, float(x), float(y))
             f = wa
             if ea < 1.6 and eb >= 1.6:
                 f = 1.0
@@ -167,7 +190,7 @@ def blend(out, A, Va, Ma, B, Vb, Mb, T, wa, weight):
 
 
 def between(load, t, blur=0.0, n=1):
-    """picture at second t from the pictures of the even frames; load(i) -> (h, w, 7): rgb, distance, masks. blur: seconds the shutter is open"""
+    """picture at second t from the pictures of the even frames; load(i) -> (h, w, 8): rgb, distance (edges go with what is in front), masks, distance as rendered. blur: seconds the shutter is open"""
     out = None
     for j in range(n):
         s = t + (((j + .5) / n - .5) * blur if n > 1 else 0)
@@ -182,10 +205,10 @@ def between(load, t, blur=0.0, n=1):
         h, w = A.shape[:2]
         if out is None:
             out = np.zeros_like(A)
-        if abs(s - ta) < 1e-6:
+        if abs(s - ta) < 1e-6 and not np.abs(S.drift(s)[0]).any():
             out += A / n
             continue
-        blend(out, A, view(ta, w, h), movers(s, ta), B, view(tb, w, h), movers(s, tb), view(s, w, h), float(1 - (s - ta) / max(1e-9, tb - ta)) if k != i else 1.0, 1.0 / n)
+        blend(out, A, view(ta, w, h), movers(s, ta), B, view(tb, w, h), movers(s, tb), view(s, w, h, False), float(1 - (s - ta) / max(1e-9, tb - ta)) if k != i else 1.0, 1.0 / n)
     return out
 
 

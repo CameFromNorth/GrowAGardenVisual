@@ -26,10 +26,13 @@ class Stage:
         s.rim = W.light("rim", "AREA", (.42, .90, 1.0), 2600, (4.5, 15.5, 15), (4, 4, 2.4), 9, 3)
         s.sl = W.light("sl", "AREA", (.10, .55, 1.0), 260, size=1.2, size_y=5)
         s.sr = W.light("sr", "AREA", (.16, .30, 1.0), 260, size=1.2, size_y=5)
-        s.kl = W.light("kl", "AREA", (.16, .70, 1.0), 20, size=.7, size_y=1.8)
+        s.kl = W.light("kl", "AREA", (.16, .70, 1.0), 20, size=.7, size_y=1.8)      # shines on him alone
         s.lamp = W.light("lamp", "POINT", (1.0, .52, .19), 60, size=.09)
         s.cam = W.camera()
         s.P = {n: W.piece(d["sym"], n) for n, d in S.track().items()}
+        c = bpy.data.collections.new("him")
+        c.objects.link(s.P["k_e8"])
+        s.kl.light_linking.receiver_collection = c
         s.em = next(n for n in W.MAT["lamp"].node_tree.nodes if n.name == "e")
 
     def set(s, t):

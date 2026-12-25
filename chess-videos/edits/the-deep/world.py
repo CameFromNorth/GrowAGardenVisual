@@ -498,7 +498,18 @@ def place():
 
 # ---- stage ------------------------------------------------------------------------------------------------------------------
 def threads():
-    return int(os.environ.get("TD_THREADS", "3"))
+    """TD_THREADS; auto: two while another film renders on this machine, else all four"""
+    n = os.environ.get("TD_THREADS", "3")
+    if n != "auto":
+        return int(n)
+    for p in Path("/proc").glob("[0-9]*/cmdline"):
+        try:
+            c = p.read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if b"python" in c[0] and any(b"edits/" in a and a.endswith(b".py") and b"the-deep" not in a for a in c[1:4]):
+            return 2
+    return 4
 
 
 def reset(w, h, spp):

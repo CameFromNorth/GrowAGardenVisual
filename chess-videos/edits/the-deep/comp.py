@@ -20,6 +20,7 @@ import state as S
 from state import R, clamp, io, lerp, smooth
 
 cv2.setNumThreads(1)
+S.DRIFT = True
 FAR = 60.0
 EXR = P.BUILD / "exr"
 W, H = P.W, P.H
@@ -138,7 +139,7 @@ def haze(out, D, eye, F, Rr, U, K, CB, t, d0, sig, asc, kap, wcol, floor_, zref,
                 th = math.atan2(rx, ry) * 1.35
                 q = tex(CB, t / 11.0, th + t * .004, .21) * .65 + tex(CB, t / 8.0, th * 2.3 - t * .006, .63) * .45
                 q = max(0.0, q - .42)
-                a = rays * q * q * math.exp(-max(0.0, ry + vy) * 1.15) * (.30 + .70 * min(1.0, max(0.0, (D_ - d0 * .9) / 12)))
+                a = rays * q * q * math.exp(-max(0.0, ry + vy) * 1.15) * (.13 + .87 * min(1.0, max(0.0, (D_ - d0 * 1.27) / 9)))
                 out[y, x, 0] += a * .62
                 out[y, x, 1] += a * 1.0
                 out[y, x, 2] += a * .96
@@ -175,10 +176,10 @@ def solid(img, D, A, Hz, CA, eye, F, Rr, U, K, t, zref, kap2, caus, bio, biok, c
                     img[y, x, 0] *= k * k
                     img[y, x, 1] *= k
                     img[y, x, 2] *= k
-                q = A[y, x, 2] * rimk                    # bronze: a cold edge
+                q = max(0.0, A[y, x, 2] - .012) ** .62 * rimk                    # bronze: a cold edge
                 if q > .001:
-                    img[y, x, 0] += q * .10
-                    img[y, x, 1] += q * .62
+                    img[y, x, 0] += q * .30
+                    img[y, x, 1] += q * .82
                     img[y, x, 2] += q * .95
                 if py < 0:
                     for c in range(3):
@@ -296,10 +297,10 @@ def _bubble_events():
     for m in S.G:
         b, i = S.at(m["b"]), m["i"]
         if m["cap"]:
-            ev.append((m["t"] - .10, b + (0, 0, .5), 26 if i != 20 else 60, .34, .040 if i != 20 else .060))
+            ev.append((m["t"] - .25, b + (0, 0, .5), 26 if i != 20 else 60, .34, .040 if i != 20 else .060))
         elif i >= 20:
             ev.append((m["t"] - .05, b + (0, 0, .1), 7, .36, .034))
-    ev.append((P.LAND[21] + .0, S.at(chess.H7) + (.2, -.2, .9), 60, .40, .055))
+    ev.append((P.LAND[21] - .45, S.at(chess.H7) + (.2, -.2, .9), 60, .40, .055))
     ev += [(P.OPEN - .05 + k * .06, np.array((x, 9.4, ZT)), 16, .5, .055) for k, x in enumerate((1.4, 6.6, 3.6, -.2, 8.4))]
     return ev
 
@@ -314,7 +315,7 @@ def _bubble_list():
                 s = P.LIFT + g.uniform(-.1, 1.7)
                 q = S.lamp(s)[0] - (0, .1, .25)
             out.append((s, *(q + g.normal(0, sp * .5, 3)), sz * g.uniform(.35, 1.15), g.uniform(1.3, 2.3), g.uniform(0, 6.28), g.uniform(1.5, 3.6)))
-    t = 20.3
+    t = 19.9
     while t < 27:                                       # her trail
         q, _, _ = S.queen_falls(t)
         out.append((t, *(q + g.normal(0, .16, 3) + (0, 0, .5)), g.uniform(.012, .040), g.uniform(1.2, 2.0), g.uniform(0, 6.28), 3.0))
@@ -364,10 +365,10 @@ def words(t):
         for k, l in enumerate(ls):
             q = clamp((t - a - .16 * k) / .42) if a > 0 else 1.0
             y = 288 + 108 * k if len(ls) > 1 else 330
-            items.append((l, 98 if len(ls) > 1 else (150 if l == "mate." else 116), y + 26 * (1 - smooth(q)) - 14 * (1 - o), smooth(q) * smooth(o), 1.5 + 0 * i))
+            items.append((l, (112 if "safe" in ls[0] else 100) if len(ls) > 1 else (150 if l == "mate." else 116), y + 26 * (1 - smooth(q)) - 14 * (1 - o), smooth(q) * smooth(o), 1.5 + 0 * i))
     small = []
     if P.SAC + .9 < t < 46.3:
-        z = S.king(t)[0][2] / R
+        z = S.king(t)[0][1] - .5
         m = float(np.interp(z, range(8), [math.log(v) for v in P.METRES]))
         m = math.exp(m)
         m = int(round(m) if m < 100 else round(m / 10) * 10 if m < 1000 else round(m / 5) * 5)
@@ -375,10 +376,10 @@ def words(t):
     c0 = 48.1 if P.WORDS[0][0] < 1 else 47.5
     if t > c0:
         a = smooth((t - c0) / .7)
-        small += [("ed. lasker \u2013 thomas, london 1912", 40, 540, 1392, a * .9), ("CamefromXegave", 44, 540, 1454, a)]
+        small += [("ed. lasker \u2013 thomas, london 1912", 46, 540, 494, a * .95), ("CamefromXegave", 54, 540, 562, a)]
     if not items and not small:
         return None
-    top = 480 if not any(y > 1000 for _, _, _, y, _ in small) else H
+    top = 640
     s = skia.Surface(W * 2, top * 2)                     # twice the size: smoother letters
     c = s.getCanvas()
     c.clear(0)
@@ -445,7 +446,7 @@ def veil(t):
     v = 0.0
     for a, b, ls in P.WORDS:
         if a > 5 and a - .35 <= t < b:
-            v = smooth((t - a + .35) / .5) * smooth((b - t) / .4) * (.62 if t < 23 else .80)
+            v = smooth((t - a + .35) / .5) * (smooth((b - t) / .4) if b < P.DUR else 1) * (.62 if t < 23 else .80)
     return v
 
 
@@ -516,10 +517,10 @@ def look(t):
     g = lambda *v: np.array([np.interp(s, k, [q[c] for q in v]) for c in range(3)], np.float32)
     o = dict(
         w=g((.016, .165, .235), (.013, .140, .225), (.008, .095, .200), (.004, .050, .150), (.005, .026, .100), (.006, .014, .060), (.002, .010, .034), (.0012, .0085, .024)),
-        rays=f(.46, .42, .30, .15, .03, 0, 0, 0), shaft=f(.9, .9, .9, .8, .6, .4, .3, .2), caus=f(.95, .85, .60, .34, .12, 0, 0, 0), biok=f(.05, .25, .55, .95, 1.4, 1.7, 1.9, 2.0),
-        lampg=f(.010, .018, .032, .052, .068, .070, .070, .070), e=f(1.70, 1.70, 1.70, 1.72, 1.80, 2.05, 2.30, 2.40), edge=f(.62, .60, .45, .25, .10, 0, 0, 0), rimk=f(.16, .20, .30, .36, .34, .26, .22, .20), pit=f(.60, .55, .50, .45, .36, .24, .15, .12), sink=s)
+        rays=f(.36, .34, .26, .15, .03, 0, 0, 0), shaft=f(.9, .9, .9, .8, .6, .4, .3, .2), caus=f(.95, .85, .60, .34, .12, 0, 0, 0), biok=f(.05, .25, .55, .95, 1.4, 1.7, 1.9, 2.0),
+        lampg=f(.010, .018, .032, .052, .068, .070, .070, .070), e=f(1.70, 1.70, 1.70, 1.72, 1.80, 2.08, 2.42, 2.62), edge=f(.62, .60, .45, .25, .10, 0, 0, 0), rimk=f(.95, .92, .66, .44, .30, .22, .19, .18), pit=f(.60, .55, .50, .45, .36, .24, .15, .12), sink=s)
     if S.SWAP <= t < P.SAC:                             # light before the sound opens, and after
-        u = smooth((t - P.TOPT + .75) / .9) * .84 + .16 * smooth((t - P.OPEN + .12) / .35)
+        u = smooth((t - P.TOPT + .75) / .9) * .78 + .22 * smooth((t - P.OPEN + .12) / .35)
         fl = math.exp(-(t - P.OPEN) * 1.7) * smooth((t - P.OPEN + .1) / .12) if t > P.OPEN - .1 else 0
         o["w"] = o["w"] * (.10 + .90 * u) * (1 + .55 * fl)
         o["shaft"] = o["shaft"] * (.55 + .45 * u) + .9 * fl
@@ -533,8 +534,10 @@ def look(t):
         o["gain"] = v3(1, 1, 1) * (.02 + .98 * u)
         o["biok"] *= .1 + .9 * u
         o["w"] = o["w"] * (.4 + .6 * u)
-    else:
-        o["gain"] = v3(1, 1, 1)
+    else:                                               # on the falling bass at 29.1 the last sunlight goes out
+        k = 1 - .30 * smooth((t - P.FALL) / 1.5) * (1 - smooth((t - 36) / 5))
+        o["gain"] = v3(k * .94, k * .97, k * 1.02) if t > P.FALL else v3(1, 1, 1)
+        o["w"] = o["w"] * k
     return o
 
 
@@ -616,17 +619,29 @@ class Material:
             if len(s.mem) > 5:
                 s.mem.pop(next(iter(s.mem)))
             a, d, m = exr(p)
-            s.mem[p] = np.concatenate([a, d[..., None], m], -1).astype(np.float32)
+            k = np.ones((3, 3), np.uint8)                # a pixel on an edge is half this, half that: it goes with what is in front
+            lo, hi = cv2.erode(d, k), cv2.dilate(d, k)
+            f = np.where(hi - lo > .22, lo, d)
+            s.mem[p] = np.concatenate([a, f[..., None], m, cv2.medianBlur(d, 5)[..., None]], -1)      # median: no holes in the joints.astype(np.float32)
         return s.mem[p]
 
     def at(s, t):
         import warp
         n = warp.shutter(t)
         q = warp.between(s, t, .5 / P.FPS, n)
-        return q[..., :3].copy(), q[..., 3].copy(), q[..., 4:].copy()
+        return q[..., :3].copy(), q[..., 7].copy(), q[..., 4:7].copy()
 
 
 STEP = 60
+
+
+def pieces(name):
+    a0, a1 = P.VERSIONS[name][:2]
+    return [a0] * (a0 % STEP > 0) + list(range(math.ceil(a0 / STEP) * STEP, a1, STEP))
+
+
+def shared(name, a):
+    return name == "b" and a >= 120 or name == "short" and 660 <= a < 1380
 
 
 def film(name, mode, part, only=None):
@@ -636,7 +651,10 @@ def film(name, mode, part, only=None):
     d.mkdir(parents=True, exist_ok=True)
     i0, n0 = part
     small = mode == "preview"
-    todo = [a for k, a in enumerate(range(a0, a1, STEP)) if k % n0 == i0 - 1 and not (d / f"{a:04d}.mkv").exists() and (only is None or only[0] <= a < only[1])]
+    todo = [a for k, a in enumerate(pieces(name)) if k % n0 == i0 - 1 and not (d / f"{a:04d}.mkv").exists() and (only is None or only[0] <= a < only[1])]
+    for a in [a for a in todo if shared(name, a)]:       # the same pictures as in the long film
+        os.link(P.BUILD / (os.environ.get("TD_SET", "") + mode) / "a" / f"{a:04d}.mkv", d / f"{a:04d}.mkv")
+        todo.remove(a)
     if not todo:
         return
     M, n, t0 = Material(S.HOOK), 0, time.time()
@@ -645,7 +663,7 @@ def film(name, mode, part, only=None):
         tmp = d / f"{a:04d}.part.mkv"
         ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(P.FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-threads", "1", "-crf", "20" if small else "14",
                                "-preset", "medium", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", str(tmp)], stdin=subprocess.PIPE)
-        for i in range(a, min(a1, a + STEP)):
+        for i in range(a, min(a1, (a // STEP + 1) * STEP)):
             ff.stdin.write(frame(i / P.FPS, M.at(i / P.FPS), (w, h)).tobytes())
             n += 1
         ff.stdin.close()
@@ -657,9 +675,9 @@ def film(name, mode, part, only=None):
 def encode(name, mode):
     a0, a1 = P.VERSIONS[name][:2]
     d = P.BUILD / (os.environ.get("TD_SET", "") + mode) / name
-    (d / "list.txt").write_text("".join(f"file '{a:04d}.mkv'\n" for a in range(a0, a1, STEP)))
+    (d / "list.txt").write_text("".join(f"file '{a:04d}.mkv'\n" for a in pieces(name)))
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", str(d / "list.txt"), "-vf", f"setpts=N/({P.FPS}*TB)", "-r", str(P.FPS), "-c:v", "libx264", "-threads", "3", "-crf", "18" if mode == "final" else "21", "-preset", "slow", "-pix_fmt", "yuv420p",
-                    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-video_track_timescale", "15360", "-movflags", "+faststart", str(P.BUILD / f"{mode}_{name}_v.mp4")], check=True)
+                    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-video_track_timescale", "15360", "-movflags", "+faststart", str(P.BUILD / (os.environ.get("TD_SET", "") + f"{mode}_{name}_v.mp4"))], check=True)
 
 
 if __name__ == "__main__":

@@ -14,13 +14,13 @@ NF = 1515
 DUR = NF / FPS
 KICK = lambda n: 18.51 + 1.7655 * n                      # n = 0: 11.Qxh7+, n = 14: mate
 OPEN, SAC, FALL, MATE = 15.04, KICK(0), KICK(6), KICK(14)
-LAND = [9.834 - .70 * (10 - n) for n in range(1, 11)] + [9.834 + .72 * (n - 10) for n in range(11, 17)] + [OPEN + (SAC - OPEN) / 4 * k for k in range(4)] + [KICK(n) for n in range(15)]
+LAND = [9.834 - .748 * (10 - n) for n in range(1, 11)] + [9.834 + (OPEN - 9.834) / 7 * (n - 10) for n in range(11, 17)] + [OPEN + (SAC - OPEN) / 4 * k for k in range(4)] + [KICK(n) for n in range(15)]
 
 LIFT = 1.252                                            # the light leaves the bottom on the first kick
-TOPT = 3.05                                             # and is at the surface
+TOPT = 2.76                                             # and is at the surface
 WORDS = [                                               # from, to, lines
     (0.0, 1.62, ("how did he get", "down here?")),
-    (13.95, 17.15, ("he was safe", "at the surface.")),
+    (14.10, 17.15, ("he was safe", "at the surface.")),
     (18.30, 21.70, ("she gave herself", "to pull him under.")),
     (27.25, 30.75, ("every check", "pulled him deeper.")),
     (37.85, 41.10, ("no way up.",)),
@@ -30,9 +30,9 @@ WORDS = [                                               # from, to, lines
 # three versions of the same material: only the start (and for the short one the end) differ. The song is always one uncut stretch of the file:
 #   name: first and last second of the film = of the song; words that replace the ones above; first picture
 B_WORDS = [(0.0, 1.62, ("she sank first.", "why?"))] + WORDS[1:]
-SHORT0, SHORT1 = 529 / FPS, 1471 / FPS                  # 17.633 (just before the sacrifice: the queen still stands on h5) ... 49.033
+SHORT0, SHORT1 = 529 / FPS, 1483 / FPS                  # 17.633 (just before the sacrifice: the queen still stands on h5) ... 49.433: king and queen together for 2 s
 S_WORDS = [(SHORT0, 21.70, ("she gave herself", "to pull him under."))] + [w for w in WORDS if w[0] > 22]
-VERSIONS = dict(a=(0, NF, WORDS, "a"), b=(0, NF, B_WORDS, "b"), short=(529, 1471, S_WORDS, "a"))
+VERSIONS = dict(a=(0, NF, WORDS, "a"), b=(0, NF, B_WORDS, "b"), short=(529, 1483, S_WORDS, "a"))
 METRES = [10935, 4000, 1500, 600, 200, 80, 25, 5]        # rank 1 ... rank 8
 
 

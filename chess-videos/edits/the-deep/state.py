@@ -80,7 +80,7 @@ def track():
 
 
 WQ = "Q_d1"
-FOAM = .50                                              # seconds in which a taken piece turns to foam
+FOAM = .40                                              # seconds in which a taken piece turns to foam
 
 
 def pieces(t):
@@ -102,9 +102,9 @@ def pieces(t):
                 loc, lean = path(m, u, None, a, b)
                 go = i
         if d["gone"] is not None:
-            c = P.LAND[d["gone"]] - .10
+            c = P.LAND[d["gone"]] - .30
             if n == WQ:
-                if tt > P.LAND[d["gone"]] - .16:
+                if tt > P.LAND[d["gone"]] - .58:
                     loc, lean, spin = queen_falls(tt)
             elif tt > c:
                 foam = (tt - c) / FOAM
@@ -116,7 +116,7 @@ def pieces(t):
 
 def queen_falls(t):
     """he takes her; she tips over the edge and sinks beside the stairs, always deeper than he is"""
-    t0 = P.LAND[21] - .16
+    t0 = P.LAND[21] - .58
     u = t - t0
     if t > 30:
         c, lean, turn = QREST
@@ -188,11 +188,11 @@ KEYS = [                                                # second, camera, easing
     (P.SAC, cam(4.90, 5.00, 3.35, 35.5, 16.6), "in"),
     (P.KICK(1), cam(5.20, 5.15, 3.40, 35, 15.4), "io"),
     (P.KICK(3), cam(5.30, 4.55, 2.95, 34, 14.6), "lin"),
-    (P.KICK(5), cam(5.20, 3.75, 2.55, 33, 14.3), "lin"),
-    (P.KICK(7), cam(5.00, 2.95, 2.05, 32, 14.0), "lin"),
-    (P.KICK(9), cam(5.00, 2.10, 1.60, 32, 14.0), "lin"),
-    (P.KICK(11), cam(5.05, 1.50, 1.30, 32, 14.2), "lin"),
-    (P.KICK(13), cam(4.60, 1.55, 1.25, 33, 16.2), "io"),
+    (P.KICK(5), cam(5.20, 3.85, 2.62, 33, 14.3), "lin"),
+    (P.KICK(7), cam(5.00, 3.25, 2.24, 32.5, 14.0), "lin"),
+    (P.KICK(9), cam(5.00, 2.68, 1.92, 32.5, 13.9), "lin"),
+    (P.KICK(11), cam(5.05, 2.28, 1.70, 32.5, 14.1), "lin"),
+    (P.KICK(13), cam(4.60, 2.42, 1.72, 33.5, 16.2), "io"),
     (P.MATE, cam(3.93, 2.75, 1.85, 35, 18.7), "io"),
     (45.60, cam(3.93, 2.75, 1.85, 34.3, 18.4), "lin"),
     (47.40, DEEP + np.r_[(-.25, -.45, .05), (0, 0, .1), 0, 0], "io"),
@@ -229,10 +229,27 @@ def camera(t):
     return c[:3], c[3:6], float(c[6]), float(c[7])
 
 
+DRIFT = False                                           # comp.py: True
+
+
+def drift(t):
+    """a slow push and sway through the opening; it is not rendered, warp.py moves the finished pictures"""
+    a, b = P.TOPT, 17.60
+    if not DRIFT or not a < t < b:
+        return np.zeros(3), np.zeros(3)
+    u = (t - a) / (b - a)
+    e = smooth(u / .10) * smooth((1 - u) / .14)
+    f = np.array((0, .777, -.629))                       # the way the camera looks
+    return e * (f * (.25 + .60 * smooth(u)) + (.28 * math.sin(2 * math.pi * u * 1.15), 0, .16 * math.sin(2 * math.pi * u * .8 + 1))), e * np.array((.07 * math.sin(2 * math.pi * u * 1.15), 0, 0))
+
+
 class Proj:
-    """world -> px in a picture of w x h"""
-    def __init__(s, t, w=P.W, h=P.H):
+    """world -> px in a picture of w x h; true: as rendered"""
+    def __init__(s, t, w=P.W, h=P.H, true=False):
         s.eye, s.target, fov, roll = camera(t)
+        if not true:
+            a, b = drift(t)
+            s.eye, s.target = s.eye + a, s.target + b
         f = s.target - s.eye
         s.f = f / np.linalg.norm(f)
         r = np.cross(s.f, (0, 0, 1.0))
