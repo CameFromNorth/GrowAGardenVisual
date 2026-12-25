@@ -212,7 +212,7 @@ class Show:
             self.say(b, cam, P.HOOK)
         elif P.HUSH[0] <= b < P.KB:
             for n, q in enumerate(P.LEFT):
-                self.say(b, BD.Cam(W / 2 + 6 * (b - 20)), [q], alpha=ease(clamp((b - P.HUSH[0] - .02 - 1.38 * n) / .18)))
+                self.say(b, BD.Cam(W / 2 + 6 * (b - 20)), [q], alpha=ease(clamp((b - P.HUSH[0] - .02 - .88 * n) / .18)))
         elif P.RESIGN <= b:
             self.say(b, cam, [P.RESIGNED[0]], slam=P.RESIGN)
             if b >= P.RESIGN + 1:
@@ -415,7 +415,7 @@ class Show:
         if P.HUSH[0] <= b < P.KB:
             return 1.25
         base = 1.25 * (1 + .05 * math.exp(-(b % 1) / .25) + .05 * math.exp(-((b - 1) % 2) / .3))
-        for q, a, l in ((P.SC, .30, .30), (P.KB, .95, .45), (P.BF, .55, .40), (58.5, .40, .30), (P.RESIGN, .45, .30), (P.E2, .30, .30)):
+        for q, a, l in ((P.SC, .30, .30), (P.KB, .95, .45), (P.BF, .55, .40), (P.LAND[35], .40, .30), (P.RESIGN, .45, .30), (P.E2, .30, .30)):
             if 0 <= b - q < 3:
                 base *= 1 + a * math.exp(-(b - q) / l)
         return base
@@ -452,7 +452,7 @@ def main():
     if a.beats:
         _init(kw)
         for j, q in enumerate(a.beats.split(",")):
-            i = max(0, min(P.NF - 1, int(P.f_of(float(q)))))
+            i = max(0, min(P.NV - 1, int(P.f_of(float(q)))))
             t = time.time()
             f = OUT / "stills" / f"{a.name}{j:02d}_{float(q):+07.2f}.png"
             cv2.imwrite(str(f), _s.frame(i)[..., ::-1])
@@ -460,10 +460,10 @@ def main():
         return
     scale = .5 if a.draft else 1
     dst = OUT / (a.dst or ("draft_v.mp4" if a.draft else "full_v.mp4"))
-    r0, r1 = (int(x) for x in a.range.split(",")) if a.range else (0, P.NF)
+    r0, r1 = (int(x) for x in a.range.split(",")) if a.range else (0, P.NV)
     w, h = int(W * scale), int(H * scale)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "30", "-i", "-",
-                           "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast" if a.draft else "medium",
+                           "-vf", ("" if a.range else f"tpad=stop_mode=clone:stop={P.TAIL},") + "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast" if a.draft else "medium",
                            "-crf", "24" if a.draft else "21", "-maxrate", "11M", "-bufsize", "22M", "-x264-params", "keyint=150:scenecut=0", "-colorspace", "bt709", "-color_primaries", "bt709",
                            "-color_trc", "bt709", "-movflags", "+faststart", str(dst)], stdin=subprocess.PIPE)
     t = time.time()

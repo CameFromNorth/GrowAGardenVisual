@@ -26,6 +26,12 @@ def io(u, p=2.6):
     return u ** p / (u ** p + (1 - u) ** p)
 
 
+def land(u):
+    """slow start, still fast at the end: the piece is seen to arrive on the beat, not before it"""
+    u = clamp(u)
+    return u ** 2.3 / (u ** 2.3 + 1.0 * (1 - u) ** 1.25)
+
+
 def sq_xy(s):
     """foot point of a square (world px); White sits at the bottom: a8 is top left"""
     return X0 + (chess.square_file(s) + .5) * SQ, Y0 + (7 - chess.square_rank(s) + FOOT) * SQ
@@ -187,7 +193,7 @@ class Board:
     def where(self, m, u):
         """foot of the moving piece and its height above the board"""
         (xa, ya), (xb, yb) = sq_xy(m["a"]), sq_xy(m["b"])
-        e = io(u, 2.3)
+        e = land(u)
         far = math.hypot(xb - xa, yb - ya) / SQ
         jump = .50 if m["piece"] in "nN" else .16 + .03 * far
         z = 4 * e * (1 - e) * jump

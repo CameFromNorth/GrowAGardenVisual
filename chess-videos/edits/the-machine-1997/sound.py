@@ -14,7 +14,7 @@ from engine2 import audio as A                          # noqa: E402
 from engine4.audio4 import SFX_GAIN, SFX_MARGIN_LU, k_power, short_term  # noqa: E402
 
 SR = A.SR
-FADE_IN, FADE_OUT = .015, .12
+FADE_IN, FADE_OUT = .015, .010                          # nothing is faded at the end: the recording is silent there
 SLUG = P.SLUG
 
 
@@ -42,6 +42,8 @@ def events():
             ev.append((t, .95 * A.s_tock(rng)))
     import render as R
     for cut, before, after in R.DIVES:
+        if cut == P.B1:                                 # nothing over the last note of the song
+            continue
         ev.append((min(P.t_of(cut), P.DUR - .05) - .55 * .62, whoosh(rng)))
     ev.append((P.t_of(P.SC), .5 * A.s_impact(rng, 1.0)))                     # 2.5 - 2.5
     hit(P.t_of(P.RESIGN), .7)                           # the black king hits the board
