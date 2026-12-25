@@ -67,9 +67,9 @@ def captions():
            (join(P.NEXT), 8, 15.4), (join(P.CAPS[4][2]), P.CAPS[4][0] + .7, P.CAPS[4][1] - .6), ("a rook. / a bishop.", 28, P.STRUCK_END - .5), ("mate.", 44, P.B1)]
     for name, b0, b1 in say:
         print("  %-62s %5.2f - %5.2f s: %.2f s" % (name, P.t_of(b0), P.t_of(b1), P.t_of(b1) - P.t_of(b0)))
-    done, out = P.t_of(P.MARKS + P.STEP * 2 + .2), P.t_of(P.DIVES[3][0] - P.DIVES[3][1])
+    done, out = P.t_of(P.MARKS + P.STEP * 2 + .15), P.t_of(P.DIVES[3][0] - P.DIVES[3][1])
     print("  mate board with all crosses, camera at rest: %.2f s" % (out - done))
-    assert out - done >= .9
+    assert out - done >= 1.3
     ev = sorted([P.t_of(c[0] + .4) for c in P.CAPS] + [P.t_of(x) for x, _ in P.ROOM[1:]] + [P.t_of(m["land"]) for m in P.game()[0] if m["cap"] is not None or m["check"]] + [P.t_of(x) for x, _ in P.SCENES[1:]])
     ev = [e for e in ev if 2.9 < e < 11.5]
     print("  something new between 3 and 11 s at:", [round(e, 1) for e in ev])

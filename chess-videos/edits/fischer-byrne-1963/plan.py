@@ -12,7 +12,7 @@ SQ, BX, BY = 122.0, 40.0, 612.0                         # board: square size, le
 
 # ======== the song: loud from -48, hush -4..0, entry 0, kick on 4, loudest from 28, last blow of the drums 44 ==============================
 SONG, BEAT, HIT = ROOT / "music_in/stress-relief-sped-up.mp3", .38842, .057 + 412 * .38842
-B0, B1 = -40, 49.2
+B0, B1 = -40, 49.4
 T, LEAD = BEAT, .030
 SONG_IN = HIT + B0 * BEAT - LEAD
 NF = round((B1 - B0) * BEAT * FPS)
@@ -45,10 +45,10 @@ CROSSES = (5, 7, 13)                                    # f1 h1 f2; h2 is taken 
 REDS = [(5, RESIGN, 8)]                                 # square, from, to
 
 # ======== scenes =============================================================================================================================
-SCENES = [(-99, "hook"), (-32.2, "board"), (8, "next"), (15.4, "board"), (42, "mate"), (45.3, "board")]
+SCENES = [(-99, "hook"), (-32.2, "board"), (8, "next"), (15.4, "board"), (43, "mate"), (45.1, "board")]
 SAY, TIP = -36.0, -34.0                                 # the second line of the hook; the king hits the floor
 OUT, ON = -3.85, 0                                      # the light goes out, and on again
-MARKS, STEP = 45.6, .08                                     # the crosses
+MARKS, STEP = 45.25, .06                                     # the crosses
 
 # ======== the story ==========================================================================================================================
 # a line: (words, x, baseline, size, ink: k = black on white / white on black, r = red)
@@ -64,13 +64,13 @@ CAPS = [                                                # first beat, last beat,
 SPOT = [("one quiet", 60, 286, 176, "k"), ("queen move.", 60, 450, 164, "r")]
 NEXT = [("next door", 60, 300, 176, "k"), ("they still thought", 60, 430, 122, "k"), ("he was losing.", 60, 562, 138, "k")]
 STRUCK = [("a rook.", 28, 60, 300, 210), ("a bishop.", 34, 60, 500, 210)]                    # what he gives away, on the beat it is offered: words, beat, x, baseline, size
-STRUCK_END = 42.2
+STRUCK_END = 43.3
 TAG = ("not played", 15.6, 51.1, 752, 196, 60)          # words, from, to, x, y, size
 MATE_WORD = ("mate.", 52, 496, 392)
 SIGN = ("CamefromXegave", 62, 552, 42)                    # under the last word
 
 # ======== the room: black with the light of a door ajar, or white =================================================================================
-ROOM = [(-99, "k"), (-28, "w"), (-25, "k"), (-22, "w"), (-13, "k"), (0, "w"), (8, "k"), (28, "w"), (34, "k"), (45.3, "w")]
+ROOM = [(-99, "k"), (-28, "w"), (-25, "k"), (-22, "w"), (-13, "k"), (0, "w"), (8, "k"), (28, "w"), (34, "k"), (38, "w")]
 LOOKERS = -31.4                                           # from here on two shadows stand in the light of the door
 GIANTS = []
 # camera: (start, arrival, leave, back, [(beat, (file, rank) from Black's left, zoom)], tilt, kind).  hit = arrives with a blow, cut = hard cut in and out,
@@ -89,7 +89,7 @@ SHAKE = dict(move=5., take=9., check=15., key=22.)                              
 SLIP = ((TIP, 26), (-22, 24), (0, 44), (28, 40), (44, 48))                                   # the whole picture jumps
 FLASH = ((-22, .30, .5), (0, .70, .6), (28, .55, .6), (44, .55, .6))
 # dives: (beat of the cut, beats before, beats after); the last one falls into the white king, who stands in the first picture
-DIVES = [(-32.2, .7, 1.0), (42, 1.2, .8), (45.3, .4, .45), (49.2, .55, 0)]
+DIVES = [(-32.2, .7, 1.0), (43, .55, .45), (45.1, .3, .40), (49.4, .5, 0)]
 
 
 def room(b):

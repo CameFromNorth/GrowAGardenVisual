@@ -345,7 +345,7 @@ class Show:
 
         if b >= P.MARKS:                                # nowhere to go
             for n, q in enumerate(P.CROSSES):
-                a = clamp((b - P.MARKS - P.STEP * n) / .2)
+                a = clamp((b - P.MARKS - P.STEP * n) / .15)
                 if a > 0:
                     self.b.cross(self.R, self.G, q, a, self.cam(b))
         self.dark(b)

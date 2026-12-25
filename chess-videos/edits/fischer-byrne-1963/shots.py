@@ -171,7 +171,7 @@ FROM, TO, KSQ = 23, 14, 6                               # h3, g2, g1
 
 class Mate:
     """from the corner behind the h pawn: the queen comes past it and stops in front of the king; far behind her stands the bishop that guards her"""
-    F0, F1, DEPTH = int(P.f_of(42)), int(P.f_of(45.3)) + 1, 6
+    F0, F1, DEPTH = int(P.f_of(43)), int(P.f_of(45.1)) + 1, 6
     FAST = P.f_of(44)
 
     @classmethod
@@ -240,7 +240,7 @@ def keys(sh):
     if sh is Hook:
         k = r(0, h - 30, 5) + r(h - 30, h + 14) + r(h + 14, sh.F1, 4)
     elif sh is Mate:
-        k = r(sh.F0, h - 12, 3) + r(h - 12, h + 14) + r(h + 14, sh.F1, 3)
+        k = r(sh.F0, h + 14) + r(h + 14, sh.F1, 3)
     else:
         k = r(sh.F0, sh.F1, 6)
     return sorted({*k, sh.F1 - 1})
