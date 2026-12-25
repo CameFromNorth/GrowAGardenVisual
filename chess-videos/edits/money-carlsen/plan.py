@@ -18,11 +18,20 @@ t_of = lambda b: T0 + TB * b
 b_of = lambda t: (t - T0) / TB
 NF = 770                                                # ends on beat 58.27: beat -0.74 of the first frame follows on the same grid
 DUR = NF / FPS
+B0 = 144                                                # version b starts on this frame = 4.8 s of the song (same place in the beat as the last frame)
 fr = lambda b: t_of(b) * FPS
 
 # last nine plies before the end, and the end: ply -> beat on which it lands
 LAND = {90: 1, 91: 3, 92: 4.5, 93: 6, 94: 7.5, 95: 9, 96: 11, 97: 14, 98: 15.5, 99: 19}
 KXH6, RH8, GXH6, RXF7 = 27, 28.5, 36.5, 38              # the two lines that were not played
+
+# the sung words: (word, second of the song on which it is fully there, line 0-2); two groups, the second replaces the first
+TEXT_OFFSET = 0.0                                       # seconds added to all of them: + later, - earlier
+SUNG = [("yeah", .06, 1, 0), ("they", .79, 0, 1), ("say", 1.19, 0, 1), ("magnus", 1.42, 1, 1), ("keep", 1.68, 2, 1), ("evolving", 2.00, 2, 1),
+        ("how", 3.17, 0, 2), ("you", 3.42, 0, 2), ("steady", 3.60, 1, 2), ("with", 3.95, 2, 2), ("it", 4.22, 2, 2)]
+STRESS = 3.80                                           # "steady" gets its accent here
+SUNG_END = 4.55                                         # no words from here to the drop
+wf = lambda t: int(round((t + TEXT_OFFSET) * FPS))      # frame of a word
 
 
 def game():

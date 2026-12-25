@@ -229,10 +229,10 @@ def _over(R, G, l, m, gain):
 
 def ground(R, G, m, k=.42):
     """the soft shadow of the board on a light floor"""
-    a = cv2.resize(m, (CW // 8, CH // 8), interpolation=cv2.INTER_AREA)
-    a = cv2.warpAffine(a, np.float32([[1, 0, 0], [0, 1, 7]]), (CW // 8, CH // 8))
+    a = cv2.resize(m, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
+    a = cv2.warpAffine(a, np.float32([[1, 0, 0], [0, 1, 7]]), (W // 8, H // 8))
     a = cv2.GaussianBlur(a, (0, 0), 6) * k
-    a = 1 - cv2.resize(a, (CW, CH), interpolation=cv2.INTER_LINEAR)
+    a = 1 - cv2.resize(a, (W, H), interpolation=cv2.INTER_LINEAR)
     R *= a
     G *= a
 
@@ -313,7 +313,7 @@ def backdrop(col, seed=0):
     return (a * col[0]).astype(np.float32), (a * col[1]).astype(np.float32)
 
 
-def dust(R, G, c, src, t, seed, v=1.0, col=(1.0, 1.0)):
+def dust(R, G, c, src, t, seed, v=1.0, col=(1.0, 1.0), front=None):
     """what a hard landing throws up: chips and a low ring, in the space of the picture"""
     if not .030 <= t < .75:
         return
@@ -344,6 +344,9 @@ def dust(R, G, c, src, t, seed, v=1.0, col=(1.0, 1.0)):
         if np.isfinite(q).all() and np.abs(q).max() < 5000:
             hull = cv2.convexHull(np.round(q * 16).astype(np.int32))
             tone = .010 if bl else .30 + .5 * abs(c1)
+            qx, qy = q.mean(0)
+            if bl and front is not None and 0 <= qx < CW and 0 <= qy < CH and front[int(qy), int(qx)] > .3:
+                continue                                # a black chip on a white piece looks like a hole
             for P_ in (R, G):
                 cv2.fillPoly(P_, [hull], float(tone), cv2.LINE_AA, 4)
     th = np.linspace(0, 2 * np.pi, 90)
@@ -370,6 +373,26 @@ def dive(R, G, z=1.0, dx=0.0, dy=0.0, rot=0.0, cx=.5, cy=.45, path=None):
     return A / len(path), B / len(path)
 
 
+def scene(back, l, m, gain, path, cx, cy, extra=None, shadow=False, words=None, front=None):
+    """wall + words (in the frame) and the plate (zoomed and shaken) over them; extra(R, G) draws on the plate, front(R, G, matte of the pieces) over all"""
+    P0, P1 = np.zeros((CH, CW), np.float32), np.zeros((CH, CW), np.float32)
+    _over(P0, P1, l, m, gain)
+    a = np.clip(m * 1.02, 0, 1).astype(np.float32)
+    if extra:
+        A0, A1 = np.zeros_like(P0), np.ones_like(P0)     # what is drawn beside the plate (chips in the air) needs its own matte
+        extra(P0, P1)
+        extra(A0, A1)
+        a = np.maximum(a, 1 - (A1 - A0))
+    P0, P1 = dive(P0, P1, cx=cx, cy=cy, path=path)
+    a, _ = dive(a, a, cx=cx, cy=cy, path=path)
+    R, G = (np.ascontiguousarray(v[int(MY):int(MY) + H, int(MX):int(MX) + W]) for v in back)
+    if shadow:
+        ground(R, G, a)
+    if words:
+        words(R, G)
+    return R * (1 - a) + P0, G * (1 - a) + P1
+
+
 # ---- type ---------------------------------------------------------------------------------------------------------------------
 def fit(s, w):
     return int(w / width(s, 200) * 200)
@@ -380,9 +403,46 @@ def word(R, G, s, x, y, size, col, t, on, off=1e9, ox=0.0, oy=0.0, kick=.34):
     if not on - 1e-6 <= t < off:
         return
     q = t - on
-    z = 1 + kick * math.exp(-q / .038) - .035 * math.exp(-q / .11) * math.sin(q / .045) + .022 * q
     w = width(s, size)
+    room = max(0.0, min(kick, 2 * min(x - 14, W - 14 - x - w) / w))       # from the lens as far as the frame allows, else from behind
+    z = 1 + room * math.exp(-q / .038) - (.30 if room < .12 else 0) * math.exp(-q / .030) + .040 * math.exp(-q / .10) * math.sin(q / .045) + .008 * min(q, 1.5)
     text(R, G, s, x + ox - (z - 1) * w / 2, y + oy + (z - 1) * size * .36, size, col, zoom=z, over=True)
+
+
+LINES = {}                                              # (group, line): the words, size, baseline
+for w_, _, ln_, gr_ in P.SUNG:
+    LINES.setdefault((gr_, ln_), []).append(w_)
+SIZE = {0: 150, 1: None, 2: 146}
+BASE = {0: 264, 1: 478, 2: 636}
+
+
+def sung(R, G, t, col, group, ox=0.0, oy=0.0):
+    """the words of the voice: two frames on the way, on the onset fully there and largest, then they settle and stay"""
+    f = t * P.FPS
+    first_ = {g: min(P.wf(o) for _, o, _, gg in P.SUNG if gg == g) for g in (0, 1, 2)}
+    end = {0: 1e9, 1: first_[2] - 2, 2: P.wf(P.SUNG_END)}[group]
+    if f >= end - .3:
+        return
+    for (g, ln), ws in LINES.items():
+        if g != group:
+            continue
+        full = " ".join(ws)
+        z0 = 930 if ln == 1 else None
+        size = fit(full, z0) if z0 else SIZE[ln]
+        x = 64.0
+        for w in ws:
+            on = P.wf(next(o for a, o, l, gg in P.SUNG if (a, l, gg) == (w, ln, g)))
+            q = f - on
+            if q > -2.45:
+                z = float(np.interp(q, [-2.4, -1, 0], [.93 if w == "yeah" else .62, .97 if w == "yeah" else .90, 1.075])) if q < 0 else 1 + .075 * math.exp(-q / 2.2)
+                if w == "steady":
+                    k = f - P.wf(P.STRESS)
+                    z += .06 * (math.exp(-k / 2.5) if k >= 0 else max(0.0, 1 + k / 2))
+                ww = width(w, size)
+                X = min(max(x - (z - 1) * ww / 2, 24), W - 24 - ww * z)
+                y = BASE[ln] if g else 490
+                text(R, G, w, X + ox, y + oy + (z - 1) * size * .36, size, col, zoom=z, over=True)
+            x += width(w + " " + "n", size) - width("n", size) + .07 * size
 
 
 def small(R, G, s, x, y, size, col, alpha=1.0, wght=650, right=False, ox=0.0, oy=0.0):
@@ -419,7 +479,7 @@ def exclaim(R, G, x, y, size, col, t, on, edge=None, rot=0.0):
 
 
 # ---- hits ---------------------------------------------------------------------------------------------------------------------
-HITS = {1: .55, 3: .35, 4.5: .35, 6: .45, 7.5: .75, 9: .45, 11: 1.0, 14: .7, 15.5: .45, 17: .4, 19: 1.5, 20.5: 1.2, 22: 1.2, 23.5: .8, 25: .6, 27: .6, 28.5: 1.3, 30: .55, 31.5: .25, 33: .3,
+HITS = {1: .55, 3: .35, 4.5: .35, 6: .45, 7.5: .75, 9: .45, 11: 1.0, 12.5: .5, 14: .7, 15.5: .45, 17: .4, 19: 1.5, 20.5: 1.2, 22: 1.2, 23.5: .8, 25: .6, 27: .6, 28.5: 1.3, 30: .55, 31.5: .25, 33: .3,
         35: .4, 36.5: .55, 38: 1.3, 39.5: .55, 41: .3, 43: .4, 44.5: 1.1, 46: .35, 47.5: .2, 51: 1.0, 52.5: .25, 54: .5, 55.5: .25}
 
 
@@ -451,11 +511,11 @@ def shake_path(t, base=lambda q: (1.0, 0.0, 0.0, 0.0), n=6, sh=.5):
 
 # ---- act one: the flat board, he looks lost -------------------------------------------------------------------------------------
 # beat of the landing, camera that waits there: x, y, squares over the width, degrees, screen y of (x, y)
-CAMS = [(1, 4.0, 4.0, 8.75, 0, 1085), (3, 4.0, 4.0, 8.6, -1.3, 1090), (4.5, 4.0, 4.0, 8.55, 1.3, 1090), (6, 4.62, 4.0, 7.15, -1.2, 1190), (7.5, 4.0, 4.6, 8.9, 0, 1085), (9, 6.05, 5.75, 4.8, 2.0, 640),
-        (11, 6.35, 6.0, 4.2, -2.0, 660), (14, 4.9, 2.2, 6.5, 1.2, 830), (15.5, 5.9, 2.2, 4.9, -2.0, 860), (17, 6.5, 6.4, 3.45, 2.0, 650)]
+CAMS = [(1, 4.0, 4.0, 8.95, 0, 1166), (3, 4.0, 4.0, 8.85, -1.2, 1170), (4.5, 4.0, 4.0, 8.85, 1.2, 1170), (6, 4.0, 4.0, 8.8, -1.0, 1172), (7.5, 4.0, 4.0, 8.9, .8, 1168), (9, 4.0, 4.0, 8.75, -.8, 1174),
+        (11, 6.30, 5.75, 4.3, -2.0, 960), (14, 4.0, 4.0, 8.75, 1.0, 960), (15.5, 4.03, 4.0, 8.5, -1.0, 960), (17, 6.40, 5.95, 3.6, 2.0, 960)]
 PLY = {90: 1, 91: 3, 92: 4.5, 93: 6, 94: 7.5, 95: 9, 96: 11, 97: 14, 98: 15.5}
 MOVE = .33                                              # seconds a piece is in the air
-FULL = (5.08, 3.05, 6.95, 0, 1085)                      # camera of the second half: files c to h, all ranks
+FULL = (4.0, 4.0, 8.75, 0, 1100)                      # camera of the second half: the whole board
 
 
 def act1_cam(t):
@@ -463,18 +523,21 @@ def act1_cam(t):
     arr = [t_(b) - (.18 if b == 14 else .27) for b, *_ in CAMS]
     trn = [.0, .30, .22, .22, .22, .22, .30, .30, .22, .27]
     c = np.array(CAMS[0][1:], float)
+    e = out3((t - .53) / .26)                            # from the queen in the air to the whole board
+    if e < 1:
+        c = lerp(np.array((6.3, 3.3, 3.3, -5.0, 900)), c, e)
     for a, d, q in zip(arr, trn, CAMS):
         if d == 0:
             continue
         e = io((t - (a - d)) / d, 2.8)
         if e > 0:
             c = lerp(c, np.array(q[1:], float), e)
-    for b, a in ((1, .03), (3, .04), (4.5, .04), (6, .04), (7.5, .04), (9, .09), (11, .13), (14, .07), (15.5, .08), (17, .08)):       # hard zoom on the landing, given back with the next camera move
+    for b, a in ((1, .015), (3, .02), (4.5, .02), (6, .025), (7.5, .02), (9, .03), (11, .10), (12.5, .10), (14, .012), (15.5, .012), (17, .10)):       # hard zoom on the landing, given back with the next camera move
         n = next((q for q, (B, *_) in zip(range(99), CAMS) if B > b), None)
         q = t - t_(b) + .010
         if q > 0:
-            back = io((t - (arr[n] - trn[n])) / trn[n], 2.8) if n is not None else 0.0
-            c[2] *= 1 - (a * (1 - math.exp(-q / .030)) + .035 * min(q, 1.2)) * (1 - back)
+            back = io((t - (arr[n] - trn[n])) / trn[n], 2.8) if n is not None else 0.0      # (12.5 is a second zoom inside the picture of 11)
+            c[2] *= 1 - (a * (1 - math.exp(-q / .030)) + .02 * min(q, 1.2)) * (1 - back)
     return c
 
 
@@ -513,45 +576,40 @@ def lens(R, G, kind, col, x, y, scale, rot=0.0):
     sprite(R, G, l, a, aff(scale, scale, x, y, rot, ox=a.shape[1] / 2, oy=a.shape[0] / 2), 1.0, 1.0, H)
 
 
-W1 = [("carlsen", 1.80, 2.02), ("is", 2.97, 3.20), ("done.", 3.27, 3.24), ("check.", 3.84, 4.02), ("mate", 5.38, 6.10), ("in one.", 5.70, 6.10), ("against", 7.27, 8.12), ("him.", 7.71, 8.12)]
+VARIANT = sys.argv[sys.argv.index("--variant") + 1] if "--variant" in sys.argv else "a"
+B_END = 186                                             # version b: opens on frame P.B0 with the board after 48...Qf2; from here on it is version a
 
 
 def act1(FL, t):
     b = b_(t)
+    open_b = VARIANT == "b" and t * P.FPS < B_END
     c = act1_cam(t)
     z, dx, dy, ro = shake(t)
-    cam = Cam(c[0], c[1], c[2] / z, c[3] + ro, W / 2 + dx, c[4] + dy)
     pos, mv, u, last = flat_state(t)
-    night = b >= P.b_of(F(11) / P.FPS - .001)
+    if open_b:                                          # his corner in the upper half, the sentence below it
+        c = np.array((6.30, 6.2, 4.65 * (1 - .035 * (t - 4.8)), -2.0, 590))
+        pos, mv, u, last = GAME[96]["after"], None, 0.0, None
+    cam = Cam(c[0], c[1], c[2] / z, c[3] + ro, W / 2 + dx, c[4] + dy)
+    night = open_b or b >= P.b_of(F(11) / P.FPS - .001)
     # the light goes: the lamp closes in on his corner
     k = clamp((b - 4) / 6.5)
     if not night:
         look = dict(wall=.88, light=.86, dark=.014, spot=(5.2, 5.6, lerp(12, 5.2, k), lerp(1.0, .38, k)))
-        fg = BLACK_INK
     else:
         up = io((b - 12.4) / 1.0) * (1 - io((b - 15.9) / .9))
-        look = dict(wall=.026, light=.84, dark=.006, spot=(lerp(6.4, 5.6, up), lerp(6.4, 1.4, up), 3.2, .09))
-        fg = WHITE_INK
+        look = dict(wall=.026, light=.84, dark=.006, spot=(lerp(6.4, 5.6, up), lerp(6.4, 1.4, up), 3.6 if up < .5 else 5.4, .10 if up < .5 else .34))
 
     def under(R, G):
-        o = dict(ox=dx * .5, oy=dy * .5)
-        if t < 1.80:
-            word(R, G, "they say", 66, 440, fit("they say", 940), fg, t, -1, **o)
-        if 1.79 <= t < 2.97:
-            word(R, G, "carlsen", 66, 460, fit("carlsen", 940), fg, t, 1.80, 2.97, **o)
-        if 2.96 <= t < 3.82:
-            z = fit("is done.", 940)
-            word(R, G, "is", 66, 460, z, fg, t, 2.97, 3.82, **o)
-            word(R, G, "done.", 66 + int(width("is ", z)), 460, z, fg, t, 3.22, 3.82, **o)
-        if 3.83 <= t < 4.75:
-            word(R, G, "check.", 60, 1470, fit("check.", 945), fg, t, 3.84, 4.75, **o)
-        if 5.37 <= t < 6.16:
-            word(R, G, "mate", 60, 1480, fit("mate", 945), fg, t, 5.38, 5.70, **o)
-            word(R, G, "in one.", 60, 1480, fit("in one.", 945), fg, t, 5.70, 6.16, **o)
-        if t >= 7.29:
-            word(R, G, "against", 60, 1470, fit("against", 945), fg, t, 7.30, 7.71, **o)
-            word(R, G, "him.", 60, 1480, fit("him.", 945), fg, t, 7.71, **o)
-    burn = clamp((t - 5.16) / .12) * (1 if b < 13 else 0) + clamp((t - 7.18) / .12) * (1.15 if b > 16 else 0)
+        if open_b:
+            for k, w in enumerate(("magnus was", "one move", "from getting", "mated.")):
+                text(R, G, w, 62 + dx * .3, 1128 + 128 * k + dy * .3, 158, WHITE_INK, track=-.042, over=True)
+        elif b < 11:
+            for g in (1, 2):
+                sung(R, G, t, BLACK_INK, g, dx * .25, dy * .25)
+    burn = clamp((t - 5.18) / .10) * (1 if b < 13 else 0) + clamp((t - 7.18) / .12) * (1.1 if b > 16 else 0)
+    if open_b:
+        burn = 1.0
+    burn *= .86 + .22 * sum(math.exp(-(t - t_(h)) / .16) for h in (12.5, 17) if t >= t_(h))          # it flares up on the beat
     fly = None
     if last and GAME[last[0]]["cap"] and last[1] < .5:
         q, g = last[1], GAME[last[0]]
@@ -600,19 +658,29 @@ def act3(FL, t):
             mv, u, pos = (g["a"], g["b"], g["piece"]), q / .40, g["before"]
 
     c = np.array(FULL, float)
-    if b < 25:                                          # white studio, the real game
+    if b >= 46:                                         # the last position of the game, his king lies down; at the end the camera dives into the queen
+        look, fg = dict(wall=.88, light=.86, dark=.014), BLACK_INK
+        pos = {q: x for q, x in pos.items() if x != "k"}
+        x, y = uv(sq("h7"))
+        fly = ("k", x + .02, y + .10, 1.42, 1.0)
+        c[2] *= 1.02 - .02 * (t - t_(47.5))
+        e = clamp((t - (t_(51) - .44)) / .44) ** 2.2
+        v = c[2] ** (1 - e) * .30 ** e
+        k = ((v - .30) / (c[2] - .30)) ** .9             # she stays where she is on the screen, then slides to the middle
+        c = np.array((lerp(7.5, c[0], k), lerp(2.12, c[1], k), v, 9 * e, lerp(960, c[4], k)))
+    elif b < 25:                                        # white studio, the real game
         look, fg = dict(wall=.88, light=.86, dark=.014), BLACK_INK
         e = out3((t - t_(23.5) + .12) / .30)
         c[2] = lerp(3.4, FULL[2], e)
-        c[0], c[1] = lerp(6.3, FULL[0], e), lerp(2.6, FULL[1], e)
+        c[0], c[1] = lerp(6.0, FULL[0], e), lerp(2.6, FULL[1], e)
     else:                                               # black room: not played
         look, fg = dict(wall=.010, light=.84, dark=.006, spot=(6.4, 2.2, 4.6, .34)), WHITE_INK
-        c[2] *= 1 - .018 * (t - t_(25)) if b < 35 else 1 - .018 * (t - t_(35))
-    for b0, to in ((31.5, (5.55, 2.72, 5.35, 0, 1085)), (41, (5.12, 2.9, 6.25, 0, 1085))):        # hard zoom on the mated king
-        if b0 <= b < b0 + 2.4:
+        c[2] *= 1 - .008 * (t - t_(25)) if b < 35 else 1 - .008 * (t - t_(35))
+    for b0, to in ((31.5, (4.06, 4.0, 8.42, 0, 1108)), (33, (4.06, 4.0, 8.32, 0, 1112)), (41, (4.06, 4.0, 8.42, 0, 1108))):        # hard zoom on the mated king
+        if b0 <= b < b0 + 2.4 and not (b0 == 31.5 and b >= 33):
             k = (1 - math.exp(-(t - t_(b0) + .012) / .034)) * (1 - io((b - 33.55) / .45) if b < 35 else 1)
             c = lerp(c, np.array(to), k)
-            c[2] *= 1 - .02 * (t - t_(b0))
+            c[2] *= 1 - .008 * (t - t_(b0))
     if 25 <= b < 35:
         play("Kxh6", P.KXH6)
         if b >= P.RH8:
@@ -625,22 +693,28 @@ def act3(FL, t):
             else:
                 g = GAME["Kxh6"]
                 mv, u, pos = (g["a"], g["b"], g["piece"]), 2 - q, g["before"]
-    elif b >= 35:
+    elif 35 <= b < 46:
         play("gxh6", P.GXH6)
         if b >= P.RXF7:
             pos, mv, fly = GAME["Rxf7"]["after"], None, None
-    key, t1 = ("Rh8", t_(30)) if 30 <= b < 34.0 else ("Rxf7", t_(39.5)) if b >= 39.5 else (None, 0)
+    key, t1 = ("Rh8", t_(30)) if 30 <= b < 34.0 else ("Rxf7", t_(39.5)) if 39.5 <= b < 46 else (None, 0)
     if key:
         k, fr_ = covered(key)
         for n, s in enumerate([k] + sorted(fr_, key=lambda s: -s)):
             on = t1 + .02 + .11 * n
             x, y = uv(s)
             if t > on:
-                green[int(y), int(x)] = (1.0 if n else 1.25) * (1 - .25 * math.exp(-(t - on) / .10) * math.cos((t - on) * 40)) * .97
+                green[int(y), int(x)] = (1.0 if n else 1.25) * (1 - .25 * math.exp(-(t - on) / .10) * math.cos((t - on) * 40)) * (.88 + .20 * max(math.exp(-max(0, t - t_(h)) / .12) * (t >= t_(h)) for h in (31.5, 33, 41)))
 
     def under(R, G):
         o = dict(ox=dx * .5, oy=dy * .5)
-        if b < 25:
+        if b >= 46:
+            k = FULL[2] / c[2]                          # the words are fixed to the wall: they fly past in the dive
+            if k < 3:
+                for w, y0, q in (("karjakin", 330, 0), ("resigned.", 536, 0)):
+                    X, Y = cam.pt(FULL[0] + (62 - 540) / (W / FULL[2]), FULL[1] + (y0 - FULL[4]) / (W / FULL[2]))
+                    text(R, G, w, X, Y, fit(w, 930), fg, zoom=k, over=True)
+        elif b < 25:
             word(R, G, "two ways", 62, 344, fit("two ways", 925), fg, t, t_(23.5) - .04, **o)
             word(R, G, "to take her.", 64, 540, fit("to take her.", 925), fg, t, t_(23.5) + .10, **o)
         elif key:
@@ -650,11 +724,18 @@ def act3(FL, t):
             word(R, G, "with", 58, 336, 214, fg, t, F(25 if b < 30 else 35) / P.FPS - .001, **o)
             w = "the king?" if b < 30 else "the pawn?"
             word(R, G, w, 58, 540, fit("the pawn?", 930), fg, t, t0 + .14, **o)
-        if b >= 25:
+        if 25 <= b < 46:
             small(R, G, "not played", 1006, 196, 46, (.80, .80), right=True, ox=dx * .5, oy=dy * .5)
     cam = Cam(c[0], c[1], c[2] / z, c[3] + ro, W / 2 + dx, c[4] + dy)
+    if b >= 46:                                         # shadow of the king that lies there
+        _u = under
+
+        def under(R, G):
+            _u(R, G)
+            X, Y = cam.pt(7.52, 1.5 + FOOT - .02)
+            FL.pc.shadow(R, G, "pawn", X, Y, cam.z * 1.5, .8)
     R, G = FL.draw(t, cam, pos, mv, u, under=under, green=green, fly=fly, broken=True, **look)
-    if b < 25:
+    if b < 25 or b >= 46 and c[2] > 3:
         X, Y = cam.pt(*uv(P_H6))
         exclaim(R, G, X - 1.0 * cam.z, Y - .02 * cam.z, 1.05 * cam.z, GREEN, t, t_(23.5) + .02, edge=(.95, .95), rot=.04)
     return R, G
@@ -665,17 +746,14 @@ P_H6 = 47
 
 # ---- 3D pictures ------------------------------------------------------------------------------------------------------------------
 def first(t):
-    """the black queen, enormous; the camera dives into her and comes out of her on the board"""
-    R, G = backdrop((.90, .90), 1)
+    """the black queen, enormous, and whom it is about; the camera falls towards her and finds her on the board"""
     l, m, _, _ = plate("Q0", 0)
-    q = t
-    word(R, G, "they", MX + 66, MY + 430, fit("they", 925), BLACK_INK, t, -1)
-    word(R, G, "say", MX + 66, MY + 716, fit("say", 640), BLACK_INK, t, -1)
-    ground(R, G, m)
-    _over(R, G, l, m, .95)
-    e = lambda q: clamp((q - .20) / .27) ** 2.6
-    base = lambda q: (1.0 + .05 * q + 13 * e(q), 0, 0, -10 * e(q))
-    return dive(R, G, cx=.655, cy=.55, path=shake_path(t, base, 14, .6))
+
+    def words(R, G):
+        sung(R, G, t, BLACK_INK, 0)
+    e = lambda q: clamp((q - .40) / .16) ** 2.2
+    base = lambda q: (1.0 + .06 * q + 1.5 * e(q), 0, 0, -5 * e(q))
+    return scene(backdrop((.90, .90), 1), l, m, .95, shake_path(t, base, 12, .6), .64, .42, shadow=True, words=words)
 
 
 def lone(t):
@@ -686,35 +764,36 @@ def lone(t):
     return dive(R, G, z=1.42 + .05 * (t - t_(18)), cx=.5, cy=.50)
 
 
-def drop(name, f, t):
+on3 = lambda c: (lambda v: proj(c, np.hstack([v, np.zeros((len(v), 1))])))
+
+
+def drop(name, f, t, ask=None):
     """the same landing from three sides"""
     l, m, p, c = plate(name, f)
     b0 = dict(A=19, B=20.5, C=22)[name]
     q = t - t_(b0)
     if name != "C":
         l, m = falling(l, m, c, (3.5, 1.5), q)
-    if name == "A":
-        R, G = backdrop((.010, .20), 3)
-        ground(R, G, m)
-        gain = .95
-    elif name == "B":
-        R, G = backdrop((.008, .008), 2)
-        gain = .80
-        z = fit("queen h6.", 940)
-        word(R, G, "queen", MX + 62, MY + 380, z, WHITE_INK, t, F(20.5) / 30)
-        word(R, G, "h6.", MX + 1002 - int(width("h6.", z)), MY + 380, z, LIME, t, F(21) / 30)
-    else:
-        R, G = backdrop((.90, .90), 1)
-        gain = .92
-    _over(R, G, l, m, gain)
-    if name == "C" and q > 0:
-        exclaim(R, G, MX + 640, MY + 1370, 480, LIME, t, F(22) / 30 + .03, edge=(.95, .95), rot=-.08)
-        _over(R, G, l, p, gain)                          # the pieces stand in front of it
-    if q > .012:
-        crack(R, G, lambda v: proj(c, np.hstack([v, np.zeros((len(v), 1))])), p, clamp((q + .03) / .10))
-    dust(R, G, c, (3.5, 1.5, 0), q, 5 + ord(name), col=(1., 1.) if name != "C" else (.95, .95))
+    k = 1 + .55 * math.exp(-max(0, q) / .05) * (q > -.005)
+    back, gain = dict(A=((.010 * k, .20 * k), .95), B=((.008, .008), .84), C=((.90, .90), .92))[name]
+
+    def words(R, G):
+        z = fit("queen h6.", 930)
+        if ask:
+            text(R, G, ask, 62, 408, 380, WHITE_INK, over=True)
+        if name == "B":
+            word(R, G, "queen", 62, 390, z, WHITE_INK, t, F(20.5) / 30)
+            word(R, G, "h6.", 1000 - int(width("h6.", z)), 390, z, LIME, t, F(21) / 30)
+
+    def extra(R, G):
+        if name == "C" and q > 0:
+            exclaim(R, G, MX + 545, MY + 1390, 480, LIME, t, F(22) / 30 + .03, edge=(.95, .95), rot=-.08)
+            _over(R, G, l, p, gain)                      # the pieces stand in front of it
+        if q > .012:
+            crack(R, G, on3(c), p, clamp((q + .03) / .10))
+        dust(R, G, c, (3.5, 1.5, 0), q, 5 + ord(name), front=p)
     push = lambda s: (1.0 + .05 * max(0, s - t_(b0)), 0, 0, dict(A=-2.5, B=2.0, C=0)[name] * math.exp(-max(0, s - t_(b0)) / .10))
-    R, G = dive(R, G, cx=.5, cy=.55, path=shake_path(t, push, 8, .7))
+    R, G = scene(backdrop(back, dict(A=3, B=2, C=1)[name]), l, m, gain, shake_path(t, push, 8, .7), .5, .55, extra=extra, shadow=name == "A", words=words)
     if 0 <= q < .30:                                    # echo of the impact: the picture runs ahead of itself
         k = .42 * math.exp(-q / .085)
         for z in (1.10, 1.22):
@@ -725,67 +804,64 @@ def drop(name, f, t):
 
 
 def slam(name, f, t):
+    """a rook gives mate in a line that was not played"""
     l, m, p, c = plate(name, f)
     b0 = dict(M1=28.5, M2=38)[name]
     q = t - t_(b0)
-    R, G = backdrop((.007, .007), 2)
-    l, m = falling(l, m, c, (3.5, 3.5) if name == "M1" else (1.5, 2.5), q)
-    z = fit("rook", 520)
-    word(R, G, "rook", MX + 480, MY + 440, z, WHITE_INK, t, F(b0) / 30)
-    w = "h8." if name == "M1" else "f7."
-    word(R, G, w, MX + 1000 - int(width(w, z)), MY + 440 + int(.80 * z), z, LIME, t, F(b0) / 30 + .10)
-    small(R, G, "not played", MX + 1006, MY + 196, 46, (.80, .80), right=True)
-    _over(R, G, l, m, .80)
-    dust(R, G, c, (3.5, 3.5, 0) if name == "M1" else (1.5, 2.5, 0), q, 31 + b0)
+    at = (3.5, 3.5) if name == "M1" else (1.5, 2.5)
+    l, m = falling(l, m, c, at, q)
+
+    def words(R, G):
+        z, w = fit("rook", 510), "h8." if name == "M1" else "f7."
+        word(R, G, "rook", 486, 430, z, WHITE_INK, t, F(b0) / 30)
+        word(R, G, w, 1000 - int(width(w, z)), 430 + int(.80 * z), z, LIME, t, F(b0) / 30 + .10)
+        small(R, G, "not played", 1006, 196, 46, (.80, .80), right=True)
     push = lambda s: (1.0 + .05 * max(0, s - t_(b0)), 0, 0, (-2.2 if name == "M1" else 2.2) * math.exp(-max(0, s - t_(b0)) / .10))
-    return dive(R, G, cx=.5, cy=.6, path=shake_path(t, push, 8, .7))
+    return scene(backdrop((.007, .007), 2), l, m, .84, shake_path(t, push, 8, .7), .5, .6, extra=lambda R, G: dust(R, G, c, (*at, 0), q, 31 + b0, front=p), words=words)
 
 
 K1 = F(45.1)
 
 
 def resign(f, t):
-    """he tips his king; then the camera goes over to the queen"""
+    """he tips his king"""
     l, m, p, c = plate("K", min(f, K1))
-    R, G = backdrop((.90, .90), 1)
-    word(R, G, "karjakin", MX + 66, MY + 420, fit("karjakin", 925), BLACK_INK, t, F(44.5) / 30)
-    word(R, G, "resigned.", MX + 66, MY + 650, fit("resigned.", 925), BLACK_INK, t, F(46) / 30)
-    ground(R, G, m)
-    _over(R, G, l, m, .92)
-    crack(R, G, lambda v: proj(c, np.hstack([v, np.zeros((len(v), 1))])), p)
-    if t > t_(44.5):
-        dust(R, G, c, (4.2, 4.0, 0), t - t_(44.5), 77, .55, (.25, .25))
-    e = lambda s: clamp((s - (t_(51) - .42)) / .42) ** 2.8
-    x, y = proj(c, (3.5, 1.5, 1.2)) - [MX, MY]
-    base = lambda s: (1.0 + .018 * (s - t_(43)) + 9 * e(s), 0, 0, 7 * e(s))
-    return dive(R, G, cx=x / W * clamp((t - t_(46)) / .8) + .5 * (1 - clamp((t - t_(46)) / .8)), cy=y / H, path=shake_path(t, base, 9, .6))
+
+    def words(R, G):
+        word(R, G, "karjakin", 62, 330, fit("karjakin", 930), BLACK_INK, t, F(44.5) / 30)
+        word(R, G, "resigned.", 62, 536, fit("resigned.", 930), BLACK_INK, t, F(46) / 30)
+
+    def extra(R, G):
+        crack(R, G, on3(c), p)
+        if t > t_(44.5):
+            dust(R, G, c, (4.2, 4.0, 0), t - t_(44.5), 77, .55, (.25, .25))
+    base = lambda s: (1.0 + .03 * (s - t_(43)), 0, 0, 0)
+    return scene(backdrop((.90, .90), 1), l, m, .92, shake_path(t, base, 6, .6), .55, .62, extra=extra, shadow=True, words=words)
 
 
 def last(t):
     """the white queen alone: the first frame of the film in negative"""
-    R, G = backdrop((.006, .006), 2)
     l, m, p, c = plate("Z", 0)
-    if t < F(54) / 30 - .001:
-        word(R, G, "world", MX + 66, MY + 416, fit("world", 925), WHITE_INK, t, F(51) / 30)
-        word(R, G, "champion.", MX + 66, MY + 612, fit("champion.", 925), LIME, t, F(52.5) / 30)
-    else:
-        word(R, G, "on his", MX + 66, MY + 416, fit("on his", 925), WHITE_INK, t, F(54) / 30)
-        word(R, G, "birthday.", MX + 66, MY + 625, fit("birthday.", 925), LIME, t, F(54) / 30 + .20)
-    _over(R, G, l, m, .80)
-    crack(R, G, lambda v: proj(c, np.hstack([v, np.zeros((len(v), 1))])), p)
-    if t > t_(55.5):
-        a = clamp((t - t_(55.5)) / .2)
-        for k, w in enumerate(("carlsen - karjakin", "new york 2016", "CamefromXegave")):
-            small(R, G, w, MX + 62, MY + 1010 + 54 * k + 18 * (k == 2), 42, (.80, .80), a)
-    q = clamp((t - t_(51)) / (P.DUR - t_(51)))
+
+    def words(R, G):
+        if t < F(54) / 30 - .001:
+            word(R, G, "world", 62, 400, fit("world", 930), WHITE_INK, t, F(51) / 30)
+            word(R, G, "champion.", 62, 600, fit("champion.", 930), LIME, t, F(52.5) / 30)
+        else:
+            word(R, G, "on his", 62, 400, fit("on his", 930), WHITE_INK, t, F(54) / 30)
+            word(R, G, "birthday.", 62, 610, fit("birthday.", 930), LIME, t, F(54) / 30 + .20)
+        if t > t_(55.5):
+            a = clamp((t - t_(55.5)) / .2)
+            for k, w in enumerate(("carlsen - karjakin", "new york 2016", "CamefromXegave")):
+                small(R, G, w, 62, 1010 + 54 * k + 18 * (k == 2), 42, (.80, .80), a)
     base = lambda s: (1.0 + .45 * math.exp(-max(0, s - t_(51)) / .085) + .06 * (1 - clamp((s - t_(51)) / (P.DUR - t_(51)))), 0, 0, 0)       # out of the queen the camera dived into
-    return dive(R, G, cx=.62, cy=.50, path=shake_path(t, base, 9 if t < t_(52) else 5, .5))
+    return scene(backdrop((.006, .006), 2), l, m, .88, shake_path(t, base, 9 if t < t_(52) else 5, .5), .62, .50, extra=lambda R, G: crack(R, G, on3(c), p), words=words)
 
 
 # ---- the film -----------------------------------------------------------------------------------------------------------------------
-NEG = {F(11), F(19), F(28.5), F(38), P.NF - 1}          # single negative frames
-WHITE_FL = {F(19) + 1: .55, F(20.5): .45, F(22): .45, F(51): .5, F(25): .0}
-CUT = dict(first=round(.47 * 30), lone=F(18), A=F(19) - 1, B=F(20.5) - 4, C=F(22) - 4, board=F(23.5) - 3, M1=F(28.5) - 4, b2=F(30), M2=F(38) - 4, b3=F(39.5), K=F(43), Z=F(51))
+NEG = {F(11), F(19) + 3, F(28.5), F(38), P.NF - 1}          # single negative frames
+WHITE_FL = {F(20.5): .45, F(22): .45, F(51): .5, F(25): .0}
+CUT = dict(first=17, lone=F(18), A=F(19) - 1, B=F(20.5) - 1, C=F(22) - 4, board=F(23.5) - 3, M1=F(28.5) - 4, b2=F(30), M2=F(38) - 4, b3=F(39.5), K=F(43), last=F(47.5), Z=F(51))
 
 
 def speed(t):
@@ -798,15 +874,24 @@ def speed(t):
         v = 60 if -.12 < t - t_(23.5) < .14 else 0
         bb = b_(t)
         mv = any(-.40 < t - t_(k) < 0 for k in (P.KXH6, P.GXH6)) or 34 < bb < 35
+        v += 200 * (t > t_(51) - .40)
     s0, s1 = shake(t - .008), shake(t + .008)
     v += abs(s0[0] - s1[0]) * 700 + math.hypot(s0[1] - s1[1], s0[2] - s1[2])
-    n = 1 if v < 1.5 else 3 if v < 6 else 5 if v < 25 else 8 if v < 80 else 12
+    n = 1 if v < 1.5 else 3 if v < 6 else 5 if v < 25 else 8 if v < 80 else 12 if v < 190 else 20
     return max(n, 5 if mv else 1)
+
+
+def why(i):
+    """version c: the green impact looks ahead for half a second"""
+    q = 262 + i * 14 / 16
+    return drop("A", int(round(q)), q / P.FPS + 1e-4, ask="why?")
 
 
 def picture(FL, i):
     t = i / P.FPS + 1e-4
     C = CUT
+    if VARIANT == "c" and i < C["first"]:
+        return why(i)
     if i < C["first"]:
         return first(t)
     if i < C["lone"]:
@@ -825,8 +910,10 @@ def picture(FL, i):
         return slam("M1", i, t)
     elif i < C["b3"]:
         return slam("M2", i, t)
-    elif i < C["Z"]:
+    elif i < C["last"]:
         return resign(i, t)
+    elif i < C["Z"]:
+        fn = act3
     else:
         return last(t)
     n = speed(t) if "--fast" not in sys.argv else 1
@@ -845,8 +932,8 @@ def frame(FL, FM, i):
         R += k * (1.1 - R)
         G += k * (1.1 - G)
     b = b_(i / P.FPS + 1e-4)
-    dark = 11 <= b < 19 or 20.3 < b < 21.8 or 25 <= b < 43 or b >= 51
-    return FM.develop(R, G, i, neg=i in NEG, dark=dark, vig=.20 if dark else .13)
+    dark = 11 <= b < 19 or VARIANT == "b" and b < 11 or 20.3 < b < 21.8 or 25 <= b < 43 or b >= 51
+    return FM.develop(R, G, i, neg=i in NEG or VARIANT == "c" and i == CUT["first"] - 1, dark=dark, vig=.20 if dark else .13)
 
 
 def main():
@@ -859,6 +946,7 @@ def main():
     ap.add_argument("--half", action="store_true")
     ap.add_argument("--fast", action="store_true")
     ap.add_argument("--video")
+    ap.add_argument("--variant", default="a")
     a = ap.parse_args()
     FL, FM = Flat(), Film()
     if a.stills:
@@ -878,7 +966,7 @@ def main():
     out = a.video or str(P.BUILD / ("draft_v.mp4" if a.half else "full_v.mp4"))
     s = "540x960" if a.half else f"{W}x{H}"
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", s, "-r", str(P.FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-                          "-c:v", "libx264", "-threads", "2", "-preset", "veryfast" if a.half else "medium", "-crf", "21" if a.half else "17", "-maxrate", "26M", "-bufsize", "40M",
+                          "-c:v", "libx264", "-threads", "1", "-preset", "veryfast" if a.half else "medium", "-crf", "21" if a.half else "17", "-maxrate", "26M", "-bufsize", "40M",
                           "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", out], stdin=subprocess.PIPE)
     import time
     t0 = time.time()
