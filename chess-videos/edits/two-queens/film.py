@@ -25,6 +25,7 @@ v3 = lambda *a: np.array(a, np.float32)
 PINK, VIOL, RED, SILV = v3(1, .085, .30), v3(.36, .13, 1), v3(1, .020, .030), v3(.62, .80, 1.15)
 sq = chess.parse_square
 cen = lambda s: (chess.square_file(s) + .5, chess.square_rank(s) + .5)
+STEP = 53
 CUT3D = ((P.CUT_A, P.CUT_B, "A"), (P.CUT_C, P.CUT_D, "B"), (P.CUT_E, P.END + 1, "C"))
 
 
@@ -825,30 +826,37 @@ def exr(path):
 def main():
     w = sys.argv[1]
     if w == "still":
-        F = Film(plate="plate" in sys.argv, shots="film" if "film" in sys.argv else "stills")
+        F = Film(plate="plate" in sys.argv, shots="stills" if "stills" in sys.argv else "film")
         for q in sys.argv[2].split(","):
             t0 = time.time()
             i = int(round(t_of(float(q)) * FPS))
             cv2.imwrite(str(P.BUILD / f"still_{float(q):06.2f}.png"), F.frame(i)[..., ::-1])
             print(q, "%.1f s" % (time.time() - t0), flush=True)
     elif w in ("preview", "final"):
+        # film.py final 1/3      this worker's share of the pieces of 53 frames; every piece is encoded at once, a finished one is kept
         d = P.BUILD / w
         d.mkdir(exist_ok=True)
-        a, z = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (0, NF)
-        F, n, t0 = Film(scale=.5 if w == "preview" else 1.0, shots="film" if w == "final" or "film" in sys.argv else "prev"), 0, time.time()
-        for i in range(a, z):
-            f = d / f"{i:04d}.png"
-            if f.exists():
-                continue
-            cv2.imwrite(str(d / f"tmp{a}.png"), F.frame(i)[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1])
-            (d / f"tmp{a}.png").rename(f)
-            n += 1
-            if n % 50 == 0:
-                print(i, "%.2f s a frame" % ((time.time() - t0) / n), flush=True)
+        i0, n0 = (int(v) for v in sys.argv[2].split("/")) if len(sys.argv) > 2 else (1, 1)
+        only = [int(v) for v in sys.argv[3].split("-")] if len(sys.argv) > 3 else (0, NF)
+        todo = [a for k, a in enumerate(range(0, NF, STEP)) if k % n0 == i0 - 1 and a + STEP > only[0] and a < only[1] and not (d / f"{a:04d}.mkv").exists()]
+        if not todo:
+            return
+        F, n, t0 = Film(scale=.5 if w == "preview" else 1.0), 0, time.time()
+        for a in todo:
+            tmp = d / f"{a:04d}.part.mkv"
+            ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{F.w}x{F.h}", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-threads", "1",
+                                   "-crf", "15" if w == "final" else "20", "-preset", "medium", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", str(tmp)], stdin=subprocess.PIPE)
+            for i in range(a, min(NF, a + STEP)):
+                ff.stdin.write(F.frame(i).tobytes())
+                n += 1
+            ff.stdin.close()
+            assert ff.wait() == 0
+            tmp.rename(d / f"{a:04d}.mkv")
+            print(time.strftime("%H:%M:%S"), a, "%.2f s a frame" % ((time.time() - t0) / n), flush=True)
     elif w == "encode":
         d = P.BUILD / sys.argv[2]
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-r", str(FPS), "-i", str(d / "%04d.png"), "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-threads", "1", "-crf", "16" if sys.argv[2] == "final" else "20", "-preset", "medium",
-                        "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-movflags", "+faststart", str(P.BUILD / f"{sys.argv[2]}_v.mp4")], check=True)
+        (d / "list.txt").write_text("".join(f"file '{a:04d}.mkv'\n" for a in range(0, NF, STEP)))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", str(d / "list.txt"), "-c", "copy", "-movflags", "+faststart", str(P.BUILD / f"{sys.argv[2]}_v.mp4")], check=True)
 
 
 if __name__ == "__main__":

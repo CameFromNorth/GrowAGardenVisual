@@ -24,8 +24,8 @@ def load(path):
     return r
 
 
-def one_thread():
-    """pyoidn takes all cores; nail this process to as many as we may use"""
+def few_threads():
+    """pyoidn takes all cores; nail this process to as many as we may use (GH_THREADS, 1 by default)"""
     n = int(os.environ.get("GH_THREADS", "1"))
     cpus = sorted(os.sched_getaffinity(0))
     os.sched_setaffinity(0, set(cpus[-n:]))
@@ -71,12 +71,54 @@ def layers(path):
     return out
 
 
+BITS = 6                                                 # of the mantissa: steps of 1.6 %, far below the grain; a full picture takes 6 MB instead of 30
+
+
 def save(path, d):
-    tmp = str(path) + ".tmp.npz"
-    np.savez_compressed(tmp, **d)
+    """small file: half floats with a short mantissa, difference to the left neighbour, zstd"""
+    import json
+    import zstandard
+    head, body = [], []
+    for k, v in d.items():
+        if k == "at":
+            head.append([k, "at", [int(x) for x in v], 0])
+            continue
+        if k != "z" and v.max() < 2e-5:
+            continue
+        s = 10 - BITS
+        u = np.ascontiguousarray(v, np.float16).view(np.uint16).astype(np.uint32)
+        r = ((u + (1 << (s - 1))) >> s).astype(np.int32)
+        e = np.diff(r, axis=1, prepend=0)
+        z = ((e << 1) ^ (e >> 31)).astype(np.uint16).reshape(-1).view(np.uint8).reshape(-1, 2)
+        c = zstandard.ZstdCompressor(level=9).compress(z[:, 0].tobytes() + z[:, 1].tobytes())
+        head.append([k, "h", list(v.shape), len(c)])
+        body.append(c)
+    h = json.dumps(head).encode()
+    tmp = str(path) + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(b"GHL1" + len(h).to_bytes(4, "little") + h + b"".join(body))
     os.replace(tmp, path)
 
 
 def read(path):
-    with np.load(path) as f:
-        return {k: f[k].astype(np.float32) for k in f.files}
+    """-> {name: float32 picture}; 'z2' (depth at half size) comes back as 'z'"""
+    import json
+    import zstandard
+    b = open(path, "rb").read()
+    if b[:2] == b"PK":                                   # older test renders
+        with np.load(path) as f:
+            return {k: f[k].astype(np.float32) for k in f.files}
+    n = int.from_bytes(b[4:8], "little")
+    o, out = 8 + n, {}
+    for k, t, sh, m in json.loads(b[8:8 + n]):
+        if t == "at":
+            out[k] = np.array(sh)
+            continue
+        q = np.frombuffer(zstandard.ZstdDecompressor().decompress(b[o:o + m]), np.uint8).reshape(2, -1)
+        o += m
+        z = (q[0].astype(np.uint16) | q[1].astype(np.uint16) << 8).reshape(sh).astype(np.int32)
+        r = np.cumsum((z >> 1) ^ -(z & 1), axis=1)
+        out[k] = (r << (10 - BITS)).astype(np.uint16).view(np.float16).astype(np.float32)
+    if "z2" in out:
+        out["z"] = np.repeat(np.repeat(out.pop("z2"), 2, 0), 2, 1)[:out["key"].shape[0], :out["key"].shape[1]]
+    return out

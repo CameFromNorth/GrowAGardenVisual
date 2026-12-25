@@ -1,7 +1,7 @@
 """rendered pictures -> film frames: haze, beams, water, turf, blue fire, drawn lines, the screen, words, tone
 
-  python finish.py TAG frames [size=1080] [range=0-851] [procs=2]                    all frames as PNG, resumable
-  python finish.py TAG encode OUT.mp4 [size=1080] [sound=wav]                        film
+  python finish.py TAG pieces [size=1080] [range=0-851] [procs=2]                    all frames, encoded in pieces of 40, resumable
+  python finish.py TAG join OUT.mp4 [size=1080] [sound=wav]                          film
   python finish.py TAG png 120 300 ...  [size=1080]                                  single frames -> build/.../TAG_0120.png
 """
 import json
@@ -678,25 +678,47 @@ def frame(f):
 
 
 def work(a):
-    f, tag, size, out = a
-    if out.exists():
-        return f
+    f, tag, size = a
     if DIR is None:
         setup(tag, size)
         import numba
         numba.set_num_threads(1)
-    tmp = out.with_name("tmp_" + out.name)
-    cv2.imwrite(str(tmp), frame(f)[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1])
-    tmp.rename(out)
-    return f
+    return frame(f).tobytes()
 
 
-def encode(src, out, rng, sound=None, crf="16", preset="slow"):
-    snd = ["-i", str(sound), "-c:a", "aac", "-b:a", "320k", "-ar", "48000"] if sound else ["-an"]
-    n = rng[1] - rng[0]
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", "30", "-start_number", str(rng[0]), "-i", str(src / "%04d.png"), *snd, "-frames:v", str(n), "-t", f"{n / 30:.5f}",
-                    "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-profile:v", "high", "-preset", preset, "-crf", crf, "-pix_fmt", "yuv420p",
-                    "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", str(out)], check=True)
+X264 = ["-c:v", "libx264", "-profile:v", "high", "-preset", "slow", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
+
+
+def segments(tag, size, a, z, procs, crf, step=40):
+    """finished frames go straight into short pieces of film (first and only encoding); pieces that exist are kept"""
+    out = P.OUT / f"{tag}_seg{size}"
+    out.mkdir(exist_ok=True)
+    h = size * 16 // 9
+    with Pool(procs) as pool:
+        for s in range(a, z, step):
+            e = min(s + step, z)
+            q = out / f"{s:04d}_{e:04d}.mp4"
+            if q.exists():
+                continue
+            tmp = out / f"tmp_{q.name}"
+            enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size}x{h}", "-r", "30", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+                                    *X264, "-crf", crf, "-g", "40", "-video_track_timescale", "15360", str(tmp)], stdin=subprocess.PIPE)
+            for raw in pool.imap(work, [(f, tag, size) for f in range(s, e)], chunksize=2):
+                enc.stdin.write(raw)
+            enc.stdin.close()
+            assert enc.wait() == 0
+            tmp.rename(q)
+            print("piece", q.name, flush=True)
+    print("pieces done", flush=True)
+
+
+def join(tag, size, dst, sound=None):
+    """put the pieces together without encoding them again, add the sound"""
+    src = P.OUT / f"{tag}_seg{size}"
+    L = src / "list.txt"
+    L.write_text("".join(f"file '{q.name}'\n" for q in sorted(src.glob("[0-9]*.mp4"))))
+    snd = ["-i", str(sound), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "320k", "-ar", "48000"] if sound else ["-an"]
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(L), *snd, "-c:v", "copy", "-movflags", "+faststart", str(dst)], check=True)
 
 
 if __name__ == "__main__":
@@ -708,16 +730,8 @@ if __name__ == "__main__":
         setup(tag, size)
         for f in map(int, pos[1:]):
             cv2.imwrite(str(P.OUT / f"{tag}_{f:04d}.png"), frame(f)[..., ::-1])
-    elif pos[0] == "frames":                              # every finished frame stays on disk: can be stopped and started again
+    elif pos[0] == "pieces":
         a, z = (int(v) for v in opt.get("range", f"0-{P.N}").split("-"))
-        out = P.OUT / f"{tag}_fin{size}"
-        out.mkdir(exist_ok=True)
-        todo = [(f, tag, size, out / f"{f:04d}.png") for f in range(a, z) if P.shot(f)[1] in opt.get("shots", "ATLMVDEFGHIS")]
-        with Pool(int(opt.get("procs", 2))) as pool:
-            for i, f in enumerate(pool.imap(work, todo, chunksize=6)):
-                if i % 50 == 0:
-                    print("frame", f, flush=True)
-        print("frames done", flush=True)
-    else:                                                 # encode OUT.mp4 [sound=wav]
-        a, z = (int(v) for v in opt.get("range", f"0-{P.N}").split("-"))
-        encode(P.OUT / f"{tag}_fin{size}", pos[1], (a, z), opt.get("sound"), opt.get("crf", "16"), opt.get("preset", "slow"))
+        segments(tag, size, a, z, int(opt.get("procs", 2)), opt.get("crf", "16"))
+    else:                                                 # join OUT.mp4 [sound=wav]
+        join(tag, size, pos[1], opt.get("sound"))

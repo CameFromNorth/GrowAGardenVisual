@@ -80,7 +80,7 @@ def place(w, name, width, spp, bounces=12):
     return cam
 
 
-def shoot(w, out, crop=None, at=False):
+def shoot(w, out, crop=None, at=False, slim=False):
     """at: also keep where the crop sits in the picture"""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -88,6 +88,11 @@ def shoot(w, out, crop=None, at=False):
     tmp = out.with_suffix(".exr")
     w.render(tmp, crop)
     d = L.layers(tmp)
+    if slim:                                             # one of many frames: the light of the joints goes into the room light, depth at half size
+        d["key"] = d["key"].astype(np.float32) + .05 * d.pop("edge", 0)
+        d["z2"] = d.pop("z")[::2, ::2]
+        if "rim" in d:
+            d["rim"] = d["rim"].mean(-1)
     if at:
         q = crop or [0, 0, d["z"].shape[1], d["z"].shape[0]]
         assert d["z"].shape == (q[3] - q[1], q[2] - q[0]), (d["z"].shape, q)
@@ -108,31 +113,31 @@ def shards(w, V, F, mat="shard"):
 
 
 def stills(width=1080, spp=16, which="abcd"):
-    if "h" in which and not (B / "stills/home.npz").exists():
+    if "h" in which and not (B / "stills/home.lay").exists():
         w = W.World(GAME[0]["before"], tilt=15, **P.LIGHT["home"])
         place(w, "home", width, spp)
-        shoot(w, B / "stills/home.npz")
-    if "a" in which and not (B / "stills/open.npz").exists():
+        shoot(w, B / "stills/home.lay")
+    if "a" in which and not (B / "stills/open.lay").exists():
         w = W.World(GAME[0]["before"], **P.LIGHT["board"])
         place(w, "board", width, spp)
-        shoot(w, B / "stills/open.npz")
-    if "b" in which and not (B / "stills/break.npz").exists():
+        shoot(w, B / "stills/open.lay")
+    if "b" in which and not (B / "stills/break.lay").exists():
         w = W.World(GAME[21]["after"], tilt=15, **P.LIGHT["face"])
         b = queen_burst()
         shards(w, *splinters(b, .33))
         shards(w, *lens(b, .33), "w")
         place(w, "face", width, spp)
-        shoot(w, B / "stills/break.npz")
-    if "c" in which and not (B / "stills/king.npz").exists():
+        shoot(w, B / "stills/break.lay")
+    if "c" in which and not (B / "stills/king.lay").exists():
         w = W.World(GAME[22]["after"], tilt=15, crack=(FRONT, 1.0), **P.LIGHT["king"])
         shards(w, *lying(queen_burst()))
         place(w, "king", width, spp)
-        shoot(w, B / "stills/king.npz")
-    if "d" in which and not (B / "stills/above.npz").exists():
+        shoot(w, B / "stills/king.lay")
+    if "d" in which and not (B / "stills/above.lay").exists():
         w = W.World(GAME[22]["after"], tilt=48, beams=True, **P.LIGHT["above"])
         shards(w, *lying(queen_burst()))
         place(w, "above", width * 3 // 2, max(8, spp * 3 // 4))                          # the film looks at the monitor line from close by
-        shoot(w, B / "stills/above.npz")
+        shoot(w, B / "stills/above.lay")
 
 
 # ------------------------------------------------------------------------------------------------ the board film
@@ -198,7 +203,7 @@ def board(spp=14, plies=range(21), out="board"):
     d = B / out
     d.mkdir(parents=True, exist_ok=True)
     todo = [i for i in plies if not (d / f"{i + 1:02d}_done").exists()]
-    if (d / "base.npz").exists() and not todo:
+    if (d / "base.lay").exists() and not todo:
         return
     bpy = W.bpy
     w = W.World(GAME[0]["before"], groups=("hl", "hlb"), **P.LIGHT["board"])
@@ -207,8 +212,8 @@ def board(spp=14, plies=range(21), out="board"):
     w.sc.render.use_motion_blur, w.sc.render.motion_blur_shutter = True, .5
 
     def pic(name, crop):
-        if not (d / f"{name}.npz").exists():
-            shoot(w, d / f"{name}.npz", crop, True)
+        if not (d / f"{name}.lay").exists():
+            shoot(w, d / f"{name}.lay", crop, True)
     pic("base", None)
     for i, m in enumerate(GAME[:21]):
         n = f"{i + 1:02d}"
@@ -271,12 +276,12 @@ def board(spp=14, plies=range(21), out="board"):
 
 
 # ------------------------------------------------------------------------------------------------ the splinters
-def brk(width=1080, spp=12, step=1, a=None, z=None, out="break"):
+def brk(width=810, spp=10, frames=None, out="break"):
     """one camera, from the pawn's first step to the bishop among the falling splinters"""
-    f0, f1, f2 = P.frame_of(P.BREAK), P.frame_of(P.MATE), P.frame_of(P.SHOTS[4][0])
-    fr = [f for f in range(f0 - P.GLIDE + 1, f2 + 1) if (a is None or f >= a) and (z is None or f < z) and (f - f0) % step == 0]
+    f0, f1 = P.frame_of(P.BREAK), P.frame_of(P.MATE)
+    fr = frames or P.break_frames()
     d = B / out
-    fr = [f for f in fr if not (d / f"{f}.npz").exists()]
+    fr = [f for f in fr if not (d / f"{f}.lay").exists()]
     if not fr:
         return
     import sim
@@ -291,7 +296,7 @@ def brk(width=1080, spp=12, step=1, a=None, z=None, out="break"):
     pawn, queen, bishop = w.ob["h6"], w.ob["g5"], w.ob["c1"]
     t2 = lambda f: 0 if f <= f1 else .06 * min(f - f1, 2) + .03 * min(max(f - f1 - 2, 0), 2) + .009 * max(f - f1 - 4, 0)
     for f in fr:
-        if (d / f"{f}.npz").exists():
+        if (d / f"{f}.lay").exists():
             continue
         move_to(w, pawn[0], lambda e: way("h6", "g5", "p", (f + e - f0 + P.GLIDE) / P.GLIDE, .05))
         move_to(w, bishop[0], lambda e: way("c1", "g5", "b", (f + e - f1 + 11) / 11, .05))
@@ -304,20 +309,20 @@ def brk(width=1080, spp=12, step=1, a=None, z=None, out="break"):
             shards(w, *lens(bu, P.tau(f) + .004), "w")
         if f >= f1:
             shards(w, *b2.mesh(t2(f) + .02), "bshard")
-        shoot(w, d / f"{f}.npz")
+        shoot(w, d / f"{f}.lay", slim=True)
 
 
 def views(width=1080, spp=20):
     """the still cameras; they come alive later (light, depth, crack)"""
-    if not (B / "views/face.npz").exists():
+    if not (B / "views/face.lay").exists():
         w = W.World(GAME[20]["after"], hl=("h5", "g5"), tilt=15, **P.LIGHT["face"])
         place(w, "face", width, spp)
-        shoot(w, B / "views/face.npz")
-    if not (B / "views/king0.npz").exists():             # his last picture before the crack
+        shoot(w, B / "views/face.lay")
+    if not (B / "views/king0.lay").exists():             # his last picture before the crack
         w = W.World(GAME[22]["after"], tilt=15, **P.LIGHT["king"])
         shards(w, *lying(queen_burst()))
         place(w, "king", width, spp)
-        shoot(w, B / "views/king0.npz")
+        shoot(w, B / "views/king0.lay")
 
 
 def probe(name, w, spp, x0, y0, x1, y1):
@@ -326,12 +331,12 @@ def probe(name, w, spp, x0, y0, x1, y1):
     wd = W.World(GAME[17]["after"] if name == "board" else GAME[k]["before" if k == 0 else "after"], tilt=38 if name == "board" else 15, **P.LIGHT[name])
     place(wd, name, w, spp)
     h = round(w * 16 / 9)
-    (B / f"probe/{name}.npz").unlink(missing_ok=True)
-    shoot(wd, B / f"probe/{name}.npz", [int(x0 * w / 1000), int(y0 * h / 1000), int(x1 * w / 1000), int(y1 * h / 1000)], True)
+    (B / f"probe/{name}.lay").unlink(missing_ok=True)
+    shoot(wd, B / f"probe/{name}.lay", [int(x0 * w / 1000), int(y0 * h / 1000), int(x1 * w / 1000), int(y1 * h / 1000)], True)
 
 
 if __name__ == "__main__":
-    L.one_thread()
+    L.few_threads()
     a = sys.argv[1:]
     n = [int(x) for x in a[1:] if x.isdigit()]
     if a[0] == "stills":
@@ -342,10 +347,15 @@ if __name__ == "__main__":
         board(n[0], [i - 1 for i in n[1:]], "board_t")
     if a[0] == "look":                                   # look width spp frame frame ...   frames of the splinters into look/
         for f in n[2:]:
-            brk(n[0], n[1], 1, f, f + 1, "look")
+            brk(n[0], n[1], [f], "look")
     if a[0] == "probe":
         probe(a[1], *n)
     if a[0] == "break":
         brk(*n)
     if a[0] == "views":
         views(*n)
+    if a[0] == "all":                                    # everything, the pictures that decide first
+        stills(1080, 18, "hcd")
+        views(1080, 18)
+        board(14)
+        brk()

@@ -8,7 +8,7 @@ Song: music_in/can-you-feel-my-heart-sped-up.mp3 from 129.740 s, 30.0 s in one p
     plan.py      beat grid, landings, words, shots, cameras (numpy, shared by Blender and the compositor), clock of the splinters
     world.py     Blender/Cycles: glass, board, lights in light groups (key, heart, hl, hlb, rim, edge, beamb, beamc, mate), heart, crack
     sim.py       splinters: Voronoi cells clipped by the skin of the piece, thrown, bouncing
-    film.py      all 3D renders as layers (npz): stills | board (crops round the moving piece only) | break | views; every finished picture is skipped
+    film.py      all 3D renders as layers: stills | board (crops round the moving piece only) | break | views; every finished picture is skipped
     job.sh       one render job at the lowest priority, starts again after a memory kill:  job.sh board 14
     look.py      exr -> denoised light groups, film curve, glow
     comp.py      light over time, monitor line, mist from depth, 2D camera, words, grain:  at <width> <beats> | run <width> <step> <file> [from to]

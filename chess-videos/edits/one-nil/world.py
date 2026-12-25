@@ -845,7 +845,7 @@ def render(path):
         s.media_type = "MULTI_LAYER_IMAGE"
     s.file_format = "OPEN_EXR_MULTILAYER"
     s.color_depth = "16"
-    s.exr_codec = "ZIP"
+    s.exr_codec = "DWAA"
     sc.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
 

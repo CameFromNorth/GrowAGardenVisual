@@ -388,28 +388,13 @@ def piece(p, loc, dressed=True, with_rose=True, name=None):
     return e
 
 
-_seen = [time.time()]
-
-
 def threads():
-    """1 while the film that goes first is rendering (its shoot.py is in the process list, or was within the last minute), then 4; TQ_THREADS fixes it"""
-    if os.environ.get("TQ_THREADS"):
-        return int(os.environ["TQ_THREADS"])
-    for p in Path("/proc").iterdir():
-        if p.name.isdigit():
-            try:
-                c = (p / "cmdline").read_bytes()
-            except OSError:
-                continue
-            if b"fools-carousel/shoot.py" in c and b"python" in c.split(b"\0")[0]:
-                _seen[0] = time.time()
-                break
-    n = 1 if time.time() - _seen[0] < 60 else 4
-    try:                                                # weight of this session among the others
-        Path(f"/proc/{os.getpid()}/autogroup").write_text("15" if n == 1 else "0")
+    """TQ_THREADS or all four; TQ_WEIGHT is the weight of this session among the others (sched_autogroup, as nice)"""
+    try:
+        Path(f"/proc/{os.getpid()}/autogroup").write_text(os.environ.get("TQ_WEIGHT", "0"))
     except OSError:
         pass
-    return n
+    return int(os.environ.get("TQ_THREADS", "4"))
 
 
 # ---- stage ------------------------------------------------------------------------------------------------------------------
@@ -430,7 +415,7 @@ def reset(w, h, spp):
     s.cycles.blur_glossy = .5
     s.render.use_persistent_data = True
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = w, h, 100
-    s.render.image_settings.file_format, s.render.image_settings.color_depth, s.render.image_settings.exr_codec = "OPEN_EXR", "16", "ZIP"
+    s.render.image_settings.file_format, s.render.image_settings.color_depth, s.render.image_settings.exr_codec = "OPEN_EXR", "16", "DWAA"
     s.view_settings.view_transform = "Raw"
     s.render.film_transparent = False
     materials()

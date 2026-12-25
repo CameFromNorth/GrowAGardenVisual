@@ -114,6 +114,13 @@ def tau(f):
     return v
 
 
+def break_frames():
+    """frames of the splinters that are rendered: all of them, every second one while time almost stands still (comp.py fills the gap). Coarse to fine."""
+    f0, f1, f2 = frame_of(BREAK), frame_of(MATE), frame_of(SHOTS[4][0])
+    fr = [f for f in range(f0 - GLIDE + 1, f2 + 1) if not (f0 + 5 < f < frame_of(BREAK + 3.25) and (f - f0) % 2)]
+    return sorted(fr, key=lambda f: (min(k for k, s in enumerate((8, 4, 2, 1)) if (f - f0) % s == 0), f))
+
+
 def game():
     import chess
     import chess.pgn

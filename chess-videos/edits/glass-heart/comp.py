@@ -305,13 +305,13 @@ class Board:
         if name not in s.c:
             if len(s.c) > 14:
                 s.c.clear()
-            q = L.read(s.d / f"{name}.npz")
+            q = L.read(s.d / f"{name}.lay")
             at = [int(v) for v in q.pop("at")]
             s.c[name] = q, at
         return s.c[name]
 
     def has(s, name):
-        return (s.d / f"{name}.npz").exists()
+        return (s.d / f"{name}.lay").exists()
 
     @staticmethod
     def feather(h, w, at, full, f=11):
@@ -419,7 +419,7 @@ class Board:
 
 def still(name, camn, b, g, at, out, king=None, dens=1.0, line=1.0):
     """one still from the renders in stills/, with the light of the film"""
-    lay = L.read(P.BUILD / f"stills/{name}.npz")
+    lay = L.read(P.BUILD / f"stills/{name}.lay")
     x = Film().common(lay, P.CAMS[camn], b, g, at, line, dens, king)
     y = credit(words(grade(x.astype(np.float32), 1), b), b)
     cv2.imwrite(str(out), (y[..., ::-1] * 255 + .5).astype(np.uint8))
@@ -466,7 +466,7 @@ class Film:
 
     def still(s, name):
         if name not in s.v:
-            s.v[name] = L.read(P.BUILD / f"{name}.npz")
+            s.v[name] = L.read(P.BUILD / f"{name}.lay")
         return s.v[name]
 
     def common(s, lay, cam, b, g, at, line=1.0, dens=1.0, swellat=None):
@@ -482,7 +482,8 @@ class Film:
             if l is not None:
                 if cam.f:                                # out of focus like the glass it runs in
                     l = cv2.GaussianBlur(l, (0, 0), 2.4 * w / 1080) * 1.1
-                x = x + np.minimum(lay["rim"], 1.2) * l[..., None] * (np.array([1.0, .10, .08], np.float32) * line)
+                r = lay["rim"] if lay["rim"].ndim == 3 else lay["rim"][..., None]
+                x = x + np.minimum(r, 1.2) * l[..., None] * (np.array([1.0, .10, .08], np.float32) * line)
         return x + mi.light(b * P.BEAT, g.get("key", 1), hv, at, dens)[0]
 
     def linear(s, f):
@@ -513,12 +514,12 @@ class Film:
             lay = s.still("views/face")
             f0 = P.frame_of(P.BREAK) - P.GLIDE + 1
             if f >= f0:
-                lay = L.read(s.brk(f))
-            x = s.common(lay, cam, b, dict(key=.80, heart=1.1, edge=.05, hlb=.25 * (1 - st(b, 25.5, 26)), hl=0), (.5, 2.5), swellat=(.5, 2.47, .85))
+                lay = s.brk(f)
+            x = s.common(lay, cam, b, dict(key=.80, heart=1.1, edge=.05, hlb=.25 * (1 - st(b, 24.4, 25.5)), hl=0), (.5, 2.5), swellat=(.5, 2.47, .85))
             return s.push(x, b)
         if n == "break":
             cam = P.CAMS["face"]
-            lay = L.read(s.brk(f))
+            lay = s.brk(f)
             fl = .55 * math.exp(-max(0, f - P.frame_of(P.BREAK)) / 3.5) + .5 * math.exp(-max(0, f - P.frame_of(P.MATE)) / 4) * (f >= P.frame_of(P.MATE))
             x = s.common(lay, cam, b, dict(key=.85 + fl, heart=1.25 + fl, edge=.05), (.5, 2.5), swellat=(.5, 2.47, .85))
             return s.push(x, b)
@@ -549,12 +550,39 @@ class Film:
         return blur_zoom(x, z, eye(b + P.b_of(1 / P.FPS))[0], (sx, sy))
 
     def brk(s, f):
+        """layers of a frame of the splinters; between two rendered frames the picture is moved along its own flow"""
         d = P.BUILD / "break"
-        for k in range(12):                              # draft: the nearest frame that is there
-            for q in (f - k, f + k):
-                if (d / f"{q}.npz").exists():
-                    return d / f"{q}.npz"
-        raise FileNotFoundError(f)
+        have = lambda q: (d / f"{q}.lay").exists()
+        if have(f):
+            return s.big(L.read(d / f"{f}.lay"))
+        p, q = (next((f + k * i for i in range(1, 17) if have(f + k * i)), None) for k in (-1, 1))
+        if p is None or q is None:
+            return s.big(L.read(d / f"{p or q}.lay"))
+        A, C = (L.read(d / f"{i}.lay") for i in (p, q))
+        if q - p > 2:                                    # draft
+            return s.big(A if f - p <= q - f else C)
+        g = [(np.clip(tone(cv2.resize(v["key"] + v["heart"], None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)), 0, 1).mean(-1) * 255).astype(np.uint8) for v in (A, C)]
+        o = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+        h, w = A["key"].shape[:2]
+        y, x = np.mgrid[:h, :w].astype(np.float32)
+        out = {"z": A["z"], "rim": A["rim"]} if "rim" in A else {"z": A["z"]}
+        fl = [cv2.resize(o.calc(g[i], g[1 - i], None), (w, h), interpolation=cv2.INTER_LINEAR) * 2 for i in (0, 1)]
+        for k in ("key", "heart"):
+            out[k] = .5 * sum(cv2.remap(v[k], x - .5 * m[..., 0], y - .5 * m[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for v, m in ((A, fl[0]), (C, fl[1])))
+        return s.big(out)
+
+    def big(s, lay):
+        """the splinters are rendered smaller than the film: enlarge, bring the edges back"""
+        h, w = lay["key"].shape[:2]
+        if w >= 1080 or s.w <= w:
+            return lay
+        out = {}
+        for k, v in lay.items():
+            v = cv2.resize(v, (1080, 1920), interpolation=cv2.INTER_NEAREST if k == "z" else cv2.INTER_CUBIC)
+            if k in ("key", "heart"):
+                v = np.maximum(v + .55 * (v - cv2.GaussianBlur(v, (0, 0), 1.3)), 0)
+            out[k] = v
+        return out
 
     def push(s, x, b):
         """slow push over face and break, with the shake of the two blows"""
@@ -588,8 +616,8 @@ def complete():
     """is every render of the film there?"""
     d, g = P.BUILD / "board", P.game()[0]
     miss = [f"{i:02d}_done" for i in range(1, 22) if not (d / f"{i:02d}_done").exists()]
-    miss += [f"break/{f}" for f in range(P.frame_of(P.BREAK) - P.GLIDE + 1, P.frame_of(P.SHOTS[4][0]) + 1) if not (P.BUILD / f"break/{f}.npz").exists()]
-    miss += [n for n in ("stills/home", "stills/king", "stills/above", "views/face", "views/king0") if not (P.BUILD / f"{n}.npz").exists()]
+    miss += [f"break/{f}" for f in P.break_frames() if not (P.BUILD / f"break/{f}.lay").exists()]
+    miss += [n for n in ("stills/home", "stills/king", "stills/above", "views/face", "views/king0") if not (P.BUILD / f"{n}.lay").exists()]
     return miss
 
 

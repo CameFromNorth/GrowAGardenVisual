@@ -366,7 +366,7 @@ def main():
                 W.shoot(d / "sub.exr")
                 acc = acc + W.exr(d / "sub.exr")[..., :3] / n
             import OpenEXR
-            OpenEXR.File({"compression": OpenEXR.ZIP_COMPRESSION, "type": OpenEXR.scanlineimage}, {"RGB": acc.astype(np.float16)}).write(str(d / "tmp.exr"))
+            OpenEXR.File({"compression": OpenEXR.DWAA_COMPRESSION, "type": OpenEXR.scanlineimage}, {"RGB": acc.astype(np.float16)}).write(str(d / "tmp.exr"))
         (d / "tmp.exr").rename(d / f"{f:04d}.exr")
         if i % 5 == 4:
             print(k, i + 1, "of", len(fr), "%.1f s a frame" % ((time.time() - t0) / (i + 1)), flush=True)

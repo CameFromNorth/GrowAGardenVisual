@@ -20,14 +20,14 @@ The minute on the scoreboard is the move number.
 High camera: a whole picture is rendered only for the start position; after that only the part in which a statue or its shadow moves.
 
 ```bash
-python3.13 -m venv build/edits/one-nil/venv && build/edits/one-nil/venv/bin/pip install bpy==5.3.1 chess opencv-python-headless OpenEXR pillow scipy numba
-python edits/photo_set/solids.py                    # once: the meshes of our own Staunton set
-# fonts (OFL): SairaExtraCondensed-{Medium,Bold,ExtraBold}.ttf from github.com/google/fonts into build/edits/one-nil/fonts
 P=build/edits/one-nil/venv/bin/python
-$P edits/one-nil/film.py final scale=.75 spp=8 threads=4        # about 3 h on 4 cores, resumable
-$P edits/one-nil/finish.py final frames procs=4                 # resumable
+python3.13 -m venv build/edits/one-nil/venv && build/edits/one-nil/venv/bin/pip install bpy==5.3.1 chess opencv-python-headless OpenEXR pillow scipy numba scikit-image
+$P edits/one-nil/meshes.py                          # once: our own Staunton set with a taller cross and a deeper bishop's cut
+# fonts (OFL): SairaExtraCondensed-{Medium,Bold,ExtraBold}.ttf from github.com/google/fonts into build/edits/one-nil/fonts
+edits/one-nil/final.sh                                          # film.py in chunks: about 3 h on 4 cores, resumable, gives way to other renders
+$P edits/one-nil/finish.py final pieces procs=4                 # resumable
 $P edits/one-nil/sound.py
-$P edits/one-nil/finish.py final encode edits/private/one-nil.mp4 sound=build/edits/one-nil/mix.wav
+$P edits/one-nil/finish.py final join edits/private/one-nil.mp4 sound=build/edits/one-nil/mix.wav
 $P edits/one-nil/check.py edits/private/one-nil.mp4 edits/out/one-nil_sfx.mp4 edits/out/one-nil_silent.mp4
 ```
 The version with the song is never committed.
