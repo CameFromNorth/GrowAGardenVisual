@@ -1,0 +1,581 @@
+{
+ "fps": 30,
+ "size": [
+  1920,
+  1080
+ ],
+ "duration": 76.0,
+ "audio": {
+  "mix": "build/edits/fischer-story/mix.wav"
+ },
+ "chapters": [
+  {
+   "id": "ch0",
+   "title": "reykjavik",
+   "kicker": "1972",
+   "t0": 0,
+   "t1": 26.2
+  },
+  {
+   "id": "ch1",
+   "title": "brooklyn",
+   "kicker": "1943 - 1956",
+   "t0": 26.2,
+   "t1": 76.0
+  }
+ ],
+ "beats": [
+  {
+   "id": "b001",
+   "chapter": "ch0",
+   "t0": 0,
+   "t1": 3.0,
+   "say": null,
+   "line": "the whole world was watching.",
+   "accent": [
+    "world"
+   ],
+   "picture": "shot",
+   "card": null,
+   "shot": "lone_king",
+   "board": null
+  },
+  {
+   "id": "b002",
+   "chapter": "ch0",
+   "t0": 3.0,
+   "t1": 8.0,
+   "say": null,
+   "line": "he took a pawn nobody takes.",
+   "accent": [
+    "pawn"
+   ],
+   "picture": "board",
+   "card": null,
+   "shot": null,
+   "board": {
+    "not_played": false,
+    "start_ply": 56,
+    "game": "spassky-fischer-1972-g1",
+    "flip": true,
+    "label": "Spassky - Fischer, Reykjavik 1972",
+    "moves": [
+     {
+      "ply": 57,
+      "t": 3.9,
+      "emph": "none"
+     },
+     {
+      "ply": 58,
+      "t": 5.4,
+      "emph": "key"
+     }
+    ],
+    "marks": []
+   }
+  },
+  {
+   "id": "b003",
+   "chapter": "ch0",
+   "t0": 8.0,
+   "t1": 13.6,
+   "say": null,
+   "line": "his bishop could not get out.",
+   "accent": [
+    "bishop"
+   ],
+   "picture": "board",
+   "card": null,
+   "shot": null,
+   "board": {
+    "not_played": false,
+    "start_ply": 58,
+    "game": "spassky-fischer-1972-g1",
+    "flip": true,
+    "label": "Spassky - Fischer, Reykjavik 1972",
+    "moves": [
+     {
+      "ply": 59,
+      "t": 8.8,
+      "emph": "none"
+     },
+     {
+      "ply": 60,
+      "t": 9.5,
+      "emph": "none"
+     },
+     {
+      "ply": 61,
+      "t": 10.2,
+      "emph": "none"
+     }
+    ],
+    "marks": [
+     {
+      "type": "arrow",
+      "from": "g3",
+      "to": "h2",
+      "t0": 10.8,
+      "t1": 13.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "b004",
+   "chapter": "ch0",
+   "t0": 13.6,
+   "t1": 19.2,
+   "say": null,
+   "line": null,
+   "accent": null,
+   "picture": "board",
+   "card": null,
+   "shot": null,
+   "board": {
+    "not_played": false,
+    "start_ply": 61,
+    "game": "spassky-fischer-1972-g1",
+    "flip": true,
+    "label": "Spassky - Fischer, Reykjavik 1972",
+    "moves": [
+     {
+      "ply": 62,
+      "t": 14.2,
+      "emph": "none"
+     },
+     {
+      "ply": 63,
+      "t": 14.8,
+      "emph": "none"
+     },
+     {
+      "ply": 64,
+      "t": 15.4,
+      "emph": "none"
+     },
+     {
+      "ply": 65,
+      "t": 16.0,
+      "emph": "none"
+     },
+     {
+      "ply": 66,
+      "t": 16.6,
+      "emph": "none"
+     },
+     {
+      "ply": 67,
+      "t": 17.2,
+      "emph": "none"
+     },
+     {
+      "ply": 68,
+      "t": 17.9,
+      "emph": "key"
+     }
+    ],
+    "marks": []
+   }
+  },
+  {
+   "id": "b005",
+   "chapter": "ch0",
+   "t0": 19.2,
+   "t1": 21.7,
+   "say": null,
+   "line": null,
+   "accent": [
+    "2"
+   ],
+   "picture": "card",
+   "card": {
+    "kicker": "REYKJAVIK, 1972",
+    "title": "0 - 2"
+   },
+   "shot": null,
+   "board": null
+  },
+  {
+   "id": "b006",
+   "chapter": "ch0",
+   "t0": 21.7,
+   "t1": 26.2,
+   "say": null,
+   "line": "he did not come to game two.",
+   "accent": [
+    "not"
+   ],
+   "picture": "shot",
+   "card": null,
+   "shot": "set_board",
+   "board": null
+  },
+  {
+   "id": "b007",
+   "chapter": "ch1",
+   "t0": 26.2,
+   "t1": 28.7,
+   "say": null,
+   "line": null,
+   "accent": null,
+   "picture": "card",
+   "card": {
+    "kicker": "1943 - 1956",
+    "title": "brooklyn"
+   },
+   "shot": null,
+   "board": null
+  },
+  {
+   "id": "b008",
+   "chapter": "ch1",
+   "t0": 28.7,
+   "t1": 33.2,
+   "say": null,
+   "line": "he was six years old.",
+   "accent": [
+    "six"
+   ],
+   "picture": "shot",
+   "card": null,
+   "shot": "boy_king",
+   "board": null
+  },
+  {
+   "id": "b009",
+   "chapter": "ch1",
+   "t0": 33.2,
+   "t1": 36.7,
+   "say": null,
+   "line": "a cheap set. a leaflet.",
+   "accent": null,
+   "picture": "shot",
+   "card": null,
+   "shot": "sixty_four",
+   "board": null
+  },
+  {
+   "id": "b010",
+   "chapter": "ch1",
+   "t0": 36.7,
+   "t1": 41.7,
+   "say": null,
+   "line": "he was thirteen.",
+   "accent": [
+    "thirteen"
+   ],
+   "picture": "board",
+   "card": null,
+   "shot": null,
+   "board": {
+    "not_played": false,
+    "start_ply": 20,
+    "game": "byrne-fischer-1956",
+    "flip": true,
+    "label": "D. Byrne - Fischer, New York 1956",
+    "moves": [
+     {
+      "ply": 21,
+      "t": 38.2,
+      "emph": "none"
+     },
+     {
+      "ply": 22,
+      "t": 39.3,
+      "emph": "key"
+     }
+    ],
+    "marks": []
+   }
+  },
+  {
+   "id": "b011",
+   "chapter": "ch1",
+   "t0": 41.7,
+   "t1": 48.2,
+   "say": null,
+   "line": "he left his queen there.",
+   "accent": [
+    "queen"
+   ],
+   "picture": "board",
+   "card": null,
+   "shot": null,
+   "board": {
+    "not_played": false,
+    "start_ply": 31,
+    "game": "byrne-fischer-1956",
+    "flip": true,
+    "label": "D. Byrne - Fischer, New York 1956",
+    "moves": [
+     {
+      "ply": 32,
+      "t": 42.7,
+      "emph": "check"
+     },
+     {
+      "ply": 33,
+      "t": 43.5,
+      "emph": "none"
+     },
+     {
+      "ply": 34,
+      "t": 44.9,
+      "emph": "sac"
+     }
+    ],
+    "marks": [
+     {
+      "type": "arrow",
+      "from": "c5",
+      "to": "b6",
+      "t0": 46.2,
+      "t1": 48.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "b012",
+   "chapter": "ch1",
+   "t0": 48.2,
+   "t1": 55.2,
+   "say": null,
+   "line": "take the bishop, and it is mate.",
+   "accent": [
+    "mate"
+   ],
+   "picture": "board",
+   "card": null,
+   "shot": null,
+   "board": {
+    "not_played": true,
+    "start_ply": 34,
+    "game": "byrne-fischer-1956",
+    "flip": true,
+    "label": "D. Byrne - Fischer, New York 1956",
+    "moves": [
+     {
+      "ply": 35,
+      "t": 49.0,
+      "emph": "none",
+      "san": "Bxe6"
+     },
+     {
+      "ply": 36,
+      "t": 49.7,
+      "emph": "none",
+      "san": "Qb5+"
+     },
+     {
+      "ply": 37,
+      "t": 50.4,
+      "emph": "none",
+      "san": "Kg1"
+     },
+     {
+      "ply": 38,
+      "t": 51.1,
+      "emph": "none",
+      "san": "Ne2+"
+     },
+     {
+      "ply": 39,
+      "t": 51.7,
+      "emph": "none",
+      "san": "Kf1"
+     },
+     {
+      "ply": 40,
+      "t": 52.3,
+      "emph": "none",
+      "san": "Ng3+"
+     },
+     {
+      "ply": 41,
+      "t": 52.9,
+      "emph": "none",
+      "san": "Kg1"
+     }
+    ],
+    "marks": []
+   }
+  },
+  {
+   "id": "b013",
+   "chapter": "ch1",
+   "t0": 55.2,
+   "t1": 62.6,
+   "say": null,
+   "line": "so white took the queen.",
+   "accent": [
+    "queen"
+   ],
+   "picture": "board",
+   "card": null,
+   "shot": null,
+   "board": {
+    "not_played": false,
+    "start_ply": 34,
+    "game": "byrne-fischer-1956",
+    "flip": true,
+    "label": "D. Byrne - Fischer, New York 1956",
+    "moves": [
+     {
+      "ply": 35,
+      "t": 56.1,
+      "emph": "none"
+     },
+     {
+      "ply": 36,
+      "t": 56.9,
+      "emph": "check"
+     },
+     {
+      "ply": 37,
+      "t": 57.6,
+      "emph": "none"
+     },
+     {
+      "ply": 38,
+      "t": 58.2,
+      "emph": "check"
+     },
+     {
+      "ply": 39,
+      "t": 58.8,
+      "emph": "none"
+     },
+     {
+      "ply": 40,
+      "t": 59.4,
+      "emph": "check"
+     },
+     {
+      "ply": 41,
+      "t": 60.0,
+      "emph": "none"
+     },
+     {
+      "ply": 42,
+      "t": 60.6,
+      "emph": "check"
+     },
+     {
+      "ply": 43,
+      "t": 61.2,
+      "emph": "none"
+     }
+    ],
+    "marks": []
+   }
+  },
+  {
+   "id": "b014",
+   "chapter": "ch1",
+   "t0": 62.6,
+   "t1": 66.0,
+   "say": null,
+   "line": "his king had no home.",
+   "accent": [
+    "no"
+   ],
+   "picture": "board",
+   "card": null,
+   "shot": null,
+   "board": {
+    "not_played": false,
+    "start_ply": 43,
+    "game": "byrne-fischer-1956",
+    "flip": true,
+    "label": "D. Byrne - Fischer, New York 1956",
+    "moves": [
+     {
+      "ply": 44,
+      "t": 63.2,
+      "emph": "check"
+     },
+     {
+      "ply": 45,
+      "t": 63.8,
+      "emph": "none"
+     },
+     {
+      "ply": 46,
+      "t": 64.4,
+      "emph": "none"
+     }
+    ],
+    "marks": []
+   }
+  },
+  {
+   "id": "b015",
+   "chapter": "ch1",
+   "t0": 66.0,
+   "t1": 72.8,
+   "say": null,
+   "line": null,
+   "accent": null,
+   "picture": "board",
+   "card": null,
+   "shot": null,
+   "board": {
+    "not_played": false,
+    "start_ply": 76,
+    "game": "byrne-fischer-1956",
+    "flip": true,
+    "label": "D. Byrne - Fischer, New York 1956",
+    "moves": [
+     {
+      "ply": 77,
+      "t": 66.8,
+      "emph": "none"
+     },
+     {
+      "ply": 78,
+      "t": 67.5,
+      "emph": "check"
+     },
+     {
+      "ply": 79,
+      "t": 68.2,
+      "emph": "none"
+     },
+     {
+      "ply": 80,
+      "t": 68.9,
+      "emph": "check"
+     },
+     {
+      "ply": 81,
+      "t": 69.6,
+      "emph": "none"
+     },
+     {
+      "ply": 82,
+      "t": 70.4,
+      "emph": "mate"
+     }
+    ],
+    "marks": []
+   }
+  },
+  {
+   "id": "b016",
+   "chapter": "ch1",
+   "t0": 72.8,
+   "t1": 76.0,
+   "say": null,
+   "line": "they called it the game of the century.",
+   "accent": [
+    "century"
+   ],
+   "picture": "black",
+   "card": null,
+   "shot": null,
+   "board": null
+  }
+ ]
+}
