@@ -69,7 +69,7 @@ git-ignored render in `out4/private/`.
 | Righteous Regular | `edits/disco-king/fonts/` | Brian J. Bonislawsky (Astigmatic), via Google Fonts | SIL OFL 1.1 (`righteous-OFL.txt`) |
 | Inter Display (Black Italic, ExtraBold Italic) | `edits/pawn-race/fonts/` | The Inter Project Authors | SIL OFL 1.1 (`OFL-Inter.txt`) |
 | Old Standard TT (Regular, Italic, Bold) | `edits/puppet-king/fonts/` | The Old Standard Project Authors | SIL OFL 1.1 (`OFL-OldStandardTT.txt`) |
-| Inter Tight | `edits/queen-for-king/fonts/` | The Inter Project Authors | SIL OFL 1.1 (licence file in the folder) |
+| Inter Tight | `edits/queen-for-king/fonts/`, also in `edits/fischer-byrne-1963/`, `edits/kasparov-1999-short/`, `edits/three-ways/fonts/` | The Inter Project Authors | SIL OFL 1.1 (licence file in the folder) |
 | Atkinson Hyperlegible Next (weight 720) | `edits/blindfold/fonts/` | The Atkinson Hyperlegible Next Project Authors | SIL OFL 1.1 (`OFL-AtkinsonHyperlegibleNext.txt`) |
 | Fraunces (variable) | `edits/last-pawn/fonts/` | The Fraunces Project Authors | SIL OFL 1.1 (`OFL-Fraunces.txt`) |
 | Saira Condensed Black Italic | `edits/stoppage-time/fonts/`, `edits/players/fonts/` | The Saira Project Authors | SIL OFL 1.1 (`OFL-Saira.txt`) |
