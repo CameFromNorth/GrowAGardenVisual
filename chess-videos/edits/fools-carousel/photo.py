@@ -138,7 +138,8 @@ class World:
             g = L["prison"]
             d["prison"] = dict(type="projector", to_world=M().look_at(origin=C.LAMP.tolist(), target=C.AIM.tolist(), up=[0, 0, 1]), fov=2 * math.degrees(math.atan(C.SPREAD)), fov_axis="x",
                                irradiance=dict(type="bitmap", bitmap=mi.Bitmap(bars()), raw=True), scale=PRISON * g, sampling_weight=2.4)
-            d["back"] = spot(C.BACK, [-2.0, 2.7, .85], (620. * g, 440. * g, 240. * g), 11.0, 8.0, .9)          # behind the fool: his outline, and light in the dust
+            if L["back"]:
+                d["back"] = spot(C.BACK, [-2.0, 2.7, .85], (620. * g, 440. * g, 240. * g), 11.0, 8.0, .9)          # behind the fool: his outline, and light in the dust
         if L["edge"] > .002:                            # a small bright panel high behind the fool draws his edge
             d["edge"] = soft(list(L["edge_at"]), [-1.5, 2.5, .9], .55, .55, tuple(v * L["edge"] for v in (120., 88., 50.)), 1.2)
         if L["slide"] > .002:                           # marked squares, thrown on the board by a slide projector
@@ -202,6 +203,8 @@ def picture(b, W, H, spp, sub=1, db=0.0, seed=0, depth=5, cam=None, crop=None, c
     it = mi.load_dict(dict(type="aov", aovs="nn:sh_normal,al:albedo,dd:depth", img=dict(type="path", max_depth=depth, rr_depth=4)))
     for n in range(sub):
         q = b + (0 if sub == 1 else db * ((n + .5) / sub - .5))
+        for c in (P.AGAIN, C.CUT_HIT, C.CUT_CORNER, C.CUT_HIGH, C.CUT_BACK, C.CUT_END):                         # the shutter never stays open over a cut
+            q = max(q, c + 1e-4) if b >= c else min(q, c - 1e-4)
         s = _w[lo].scene(q, W, H, spp, cam, crop, change, men)
         a = np.array(mi.render(s, integrator=it, spp=spp, seed=seed * 64 + n)).astype(np.float32)
         a[..., :3] = np.minimum(np.nan_to_num(a[..., :3]), 60)

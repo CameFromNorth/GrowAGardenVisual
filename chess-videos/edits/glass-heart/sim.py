@@ -149,6 +149,33 @@ class Burst:
                 v[k, :2] *= .5
         s.P, s.Q, s.dt = P, Q, dt
 
+    def near(s, cam, spots, seed=2):
+        """large pieces that fly past the lens: (u, v) in the picture, distance, size. They are thrown there in the first instants and then hang"""
+        r = np.random.default_rng(seed)
+        s.close = []
+        for u, v, dep, size in spots:
+            k = cam.lens / 36
+            ray = cam.fw + (u - .5) / k * cam.rt - (v - .5) * 16 / 9 / k * cam.up
+            q = r.normal(size=(9, 3))
+            q = q / np.linalg.norm(q, axis=1, keepdims=True) * size * [1.0, .55, .20]
+            h = ConvexHull(q)
+            F = h.simplices.copy()
+            fn = np.cross(q[F[:, 1]] - q[F[:, 0]], q[F[:, 2]] - q[F[:, 0]])
+            fl = (fn * q[F[:, 0]]).sum(1) < 0
+            F[fl] = F[fl][:, ::-1]
+            ax = r.normal(size=3)
+            s.close.append((q, F, s.at + [0, 0, r.uniform(.4, 1.1)], cam.loc + ray * dep, ((u - .5) * cam.rt - (v - .5) * .6 * cam.up) * .55, ax / np.linalg.norm(ax), r.uniform(0, 6), r.uniform(1.0, 2.6)))
+
+    def close_at(s, tau):
+        V, F, o = [], [], 0
+        for q, f, a, b, d, ax, p0, w in s.close:
+            e = 1 - (1 - min(1.0, tau / .15)) ** 2.5
+            p = a + (b - a) * e + d * max(0, tau - .10) + np.array([0, 0, -.65 * G * max(0, tau - .50) ** 2])
+            V.append(q @ rot(quat(ax[None], np.array([p0 + w * (tau + 2 * min(tau, .15))])))[0].T + p)
+            F.append(f + o)
+            o += len(q)
+        return np.vstack(V), np.vstack(F)
+
     def mesh(s, tau, keep=None, scale=None):
         """one mesh of all splinters at time tau -> V, F"""
         f = min(max(tau, 0) / s.dt, len(s.P) - 1.001)

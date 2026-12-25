@@ -261,7 +261,7 @@ def vision(rgb, Z, cam):
     return write(im, it)
 
 
-SCREEN = np.array([(-3.2, 15.2, 9.4), (3.2, 15.2, 9.4), (3.2, 15.2, 6.4), (-3.2, 15.2, 6.4)])
+SCREEN = np.array([(-3.2, 15.2, 10.2), (3.2, 15.2, 10.2), (3.2, 15.2, 7.2), (-3.2, 15.2, 7.2)])
 
 
 def screen(x, Z, cam, text, power=1.6, sub="MORPHY  v  DUKE & COUNT", light=1.0):

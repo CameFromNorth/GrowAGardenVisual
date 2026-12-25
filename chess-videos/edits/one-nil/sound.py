@@ -75,7 +75,7 @@ def crowd(k, bright=1.0):
 def effects():
     out = np.zeros((n, 2))
     b = P.B0 + np.arange(n) / SR / P.BEAT
-    lvl = np.interp(b, [10, 12, 41.2, 41.5, 43.3, 43.5, 45.0, 45.15, 46, 47.9, 48.05, 49.2, 52, 57.5, 58.2, 61.4, 62], [.5, .6, .7, .06, .06, .7, .6, .10, .25, .9, 3.4, 3.0, 1.6, 1.3, 2.4, 1.5, .5])
+    lvl = np.interp(b, [10, 12, 41.2, 41.5, 43.3, 43.5, 45.0, 45.15, 46, 47.9, 48.05, 49.2, 52, 58.2, 58.8, 61.4, 62], [.5, .6, .7, .06, .06, .7, .6, .10, .25, .9, 3.4, 3.0, 1.6, 1.3, 2.4, 1.5, .5])
     out += crowd(n) * (.030 * lvl)[:, None]
     for p, l in P.LAND.items():
         if p == 33:
@@ -108,7 +108,7 @@ def effects():
     # the king falls, the screen lights up
     add(out, thud(88, 34, .22, .8), at(P.FALL1), .62, .1)
     add(out, hiss(.4, 1800, 8000, .004, .08), at(P.FALL1), .10, .1)
-    for q in (57.62, 57.72, 57.85):
+    for q in (58.42, 58.52, 58.65):
         add(out, hiss(.10, 1500, 6000, .001, .018), at(q), .10)
     f = int(.05 * SR)
     out[:f] *= np.linspace(0, 1, f)[:, None]
@@ -143,5 +143,5 @@ if __name__ == "__main__":
     save(P.OUT / "song_part.wav", s)
     q = e * (10 ** (-1.5 / 20) / true_peak(e))
     save(P.OUT / "sfx.wav", q)
-    (P.OUT / "gain.txt").write_text(repr(g))
+    (P.OUT / "gain.txt").write_text(repr(float(g)))
     print(f"gain of the song {g:.4f} ({20 * math.log10(g):.2f} dB); song {rms(s * g):.1f} dB RMS, effects {rms(e * g):.1f} dB RMS; true peak {20 * math.log10(true_peak(m * g)):.2f} dB")

@@ -24,7 +24,7 @@ out5 = lambda u: 1 - (1 - clamp(u)) ** 5
 
 # ---- game ------------------------------------------------------------------------------------------------------------------
 KEEP = {22: 9.0, 36: 12.5, 38: 15.5,                    # ply: beat on which it lands; the three losses, then everything from 20.Ke2 on
-        39: 20.5, 40: 25.0, 41: 27.0, 42: 33.0, 43: 35.0, 44: 41.0, 45: 43.0}
+        39: 19.0, 40: 23.5, 41: 27.0, 42: 31.5, 43: 35.0, 44: 39.5, 45: 43.0}
 
 
 def game():
@@ -51,9 +51,9 @@ def sq(name):
 # name: first beat, last beat, world, kind of picture.  real = every frame in 3D, keys = still scene: a few pictures, the frames between are
 # projected from them with their depth, home = the board film: one plate per world and only the moving part again
 SHOTS = dict(
-    A=(-9, 4.5, "void", "keys"), B=(4.5, 7.5, "void", "keys"), C=(7.5, 11, "void", "real"), D=(11, 14, "void", "real"), E=(14, 17, "void", "real"), F=(17, 19, "void", "keys"),
-    M1=(19, 21.4, "meadow", "home"), H1=(21.4, 23, "meadow", "keys"), M2=(23, 27, "canyon", "home"), M3=(27, 29.1, "snow", "home"), H2=(29.1, 31, "snow", "keys"),
-    M4=(31, 35, "moon", "home"), M5=(35, 37.0, "blossom", "home"), H3=(37.0, 39, "blossom", "keys"), M6=(39, 43, "void", "home"),
+    A=(-9, 4.5, "void", "keys"), B=(4.5, 7.5, "void", "keys"), C=(7.5, 11, "void", "real"), D=(11, 14, "void", "real"), E=(14, 17, "void", "real"), F=(17, 19, "void", "real"),
+    M1=(19, 20.5, "meadow", "home"), H1=(20.5, 22, "meadow", "keys"), M2=(22, 27, "canyon", "home"), M3=(27, 28.5, "snow", "home"), H2=(28.5, 30, "snow", "keys"),
+    M4=(30, 35, "moon", "home"), M5=(35, 36.5, "blossom", "home"), H3=(36.5, 38, "blossom", "keys"), M6=(38, 43, "void", "home"),
     X=(43, 46.6, "red", "real"), T=(46.6, 51, "red", "top"), Z=(51, 54.5, "red", "keys"), Y=(54.5, 99, "red", "keys"))
 
 
@@ -92,9 +92,9 @@ def cam(k, b):
     if k == "E":                                         # over the shoulder of the king: the queen takes the rook on a1, check along the rank
         e = out3(u * 1.5)
         return mixv((5.1, -5.75, 1.75), (4.75, -5.6, 1.65), e) + sway(b), mixv((-1.6, -3.0, .78), (-1.5, -3.0, .88), e), 2250, -1.5 + 2 * u, (-3.4, -3.5, .7)
-    if k == "F":
-        e = u ** 2.2
-        return mixv((-.55, -7.35, .75), (.15, -6.2, .95), e) + sway(b), mixv((1.42, -3.5, 1.30), (1.5, -3.5, 1.38), e), 2000, 2 - 2 * u, (1.5, -3.5, 1.2)
+    if k == "F":                                         # his king, calm; then he steps out of the check, and the bass drops
+        e, g = u ** 1.6, smooth((b - 17.9) / 1.1)
+        return mixv((-.75, -7.45, .75), (-.35, -5.9, .95), e) + sway(b), mixv((1.40, -3.5, 1.32), (.60, -2.6, 1.40), g), 2000, 2 - 2 * u, mixv((1.5, -3.5, 1.2), (.5, -2.5, 1.2), g)
     if k == "H1":
         e = out5(u) * .8 + .2 * u
         return mixv((-2.6, -7.6, .75), (-1.35, -6.5, .95), e) + sway(b), mixv((.75, -2.5, 1.25), (.62, -2.5, 1.42), e), 1550, 3 * (1 - e), (.5, -2.5, 1.2)
@@ -121,9 +121,9 @@ def cam(k, b):
 
 
 TOP = ((0, -1.55, 14.2), (0, .28, 0), 1760)              # the mate read from above
-KEYS = dict(A=6, B=4, F=4, H1=4, H2=4, H3=4, Z=3, Y=4)        # pictures per "keys" shot
-FLASH = (19, 23, 27, 31, 35, 39, 43, 51, 54.5)           # white, at most two frames full
-WHIP = (4.5, 7.5, 11, 14, 17, 21.4, 29.1, 37.0)          # cuts with a whip of the camera
+KEYS = dict(A=6, B=4, H1=4, H2=4, H3=4, Z=3, Y=4)        # pictures per "keys" shot
+FLASH = (19, 22, 27, 30, 35, 38, 43, 51, 54.5)           # white, at most two frames full
+WHIP = (4.5, 7.5, 11, 14, 17, 20.5, 28.5, 36.5)          # cuts with a whip of the camera
 COVERED = ("c7", "e8", "e7")                             # flight squares of the king on d8 that White covers (c8, d7: his own pieces)
 
 # ---- words: box, first beat of every word is given in seconds of the song (measured on the voice), end ------------------------
@@ -134,10 +134,10 @@ WORDS = [
     (((4.08, "a"), (4.29, "bishop."), (4.74, "gone.")), 5.09),
     (((5.35, "a"), (5.47, "rook."), (5.77, "gone.")), 5.88),
     (((5.92, "black"), (6.12, "gets"), (6.29, "rich.")), 6.40),
-    (((6.80, "both"), (7.10, "rooks."), (7.35, "gone.")), 7.70),
-    (((7.76, "he's"), (7.88, "calm."),), 7.97),
-    (((8.00, "now"), (8.16, "watch"), (8.32, "this.")), 8.58),
-    (((18.45, "his"), (18.60, "queen"), (18.78, "too.")), 19.0),
+    (((6.80, "both"), (7.06, "rooks."), (7.27, "gone.")), 7.57),
+    (((7.60, "how"), (7.70, "he"), (7.80, "so"), (7.97, "calm")), 8.13),
+    (((8.15, "with"), (8.32, "it?")), 8.57),
+    (((17.72, "his"), (17.94, "queen"), (18.16, "too.")), 18.98),
 ]
 
 

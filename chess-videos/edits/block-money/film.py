@@ -18,12 +18,14 @@ GAME, _ = P.game()
 STEPS = {22: ("pawn1", "bishop"), 36: ("pawn2", "rook1"), 38: ("rook1", "rook2"), 44: ("rook2", "queen")}   # heap before, flight
 NEW = 210
 FLY = GOLD["queen"].shape[0]
-HEAP = {k: GOLD[k][-1] for k in GOLD.files}                # a few blocks fall over the edge: gone below z = -1
+HEAP = {k: GOLD[k][-1].copy() for k in GOLD.files}         # a few blocks fall over the edge: gone below z = -1
+for _h in HEAP.values():                                 # and none may lie on the invisible upper part of the walls
+    _h[(np.abs(_h[:, 0]) > 3.98) & (_h[:, 2] > .8) | (_h[:, 1] > 7.52) & (_h[:, 2] > .8), 2] = -50
 
 
 def ply(b, k):
     """the move that is on its way or was made last in shot k -> (ply, u) with u < 1 while it moves"""
-    p = {"A": 22, "B": 22, "C": 22, "D": 36, "E": 38, "F": 38}.get(k)
+    p = {"A": 22, "B": 22, "C": 22, "D": 36, "E": 38}.get(k)
     if p is None:
         p = max([q for q, l in P.KEEP.items() if q > 38 and b >= l - glide(q)] or [38])
     return p, (b - (P.KEEP[p] - glide(p))) / glide(p)
@@ -130,7 +132,7 @@ class Shoot:
             r = np.random.default_rng(3)
             V, M, Q = W.X.surface(np.ones((1, 1, 1), np.int8))
             for i in range(90):
-                m = W.mesh(f"deb{i % 6}", (V - .5) * .5, np.full((6, 3), .2), np.full(6, r.random()), [W.MAT[("b", "b", "bg", "bt", "w", "wg")[i % 6]]])
+                m = W.mesh(f"deb{i % 6}", (V - .5) * .5, np.full((6, 3), .2), np.full(6, r.random()), [W.MAT[("b", "b", "bg", "bt", "w", "wg" if i % 12 == 5 else "wt")[i % 6]]])
                 o = W.obj("deb", m, parent=s.S.root)
                 o["v"] = (*(r.normal(0, 1, 2) * 1.7), r.uniform(2.0, 6.5))
                 o["w"], o["s"], o["p"] = tuple(r.normal(0, 6, 3)), r.uniform(.07, .17), (*(r.uniform(-.25, .25, 2)), r.uniform(.05, .8))
@@ -158,13 +160,16 @@ class Shoot:
         s.S.border(box)
         s.S.sc.render.use_crop_to_border = box is not None
         path.parent.mkdir(parents=True, exist_ok=True)
-        t = time.time()
+        t, c = time.time(), time.process_time()
         W.render(str(path) + ".part.exr")
         Path(str(path) + ".part.exr").rename(path)
-        print(path.name, "%.1f s" % (time.time() - t), flush=True)
+        print(path.name, "%.0f s, cpu %.0f s" % (time.time() - t, time.process_time() - c), flush=True)
 
 
 # ---- the board film: one picture per world, then only what moves -------------------------------------------------------------
+LAND_F = .90                                             # the landscape is photographed a little wider than needed
+
+
 def home_plan(k):
     """-> ply that stands at the beginning, plies that land in this shot, frames in which something moves"""
     a, z = P.span(k)
@@ -227,6 +232,8 @@ def paste(a, z, p, bx, load):
 def home_picture(D, k, f, load):
     first, land, busy = home_plan(k)
     a, z = (q.copy() for q in load(D / f"{k}_base.exr"))
+    if f in busy and not (D / f"{k}_{f:04d}.exr").exists():
+        f = f - 1 if (D / f"{k}_{f - 1:04d}.exr").exists() else f + 1
     if busy.get(f) == "gold":
         paste(a, z, D / f"{k}_{f:04d}.exr", box(k, "gold"), load)
         return a, z
@@ -238,9 +245,9 @@ def home_picture(D, k, f, load):
     return a, z
 
 
-def home(D, k, scale, spp, th, only=None):
+def home(D, k, scale, spp, th, only=None, step=1):
     first, land, busy = home_plan(k)
-    jobs = [("base", None, first)] + [(f"after{p}", box(k, p), p) for p in land if p != 44] + [(f"{f:04d}", box(k, w), f) for f, w in busy.items()]
+    jobs = ([("land", None, first)] if P.SHOTS[k][2] != "void" else []) + [("base", None, first)] + [(f"after{p}", box(k, p), p) for p in land if p != 44] + [(f"{f:04d}", box(k, w), f) for f, w in busy.items() if (f - min(busy)) % step == 0]
     if only:
         jobs = [j for j in jobs if j[0] in only]
     jobs = [j for j in jobs if not (D / f"{k}_{j[0]}.exr").exists()]
@@ -256,7 +263,8 @@ def home(D, k, scale, spp, th, only=None):
             C.set(P.KEEP[v] + 40, k, False, v)
         else:
             C.set(P.bt(v), k)
-        C.shoot(D / f"{k}_{name}.exr", S.home_matrix(), S.F_HOME, bx)
+        C.S.layer("land" if name == "land" else "board")
+        C.shoot(D / f"{k}_{name}.exr", S.home_matrix(), S.F_HOME * (LAND_F if name == "land" else 1), bx)
 
 
 def matrix(k, b, tilt=0.0):
@@ -282,7 +290,7 @@ if __name__ == "__main__":
         else:
             fs = list(range(a, z + 1, int(arg.get("step", 1))))
         if mode == "home":
-            home(D, k, scale, (int(arg.get("plate", 24)), spp), th, arg["only"].split(",") if "only" in arg else None)
+            home(D, k, scale, (int(arg.get("plate", 24)), spp), th, arg["only"].split(",") if "only" in arg else None, int(arg.get("step", 1)))
             continue
         fs = [f for f in fs if a <= f <= z and R0 <= f < R1 and not (D / f"{k}_{f:04d}.exr").exists()]
         if not fs:

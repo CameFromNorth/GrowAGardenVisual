@@ -15,6 +15,7 @@ cv2.setNumThreads(1)
 FONT = {k: skia.Typeface.MakeFromFile(str(P.ROOT / f"edits/glass-heart/fonts/InstrumentSerif-{n}.ttf")) for k, n in dict(r="Regular", i="Italic").items()}
 RED = np.array([1.0, .022, .022], np.float32)
 ICE = np.array([.40, .74, 1.0], np.float32)
+ICY = np.array([.85, 1.02, 1.40], np.float32)               # the squares he cannot go to
 sm = lambda x: x * x * (3 - 2 * x)
 st = lambda x, a, b: sm(min(1.0, max(0.0, (x - a) / (b - a))))
 
@@ -126,7 +127,6 @@ class Mist:
         s.on = np.minimum(.13 * slope, .5) * np.exp(-np.maximum(zz, 0) / .13) * (zz > -.25)
         s.off = np.minimum(slope, 3.0) * np.clip(-zz / .9, 0, 1) * np.exp(-out / 5.5)
         s.on *= .45 + .55 * np.clip(np.maximum(abs(s.x), abs(s.y)) / 4.3, 0, 1) ** 2                 # thinner in the middle: the board stays clear
-        s.floor = cv2.resize(cv2.GaussianBlur((zz < -.45).astype(np.float32), (0, 0), 1.5), (w, h), interpolation=cv2.INTER_LINEAR)
         far = np.exp(-np.maximum(z - 2.2 * np.linalg.norm(cam.loc), 0) / 12)
         s.on, s.off = (v.astype(np.float32) * far for v in (s.on, s.off))
 
@@ -221,7 +221,7 @@ def words(im, b, w0=1080, top=292, size=158, lead=142):
     return im
 
 
-def credit(im, b, a=37.7, y=1392):
+def credit(im, b, a=38.1, y=1392):
     if b < a:
         return im
     h, w = im.shape[:2]
@@ -322,6 +322,8 @@ class Board:
         return sm(np.outer(np.broadcast_to(ay, h), np.broadcast_to(ax, w))).astype(np.float32)
 
     def paste(s, S, name, keys):
+        if not s.has(name):                              # only while the renders are not finished; run() asks for all of them
+            return
         q, at = s.crop(name)
         h, w = q["z"].shape
         x0, y0 = at[:2]
@@ -454,7 +456,8 @@ def blur_zoom(x, z0, z1, c, n=7):
 
 
 class Film:
-    def __init__(s, w=1080):
+    def __init__(s, w=1080, src="board"):
+        s.src = src
         s.w, s.h = w, w * 16 // 9
         s.bo, s.v = None, {}
 
@@ -466,17 +469,19 @@ class Film:
             s.v[name] = L.read(P.BUILD / f"{name}.npz")
         return s.v[name]
 
-    def common(s, lay, cam, b, g, at, line=1.0, dens=1.0, swellat=None, floor=(.20, .28, .42)):
+    def common(s, lay, cam, b, g, at, line=1.0, dens=1.0, swellat=None):
         h, w = lay["z"].shape
         hv, pu = heart(b)
         if swellat is not None and pu > .02:
             c, r = cam.px([swellat], w)[0], .34 * cam.lens / 36 * w / np.linalg.norm(np.array(swellat) - cam.loc)
             lay = lay | {k: swell(lay[k], c, r, .12 * pu) for k in ("heart", "key")}
         mi = Mist(cam, lay["z"])
-        x = mix(lay, {k: v for k, v in g.items() if k != "key"} | {"heart": g.get("heart", 1) * hv}) + lay["key"] * (g["key"] * (1 - mi.floor[..., None] * (1 - np.array(floor, np.float32))))
+        x = mix(lay, {k: v for k, v in g.items() if k != "key"} | {"heart": g.get("heart", 1) * hv}) + lay["key"] * np.float32(g["key"])
         if line and "rim" in lay:
             l = line_layer(cam, b, w, h)
             if l is not None:
+                if cam.f:                                # out of focus like the glass it runs in
+                    l = cv2.GaussianBlur(l, (0, 0), 2.4 * w / 1080) * 1.1
                 x = x + np.minimum(lay["rim"], 1.2) * l[..., None] * (np.array([1.0, .10, .08], np.float32) * line)
         return x + mi.light(b * P.BEAT, g.get("key", 1), hv, at, dens)[0]
 
@@ -493,7 +498,7 @@ class Film:
             x = dolly(x, lay["z"], cam, moved(cam, push=.50 - .36 * sm(u), side=-.05 + .08 * u, rise=.03 * u))
             return view(x, s.w, s.h)
         if n == "board":
-            s.bo = s.bo or Board()
+            s.bo = s.bo or Board(s.src)
             lay = s.bo.layers(f)
             at = s.bo.king(f)
             x = s.common(lay, P.CAMS["board"], b, dict(key=.74, edge=.10 + .10 * heart(b)[1], glowsq=1), at, swellat=(*(np.array(at) - [0, .03]), .85))
@@ -527,14 +532,21 @@ class Film:
             x = s.common(lay, cam, b, dict(key=.72 if n == "king" else .72 * (1 - .75 * st(b, 39.0, P.END)), heart=1.0, edge=.05), (.5, 2.5), .8, swellat=(.5, 2.47, .85))
             c2 = moved(cam, push=.14 + .13 * d, side=-.05 + .03 * d) if n == "king" else moved(cam, push=.46 - .13 * d, side=.04 - .03 * d)
             return view(dolly(x, lay["z"], cam, c2), s.w, s.h)
+        # from above: first the monitor line that has gone flat, then the whole board, then the squares he cannot go to
         cam = P.CAMS["above"]
         lay = s.still("stills/above")
         on = lambda a: st(b, a, a + .16) * (1 + .7 * math.exp(-max(0, b - a) / .35))
-        x = s.common(lay, cam, b, dict(key=.80, edge=.10, mate=.5, hl=.22 * on(34.75), beamb=1.25 * on(35.0), hlb=.12 * on(35.75), beamc=1.25 * on(36.0)), (.5, 2.5))
-        z = 1.12 - .12 * (1 - (1 - min(1, d / 1.2)) ** 3) + .02 * d / 3.4 + (.9 * max(0, (d - 2.95) / .4) ** 2.2 if d > 2.95 else 0)
-        c = cam.px([(.5, 2.5, 0)])[0]
-        x = view(x, s.w, s.h, z, c[0] / 1080, c[1] / 1920, 0, (.43 - c[1] / 1920) * s.h * max(0, (z - 1.05)))
-        return blur_zoom(x, z, z * (1 + .05 * max(0, d - 2.95) / .4), (c[0] / 1080, c[1] / 1920))
+        x = s.common(lay, cam, b, dict(key=.76, edge=.10, mate=.5, hl=.22 * on(35.6), beamb=on(35.75) * ICY, hlb=.12 * on(36.4), beamc=on(36.5) * ICY), (.5, 2.5), 1.0 + .5 * (1 - st(b, 35.2, 35.8)))
+        def eye(b):
+            u = st(b, 35.0, 35.75)
+            e = b - 34.0
+            z0, z1 = 1.78 - .07 * e, 1.0 + .012 * (b - 35.7)
+            out = 1 + 1.1 * max(0, (b - 37.62) / .38) ** 2.4
+            return z0 * (z1 / z0) ** u * out, 1.55 * (1 - u) + .5 * st(b, 37.6, 38) , 4.15 * (1 - u) + .55 * u + 1.6 * st(b, 37.6, 38), .50, .47 + .055 * u - .08 * st(b, 37.6, 38)
+        z, cx, cy, sx, sy = eye(b)
+        c = cam.px([(cx, cy, 0)])[0] / [1080, 1920]
+        x = view(x, s.w, s.h, z, c[0], c[1], (sx - c[0]) * s.w, (sy - c[1]) * s.h)
+        return blur_zoom(x, z, eye(b + P.b_of(1 / P.FPS))[0], (sx, sy))
 
     def brk(s, f):
         d = P.BUILD / "break"
@@ -572,8 +584,19 @@ class Film:
         return credit(words(y, b), b)
 
 
+def complete():
+    """is every render of the film there?"""
+    d, g = P.BUILD / "board", P.game()[0]
+    miss = [f"{i:02d}_done" for i in range(1, 22) if not (d / f"{i:02d}_done").exists()]
+    miss += [f"break/{f}" for f in range(P.frame_of(P.BREAK) - P.GLIDE + 1, P.frame_of(P.SHOTS[4][0]) + 1) if not (P.BUILD / f"break/{f}.npz").exists()]
+    miss += [n for n in ("stills/home", "stills/king", "stills/above", "views/face", "views/king0") if not (P.BUILD / f"{n}.npz").exists()]
+    return miss
+
+
 def run(w, step, dst, a=0, z=None):
     import subprocess
+    if w == 1080 and step == 1:
+        assert not complete(), complete()
     F = Film(w)
     pr = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{F.w}x{F.h}", "-r", str(P.FPS / step), "-i", "-", "-c:v", "libx264", "-threads", "1", "-preset", "medium", "-crf", "15",
                            "-pix_fmt", "yuv420p", "-r", str(P.FPS), str(dst)], stdin=subprocess.PIPE)
@@ -607,4 +630,4 @@ if __name__ == "__main__":
     if "c" in w:
         still("king", "king", 33.7, dict(key=.75, heart=1.0, edge=.05), (.5, 2.5), O / "c.png", king=(.5, 2.47, .85), line=.8)
     if "d" in w:
-        still("above", "above", 36.8, dict(key=.80, edge=.10, beamb=1.3, beamc=1.3, mate=.5, hl=.14, hlb=.10), (.5, 2.5), O / "d.png", king=(.5, 2.47, .85))
+        still("above", "above", 36.8, dict(key=.80, edge=.10, beamb=ICY, beamc=ICY, mate=.5, hl=.14, hlb=.10), (.5, 2.5), O / "d.png", king=(.5, 2.47, .85))

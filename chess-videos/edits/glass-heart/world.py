@@ -127,9 +127,9 @@ class Nodes:
 
 
 # ------------------------------------------------------------------------------------------------ glass
-def glass(name, tint, shadow, rimc, rim, ior=1.5, rough=0.0, body=(0, 0, 0), bodyf=0.0, absorb=None, dens=0.0, frost=0.0):
+def glass(name, tint, shadow, rimc, rim, power=5.0, ior=1.5, rough=0.0, body=(0, 0, 0), bodyf=0.0, absorb=None, dens=0.0, frost=0.0, line=0.0):
     """solid polished glass; shadow rays pass (coloured), so the heart lights the squares round the king without noise.
-    rim: extra light that the edges catch; body: a little milk in the glass"""
+    rim: extra light that the edges catch; body: a little milk in the glass; line: a cold edge that does not depend on where the lights stand"""
     m = Nodes(name)
     g = m.n("ShaderNodeBsdfGlass", Color=tint, Roughness=rough, IOR=ior)
     lw = m.n("ShaderNodeLayerWeight", 1, Blend=.5)                                     # facing: 0 in the middle, 1 at the edge
@@ -140,7 +140,9 @@ def glass(name, tint, shadow, rimc, rim, ior=1.5, rough=0.0, body=(0, 0, 0), bod
         s = m.mixs(f, g, d)
     if rim:
         e = m.n("ShaderNodeBsdfDiffuse", Color=rimc)
-        s = m.mixs(m.m("MULTIPLY", rim, m.m("POWER", lw, 5.0), clamp=True), s, m.add(e, m.n("ShaderNodeBsdfTranslucent", Color=rimc)))
+        s = m.mixs(m.m("MULTIPLY", rim, m.m("POWER", lw, power), clamp=True), s, m.add(e, m.n("ShaderNodeBsdfTranslucent", Color=rimc)))
+    if line:
+        s = m.add(s, m.n("ShaderNodeEmission", Color=(.62, .84, 1.0), Strength=m.m("MULTIPLY", line, m.m("POWER", lw, 4.5))))
     lp = m.n("ShaderNodeLightPath", None)
     s = m.mixs(lp.outputs["Is Shadow Ray"], s, m.n("ShaderNodeBsdfTransparent", Color=shadow))
     vol = m.n("ShaderNodeVolumeAbsorption", Color=absorb, Density=dens) if absorb else None
@@ -153,8 +155,9 @@ def vessel():
     lw = m.n("ShaderNodeLayerWeight", 1, Blend=.5)
     wall = m.mixc(m.m("POWER", lw, 1.6), (.62, .60, .64), (.10, .11, .14))
     s = m.mixs(m.m("MULTIPLY_ADD", m.n("ShaderNodeFresnel", IOR=1.45), .85, .012, clamp=True), m.n("ShaderNodeBsdfTransparent", Color=wall), m.n("ShaderNodeBsdfGlossy", Color=(.95, .97, 1), Roughness=.03))
-    rim = m.n("ShaderNodeBsdfDiffuse", Color=(.42, .62, .90))
-    s = m.mixs(m.m("MULTIPLY", .30, m.m("POWER", lw, 5.0), clamp=True), s, rim)
+    rim = m.n("ShaderNodeBsdfDiffuse", Color=(.70, .88, 1.0))
+    s = m.mixs(m.m("MULTIPLY", .22, m.m("POWER", lw, 4.5), clamp=True), s, rim)
+    s = m.add(s, m.n("ShaderNodeEmission", Color=(.62, .84, 1.0), Strength=m.m("MULTIPLY", .30, m.m("POWER", lw, 4.5))))
     lp = m.n("ShaderNodeLightPath", None)
     return m.out(m.mixs(lp.outputs["Is Shadow Ray"], s, m.n("ShaderNodeBsdfTransparent", Color=(.78, .74, .74))))
 
@@ -162,9 +165,9 @@ def vessel():
 def mats():
     M = {}
     M["w"] = glass("ice", (.97, .99, 1.0), (.72, .80, .86), (.80, .92, 1.0), .85, body=(.70, .84, .95), bodyf=.055, frost=.17)
-    M["b"] = glass("smoke", (.42, .46, .52), (.16, .18, .22), (.55, .72, .95), 1.0, body=(.018, .024, .036), bodyf=.35)
+    M["b"] = glass("smoke", (.42, .46, .52), (.16, .18, .22), (.74, .90, 1.0), .95, power=4.8, body=(.020, .028, .042), bodyf=.35, line=.42)
     M["k"] = vessel()
-    M["shard"] = glass("shard", (.93, .975, 1.0), (.75, .84, .90), (.80, .92, 1.0), .35, body=(.70, .84, .95), bodyf=.035)
+    M["shard"] = glass("shard", (.93, .975, 1.0), (.75, .84, .90), (.80, .92, 1.0), .28, body=(.70, .84, .95), bodyf=.020)
     M["bshard"] = glass("bshard", (.42, .46, .52), (.16, .18, .22), (.55, .72, .95), .5)
     m = Nodes("crack")
     M["crack"] = m.out(m.add(m.n("ShaderNodeBsdfDiffuse", Color=(.30, .36, .42)), m.n("ShaderNodeBsdfGlossy", Color=(.55, .62, .70), Roughness=.18)))
@@ -173,7 +176,7 @@ def mats():
     m = Nodes("mirror")
     tc = m.n("ShaderNodeNewGeometry", None).outputs["Position"]
     wear = m.n("ShaderNodeTexNoise", 0, Vector=tc, Scale=2.1, Detail=6.0, Roughness=.62)
-    M["dark"] = m.out(m.n("ShaderNodeBsdfPrincipled", Base_Color=(.0025, .004, .008), Roughness=m.m("MULTIPLY_ADD", wear, .10, -.015, clamp=True), IOR=1.62))
+    M["dark"] = m.out(m.n("ShaderNodeBsdfPrincipled", Base_Color=(.0125, .0190, .0320), Roughness=m.m("MULTIPLY_ADD", wear, .10, -.015, clamp=True), IOR=1.62))
     m = Nodes("frosted")
     tc = m.n("ShaderNodeNewGeometry", None).outputs["Position"]
     fine = m.n("ShaderNodeTexNoise", 0, Vector=tc, Scale=95.0, Detail=3.0)
@@ -184,16 +187,23 @@ def mats():
     m = Nodes("rimglass")
     M["rim"] = m.out(m.n("ShaderNodeBsdfPrincipled", Base_Color=(.004, .008, .016), Roughness=.06, IOR=1.55))
     m = Nodes("floor")
-    M["floor"] = m.out(m.n("ShaderNodeBsdfPrincipled", Base_Color=(.0015, .0035, .009), Roughness=.55, IOR=1.4, Specular_IOR_Level=.10))
+    M["floor"] = m.out(m.n("ShaderNodeBsdfDiffuse", Color=(.0001, .0003, .0010)))
     for g, c in dict(edge=(.45, .75, 1.0)).items():
         m = Nodes("em_" + g)
         M["em_" + g] = m.out(m.n("ShaderNodeEmission", Color=c, Strength=1.0))
-    # heart: wet red muscle that glows from inside, darker at the edge so that it stays a form
+    # heart: wet muscle lit from inside: glow in the middle, dark at the edge, the vessels stand dark in front of the light
     m = Nodes("heart")
-    lw = m.n("ShaderNodeLayerWeight", 1, Blend=.40)
-    inner = m.m("POWER", m.m("SUBTRACT", 1.0, lw), 1.5)
-    M["heart"] = m.out(m.n("ShaderNodeBsdfPrincipled", Base_Color=(.30, .006, .010), Roughness=.25, IOR=1.5, Coat_Weight=.5,
-                           Emission_Color=m.mixc(inner, (1, .004, .008), (1, .050, .030)), Emission_Strength=m.m("MULTIPLY", m.m("MULTIPLY_ADD", inner, 1.55, .06), m.m("MULTIPLY_ADD", m.n("ShaderNodeNewGeometry", None).outputs["Pointiness"], 9.0, -3.7, clamp=True))))
+    lw = m.n("ShaderNodeLayerWeight", 1, Blend=.42)
+    inner = m.m("POWER", m.m("SUBTRACT", 1.0, lw), 1.7)
+    ob = m.n("ShaderNodeTexCoord", None).outputs["Object"]
+    cloud = m.n("ShaderNodeTexNoise", 0, Vector=ob, Scale=5.5, Detail=4.0, Roughness=.6)
+    fibre = m.n("ShaderNodeTexNoise", 0, Vector=m.n("ShaderNodeMapping", 0, Vector=ob, Scale=(26, 26, 7), Rotation=(.3, .5, 0)), Scale=1.0, Detail=2.0)
+    ves = m.n("ShaderNodeAttribute", None, _set=dict(attribute_name="vessel")).outputs["Fac"]
+    glow = m.m("MULTIPLY", inner, m.m("MULTIPLY_ADD", cloud, 2.6, -.55, clamp=True))
+    glow = m.m("MULTIPLY", glow, m.m("MULTIPLY_ADD", fibre, .9, .55))
+    glow = m.m("MULTIPLY", m.m("MULTIPLY_ADD", glow, 3.3, .10), m.m("MULTIPLY_ADD", ves, -.76, 1.0))
+    M["heart"] = m.out(m.n("ShaderNodeBsdfPrincipled", Base_Color=m.mixc(ves, (.30, .010, .012), (.12, .004, .010)), Roughness=.22, IOR=1.5, Coat_Weight=.6,
+                           Emission_Color=m.mixc(inner, (1, .005, .009), (1, .058, .032)), Emission_Strength=glow))
     return M
 
 
@@ -214,44 +224,76 @@ def read_ply(kind):
     return _cache[kind]
 
 
-def heart_mesh(n=110):
-    """a small sculpted heart, closer to the muscle than to the sign: two unequal chambers, a groove between them, a bent point,
-    the stumps of three vessels and a few raised veins; about 1 high, centre at 0"""
-    from scipy.ndimage import gaussian_filter
-    from skimage.measure import marching_cubes
-    g = np.linspace(-1.6, 1.6, n * 2)
-    x, y, z = np.meshgrid(g, g, g, indexing="ij")
-    xb = (x - .20 * np.clip(-z, 0, 2) ** 1.6 + .04) * np.where(x > 0, .97, 1.06)          # the point bends to one side
-    zb = z + .10 * x
-    f = (xb ** 2 + (1.55 * y) ** 2 + zb ** 2 - 1) ** 3 - xb ** 2 * zb ** 3 - .10 * (1.55 * y) ** 2 * zb ** 3
-    f = np.sign(f) * np.abs(f) ** (1 / 3) * .55
-    groove = np.abs(x - .16 + .34 * z + .10 * np.sin(5 * z))                             # the furrow between the chambers, on the front
-    f = f + .060 * np.exp(-(groove / .075) ** 2) * (y < .1) * np.clip(1.0 - z, 0, 1) - .050 * np.exp(-((groove - .16) / .06) ** 2) * (y < .1) * np.clip(1.0 - z, 0, 1)
-    for k, (a0, b0, c0) in enumerate(((.42, .30, .9), (-.50, .34, 1.4), (.72, -.10, .7))):   # veins
-        q = np.abs(x - a0 - b0 * z - .09 * np.sin(c0 * 6 * z + k))
-        f = f - .026 * np.exp(-(q / .034) ** 2) * (y < .15)
+def vessels(seed=4):
+    """the coronary vessels as polylines in the plane of the picture (x, z) with a width: two trunks, branches, fine twigs"""
+    r = np.random.default_rng(seed)
+    out = []
 
-    def tube(p, r):
-        d = np.full(x.shape, 9.0)
+    def grow(x, z, a, length, w, depth):
+        n = max(4, int(length / .035))
+        pts = [(x, z, w)]
+        for i in range(n):
+            a += r.normal(0, .16)
+            x, z = x + math.cos(a) * length / n, z + math.sin(a) * length / n
+            pts.append((x, z, w * (1 - .62 * (i + 1) / n)))
+            if depth < 3 and r.random() < (.20, .17, .10)[depth]:
+                grow(x, z, a + r.choice([-1, 1]) * r.uniform(.45, .95), length * r.uniform(.30, .55), w * (1 - .5 * i / n) * .62, depth + 1)
+        out.append(np.array(pts))
+    grow(.12, .58, -1.66, 1.50, .036, 0)                                                # down the furrow
+    grow(-.12, .50, -2.40, 1.00, .030, 0)                                               # round the right side
+    grow(.40, .52, -1.02, 1.15, .030, 0)                                                # over the left chamber
+    grow(.62, .30, -1.45, .80, .020, 1)
+    return out
+
+
+def heart_mesh(n=100):
+    """a small sculpted heart, more muscle than sign: two unequal chambers, a shallow saddle, a furrow, a point that bends to one side,
+    aorta and two more stumps, raised vessels. About 1 high, centre at 0. Returns points, triangles, 'vessel' (0..1 per point)"""
+    from scipy.ndimage import gaussian_filter
+    from scipy.spatial import cKDTree
+    from skimage.measure import marching_cubes
+    g = np.linspace(-1.65, 1.65, n * 2, dtype=np.float32)
+    x, y, z = np.meshgrid(g, g, g, indexing="ij")
+    xb = (x - .15 * np.clip(.25 - z, 0, 2) ** 1.5 + .03) * np.where(x > 0, .95, 1.10) * (1 + .22 * np.clip(-z, 0, 1.2))      # the point bends, the left chamber is the larger one
+    zb = z + .16 * x
+    yb = 1.40 * y * np.where(y < 0, .94, 1.1)
+    f = (xb ** 2 + yb ** 2 + zb ** 2 - 1) ** 3 - .95 * xb ** 2 * zb ** 3 - .10 * yb ** 2 * zb ** 3
+    f = np.sign(f) * np.abs(f) ** (1 / 3) * .55
+    groove = np.abs(x - .14 + .20 * z + .08 * np.sin(4 * z))                             # the furrow between the chambers, on the front
+    f = f + .075 * np.exp(-(groove / .085) ** 2) * (y < .1) * np.clip(.95 - z, 0, 1)
+    f = f + .020 * np.sin(5.1 * x + 1.7 * z) * np.sin(3.7 * z + 2.1 * y + 1) + .012 * np.sin(11 * x - 4 * z + 2) * np.sin(9 * z + 3 * y)      # muscle is never smooth
+
+    def tube(p, r0):
+        d = np.full(x.shape, 9.0, np.float32)
         for (ax, ay, az), (bx, by, bz) in zip(p[:-1], p[1:]):
-            e = np.array([bx - ax, by - ay, bz - az])
+            e = np.array([bx - ax, by - ay, bz - az], np.float32)
             t = np.clip(((x - ax) * e[0] + (y - ay) * e[1] + (z - az) * e[2]) / (e @ e), 0, 1)
             d = np.minimum(d, np.sqrt((x - ax - t * e[0]) ** 2 + (y - ay - t * e[1]) ** 2 + (z - az - t * e[2]) ** 2))
-        return np.maximum(d - r, r * .55 - d)                                            # open tube
-    k = .13
-    for q in (tube([(.05, .02, .55), (.10, .02, 1.02), (.30, .04, 1.27), (.56, .06, 1.24)], .185), tube([(-.22, -.10, .55), (-.30, -.12, 1.0), (-.44, -.12, 1.20)], .150),
-              tube([(-.62, .05, .5), (-.70, .05, 1.10)], .115)):
+        return np.maximum(d - r0, r0 * .58 - d)                                           # open tube
+    k = .15
+    for q in (tube([(.02, .04, .50), (.04, .05, .98), (.20, .06, 1.27), (.46, .08, 1.30), (.60, .10, 1.12)], .200), tube([(.16, -.16, .55), (-.06, -.20, .98), (-.36, -.16, 1.20)], .165),
+              tube([(-.60, .08, .45), (-.64, .08, 1.12)], .130)):
         h = np.clip(.5 + .5 * (q - f) / k, 0, 1)
         f = q * (1 - h) + f * h - k * h * (1 - h)
     f = gaussian_filter(f, .8)
-    V, F, N, _ = marching_cubes(f, 0, spacing=(g[1] - g[0],) * 3)
+    V, F, _, _ = marching_cubes(f, 0, spacing=(float(g[1] - g[0]),) * 3)
     V = V + g[0]
-    s = 1 / (V[:, 2].max() - V[:, 2].min())
-    V[:, 2] -= (V[:, 2].max() + V[:, 2].min()) / 2
     fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
     if (fn * V[F[:, 0]]).sum() < 0:
-        F = F[:, ::-1]
-    return V * s, F
+        F, fn = F[:, ::-1], -fn
+    N = np.zeros_like(V)
+    for i in range(3):
+        np.add.at(N, F[:, i], fn)
+    N /= np.maximum(1e-9, np.linalg.norm(N, axis=1, keepdims=True))
+    P = np.vstack([np.c_[np.interp(np.linspace(0, len(p) - 1, len(p) * 5), range(len(p)), p[:, 0]), np.interp(np.linspace(0, len(p) - 1, len(p) * 5), range(len(p)), p[:, 1]),
+                         np.interp(np.linspace(0, len(p) - 1, len(p) * 5), range(len(p)), p[:, 2])] for p in vessels()])
+    d, i = cKDTree(P[:, :2]).query(V[:, [0, 2]])
+    w = np.maximum(P[i, 2], .010)
+    ves = np.exp(-(d / w) ** 2) * (V[:, 2] < .72) * np.clip(np.abs(N[:, 1]) * 3, 0, 1)
+    V = V + N * (ves * np.minimum(w * .75, .024))[:, None]
+    s = 1 / (V[:, 2].max() - V[:, 2].min())
+    V[:, 2] -= (V[:, 2].max() + V[:, 2].min()) / 2
+    return V * s * [.93, .95, 1], F, ves
 
 
 def slab(sx, sy, h, bev):
@@ -280,7 +322,7 @@ def crack_mesh(V, front, p=1.0, seed=11, z0=.86):
         pts, s = [(a, z)], 0
         n = max(3, int(length / .035))
         for i in range(n):
-            a += da / n + r.normal(0, .055) / max(.10, rad(z)) * .30
+            a += da / n + r.normal(0, .038) / max(.10, rad(z)) * .30
             z += dz / n + r.normal(0, .010)
             z = min(max(z, .03), zz[-1])
             pts.append((a, z))
@@ -443,7 +485,7 @@ class World:
             V, N, F = read_ply(name)
             s.me[key] = mesh(name + mat.name, V, F, True, [mat], N=N)
         x, y = sq(q)
-        o = obj(f"{q}_{p}", s.me[key], (x, y, .002))
+        o = obj(f"{q}_{p}", s.me[key], (x, y, .002), group="key")
         o.rotation_euler = (0, 0, math.radians({"n": -28 if white else 24}.get(k, 0) + s.turn.get(q, 0)))
         if k == "k" and not white:
             o.scale = (KING,) * 3
@@ -475,8 +517,9 @@ class World:
 
     def heart(s, o):
         if "heart" not in s.me:
-            V, F = heart_mesh()
-            s.me["heart"] = mesh("heart", V, F, True, [s.M["heart"]])
+            V, F, ves = heart_mesh()
+            me = s.me["heart"] = mesh("heart", V, F, True, [s.M["heart"]])
+            me.attributes.new("vessel", "FLOAT", "POINT").data.foreach_set("value", np.asarray(ves, np.float32))
         h = obj("heart", s.me["heart"], (0, -.03, HEART_Z), group="heart", shadow=False)
         h.scale = (HEART_S,) * 3
         h.rotation_euler = (math.radians(-s.tilt), 0, 0)

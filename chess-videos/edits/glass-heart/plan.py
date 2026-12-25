@@ -27,7 +27,7 @@ LAST = 31.5                                              # the last heartbeat
 CRACK = (32.35, 33.3)
 
 # which picture is shown: beat from, name
-SHOTS = [(0, "home"), (1.4, "board"), (23, "face"), (BREAK, "break"), (31.5, "king"), (34.25, "above"), (37.6, "after")]
+SHOTS = [(0, "home"), (1.4, "board"), (23, "face"), (BREAK, "break"), (31.5, "king"), (34.0, "above"), (38.0, "after")]
 
 
 class Cam:
@@ -66,7 +66,7 @@ CAMS = dict(
     face=Cam((5.5, -3.2, 3.25), (1.60, 1.20, .86), 80, f=.55, focus=(2.1, .9, .8)),
     king=Cam((2.9, -1.0, 2.35), (.62, 2.45, .92), 85, f=.70, focus=(.5, 2.4, .9)),
     home=Cam((3.0, -.30, 2.75), (.60, 3.42, .92), 85, f=.70, focus=(.5, 3.4, .9)),
-    above=Cam((.2, .55 - 25 * math.cos(math.radians(70)), 25 * math.sin(math.radians(70))), (.2, .55, 0), 101),
+    above=Cam((0, .55 - 25 * math.cos(math.radians(70)), 25 * math.sin(math.radians(70))), (0, .55, 0), 99),
 )
 LIGHT = dict(                                            # per shot: where the long strip stands, strengths
     board=dict(),
@@ -91,7 +91,7 @@ TEXT = [
     (0, 5.4, [[("he", 0, "w"), ("had", 0, "w"), ("a", 0, "w"), ("heart", 0, "r")], [("of", .9, "w"), ("glass.", 1.2, "w")]]),
     (17, 20.6, [[("he", 17, "w"), ("took", 17.4, "w"), ("a", 17.8, "w"), ("knight.", 18, "r")]]),
     (26.5, 29.6, [[("he", 26.5, "w"), ("took", 27, "w"), ("a", 27.5, "w"), ("queen.", 27.5, "r")]]),
-    (31.4, 37.6, [[("then", 31.5, "w"), ("his", 31.75, "w"), ("heart", 32, "r")], [("stopped.", 32.8, "w")]]),
+    (31.4, 38.0, [[("then", 31.5, "w"), ("his", 31.75, "w"), ("heart", 32, "r")], [("stopped.", 32.8, "w")]]),
 ]
 
 

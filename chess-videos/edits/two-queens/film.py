@@ -14,7 +14,7 @@ import skia
 
 import cam as K
 import plan as P
-from plan import FPS, H, NF, W, b_of, t_of
+from plan import BEAT, FPS, H, NF, W, b_of, t_of
 
 cv2.setNumThreads(1)
 B, T = P.BUILD / "bake", P.BUILD / "tex"
@@ -784,6 +784,9 @@ class Film:
         x = x * .965 + cv2.resize(g, (s.w, s.h), interpolation=cv2.INTER_LINEAR)
         o = np.empty_like(x)
         e = 1.12
+        for c0 in (P.CUT_B, P.CUT_E):                   # the world changes in a flash of light
+            if 0 <= b - c0 < 2:
+                e *= 1 + 1.3 * math.exp(-(b - c0) * BEAT * 11)
         fade = smooth((b - (P.END - 1.0)) / .95)
         tone(x, o, e, s.vig * (1 - .999 * fade) + 1e-6)
         s.buf[..., :3] = np.clip(o + .5, 0, 255).astype(np.uint8)
@@ -837,8 +840,8 @@ def main():
             f = d / f"{i:04d}.png"
             if f.exists():
                 continue
-            cv2.imwrite(str(d / "tmp.png"), F.frame(i)[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1])
-            (d / "tmp.png").rename(f)
+            cv2.imwrite(str(d / f"tmp{a}.png"), F.frame(i)[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1])
+            (d / f"tmp{a}.png").rename(f)
             n += 1
             if n % 50 == 0:
                 print(i, "%.2f s a frame" % ((time.time() - t0) / n), flush=True)

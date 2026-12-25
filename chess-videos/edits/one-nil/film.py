@@ -1,6 +1,6 @@
 """render the film's 3-D pictures, one EXR per frame or plate; files that exist are kept, so it can be stopped at any time
 
-  python film.py TAG [scale=.75] [spp=8] [threads=2] [step=1] [shots=ATLMVDEGHIS] [range=0-851] [plate=26]
+  python film.py TAG [scale=.75] [spp=8] [threads=2] [step=1] [shots=ATLMVDEFGHIS] [range=0-851] [plate=26]
 """
 import json
 import sys
@@ -19,7 +19,7 @@ arg = dict(a.split("=") for a in sys.argv[2:])
 TAG = sys.argv[1]
 SCALE, SPP, TH, STEP = float(arg.get("scale", .75)), int(arg.get("spp", 8)), int(arg.get("threads", 2)), int(arg.get("step", 1))
 SPP_P, SPP_T, SCALE_T = int(arg.get("plate", 30)), int(arg.get("spt", 14)), float(arg.get("scale_t", 1.0))
-ONLY = arg.get("shots", "ATLMVDEGHIS")
+ONLY = arg.get("shots", "ATLMVDEFGHIS")
 R0, R1 = (int(x) for x in arg.get("range", f"0-{P.N}").split("-"))
 DIR = P.OUT / TAG
 DIR.mkdir(parents=True, exist_ok=True)
@@ -89,9 +89,9 @@ def statue_matrix(i, b):
         x = x + [0, 0, P.RAD[G.kind[i].lower()] * math.sin(a) * .9]
     if i == P.KING and b > P.FALL0:
         t, R = P.king_fall(b), P.RAD["k"]
-        piv = np.array([x[0], x[1] - R, 0])
-        f = Quaternion((1, 0, 0), t)
-        x = piv + np.array(f @ Vector((0, R, 0)))
+        d = P.FALL
+        f = Quaternion((-d[1], d[0], 0), t)
+        x = np.array([x[0] + d[0] * R, x[1] + d[1] * R, 0]) + np.array(f @ Vector((-d[0] * R, -d[1] * R, 0)))
         q = f @ q
     return x, q, hit
 
@@ -163,16 +163,16 @@ def apply(f, still=None):
     # light
     n = P.shot(int(f))[1]
     vis = P.smooth((b - 41.36) / .30) if n == "V" else 0.0
-    goal = P.smooth((b - 47.2) / .8) if n == "E" else 1.0 if n in "G" else .55 if n == "I" else 0.0
-    flash = 1.1 * math.exp(-(b - 48) * 4.5) if n == "E" and b >= 48 else 0.0
-    hero = 7 + 2 * vis + (3 * P.smooth((b - 46.5) / 1.2) * (1 - .8 * P.smooth((b - 48.1) / .5)) if n in "E" else 0) + 5 * flash
+    goal = P.smooth((b - 47.2) / .8) if n == "E" else 1.0 if n in "FG" else .55 if n == "I" else 0.0
+    flash = 1.1 * math.exp(-(b - 48) * 4.5) * (1 - P.smooth((b - 48.15) / .30)) if n == "E" and b >= 48 else 0.0
+    hero = 7 + 2 * vis + (3 * P.smooth((b - 46.5) / 1.2) * (1 - P.smooth((b - 48.05) / .38)) if n == "E" else 0) + 5 * flash
     if still is not None:
         vis = goal = flash = 0
         hero = 7 if still != 33 else 4.5
     W.light(goal, vis, hero, tuple(OBJ[P.HERO].location), flash, 1.0, RIMS)
     bpy.data.objects["ads"].hide_render = n == "G"        # the camera stands where the boards are
     if n == "G":                                          # light from the far side: net and water are edged, not flat
-        for k, v in dict(flood0=.10, flood1=.12, flood2=2.6, flood3=2.2, flood4=.9, flood5=1.1).items():
+        for k, v in dict(flood0=.08, flood1=.10, flood2=4.6, flood3=4.2, flood4=1.1, flood5=1.6).items():
             o, e = W.LAMPS[k]
             o.data.energy = e * v if k != "flood3" else W.LAMPS["flood2"][1] * v
     # camera
@@ -244,9 +244,44 @@ def region(ply, f=None):
     return box_union(B)
 
 
+NETP = W.net_points()[0]
+
+
+def changed(f0, f, cam):
+    """shots with a resting camera: box of what is different at frame f from the picture of frame f0"""
+    n = P.shot(f)[1]
+    B = []
+    pix = lambda q, m=10: B.append([q[:, 0].min() - m, q[:, 1].min() - m, q[:, 0].max() + m, q[:, 1].max() + m])
+    for g in (f0, f):
+        b = bt(g)
+        if n == "I":
+            x, q, _ = statue_matrix(P.KING, b)
+            R, H = P.RAD["k"], P.TOPZ["k"]
+            c = np.array([(a * R, d * R, h) for a in (-1, 1) for d in (-1, 1) for h in (0, H * .8)] + [(a * .2, d * .1, H) for a in (-1, 1) for d in (-1, 1)])
+            c = np.array([np.array(q @ Vector(v)) + x for v in c])
+            s = [v + (v - W_) * v[2] / (W_[2] - v[2]) for v in c for W_ in SUN]
+            pix(cam.p(np.vstack([c, np.array(s) * [1, 1, 0]])))
+        else:
+            p, push, _ = P.ball(b)
+            pix(cam.p(p + np.array([(a, d, e) for a in (-1, 1) for d in (-1, 1) for e in (-1, 1)]) * P.BR))
+    if n in "FG":
+        a, z = (W.push_net(NETP, tuple(P.HIT), P.ball(bt(g))[1]) for g in (f0, f))
+        m = np.abs(a - z).max(1) > .004
+        if m.any():
+            pix(cam.p(np.vstack([a[m], z[m]])))
+    changed.parts = [[round(float(v)) for v in q] for q in B]
+    return box_union(B)
+
+
 def shoot(path, w, h, spp, box=None, seed=0):
     if path.exists():
         return
+    if "polite" in arg:                                   # give the machine back between two pictures when another film starts
+        import polite
+        if polite.busy(.6) and polite.busy(3.0, 1.0):
+            say("another render has started: stopping here")
+            META.write_text(json.dumps(meta))
+            sys.exit(3)
     r = sc.render
     r.resolution_x, r.resolution_y = w, h
     sc.cycles.samples, sc.cycles.seed = spp, seed
@@ -303,8 +338,15 @@ if "S" in ONLY and any(P.shot(f)[1] == "S" for f in todo):
         c = P.camera(P.N - 1)
         W.camera(c["loc"], c["target"], c["hfov"], c["fstop"], c["focus"])
         shoot(DIR / "plate_S.exr", *wh(SCALE_T), SPP_P)
-order = sorted(todo, key=lambda f: "TLMAVDEGIHS".index(P.shot(f)[1]) * 0 + f)
-for f in order:
+for n in "FGI":                                           # the resting pictures of the goal, whole and in full size
+    F = [f for f in todo if P.shot(f)[1] == n]
+    if F and not (DIR / f"plate_{n}.exr").exists():
+        f0 = fr(P.shot(F[0])[2])
+        apply(f0)
+        sc.render.motion_blur_shutter = .3
+        shoot(DIR / f"plate_{n}.exr", *wh(SCALE_T), SPP_P + 6, None, f0)
+SPPS = dict(A=.65, E=.8, L=.9)
+for f in todo:
     n = P.shot(f)[1]
     path = DIR / f"f_{f:04d}.exr"
     if n in "HS" or path.exists():
@@ -319,8 +361,19 @@ for f in order:
         meta[f"f_{f:04d}"], meta[f"f_{f:04d}_parts"] = box, region.parts
         shoot(path, *wh(SCALE_T), SPP_T, box)
         META.write_text(json.dumps(meta))
+    elif n in "FGI":
+        f0 = fr(P.shot(f)[2])
+        if f == f0 or (n == "I" and (bt(f) < P.FALL0 or f > fr(P.REST))):
+            continue
+        apply(f)
+        sc.render.motion_blur_shutter = .3
+        c = P.camera(f)
+        box = changed(f0, f, fx.Cam(c["loc"], c["target"], c["hfov"], 1080, 1920, c["roll"]))
+        meta[f"f_{f:04d}"], meta[f"f_{f:04d}_parts"] = box, changed.parts
+        shoot(path, *wh(SCALE_T), SPP_T if n != "I" else max(3, round(SPP_T * .7)), box, f0)
+        META.write_text(json.dumps(meta))
     else:
         apply(f)
         sc.render.motion_blur_shutter = .5
-        shoot(path, *wh(SCALE), SPP, None, f)
+        shoot(path, *wh(SCALE), max(3, round(SPP * SPPS.get(n, 1))), None, f)
 say("finished")

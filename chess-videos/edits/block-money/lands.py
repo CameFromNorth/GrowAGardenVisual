@@ -34,7 +34,7 @@ SKY = dict(
     moon=dict(zen=(.004, .010, .032), hor=(.030, .085, .17), sun=(.62, .80, 1.0), dir=unit((-.115, .97, .120)), glow=(.10, .7), cloud=(-.05, 62, 7, (.10, .16, .26), (.018, .034, .066)), stars=1.0, fog=.0030, moon=.052),
     blossom=dict(zen=(.14, .30, .74), hor=(.86, .50, .54), sun=(1.0, .84, .68), dir=unit((.55, .72, .42)), glow=(.40, 1.2), cloud=(-.25, 70, 7, (1.15, .92, .90), (.88, .70, .78)), stars=0, fog=.0042, moon=0),
     void=dict(zen=(.0, .0, .0), hor=(.0012, .0016, .0028), sun=(.5, .7, 1.0), dir=unit((-.5, .7, .6)), glow=(0, 0), cloud=(-9, 70, 7, (0, 0, 0), (0, 0, 0)), stars=0, fog=0, moon=0),
-    red=dict(zen=(.004, .001, .002), hor=(.62, .034, .008), sun=(1.0, .30, .08), dir=unit((.12, .96, .06)), glow=(.20, 1.1), cloud=(.12, 62, 7, (.80, .075, .02), (.030, .005, .007)), stars=.25, fog=.0036, moon=0),
+    red=dict(zen=(.004, .001, .002), hor=(.52, .026, .006), sun=(1.0, .30, .08), dir=unit((.12, .96, .06)), glow=(.20, 1.1), cloud=(.12, 62, 7, (.80, .075, .02), (.030, .005, .007)), stars=0, fog=.0036, moon=0),
 )
 
 
@@ -153,7 +153,7 @@ def sky(kind, D, drift=0.0, disc=.99985):
     f = lambda v: np.array(v, np.float64)
     sh = D.shape
     return _sky(np.ascontiguousarray(D, np.float64).reshape(-1, 3), f(s["zen"]), f(s["hor"]), f(s["sun"]), f(s["dir"]), f(s["glow"]), _K[kind], float(c[1]) if c[0] > -5 else -1.0, float(c[2]), f(c[3]), f(c[4]),
-                float(s["stars"]), float(s["moon"]), float(drift), float(disc) if kind not in ("void",) else 0.0, .34 if kind == "red" else .55).reshape(sh)
+                float(s["stars"]), float(s["moon"]), float(drift), float(disc) if kind not in ("void",) else 0.0, .27 if kind == "red" else .55).reshape(sh)
 
 
 def equirect(kind, h=384):

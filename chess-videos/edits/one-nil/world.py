@@ -12,12 +12,11 @@ from mathutils import Matrix, Vector
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "build/edits/one-nil"
-MESH = ROOT / "build/edits/photo_set/mesh"
+MESH = ROOT / "build/edits/one-nil/mesh"                 # made by meshes.py
 KIND = dict(p="pawn", n="knight", b="bishop", r="rook", q="queen", k="king")
-SXY, SZ = 1.07, 1.20                                     # statues: the compact set, a little wider and taller
-TOPZ = {k: v * SZ for k, v in dict(p=.68, n=.86, b=.915, r=.79, q=.955, k=1.03).items()}
+SXY, SZ = 1.20, 1.36                                     # statues: the compact set, a little wider and taller
 HX, HY, RC = 5.5, 6.0, 2.2                               # pitch edge (advertising boards), corner radius
-GOAL_W, GOAL_H, GOAL_D = 3.3, 1.36, 1.05                 # goal: width, height, depth
+GOAL_W, GOAL_H, GOAL_D = 3.7, 1.62, 1.12                 # goal: width, height, depth
 BALL_R = .175
 BLUE = (.02, .16, 1.0)
 
@@ -160,11 +159,12 @@ def pitch_colour(N, pos):
     inside = N.m("LESS_THAN", mx, 4.0)
     stripe = N.m("FLOORED_MODULO", N.m("FLOOR", N.m("DIVIDE", N.m("ADD", yw, 40.0), 1.0)), 2.0)
     big = N.n("ShaderNodeTexNoise", 0, Vector=pos, Scale=1.3, Detail=5.0, Roughness=.62)
-    col = N.mix(light, (.030, .100, .019, 1), (.140, .275, .050, 1))
+    col = N.mix(light, (.024, .080, .017, 1), (.100, .205, .042, 1))
+    fine = N.m("FLOORED_MODULO", N.m("FLOOR", N.m("MULTIPLY", N.m("ADD", xw, 40.0), 4.0)), 2.0)          # two passes of the mower in every square
     outc = N.mix(stripe, (.030, .080, .018, 1), (.040, .102, .022, 1))
     col = N.mix(inside, outc, col)
     col = N.mix(N.m("MULTIPLY", N.smooth(big, .35, .75), .55), col, (.120, .150, .030, 1), "MIX") if False else col
-    v = N.m("ADD", .72, N.m("MULTIPLY", big, .56))
+    v = N.m("MULTIPLY", N.m("ADD", .70, N.m("MULTIPLY", big, .60)), N.m("ADD", .91, N.m("MULTIPLY", fine, .17)))
     col = N.mix(1.0, col, N.n("ShaderNodeCombineColor", 0, i0=v, i1=v, i2=v), "MULTIPLY")
     # chalk: a line just outside the 8 x 8 field
     dl = N.m("ABSOLUTE", N.m("SUBTRACT", mx, 4.045))
@@ -185,7 +185,7 @@ def mat_blade():
     col = N.mix(1.0, col, N.n("ShaderNodeCombineColor", 0, i0=dk, i1=dk, i2=dk), "MULTIPLY")
     paint = N.m("MULTIPLY", chalk, N.smooth(N.m("ADD", N.m("MULTIPLY", h, .8), N.m("MULTIPLY", rnd, .5)), .22, .5))
     col = N.mix(paint, col, (.80, .82, .80, 1))
-    p = N.n("ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=.33, i13=.5)
+    p = N.n("ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=.24, Specular_IOR_Level=.85, Coat_Weight=.35, Coat_Roughness=.10)
     tr = N.n("ShaderNodeBsdfTranslucent", Color=N.mix(.35, col, (.5, .8, .1, 1), "MIX") if False else col)
     return N.out(N.n("ShaderNodeMixShader", 0, i0=.28, i1=p, i2=tr))
 
@@ -254,7 +254,7 @@ def mat_water():
     return N.out(N.n("ShaderNodeMixShader", 0, i0=lp.outputs["Is Shadow Ray"], i1=g, i2=tp))
 
 
-def build_grass(reach=6.6, n=9000, dew=70):
+def build_grass(reach=6.6, n=9000, dew=150):
     mb = mat_blade()
     coll = bpy.data.collections.new("grass")
     bpy.context.scene.collection.children.link(coll)
@@ -268,7 +268,7 @@ def build_grass(reach=6.6, n=9000, dew=70):
     r = np.random.default_rng(3)
     for s in range(3):
         P = np.c_[r.uniform(0, .5, (dew, 2)), r.uniform(.012, .027, dew)]
-        V, F = scatter(ic, icf, P, r.uniform(.0009, .0024, dew))
+        V, F = scatter(ic, icf, P, r.gamma(3, .00075, dew) + .0006)
         dewm.append(mesh(f"dew{s}", V, F, True, mat_water() if s == 0 else bpy.data.materials["water"]))
     k = int(math.ceil(reach / .5))
     for i in range(-k, k):
@@ -346,12 +346,6 @@ def load_ply(kind):
     nv, nf = int(head.split("element vertex ")[1].split()[0]), int(head.split("element face ")[1].split()[0])
     V = np.frombuffer(raw, "<f4", nv * 6, i).reshape(-1, 6)[:, :3]
     F = np.frombuffer(raw, np.dtype([("n", "u1"), ("i", "<i4", 3)]), nf, i + nv * 24)["i"]
-    V = V.copy()
-    if kind == "king":                                    # a bigger cross: it has to be read from the high camera
-        k = np.clip((V[:, 2] - .815) / .02, 0, 1)
-        V[:, 0] *= 1 + .38 * k
-        V[:, 1] *= 1 + .10 * k
-        V[:, 2] = np.where(V[:, 2] > .815, .815 + (V[:, 2] - .815) * 1.35, V[:, 2])
     return V * (SXY, SXY, SZ), F
 
 
@@ -447,7 +441,7 @@ def build_goal(hit=None, amount=0):
     V2, F2 = scatter(*icos(3), pts[1:3], [.042])
     obj("posts", mesh("posts", V, F, True, paint))
     obj("knees", mesh("knees", V2, F2, True, paint))
-    p2 = np.array([(-W, 4.04, H), (-W, 4.42, H), (-W, 5.05, 0), (W, 4.04, H), (W, 4.42, H), (W, 5.05, 0), (-W, 4.04, 0), (W, 4.04, 0)], float)
+    p2 = np.array([(-W, 4.04, H), (-W, 4.42, H), (-W, 4 + D, 0), (W, 4.04, H), (W, 4.42, H), (W, 4 + D, 0), (-W, 4.04, 0), (W, 4.04, 0)], float)
     V, F = tubes(p2, np.array([[0, 1], [1, 2], [3, 4], [4, 5], [2, 5], [6, 2], [7, 5]]), .016, 12)
     obj("stay", mesh("stay", V, F, True, simple("stay", (.25, .26, .27), .35)))
     return set_net(hit, amount, cord)
@@ -629,7 +623,9 @@ def build_crowd(seed=5, phones=.13):
     N = Nodes("phones")
     e = N.n("ShaderNodeAttribute", 2, _set=dict(attribute_name="pw"))
     k = N.value("power", 26.0)
-    m = N.out(N.n("ShaderNodeEmission", Color=(1, .93, .82, 1), Strength=N.m("MULTIPLY", e, k)))
+    c = N.ramp(N.n("ShaderNodeAttribute", 2, _set=dict(attribute_name="ph")), [(0, (1, .93, .82)), (.60, (1, .60, .26)), (.78, (.34, .56, 1.0)), (.93, (1, .97, .92))])
+    c.node.color_ramp.interpolation = "CONSTANT"
+    m = N.out(N.n("ShaderNodeEmission", Color=c, Strength=N.m("MULTIPLY", e, k)))
     m.cycles.emission_sampling = "NONE"
     obj("phones", mesh("phones", V, F, False, m, dict(pw=pw, ph=ph)))
     print("crowd", n, "phones", len(q))
@@ -727,7 +723,7 @@ def build_stadium():
 def build_screen(text="0 - 0"):
     """the giant screen under the roof behind the goal"""
     W, H = 6.4, 3.0
-    c = Vector((0, HY + 9.2, 7.9))
+    c = Vector((0, HY + 9.2, 8.70))
     tilt = math.radians(-12)
     f = simple("frame", (.02, .02, .022), .4)
     bpy.ops.mesh.primitive_cube_add(size=1, location=c + Vector((0, .16, 0)))

@@ -96,7 +96,7 @@ def _fetch(img, z, d, B, k0, f0, f1, tol):
     return out, ok
 
 
-def warp(src, M1, f1):
+def warp(src, M1, f1, strict=False):
     """src = [(rgba, z, M, f, weight)] -> the scene seen from another place"""
     h, w = src[0][1].shape
     k = w / 1080
@@ -117,6 +117,8 @@ def warp(src, M1, f1):
     s, t = np.zeros((h, w, 4), np.float32), np.zeros((h, w, 1), np.float32)
     for a, z, M0, f0, q in src:
         c, ok = _fetch(a, z, d, np.linalg.inv(M0) @ M1, k, f0, f1, .02)
+        if strict:                                       # a layer with alpha: what was hidden stays empty
+            c *= np.clip((ok - .1) * 2, 0, 1)[..., None]
         ok = (ok * q + 1e-6)[..., None]
         s += c * ok
         t += ok
@@ -143,8 +145,15 @@ def scene(tag, f):
     if mode == "home":
         M = drift(k, b)
         a, z = F.home_picture(D, k, f, load)
-        a, z = warp([(a, z, HOME, S.F_HOME, 1.0)], M, S.F_HOME)
-        return a, z, M, S.F_HOME, kind, 15.0, k
+        a, z = warp([(a, z, HOME, S.F_HOME, 1.0)], M, S.F_HOME, True)
+        if kind != "void":                               # board and landscape are two layers, so nothing is torn when the camera moves
+            a2, z2 = warp([(*load(D / f"{k}_land.exr"), HOME, S.F_HOME * F.LAND_F, 1.0)], M, S.F_HOME)
+            z = np.where(a[..., 3] > .5, z, z2)
+            a = a + a2 * (1 - a[..., 3:4])
+        return a, z, M, S.F_HOME, kind, 15.5, k
+    if mode == "real" and not (D / f"{k}_{f:04d}.exr").exists():     # preview: only every second picture was made
+        f = max(int(x.stem.split("_")[1]) for x in D.glob(f"{k}_*.exr") if int(x.stem.split("_")[1]) <= f)
+        b = P.bt(f)
     M, fo = F.matrix(k, b)
     foc = float(np.linalg.norm(np.array(P.cam(k, b)[4]) - np.asarray(M)[:3, 3]))
     p = D / f"{k}_{f:04d}.exr"
@@ -325,7 +334,7 @@ def subtitle(img, t, k, y=1408):
         if ws[0][0] - .02 <= t < end:
             s = " ".join(q for a, q in ws if a - .02 <= t)
             al = min(1, (t - ws[0][0] + .05) / .07) * min(1, (end - t) / .05)
-            boxed(img, s, 60, y, k, al)
+            boxed(img, s, 70, y, k, al)
 
 
 def line(img, s, px, weight, y, k, al, x=540, col=(.95, .93, .90)):
@@ -360,7 +369,7 @@ def zoomblur(img, amt, n=9):
     return img * (1 - m) + acc * m
 
 
-def move(img, f, k):
+def move(img, f, q, k):
     """whips at the cuts, a push on every landing"""
     b, h = P.bt(f), img.shape[0]
     for c in P.WHIP:
@@ -373,7 +382,7 @@ def move(img, f, k):
             u = 1 - (d + .5) / 7
             off, vel = .30 * h * u ** 3.4, .30 * h * 3.4 * u ** 2.4 / 7
             return vblur(shift(img, 0, off, 1 + .06 * u ** 2), vel * 1.1)
-    s, dx, dy, z = 1.0, 0.0, 0.0, .012
+    s, dx, dy, z = 1.0, 0.0, 0.0, (.004 if k[0] == "M" else .012)
     for c in P.FLASH:
         d = (b - c) * P.TB * 30
         if -3 <= d < 0:
@@ -383,10 +392,10 @@ def move(img, f, k):
     for p, c in P.KEEP.items():
         d = (b - c) * P.TB * 30
         if 0 <= d < 14:
-            q = {44: 1.5, 45: 2.2, 22: 1.4, 36: 1.5, 38: 1.5}.get(p, .8)
-            s += .011 * q * math.exp(-d / 3.2)
-            dx += 5 * k * q * math.exp(-d / 3) * math.sin(d * 2.4)
-            dy += 7 * k * q * math.exp(-d / 3) * math.cos(d * 2.1)
+            p_ = {44: 1.5, 45: 2.2, 22: 1.4, 36: 1.5, 38: 1.5}.get(p, .8)
+            s += .011 * p_ * math.exp(-d / 3.2)
+            dx += 5 * q * p_ * math.exp(-d / 3) * math.sin(d * 2.4)
+            dy += 7 * q * p_ * math.exp(-d / 3) * math.cos(d * 2.1)
     if s != 1 or dx or dy:
         img = shift(img, dx, dy, s)
     return zoomblur(img, z)
@@ -414,7 +423,7 @@ def tone(x, kind):
 
 
 APER = dict(A=34, B=20, C=14, D=14, E=12, F=20, H1=15, H2=16, H3=16, X=8, T=0, Z=10, Y=9)
-NAME = dict(B=("f1", 1.98, 9.0, 1.0), D=("f1", 1.98, 6.0, .8), E=("f1", 1.98, 7.0, .8), F=("f1", 1.98, 9.0, 1.1), H1=("e2", 1.98, 9.0, 1.0), H2=("g7", 1.42, 8.0, 1.0), H3=("f6", 1.75, 8.4, 1.0), Y=("e2", 1.98, 9.0, 1.3))
+NAME = dict(B=("f1", 2.06, 9.0, 1.0), D=("f1", 2.06, 6.0, .8), E=("f1", 2.06, 7.0, .8), F=("f1", 2.06, 9.0, 1.1), H1=("e2", 2.06, 9.0, 1.0), H2=("g7", 1.42, 8.0, 1.0), H3=("f6", 1.75, 8.4, 1.0), Y=("e2", 2.06, 9.0, 1.3))
 
 
 def frame(tag_, f, scale=1.0, words=True):
@@ -444,7 +453,7 @@ def frame(tag_, f, scale=1.0, words=True):
     img = (rgb + sky * (1 - al)).astype(np.float32)
     img = shafts(img, 1 - al * .85, M, fo, kind, w, h)
     zz = np.where(al[..., 0] < .5, FAR, z)
-    ap = APER.get(k, 5.0)
+    ap = APER.get(k, 4.0)
     if k == "X":
         ap *= 1 - P.smooth((b - 44.9) / 1.2)
     if ap > .5:
@@ -455,17 +464,23 @@ def frame(tag_, f, scale=1.0, words=True):
     img = img + sum(cv2.GaussianBlur(hot if g < 3 else m, (0, 0), s_ * q) * u for g, (s_, u) in enumerate(((5, .22), (16, .18), (48, .15), (90, .028))))
     if k in NAME:
         sq, z0, cell, glow = NAME[k]
-        tag(img, P.sq(sq) + [0, 0, z0], M, fo, cell, q, glow, P.smooth((b - 55.0) / .8) if k == "Y" else 1.0)
+        at = next(x for ch, _, x in F.state(b, k)[0] if ch == "K") if z0 > 1.9 else P.sq(sq)
+        tag(img, at + [0, 0, z0], M, fo, cell, q, glow, P.smooth((b - 55.0) / .8) if k == "Y" else 1.0)
+    elif k == "X":                                       # above the bishop that mates, until the camera rises
+        tag(img, P.sq("e7") + [0, 0, 1.66], M, fo, 8.4, q, 1.4, P.smooth((b - 43.5) / .3) * (1 - P.smooth((b - 45.0) / .5)))
+    elif k == "T":
+        tag(img, P.sq("e2") + [0, -.80, 0], M, fo, 5.6, q, 1.6, P.smooth((b - 46.6) / .4), .74)
     elif home:
         p = next(x for ch, n, x in F.state(b, k)[0] if ch == "K")
-        tag(img, (S.rot(S.TILT) @ np.r_[p + [0, -.78, 0], 1])[:3], M, fo, 3.8, q, .55, 1.0, .40)
-    img = move(img, f, q)
+        tag(img, (S.rot(S.TILT) @ np.r_[p + [0, -.78, 0], 1])[:3], M, fo, 5.2, q, .7, 1.0, .74)
+    img = move(img, f, q, k)
     y, x = np.mgrid[:h, :w]
     v = 1 - .34 * np.clip(np.hypot((x / w - .5) * 1.25, (y / h - .5) * 1.25) - .30, 0, 1) ** 1.4
     img = img * v[..., None].astype(np.float32)
     if f < 40:                                           # out of the dark
         img = img * P.smooth((t - .05) / 1.25) ** 1.5
     img = tone(img, kind).astype(np.float32)
+    img = img + (.55 if home else .30) * (img - cv2.GaussianBlur(img, (0, 0), 1.3 * q))
     wh = white(f)
     if wh:
         img = img * (1 - wh) + np.array((.955, .95, .94), np.float32) * wh
@@ -477,7 +492,8 @@ def frame(tag_, f, scale=1.0, words=True):
         if k == "Y":
             u = P.smooth((t - P.t_of(56)) / .5)
             line(img, "the immortal game, 1851", 50, 500, 212, q, u)
-            line(img, "CamefromXegave", 36, 400, 290, q, u * .9)
+            line(img, "the finish as it was published", 30, 400, 282, q, u * .75)
+            line(img, "CamefromXegave", 36, 500, 346, q, u * .95)
     g = np.random.default_rng(f).normal(0, 1, (h, w)).astype(np.float32)
     lum = img.mean(2, keepdims=True)
     img = img + cv2.GaussianBlur(g, (0, 0), .7)[..., None] * (.020 * (1 - lum) + .006)

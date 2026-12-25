@@ -53,7 +53,7 @@ def run(rest, name, square, n, height, heap, spread, rng):
     rw = sc.rigidbody_world
     rw.substeps_per_frame, rw.solver_iterations = 12, 20
     rw.point_cache.frame_start, rw.point_cache.frame_end = 1, FR + 40
-    for i, (lo, hi) in enumerate((((-9, -9, -2), (9, 20, 0)), ((-6, 4, 0), (-4, 9, 1.0)), ((4, 4, 0), (6, 9, 1.0)), ((-6, 7.55, 0), (6, 9, 1.3)), ((-9, 3, 0), (9, 4.42, 6)))):
+    for i, (lo, hi) in enumerate((((-4.5, 3, -2), (4.5, 8.05, 0)), ((-4.5, 4, 0), (-4, 8.05, 1.5)), ((4, 4, 0), (4.5, 8.05, 1.5)), ((-4.5, 7.55, 0), (4.5, 8.05, 1.7)), ((-9, 3, 0), (9, 4.42, 6)))):
         body(cube(f"s{i}", lo, hi), "PASSIVE")
     me = bpy.data.meshes.new("g")
     src = cube("proto", (-W.G / 2,) * 3, (W.G / 2,) * 3)

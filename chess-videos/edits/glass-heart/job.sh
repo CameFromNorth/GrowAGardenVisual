@@ -3,6 +3,7 @@
 cd "$(dirname "$0")/../.."
 mkdir -p build/edits/glass-heart
 L=build/edits/glass-heart/job.log
+echo "${GH_WEIGHT:-10}" > /proc/self/autogroup 2>/dev/null          # sessions are weighed against each other here, nice alone does nothing
 echo 400 > /proc/self/oom_score_adj 2>/dev/null
 for i in 1 2 3 4 5 6 7 8; do
   echo "== $(date +%H:%M:%S) $*" >> $L

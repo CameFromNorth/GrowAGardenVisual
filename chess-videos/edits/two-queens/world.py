@@ -2,7 +2,9 @@
 
 One square = 1 unit, a1 = (.5, .5), White at the near side (small y)."""
 import math
+import os
 import sys
+import time
 from pathlib import Path
 
 import bpy
@@ -161,7 +163,7 @@ def materials():
     MAT.clear()
     MAT["w"] = principled("porcelain", (.80, .655, .635), .20, Coat_Weight=.7, Coat_Roughness=.05, Specular_IOR_Level=.5, Subsurface_Weight=.10, Subsurface_Radius=(.10, .035, .03), Subsurface_Scale=.12)
     MAT["b"] = principled("lacquer", (.0100, .0065, .0145), .24, Coat_Weight=1.0, Coat_Roughness=.05, Coat_IOR=1.7, Specular_IOR_Level=.7)
-    MAT["gold"] = principled("gold", (.98, .50, .34), .20, Metallic=1.0)
+    MAT["gold"] = principled("gold", (1.0, .60, .42), .24, Metallic=.75, Coat_Weight=.5)
     MAT["ame"] = principled("amethyst", (.50, .34, .95), .20, Metallic=1.0)
     MAT["petal"] = principled("petal", (.300, .0040, .0140), .46, Sheen_Weight=.55, Sheen_Roughness=.35, Sheen_Tint=(1, .10, .16, 1), Subsurface_Weight=.16, Subsurface_Radius=(.09, .010, .010), Subsurface_Scale=.05, Specular_IOR_Level=.35)
     MAT["leaf"] = principled("leaf", (.010, .036, .012), .34, Specular_IOR_Level=.5)
@@ -386,14 +388,38 @@ def piece(p, loc, dressed=True, with_rose=True, name=None):
     return e
 
 
+_seen = [time.time()]
+
+
+def threads():
+    """1 while the film that goes first is rendering (its shoot.py is in the process list, or was within the last minute), then 4; TQ_THREADS fixes it"""
+    if os.environ.get("TQ_THREADS"):
+        return int(os.environ["TQ_THREADS"])
+    for p in Path("/proc").iterdir():
+        if p.name.isdigit():
+            try:
+                c = (p / "cmdline").read_bytes()
+            except OSError:
+                continue
+            if b"fools-carousel/shoot.py" in c and b"python" in c.split(b"\0")[0]:
+                _seen[0] = time.time()
+                break
+    n = 1 if time.time() - _seen[0] < 60 else 4
+    try:                                                # weight of this session among the others
+        Path(f"/proc/{os.getpid()}/autogroup").write_text("15" if n == 1 else "0")
+    except OSError:
+        pass
+    return n
+
+
 # ---- stage ------------------------------------------------------------------------------------------------------------------
-def reset(w, h, spp, threads=1):
+def reset(w, h, spp):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     _me.clear()
     s = bpy.context.scene
     s.render.engine = "CYCLES"
     s.cycles.device = "CPU"
-    s.render.threads_mode, s.render.threads = "FIXED", threads
+    s.render.threads_mode, s.render.threads = "FIXED", threads()
     s.cycles.samples, s.cycles.use_adaptive_sampling = spp, True
     s.cycles.adaptive_threshold, s.cycles.adaptive_min_samples = .02, max(4, spp // 3)
     s.cycles.use_denoising, s.cycles.denoiser = True, "OPENIMAGEDENOISE"
@@ -523,6 +549,9 @@ def aim(o, loc, target, roll=0.0):
 
 def shoot(path):
     s = bpy.context.scene
+    n = threads()
+    if n != s.render.threads:
+        s.render.threads = n
     s.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
 

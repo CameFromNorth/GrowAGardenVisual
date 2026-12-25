@@ -15,9 +15,9 @@ TILT = PITCH - math.degrees(math.atan((960 - HORIZON) / F_HOME))   # the board l
 
 
 def home():
-    """camera of the board film in the frame of the board: near edge 1056 px wide at y = 1466"""
+    """camera of the board film in the frame of the board: near edge 1024 px wide at y = 1466"""
     p, f = math.radians(PITCH), F_HOME
-    d = f * 4.45 / 528
+    d = f * 4.45 / 512
     v = -(1466 - 960) / f * d
     a = d * math.cos(p) + v * math.sin(p)
     return (0, -4.45 - a, d * math.sin(p) - v * math.cos(p)), (0, math.cos(p), -math.sin(p))
@@ -35,11 +35,11 @@ def home_matrix(tilt=TILT):
 
 # sun power, sun angle, strength of the sky, extra lights that only belong to the board (loc, target, size, power, colour), power of the glow (white, black, lamps)
 LIGHT = dict(
-    meadow=dict(sun=5.2, ang=1.0, sky=1.05, glow=(.9, 3.2, 5.0)),
-    canyon=dict(sun=5.6, ang=1.2, sky=.85, glow=(1.0, 3.6, 8.0)),
-    snow=dict(sun=4.6, ang=1.5, sky=1.15, glow=(1.0, 3.6, 8.0)),
+    meadow=dict(sun=5.2, ang=1.0, sky=1.05, glow=(1.3, 3.2, 5.0)),
+    canyon=dict(sun=5.6, ang=1.2, sky=.85, glow=(1.4, 3.6, 8.0)),
+    snow=dict(sun=4.6, ang=1.5, sky=1.15, glow=(1.4, 3.6, 8.0)),
     moon=dict(sun=1.6, ang=2.0, sky=2.2, glow=(1.0, 2.6, 14.0), extra=[((-8, -8, 10), (0, 0, 0), (4, 4), 900, (.60, .77, 1.0)), ((8, 7, 5), (0, 1, 0), (1.5, 6), 500, (.45, .65, 1.0))]),
-    blossom=dict(sun=4.6, ang=1.6, sky=.75, glow=(1.0, 3.6, 8.0)),
+    blossom=dict(sun=4.6, ang=1.6, sky=.75, glow=(1.4, 3.6, 8.0)),
     void=dict(sun=0, ang=1, sky=0.0, glow=(2.2, 4.5, 8.0), extra=[((-8, -4, 7), (0, 0, 0), (2.5, 6), 620, (.74, .86, 1.0)), ((8, 6, 6), (0, 1, 0), (1.5, 7), 520, (.80, .86, 1.0)), ((0, -10, 8), (0, 0, 0), (6, 3), 220, (.85, .9, 1.0))]),
     red=dict(sun=.9, ang=3.0, sky=.55, glow=(2.0, 4.0, 10.0), extra=[((-6, -10, 9), (0, 0, 0), (6, 4), 1100, (1.0, .86, .72)), ((8, 8, 5), (0, 2, 0), (2, 8), 650, (1.0, .22, .06)), ((-9, 7, 5), (0, 2, 0), (2, 8), 380, (1.0, .25, .08))]))
 
@@ -53,12 +53,11 @@ class Stage:
         s.root = bpy.data.objects.new("root", None)
         s.sc.collection.objects.link(s.root)
         s.root.rotation_euler = (math.radians(tilt), 0, 0)
-        W.board(s.root)
+        W.board(s.root, dict(meadow=.86, canyon=.86, snow=.76, blossom=.70).get(kind, 1.0))       # ivory has to stand out from the light squares
         if mountain:
             W.mountain(s.root)
             W.area((-3.5, -1.5, 8.5), (1.5, 7.5, 1.5), (3, 3), 1500, (1.0, .80, .55)).parent = s.root
-        if landscape:
-            W.land(kind)
+        s.land = W.land(kind) if landscape else []
         l, k = LIGHT[kind], L.SKY[kind]
         W.env(L.equirect(kind), l["sky"])
         if l["sun"]:
@@ -110,6 +109,13 @@ class Stage:
                     V.append(W.quads_box((x, y, -.1), (x + 1 / n, y + 1 / n, .012), [4]))
             me = W.mesh("mark", np.concatenate(V), None, np.random.default_rng(1).random(n * n), [W.MAT["mark"]])
             s.marks.append(W.obj("mark", me, parent=s.root))
+
+    def layer(s, what):
+        """what the camera sees: the board alone (the landscape still lights it), the landscape alone (with the shadow of the board), or both"""
+        for o in s.land:
+            o.visible_camera = what != "board"
+        for o in s.root.children_recursive:
+            o.visible_camera = what != "land"
 
     def border(s, box=None):
         r = s.sc.render

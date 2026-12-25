@@ -17,8 +17,8 @@ SONG = ROOT / "music_in/matushka-ultrafunk.mp3"
 FPS, T0, BEAT, B0, B1 = 30, .18, .5456, 10, 62
 FPB = BEAT * FPS                                          # 16.368 frames per beat
 N = round((B1 - B0) * FPB)                                # 851
-SZ, SXY = 1.20, 1.07
-TOPZ = {k: v * SZ for k, v in dict(p=.68, n=.86, b=.915, r=.79, q=.955, k=1.10).items()}
+SZ, SXY = 1.36, 1.20
+TOPZ = {k: v * SZ for k, v in dict(p=.68, n=.86, b=.915, r=.79, q=.955, k=1.163).items()}
 RAD = {k: v * SXY for k, v in dict(p=.290, n=.335, b=.325, r=.335, q=.355, k=.355).items()}
 
 fr = lambda b: int(round((b - B0) * FPB))                 # beat -> frame
@@ -30,7 +30,7 @@ LAND = {p: bt(fr(b)) for p, b in LAND.items()}            # exactly on a frame
 DUR = {p: .55 for p in range(1, 31)} | {23: .62, 25: .62, 27: .95, 31: .62, 32: .62, 33: 2.0}
 
 SHOTS = [("A", 10, 12.0), ("T", 12.0, 18.40), ("L", 18.40, 19.44), ("T", 19.44, 35.34), ("M", 35.34, 38.44), ("T", 38.44, 41.36), ("V", 41.36, 43.34),
-         ("D", 43.34, 46.0), ("E", 46.0, 49.0), ("G", 49.0, 52.42), ("H", 52.42, 55.0), ("I", 55.0, 57.42), ("S", 57.42, 62.01)]
+         ("D", 43.34, 46.0), ("E", 46.0, 48.45), ("F", 48.45, 50.55), ("G", 50.55, 52.42), ("H", 52.42, 55.0), ("I", 55.0, 58.3), ("S", 58.3, 62.01)]
 
 
 def shot(f):
@@ -158,7 +158,8 @@ def pose(i, b):
     return x, lean, hit
 
 
-KING, FALL0, FALL1 = "e8", 55.12, 56.5                    # the king topples
+KING, FALL0, FALL1 = "e8", 55.12, 56.9                    # the king topples
+FALL = np.array([-.50, -.866])                            # in this direction: over the empty squares d7 and d6
 
 
 def king_fall(b):
@@ -183,13 +184,13 @@ def world_time(b):
     dt = (b - 48) / n
     for _ in range(n):
         x += dt
-        sp = 1.0 - .80 * smooth((x - 48.22) / .30) if x < 49 else .20 - .06 * smooth((x - 49) / .5)
+        sp = 1.0 - .885 * smooth((x - 48.16) / .26)
         t += sp * dt * SEC
     return t
 
 
-BR = .175                                                 # radius of the ball
-HIT = np.array([.46, 1.0])                                # x, z where the ball meets the net
+BR = .185                                                 # radius of the ball
+HIT = np.array([.50, 1.14])                                # x, z where the ball meets the net
 SHOT = 47.42
 
 
@@ -240,8 +241,8 @@ def spline(keys, b):
     return (2 * t ** 3 - 3 * t ** 2 + 1) * P[i] + (t ** 3 - 2 * t ** 2 + t) * h * m[i] + (-2 * t ** 3 + 3 * t ** 2) * P[i + 1] + (t ** 3 - t ** 2) * h * m[i + 1]
 
 
-TAC = dict(loc=(.22, -8.55, 16.50), target=(.22, 1.0, 0), hfov=30)
-SCR = dict(loc=(0, -2.0, 4.6), target=(0, 15.2, 6.7), hfov=28)
+TAC = dict(loc=(.22, -11.19, 15.54), target=(.22, 1.4, 0), hfov=31)
+SCR = dict(loc=(0, -2.0, 5.1), target=(0, 15.2, 7.4), hfov=28)
 
 
 def shake(b, seed, amp, freq=11.0):
@@ -267,7 +268,7 @@ def camera(f):
         d1 = np.array(TAC["target"], float) - TAC["loc"]
         d0, d1 = d0 / np.linalg.norm(d0), d1 / np.linalg.norm(d1)
         d = d0 * (1 - e) + d1 * e
-        return dict(loc=tuple(loc), target=tuple(loc + d / np.linalg.norm(d) * 10), hfov=28 + 2 * e + 16 * math.sin(math.pi * e), roll=-5 * math.sin(math.pi * e), fstop=.28 + 6 * e, focus=17.2)
+        return dict(loc=tuple(loc), target=tuple(loc + d / np.linalg.norm(d) * 10), hfov=28 + 3 * e + 16 * math.sin(math.pi * e), roll=-5 * math.sin(math.pi * e), fstop=.28 + 6 * e, focus=17.2)
     if n == "L":                                          # the bishop takes the knight, seen from the grass
         loc = np.array([-.35, -2.05, .34]) + np.array([.28, .10, .03]) * u + shake(b, 1, .010 * math.exp(-max(0, b - 19) * 6) * (b >= 18.95))
         return dict(loc=tuple(loc), target=(1.85, -1.02, .52), hfov=48, roll=2.0, fstop=2.2, focus=(1.5, -1.5, .5))
@@ -279,21 +280,48 @@ def camera(f):
         loc = np.array([-2.15, -8.2, 5.25]) + np.array([.35, .75, -.45]) * smooth(u)
         return dict(loc=tuple(loc), target=(-.62, 1.0, .35), hfov=43, roll=0.0, fstop=2.6, focus=(-.3, .5, .3))
     if n == "D":
-        loc = np.array([2.75, -4.95, 3.95]) + np.array([-.35, .55, -.35]) * smooth(u) + shake(b, 3, .012 * (math.exp(-abs(b - 44) * 6) + math.exp(-abs(b - 45) * 6)))
-        return dict(loc=tuple(loc), target=(-1.38, 3.2, .95), hfov=39, roll=0.0, fstop=2.8, focus=(-1.4, 3.2, .4))
-    if n == "E":
-        loc = spline([(46, (-.02, -6.0, 2.05)), (46.7, (-.04, -4.9, .85)), (47.35, (-.22, -2.3, .26)), (47.75, (-.48, -.30, .16)), (48.0, (-.64, .72, .125)), (49.0, (-.66, .98, .125))], b)
-        tgt = spline([(46, (-.15, 1.5, .10)), (46.7, (-.12, 2.6, .30)), (47.35, (-.02, 3.4, .70)), (48.0, (.17, 4.0, 1.12)), (49.0, (.17, 4.0, 1.12))], b)
-        h = float(spline([(46, [43]), (47.3, [47]), (47.9, [54]), (48.12, [47]), (49, [46])], b)[0])
-        s = shake(b, 4, .020 * math.exp(-max(0, b - 48) * 3.2) * (b >= 48) + .0035 * clamp(b - 46.6) * (b < 48), 13)
-        foc = float(spline([(46, [3.0]), (48, [2.75]), (49, [2.75])], b)[0])
+        loc = spline([(43.34, (2.15, -3.75, 3.05)), (44.1, (1.55, -2.35, 2.80)), (45.2, (1.35, -2.05, 2.70)), (46, (1.15, -2.05, 2.60))], b)
+        tgt = spline([(43.34, (-2.35, .30, .75)), (44.1, (-1.50, 3.3, 1.28)), (45.05, (-1.40, 3.3, 1.30)), (46, (-.65, 3.4, 1.25))], b)      # follows the queen, then finds the king alone
+        loc = loc + shake(b, 3, .012 * (math.exp(-abs(b - 44) * 6) + math.exp(-abs(b - 45) * 6)))
+        return dict(loc=tuple(loc), target=tuple(tgt), hfov=44, roll=0.0, fstop=2.8, focus=float(np.linalg.norm(tgt - loc)))
+    if n in "EF":                                         # the run and, in the same shot, the goal; the camera comes to rest at 48.45
+        b = min(b, 48.45)
+        loc = spline([(46, (-.02, -6.0, 2.05)), (46.7, (-.04, -4.9, .85)), (47.35, (-.22, -2.3, .26)), (47.75, (-.48, -.30, .16)), (48.0, (-.65, .74, .125)), (48.45, (-.665, 1.03, .125))], b)
+        tgt = spline([(46, (-.15, 1.5, .10)), (46.7, (-.12, 2.6, .30)), (47.35, (-.02, 3.4, .70)), (48.0, (.14, 4.0, 1.22)), (48.45, (.085, 4.0, 1.24))], b)
+        h = float(spline([(46, [43]), (47.3, [47]), (47.9, [54]), (48.12, [49]), (48.45, [50])], b)[0])
+        s = shake(b, 4, .020 * math.exp(-max(0, b - 48) * 3.2) * (b >= 48) * (1 - smooth((b - 48.15) / .30)) + .0035 * clamp(b - 46.6) * (b < 48), 13)
+        foc = float(spline([(46, [3.0]), (48, [2.72]), (48.45, [2.55])], b)[0])
         return dict(loc=tuple(loc + s * [1, .4, .6]), target=tuple(tgt + s * 2), hfov=h, roll=-2.5 * clamp(b - 47) + s[0] * 60, fstop=3.2, focus=foc)
     if n == "G":                                          # behind the net
-        loc = np.array([-1.05, 7.30, .92]) + np.array([.55, -.12, .10]) * u + shake(b, 5, .008 * math.exp(-(b - 49) * 2))
-        return dict(loc=tuple(loc), target=(.20, 3.9, .70), hfov=42, roll=1.5, fstop=1.9, focus=(HIT[0], 5.2, .9))
+        loc = np.array([-1.02, 7.30, .90])
+        return dict(loc=tuple(loc), target=(.18, 3.9, .78), hfov=43, roll=1.5, fstop=1.9, focus=(HIT[0], 5.0, .9))
     if n == "I":
-        loc = np.array([-2.25, .98, .42]) + np.array([.14, .10, .04]) * u + shake(b, 6, .014 * math.exp(-max(0, b - FALL1) * 5) * (b >= FALL1))
-        return dict(loc=tuple(loc), target=(.42, 3.02, .62), hfov=51, roll=-1.5, fstop=2.4, focus=(.3, 3.1, .5))
+        loc = np.array([-2.60, 1.25, 1.70])
+        return dict(loc=tuple(loc), target=(.0, 2.76, .50), hfov=51, roll=-1.5, fstop=2.4, focus=(.0, 2.7, .5))
+
+
+def frame_move(f):
+    """movement of the finished picture where the 3-D camera stands still: zoom, centre x, centre y, shift x, shift y (parts of the width)"""
+    b = bt(f)
+    _, n, a, z = shot(f)
+    u = (b - a) / (z - a)
+    if n == "T":
+        return 1 + .030 * (b - 12) / 29.4, .5, .57, 0, 0
+    if n == "H":
+        return 1 + .035 * smooth(u), .5, .57, 0, 0
+    if n == "S":                                          # slowly back, so that the last picture is the first one
+        return 1.06 - .06 * smooth(u), .5, .42, .006 * math.sin(math.pi * u), 0
+    if n == "F":
+        return 1 + .075 * u ** 1.5, .47, .56, 0, 0
+    if n == "G":
+        return 1.03 + .05 * u, .30 + .25 * u, .52, 0, 0
+    if n == "I":
+        s = shake(b, 6, .016 * math.exp(-max(0, b - FALL1) * 4) * (b >= FALL1 - 1e-6))
+        return 1.035 + .05 * smooth(u), .45, .55, s[0], s[1]
+    return None
+
+
+REST = FALL1 + .70                                        # from here the fallen king does not move any more
 
 
 # ------------------------------------------------------------------------------------------------ words: (from beat, to beat, rows, x, y, size); *word* is blue

@@ -152,8 +152,8 @@ MAT = {}
 
 
 def materials():
-    MAT["w"] = block("ivory", (.94, .885, .77), rough=.42, coat=.30, vary=.14, grain=.04)
-    MAT["wt"] = block("ivory_trim", (.12, .34, .34), rough=.35, coat=.3)
+    MAT["w"] = block("ivory", (.87, .815, .70), rough=.42, coat=.30, vary=.14, grain=.04)
+    MAT["wt"] = block("ivory_trim", (.015, .33, .32), rough=.35, coat=.3)
     MAT["wg"] = block("turquoise", (.02, .20, .19), rough=.3, glow=TURQ, power=5.0, grain=0)
     MAT["b"] = block("basalt", (.022, .021, .024), rough=.36, spec=.55, coat=.35, vary=.55, grain=.15)
     MAT["bt"] = block("basalt_trim", (.10, .030, .012), rough=.35, coat=.3, vary=.4)
@@ -218,7 +218,7 @@ def statues():
             LIB[k, side] = mesh(f"{k}_{side}", V, None, Q, [MAT[side], MAT[side + "g"], MAT[side + "t"]], M - 1)
 
 
-SCALE = 1.14
+SCALE = 1.20
 
 
 def statue(letter, square=None, root=None, name=None):
@@ -240,7 +240,7 @@ def quads_box(lo, hi, faces=range(6)):
     return np.concatenate([lo + np.array(X.FACES[i][1]) * (hi - lo) for i in faces])
 
 
-def board(root):
+def board(root, light=1.0):
     r = np.random.default_rng(4)
     V, T, Q = [], [], []
     n = 4
@@ -248,7 +248,7 @@ def board(root):
         for j in range(8 * n):
             x, y = -4 + i / n, -4 + j / n
             V.append(quads_box((x, y, -.25), (x + 1 / n, y + 1 / n, 0), [0, 1, 2, 3, 4]))
-            c = LIGHT_SQ if (i // n + j // n) % 2 else DARK_SQ
+            c = LIGHT_SQ * light if (i // n + j // n) % 2 else DARK_SQ
             T += [c * r.uniform(.93, 1.07) * (1 + r.normal(0, .02, 3))] * 5
     global TILES
     TILES = np.concatenate(V)
@@ -397,8 +397,8 @@ def land(kind):
         MAT["water"].node_tree.nodes["deep"].outputs[0].default_value = (*col, 1)
         root.append(obj("water", me))
     for p, k in d.get("lamps", []):
-        lamp(None, p, k)
-    return d
+        root.append(lamp(None, p, k))
+    return [o for r in root for o in (r, *r.children)]
 
 
 # ---- light, camera, render -------------------------------------------------------------------------------------------------

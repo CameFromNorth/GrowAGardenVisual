@@ -127,7 +127,7 @@ def bake_poses(spp=30):
             for o in e.children_recursive:
                 o.hide_render = True
             if i % 10 == 9 or i == len(todo) - 1:
-                print(g, i + 1, "of", len(todo), "%.1f s each" % ((time.time() - t0) / (i + 1)), flush=True)
+                print(time.strftime("%H:%M:%S"), g, i + 1, "of", len(todo), "%.1f s each," % ((time.time() - t0) / (i + 1)), s.render.threads, "threads", flush=True)
 
 
 def petals(n=24, size=200):

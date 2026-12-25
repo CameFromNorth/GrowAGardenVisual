@@ -302,8 +302,8 @@ def camera(b):
     if b < CUT_END:
         return corner(b)
     u = clamp((b - CUT_END) / 8.0)                      # the fool in the foreground, the king leans free against the dark behind him
-    o = np.array([2.10 - .66 * u, .84 - .52 * u, 1.14 + .14 * u])                                              # far enough to the left for the bell to hang free of the crown
-    return dict(o=o, t=np.array([-2.75, 2.47 - .02 * u, .92]), fov=56.0, focus=np.array([-1.5, 2.5, .98]), f=.024)
+    o = np.array([2.62 - .46 * u, .88 - .18 * u, 1.10 + .17 * u])                                              # left enough for the bell to hang free of the crown; the bishop on c4 stays .7 away
+    return dict(o=o, t=np.array([-2.75, 2.48, .92]), fov=56.0, focus=np.array([-1.5, 2.5, .98]), f=.024)
 
 
 # ---- light -----------------------------------------------------------------------------------------------------------------------------
@@ -316,7 +316,7 @@ BACK = np.array([4.0, -.35, 2.15])                      # behind the fool
 def light(b):
     """how bright every lamp is"""
     n = np.arange(NB)
-    L = dict(key=1.0, rim=.70, fill=1.0, curtain=.22, top=.45, rim_w=1.0, star=0.0, star_at=(-1.5, 2.5), prison=0.0, edge=0.0, edge_at=(1.6, 4.6, 7.2), rim_r=True, front=0.0,
+    L = dict(key=1.0, rim=.70, fill=1.0, curtain=.22, top=.45, rim_w=1.0, star=0.0, star_at=(-1.5, 2.5), prison=0.0, edge=0.0, edge_at=(1.6, 4.6, 7.2), rim_r=True, front=0.0, back=1.0,
              slide=0.0, key_at=(-9.4, 2.2, 11.0), bulbs=np.ones(NB))
     run = .75 + .25 * np.cos(2 * np.pi * (n / 6 - b / 6))                                                       # a slow run round the ring; above the board comp.py does it
     hit = lambda q, l: math.exp(-max(0.0, b - q) / l) if b >= q else 0.0
@@ -341,5 +341,5 @@ def light(b):
         L.update(key=.46, rim=.10, fill=1.0, top=.0, curtain=.17, slide=1.0)
     if b >= CUT_END:                                    # the ring starts again, as in the first picture
         L["bulbs"] = run * np.maximum(.10, np.clip((b - CUT_END - .8) * NB / 9.0 - n, 0, 1))
-        L.update(prison=.55, star=0.0, edge=.9, edge_at=(-6.2, 1.2, 8.2), rim=.35, rim_r=False, rim_w=.5, fill=.30, front=.75, curtain=.13)
+        L.update(prison=.55, star=0.0, edge=.9, edge_at=(-6.2, 1.2, 8.2), rim=.35, rim_r=False, rim_w=.5, fill=.30, front=.75, curtain=.13, back=0.0)     # the lamp behind the fool would shine from behind the camera here
     return L

@@ -26,6 +26,7 @@ cv2.setNumThreads(1)
 ICE = np.array([.95, 1.0, 1.1])
 F32 = lambda *a: np.array(a, np.float32)
 BLUE = F32(.03, .20, 1.0)
+WARM = np.array([1, .965, .92])
 DIR = META = None
 W0, H0 = 1080, 1920
 BEAM = [beams(26.0)]
@@ -97,7 +98,7 @@ def plate(p):
     else:
         r = patch(plate(p - 1), f"plate_{p:02d}")
     PL[p] = r
-    for q in [q for q in PL if q < p - 1]:
+    for q in [q for q in PL if isinstance(q, str) or q < p - 1]:
         if q != 0:
             PL.pop(q)
     return r
@@ -105,10 +106,23 @@ def plate(p):
 
 def picture(f):
     n = P.shot(f)[1]
+    if (DIR / f"whole_{f:04d}.exr").exists():             # single test pictures of the high camera
+        return fit(*load(DIR / f"whole_{f:04d}.exr"), W0, H0)
     if n == "S":
         return fit(*load(DIR / "plate_S.exr"), W0, H0)
     if n == "H":
         return plate(33)
+    if n in "FGI":
+        if n not in PL:
+            for q in [q for q in PL if isinstance(q, str)]:
+                PL.pop(q)
+            PL[n] = fit(*load(DIR / f"plate_{n}.exr"), W0, H0)
+        a = min(f, fr(P.REST)) if n == "I" else f
+        while a > fr(P.shot(f)[2]):
+            if (DIR / f"f_{a:04d}.exr").exists():
+                return patch(PL[n], f"f_{a:04d}")
+            a -= 1
+        return PL[n]
     if n == "T":
         base = plate(P.ply_state(bt(f)))
         a = f
@@ -124,7 +138,7 @@ def picture(f):
 
 
 def frame_cam(f):
-    if P.shot(f)[1] not in "THS":                         # previews: use the camera of the picture that was found
+    if P.shot(f)[1] not in "THSFGI":                         # previews: use the camera of the picture that was found
         while f > 0 and not (DIR / f"f_{f:04d}.exr").exists():
             f -= 1
     c = P.camera(f)
@@ -265,16 +279,39 @@ def net_spray(x, Z, cam, t, seed=31, bright=.55):
     fx.segments(x, Z, cam, (p - vv / 200)[k], (p + vv / 200)[k], (r.gamma(1.5, .0006, n) + .0004)[k], c[k], soft=.02, minpx=.65)
 
 
-def flashes(x, Z, cam, f, n, seed, power=9.0, back=True):
-    """flash guns in the stands, each for one or two frames"""
+def crowd_light(x, W, b, power=1.0):
+    """the stands: slow warm and cool light over the blocks, phones that breathe; keeps their detail"""
+    X, Y, H = W[..., 0], W[..., 1], W[..., 2]
+    m = np.clip((H - .55) / .3, 0, 1) * (np.maximum(np.abs(X) - 5.6, np.abs(Y) - 6.1) > .9) * (H < 8.3) * ((np.abs(X) > 3.45) | (H < 7.0) | (Y < 14.6) | (Y > 15.6))
+    if m.max() <= 0:
+        return x
+    a = np.arctan2(Y, X)
+    s = b * SEC
+    q = .5 + .5 * np.sin(a * 7 + H * .55 + s * .9)
+    w = .5 + .5 * np.sin(a * 5 - H * .40 - s * .7 + 2.1)
+    k = (1.0 * q ** 3)[..., None] * F32(.05, .42, 1.55) + (1.0 * w ** 3)[..., None] * F32(1.35, .62, .14)
+    l = x.mean(2, keepdims=True)
+    y = x * .85 + l * k * .85 * power
+    c = np.floor(X * 9) * 12.9898 + np.floor(Y * 9) * 78.233 + np.floor(H * 9) * 37.719       # every lamp has its own rhythm, tied to its seat
+    h = np.sin(c) * 43758.5453
+    h = h - np.floor(h)
+    y = y * np.where(l > .35, 1 + .55 * np.sin(s * (1.5 + 3.0 * h[..., None]) + h[..., None] * 40), 1).astype(np.float32)
+    m = m[..., None].astype(np.float32)
+    return (x * (1 - m) + y * m).astype(np.float32)
+
+
+def flashes(x, Z, cam, f, n, seed, power=9.0, back=True, hold=2):
+    """flash guns in the stands; hold = frames until they are out"""
     r = np.random.default_rng(seed)
     a = r.uniform(-13, 13, n)
     yy = 12.0 + r.uniform(0, 5, n)
     p = np.c_[a, yy if back else -yy, r.uniform(1.2, 7.2, n)]
     when = r.integers(0, 40, n)
-    k = ((f - when) % 40) < 2
+    age = (f - when) % 40
+    k = age < hold
+    g = power * r.lognormal(0, .7, n) * np.clip(1 - age / hold, 0, 1) ** 1.4
     if k.any():
-        fx.segments(x, Z + 3, cam, p[k], p[k] + [0, 0, .001], r.uniform(.012, .03, n)[k], np.array([1.0, 1.02, 1.06])[None] * (power * r.lognormal(0, .7, n)[k])[:, None], soft=3.0)
+        fx.segments(x, Z + 3, cam, p[k], p[k] + [0, 0, .001], r.uniform(.012, .03, n)[k], np.array([1.0, 1.02, 1.06])[None] * g[k][:, None], soft=3.0)
 
 
 # ------------------------------------------------------------------------------------------------ drawing
@@ -422,7 +459,7 @@ def explain(x, Z, cam, W, b):
         m, q = squares(X, Y, s, .48, .02)
         edge = np.exp(-((q - .45) / .022) ** 2)
         L += ((m * .13 + edge * 1.1) * k)[..., None] * F32(.08, .36, 1.0)
-    d, u = seg_dist(W, sq("d1"), sq("d1") + (sq("d8") - sq("d1")) * k1)
+    d, u = seg_dist(W, sq("d1"), sq("d1") + (sq("d8") - sq("d1")) * max(k1, 1e-3))
     L += ((np.exp(-(d / .035) ** 2) * .55 + np.exp(-d / .14) * .10) * (k1 > 0))[..., None] * F32(.05, .28, 1.0)
     e = sq("g5") + (sq("d8") - sq("g5")) * max(k2, 1e-3)
     d, u = seg_dist(W, sq("g5"), e)
@@ -513,6 +550,9 @@ def hero_shot(x, Z, cam, f, b, W, n):
     behind = n == "G"
     hot = smooth((b - 47.3) / .7)
     v = haze(cam, Z, None, lamps(.45 + .15 * hot) + beams(22.0 + 14 * hot, n=11), .028 + .010 * hot * math.exp(-max(0, b - 48) * 3), 30)
+    if behind:                                            # light from the far side hangs in the wet air: the king stands dark before it
+        far = [((x_, -12.0, 9.0), (x_ * .1, 2.0, 0), WARM * k_, .15) for x_, k_ in ((-8.5, 1.0), (2.0, 1.1), (9.5, .9))]
+        v = v * .4 + fx.volume(cam, Z, far, .050, 30)
     x = x * np.exp(-np.clip(Z, 0, 60) * .010)[..., None] + v
     if not behind:
         x = screen(x, Z, cam, "1 - 0" if b >= 48 - 1e-6 else "0 - 0", 1.5 * (1 + 1.2 * math.exp(-max(0, b - 48) * 6) * (b >= 48)))
@@ -526,6 +566,16 @@ def hero_shot(x, Z, cam, f, b, W, n):
         r0 = .40 + 5.2 * (1 - math.exp(-2.6 * t)) / 2.6 * 1.6
         L += ((np.exp(-((R - r0) / .07) ** 2) * .8 + np.exp(-((R - r0 + .16) / .16) ** 2) * .20) * math.exp(-t * 3.0))[..., None] * F32(.30, .55, 1.0)
     x = ground(x, W, L)
+    if b >= 47.7:                                         # the ball stays the brightest thing in the net for its first half second
+        k = 1 - smooth((b - 48.95) / .7) if not behind else .25
+        c_ = P.ball(b)[0]
+        (u, w_, dz), = cam.p([c_])
+        rr = P.BR * cam.k / max(dz, .05)
+        yy, xx = np.ogrid[0:x.shape[0], 0:x.shape[1]]
+        d_ = np.hypot(xx - u, yy - w_) / rr
+        on = np.clip((1.06 - d_) / .08, 0, 1) * (np.abs(Z - dz) < P.BR * 1.6)
+        ring = np.exp(-((d_ - 1.0) / 1.7) ** 2) * (d_ > 1.0) * (Z > dz - P.BR)
+        x = x * (1 + 1.5 * k * on - .42 * k * ring)[..., None].astype(np.float32)
     if 46.35 < b < 48.5:
         k = smooth((b - 46.4) / .9) * (1 if b < 48 else math.exp(-(b - 48) * 6))
         flame(x, Z, cam, tail(min(b, 48)), .20, (.02, .16, 1.15), (.35, .65, 1.4), 220, 3, .10 * k, .9)
@@ -535,25 +585,28 @@ def hero_shot(x, Z, cam, f, b, W, n):
         B = B[np.r_[True, np.abs(np.diff(B, axis=0)).sum(1) > 1e-4]]
         B = B[cam.p(B)[:, 2] > 1.3]
         if len(B) > 6:
-            flame(x, Z, cam, B, .085, (.02, .18, 1.3), (.6, .9, 1.5), 110, 5, .12 * k, .8, .8)
-            line(x, Z, cam, B[:-4], 1.6, np.array((.12, .36, 1.4)) * k)
+            flame(x, Z, cam, B, .085, (.02, .18, 1.3), (.6, .9, 1.5), 110, 5, .12 * k, .8, .8, near=(1.6, 3.2))
+            q = B[:-4]
+            z = np.clip((cam.p(q)[:, 2] - 1.6) / 1.6, 0, 1)[1:, None] * np.linspace(0, 1, len(q) - 1)[:, None]
+            fx.segments(x, Z, cam, q[:-1], q[1:], 1.6, np.array([[.12, .36, 1.4]]) * k * z, soft=.05, px=True, conserve=False)
     wake(x, Z, cam, b)
     if t > 0:
         away = lambda a, r: (np.sin(a) > -.15) | (r < .22) if not behind else (np.sin(a) < .2) | (r < .30)
         burst(x, Z, cam, t + .012, c, (-.35, .1), 1.35, 11, away, 1.2, 1 / 120, .75)
         net_spray(x, Z, cam, t)
-    flashes(x, Z, cam, f, int(60 + 420 * (b >= 48)), 9, 8.0, not behind)
+    flashes(x, Z, cam, f, int(60 + 420 * (b >= 48)), 9, 8.0, not behind, 2 if b < 48 else 9)
     rate = 1.0 if b < 48.2 else .28
     rb = b if b < 48.2 else 48.2 + (P.world_time(b) - P.world_time(48.2)) / SEC
     rain(x, Z, cam, rb, 2200, 3, (.17, .175, .19), (-5, -5, .05), (5, 11, 8), .0014, rate=max(rate, .3))
+    raw = x
     x = fx.bloom(x, 1.2 + .8 * math.exp(-max(0, b - 48) * 5) * (b >= 48), .95)
     boom = math.exp(-(b - 48) * 5) if b >= 48 else 0
     i = f - fr(48)
     if i in (0, 1):                                       # two frames of pure contrast
-        l = x.mean(2, keepdims=True)
+        l = raw.mean(2, keepdims=True)
         s = np.clip((np.log2(np.maximum(l, 1e-4)) + (2.6 if i == 0 else 2.2)) / 1.1, 0, 1)
         s = s * s * (3 - 2 * s)
-        b_ = np.clip((x[..., 2:] - 1.15 * x[..., :1]) / np.maximum(l, .02), 0, 1)
+        b_ = np.clip((raw[..., 2:] - 1.15 * raw[..., :1]) / np.maximum(l, .02), 0, 1)
         ink, paper = F32(.001, .004, .020), F32(3.2, 3.3, 3.5)
         y = ink * (1 - s) + (paper * (1 - b_) + F32(.10, .55, 4.0) * b_) * s
         x = y if i == 0 else y * .55 + x * .45
@@ -564,42 +617,44 @@ def fallen(x, Z, cam, f, b, W, n):
     v = haze(cam, Z, None, lamps(.5) + beams(26.0, n=9), .026, 30)
     x = x * np.exp(-np.clip(Z, 0, 60)[..., None] * .010) + v
     t = (b - P.FALL1) * SEC
-    for dy, p, s in ((-.55, .55, 61), (-1.15, .7, 62)):
-        burst(x, Z, cam, t + .02, np.array([.5, 3.12 + dy]), (0, -.4), p, s, bright=.6)
-    x = screen(x, Z, cam, "1 - 0", 1.3)
-    flashes(x, Z, cam, f, 160, 9, 7.0)
+    for q, p, s in ((.55, .55, 61), (1.15, .7, 62)):
+        burst(x, Z, cam, t + .02, np.array([.5, 3.5]) + P.FALL * (P.RAD["k"] + q), P.FALL * .4, p, s, bright=.6)
+    flashes(x, Z, cam, f, 200, 9, 7.0, True, 6)
     rain(x, Z, cam, b, 2200, 3, (.15, .155, .17), (-5, -5, .05), (5, 11, 8), .0014)
     x = fx.bloom(x, 1.15, 1.0)
-    return fx.grade(x, 1.30, 1.06, (1, 1, 1.02), (.004, .008, .018), .28, .010, f, 1.08)
+    return fx.grade(x, 1.14, 1.05, (1, 1, 1.02), (.004, .008, .018), .30, .010, f, 1.10)
 
 
 def stadium(x, Z, cam, f, b, W, n):
     """the screen: 0 - 0 in the first frame, 1 - 0 in the last"""
     last = n == "S"
-    v = haze(cam, Z, "S" if last else None, lamps(.5) + beams(22.0, n=9), .024, 36)
+    B = beams(22.0, n=9)
+    if last:                                              # the show lights sweep and breathe
+        B = [(p, (t[0] + 1.6 * math.sin(b * .9 + i * 1.7), t[1], t[2]), c * (1 + .5 * math.sin(b * 1.6 + i * 2.3)), w) for i, (p, t, c, w) in enumerate(B)]
+    v = haze(cam, Z, None, lamps(.5) + B, .024, 30)
     x = x * np.exp(-np.clip(Z, 0, 60)[..., None] * .008) + v
     k = 1.0
     if last:
-        k = 0 if b < 57.62 else (.25 if int((b - 57.62) * 24) % 2 and b < 57.85 else 1.0) * (1 + 1.5 * math.exp(-(b - 57.85) * 4) * (b > 57.85))
+        k = 0 if b < 58.42 else (.25 if int((b - 58.42) * 24) % 2 and b < 58.65 else 1.0) * (1 + 1.5 * math.exp(-(b - 58.65) * 4) * (b > 58.65))
     if last or b < 10.4:
         x = screen(x, Z, cam, "1 - 0" if last else "0 - 0", 1.7 * k)
     else:                                                 # the camera is flying: the picture on the screen is smeared like the rest
         for g in np.linspace(-.25, .25, 7):
             c = P.camera(f + g)
             x = screen(x, Z, fx.Cam(c["loc"], c["target"], c["hfov"], W0, H0, c["roll"]), "0 - 0", 1.7 / 7)
-    flashes(x, Z, cam, f, 420 if last else 60, 9, 7.0)
+    flashes(x, Z, cam, f, 360 if last else 60, 9, 6.0, True, 7 if last else 2)
     rain(x, Z, cam, b, 2600, 3, (.10, .105, .112), (-7, 0, .1), (7, 14, 12), .0020)
     x = fx.bloom(x, 1.15, 1.0)
     e = smooth((b - 10.5) / 1.2) if not last else 0
     im = fx.grade(x, 1.35 + .5 * e, 1.06, (1, 1, 1.01), (.005, .007, .013), .28, .010, f, 1.06)
     if last:
-        a = int(255 * smooth((b - 58.6) / .5) * smooth((62 - b) / .25))
+        a = int(255 * smooth((b - 59.1) / .4) * smooth((62 - b) / .25))
         S, M = "SairaExtraCondensed-Bold.ttf", "SairaExtraCondensed-Medium.ttf"
         im = write(im.astype(np.float32), [("CamefromXegave", 540, 1190, 84, S, (250, 250, 248, a), "m", 1.5), ("morphy, 1858", 540, 1262, 52, M, (200, 205, 214, a), "m", 1.5)])
     return im
 
 
-SHOT = dict(T=high, H=high, L=low, M=low, D=low, V=vision, E=hero_shot, G=hero_shot, I=fallen, A=stadium, S=stadium)
+SHOT = dict(T=high, H=high, L=low, M=low, D=low, V=vision, E=hero_shot, F=hero_shot, G=hero_shot, I=fallen, A=stadium, S=stadium)
 
 
 def frame(f):
@@ -609,18 +664,14 @@ def frame(f):
     cam = frame_cam(f)
     x = np.ascontiguousarray(x.copy())
     W = cam.world(Z)
+    if n != "V":
+        x = crowd_light(x, W, b)
     im = SHOT[n](x, Z, cam, f, b, W, n)
     im = im.astype(np.float32)
-    # slow push in the high camera, done on the finished picture
-    if n in "TH":
-        i, _, a, z = P.shot(f)
-        u = (b - 12) / 29.4 if n == "T" else (b - a) / (z - a)
-        s = 1 + (.030 * u if n == "T" else .035 * smooth(u))
-        cx, cy = .5 * W0, .57 * H0
-        im = cv2.warpAffine(im, np.float32([[s, 0, cx * (1 - s)], [0, s, cy * (1 - s)]]), (W0, H0), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
-    if n == "S":
-        s = 1.05 - .05 * smooth((b - 57.42) / (62 - 57.42))
-        im = cv2.warpAffine(im, np.float32([[s, 0, .5 * W0 * (1 - s)], [0, s, .42 * H0 * (1 - s)]]), (W0, H0), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    mv = P.frame_move(f)                                  # slow push where the 3-D camera rests, done on the finished picture
+    if mv:
+        s, cx, cy, dx, dy = mv
+        im = cv2.warpAffine(im, np.float32([[s, 0, (cx * (1 - s) + dx) * W0], [0, s, cy * H0 * (1 - s) + dy * W0]]), (W0, H0), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     im = scoreboard(im, f)
     im = text_in(im, f)
     return np.clip(im + .5, 0, 255).astype(np.uint8)
@@ -661,7 +712,7 @@ if __name__ == "__main__":
         a, z = (int(v) for v in opt.get("range", f"0-{P.N}").split("-"))
         out = P.OUT / f"{tag}_fin{size}"
         out.mkdir(exist_ok=True)
-        todo = [(f, tag, size, out / f"{f:04d}.png") for f in range(a, z) if P.shot(f)[1] in opt.get("shots", "ATLMVDEGHIS")]
+        todo = [(f, tag, size, out / f"{f:04d}.png") for f in range(a, z) if P.shot(f)[1] in opt.get("shots", "ATLMVDEFGHIS")]
         with Pool(int(opt.get("procs", 2))) as pool:
             for i, f in enumerate(pool.imap(work, todo, chunksize=6)):
                 if i % 50 == 0:
