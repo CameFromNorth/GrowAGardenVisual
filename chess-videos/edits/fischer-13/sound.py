@@ -88,7 +88,7 @@ def build(alt=False):
             g[i] += allow[k:k + 30].min()
     sfx = track(ev, g, n)
     k = 1.0
-    while A._true_peak_db(mus + k * sfx[:, None]) > A.CEIL_DBTP - .22 and k > .05:
+    while A._true_peak_db(mus + k * sfx[:, None]) > A.CEIL_DBTP - .85 and k > .05:
         k *= .85
     mix = mus + k * sfx[:, None]
     sf.write(str(P.BUILD / f"mix{tag}.wav"), mix.astype(np.float32), SR, subtype="PCM_24")
@@ -111,10 +111,12 @@ if __name__ == "__main__":
     if "draft" in sys.argv:
         mux("mix.wav", P.BUILD / f"audition_{P.V}.mp4", f"draft_{P.V}.mp4")
     if "finals" in sys.argv:
-        build(True)
-        mux("mix.wav", P.ROOT / f"edits/private/{SLUG}.mp4", "film.mp4")
-        mux("mix_b.wav", P.ROOT / f"edits/private/short/{SLUG}-b.mp4", "film_b.mp4")
-        mux("sfx.wav", P.ROOT / f"edits/out/{SLUG}_sfx.mp4", "film.mp4")
-        mux("sfx_b.wav", P.ROOT / f"edits/out/{SLUG}-b_sfx.mp4", "film_b.mp4")
-        for film, name in (("film.mp4", SLUG), ("film_b.mp4", SLUG + "-b")):
+        other = "alt" in sys.argv                       # the second opening as well
+        jobs = [("mix.wav", f"edits/private/{P.NAME}.mp4", "film.mp4"), ("sfx.wav", f"edits/out/{P.NAME}_sfx.mp4", "film.mp4")]
+        if other:
+            build(True)
+            jobs += [("mix_b.wav", f"edits/private/short/{P.NAME}-b.mp4", "film_b.mp4"), ("sfx_b.wav", f"edits/out/{P.NAME}-b_sfx.mp4", "film_b.mp4")]
+        for wav, dst, film in jobs:
+            mux(wav, P.ROOT / dst, film)
+        for film, name in (("film.mp4", P.NAME), ("film_b.mp4", P.NAME + "-b"))[:1 + other]:
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(P.BUILD / film), "-c", "copy", "-an", "-movflags", "+faststart", str(P.ROOT / f"edits/out/{name}_silent.mp4")], check=True)

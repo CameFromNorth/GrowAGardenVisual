@@ -24,6 +24,14 @@ def load(path):
     return r
 
 
+def alpha(path):
+    import OpenEXR
+    for part in OpenEXR.File(str(path), separate_channels=True).parts:
+        for k, c in part.channels.items():
+            if k.endswith("Combined.A") or (k == "A" and "Combined" in part.name()):
+                return np.asarray(c.pixels, np.float32)
+
+
 def few_threads():
     """pyoidn takes all cores; nail this process to as many as we may use (GH_THREADS, 1 by default)"""
     n = int(os.environ.get("GH_THREADS", "1"))

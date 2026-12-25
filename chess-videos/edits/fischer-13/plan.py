@@ -14,7 +14,7 @@ FPS, W, H = 30, 1080, 1920
 SQ, BX, BY = 122.0, 40.0, 612.0                         # board: square size, left and top edge on screen
 
 # ======== the game: which plies are shown, and on which step they land =====================================================================
-FIRST = dict(pg=1, lda=9)                               # first ply that is shown
+FIRST = dict(pg=1, lda=9, sr=10, dc=10)                               # first ply that is shown
 LANDINGS = {1 + i: 68 + i for i in range(34)}           # ... 11...Na4 on 89 ... 17.Kf1 on 100, 17...Be6 on 101
 LANDINGS.update({35 + i: 103 + i for i in range(12)})   # 18.Bxb6 on the entry of the band ... 23...axb6 on 114
 LANDINGS.update({73 + i: 117 + i for i in range(9)})    # 37.Ke1 ... 41.Kc1 on 125
@@ -25,12 +25,20 @@ CROSSES = (1, 3, 9, 11)                                 # b1 d1 b2 d2: where the
 
 # ======== the songs: step -> beat of the song =============================================================================================
 #   pg    The Perfect Girl    129.02 bpm; no bass from beat -16, back on beat 0 (81.918 s), loudest from 16; after beat 31 the drums thin out: the mate
+#   sr    Stress Relief (sped up)   154.47 bpm, the grid of edits/queen-for-king (attacks 28 ms before it), its last part: from beat 364 (first frame), where the drums are back;
+#         hush of four beats from 408, entry on 412, kick on 416, loudest from 440, last blow of the drums on 456 (the mate)
+#   dc    Discord (Eurobeat remix)    210 bpm, two beats a move, the grid of edits/puppet-king (which plays the first 45.8 s); starts on the entry after its first break
+#         (beat 161 of the song), no drums from 219, full again on 225 (18.Bxb6), new part on 289 (the mate)
 #   lda   Little Dark Age      97.48 bpm; break from beat -9, full band on beat 0 (224.417 s)
 SONGS = dict(
     pg=dict(file="the-perfect-girl.mp3", beat=.46504, zero=81.918,
             grid={63: -43, 65: -41, 66: -39, 67.6: -37.9, 68: -37, 100: -5, 101: -4, 103: 0, 104: 4, 105: 5, 114: 14, 115: 16, 116: 17.6, 117: 19, 118: 20, 124: 26, 125: 28, 127: 31, 129.3: 33.2, 131.62: 37.4, 135: 42}),
     lda=dict(file="little-dark-age.mp3", beat=.61551, zero=224.417,
-             grid={71: -33, 73: -31.5, 74: -30, 75.6: -28.9, 76: -28, 100: -4, 101: -3, 103: 0, 104: 2, 114: 12, 115: 13, 116: 13.8, 117: 15, 118: 16, 124: 22, 125: 23, 127: 26, 129.3: 27.6, 131.62: 31, 135: 34.5}))
+             grid={71: -33, 73: -31.5, 74: -30, 75.6: -28.9, 76: -28, 100: -4, 101: -3, 103: 0, 104: 2, 114: 12, 115: 13, 116: 13.8, 117: 15, 118: 16, 124: 22, 125: 23, 127: 26, 129.3: 27.6, 131.62: 31, 135: 34.5}),
+    sr=dict(file="stress-relief-sped-up.mp3", beat=.38842, zero=.057 + 412 * .38842,
+            grid={71: -48, 73: -45.5, 74: -44, 75.6: -41.4, 77: -40, 100: -5.5, 101: -4, 103: 0, 104: 4, 114: 19, 115: 22, 116: 24.5, 117: 27.5, 118: 29, 124: 38, 125: 40, 126: 42.5, 127: 44, 129.3: 46.2, 131.62: 51.2, 135: 57}),
+    dc=dict(file="discord-remix-eurobeat-brony.mp3", beat=60 / 210, zero=-.141 + 225 * 60 / 210,
+            grid={71: -64, 73: -60.5, 74: -58, 75.6: -55.3, 77: -54, 100: -8, 101: -6, 103: 0, 104: 4, 114: 24, 115: 28, 116: 33, 117: 38, 118: 40, 124: 52, 125: 55.5, 126: 59.8, 127: 64, 129.3: 67.2, 131.62: 74.2, 135: 82}))
 V = os.environ.get("SONG", "lda")
 S_ = SONGS[V]
 SONG, BEAT, HIT = ROOT / "music_in" / S_["file"], S_["beat"], S_["zero"]
@@ -61,6 +69,7 @@ def f_of(b):
     return t_of(b) * FPS
 
 
+NAME = SLUG + dict(lda="").get(V, "-" + V)               # name of the finished files
 LAND = {p: b for p, b in LANDINGS.items() if p >= FIRST[V]}
 _P = sorted(LAND)
 TAKEN, HOME, MATE = _P.index(KEY_PLY), _P.index(HOME_PLY), _P.index(MATE_PLY)            # places in the list of shown moves
@@ -74,7 +83,7 @@ CARD = (115, 116)                                       # "13 moves later": blac
 # a line: (words, x, baseline, size, ink: k = black on white / white on black, r = red)
 HOOK = [[("he was", 60, 346, 220, "k"), ("13.", 50, 690, 420, "k")], [("he gave away", 60, 338, 168, "k"), ("his queen.", 60, 552, 218, "r")]]
 HOOK_B = [("why would a", 66, 256, 166, "k"), ("13-year-old", 66, 410, 166, "k"), ("give up", 66, 566, 166, "k"), ("his queen?", 66, 736, 192, "r")]
-WHERE = dict(pg="new york, 1956", lda="new york, 1956. move 5.")[V]
+WHERE = "new york, 1956" if FIRST[V] == 1 else "new york, 1956. move %d." % ((FIRST[V] + 1) // 2)
 CAPS = [                                                # first step, last step, lines, steps to slide in
     (C1 + 1.0, C1 + 9.0, [("the man across", 60, 322, 146, "k"), ("was twice his age.", 60, 456, 124, "k"), (WHERE, 60, 532, 50, "k")], .9),
     (118.05, 125.75, [("a queen for", 60, 296, 176, "k"), ("a rook, two bishops", 60, 416, 110, "k"), ("and a pawn.", 60, 522, 130, "k")], .9)]
@@ -89,11 +98,11 @@ SIGN = [("CamefromXegave", 64, 768, 46, "k")]
 # ======== the room: white or black, changed on the beat =====================================================================================
 ROOM = [(0, "w"), (77 if V == "pg" else 85, "k"), (83 if V == "pg" else 89, "w"), (89 if V == "pg" else 90.9, "k"), (93, "w"), (97, "k"), (103, "w"),
         (104, "k"), (106, "w"), (108, "k"), (110, "w"), (112, "k"), (114, "w"), (115, "k")]
-if V == "lda":
+if V != "pg":
     ROOM = [(0, "w"), (85, "k"), (89, "w"), (93, "k"), (97, "w"), (99, "k")] + ROOM[6:]
 # giants behind the board: (kind, colour, rises from step, sinks back on step, x, px per unit)
 GIANTS = [("queen", "white", 80.6, 82.6, 860, 288), ("knight", "black", 86.9, 88.2, 850, 430), ("queen", "black", 94.1, 95.8, 872, 288)]
-if V == "lda":
+if V != "pg":
     GIANTS = [("queen", "white", 86.65, 87.9, 860, 288), ("queen", "white", 94.6, 95.9, 860, 288)]
 # camera: (start, arrival, leave, back, [(step, (file, rank) from Black's left, zoom)], tilt, kind).  hit = arrives with a blow, cut = hard cut in and out,
 # ... top = only the board moves, wall and words stand still
@@ -110,7 +119,7 @@ EVENTS = [
     (113.4, 114.0, 114.25, 114.8, [(113.4, (6.4, 5.4), 1.55)], -.030, "hit"),                # 23...axb6
     (120, 120, 124, 124, [(120, (4.75, 1.2), 1.26)], .0, "cut top"),                         # the king hunt
 ]
-if V == "lda":
+if V != "pg":
     EVENTS = [e for e in EVENTS if e[0] > 84]
 PUNCH = dict(move=.017, take=.032, check=.045, key=.085)                                     # how hard the picture jumps on a landing
 SHAKE = dict(move=5., take=9., check=15., key=22.)                                           # the same in px

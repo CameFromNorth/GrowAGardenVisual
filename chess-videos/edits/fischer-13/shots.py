@@ -163,13 +163,13 @@ A2, C2SQ, C1SQ = 8, 10, 2
 
 class Mate:
     """camera low beside the white king, looking along the first two ranks: the rook comes from a2 and stops in his face"""
-    F0, F1, DEPTH = 1236, 1298, 6
+    F0, F1, DEPTH = 1212, 1298, 6
     WALL = -10.5
 
     @classmethod
     def cam(cls, i):
         t = (i + .5 - HIT) / P.FPS
-        u = clamp((t + .62) / 2.05)
+        u = min(1.0, (t + .62) / 2.05)                  # the camera is already on its way when the picture opens
         k = .035 * math.exp(-t / .10) * math.sin(t * 60) if t > 0 else 0
         w = io((t + .62) / 1.0, 2.0)
         return dict(o=(4.9 - .75 * u, -4.55 + .45 * u, .92 + .10 * u + k), t=(-1.5, -2.98 + .06 * w, 1.24 + k), fov=FOV)
@@ -249,7 +249,7 @@ def keys(sh):
         h = int(CRASH)
         k = r(0, h - 30, 4) + r(h - 30, h + 14) + r(h + 14, sh.F1, 4)
     elif sh is Mate:
-        k = r(sh.F0, 1269) + r(1269, sh.F1, 3)
+        k = r(sh.F0, 1236, 8) + r(1236, 1269) + r(1269, sh.F1, 3)
     else:
         k = r(sh.F0, sh.F1, 5)
     return sorted({*k, sh.F1 - 1})

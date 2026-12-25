@@ -181,6 +181,11 @@ class Burst:
         f = min(max(tau, 0) / s.dt, len(s.P) - 1.001)
         i, u = int(f), f - int(f)
         p, a = s.P[i] * (1 - u) + s.P[i + 1] * u, s.Q[i] * (1 - u) + s.Q[i + 1] * u
+        if hasattr(s, "late") and .52 < tau < 2:         # what flew highest comes down with the mate, spread over the picture
+            e = tau - .52
+            p = p.copy()
+            p[s.late, :2] += s.late_side * e
+            p[s.late, 2] = np.maximum(p[s.late, 2] - 9 * e * e, .02)
         R = rot(quat(s.ax, a))
         V, F, o = [], [], 0
         for k, (v, fa) in enumerate(s.parts):

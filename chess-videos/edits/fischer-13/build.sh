@@ -16,5 +16,5 @@ $PY $E/render.py --range $F,$N --dst part_rest.mp4 --workers ${1:-2}
 for v in a b; do printf "file 'part_$v.mp4'\nfile 'part_rest.mp4'\n" > $B/$v.txt; done
 ffmpeg -v error -y -f concat -i $B/a.txt -c copy -movflags +faststart $B/film.mp4
 ffmpeg -v error -y -f concat -i $B/b.txt -c copy -movflags +faststart $B/film_b.mp4
-$PY $E/sound.py finals
+$PY $E/sound.py finals alt
 $PY $E/check.py final

@@ -17,7 +17,9 @@ import plan as P                                        # noqa: E402
 import render as R                                      # noqa: E402
 
 SLUG = "fischer-13"
-F = {"b_silent": P.ROOT / f"edits/out/{SLUG}-b_silent.mp4", "b_sfx": P.ROOT / f"edits/out/{SLUG}-b_sfx.mp4", "song": P.ROOT / f"edits/private/{SLUG}.mp4", "b": P.ROOT / f"edits/private/short/{SLUG}-b.mp4", "silent": P.ROOT / f"edits/out/{SLUG}_silent.mp4", "sfx": P.ROOT / f"edits/out/{SLUG}_sfx.mp4"}
+F = {"song": P.ROOT / f"edits/private/{P.NAME}.mp4", "silent": P.ROOT / f"edits/out/{P.NAME}_silent.mp4", "sfx": P.ROOT / f"edits/out/{P.NAME}_sfx.mp4"}
+if (P.ROOT / f"edits/private/short/{P.NAME}-b.mp4").exists():
+    F.update(b=P.ROOT / f"edits/private/short/{P.NAME}-b.mp4", b_silent=P.ROOT / f"edits/out/{P.NAME}-b_silent.mp4", b_sfx=P.ROOT / f"edits/out/{P.NAME}-b_sfx.mp4")
 
 
 def moves():
@@ -43,7 +45,7 @@ def moves():
             k += 1
     assert k == len(b.moves) == len(P.LAND) and bd.fen() == b.final.fen() and bd.is_checkmate()
     gaps = np.diff(b.t)
-    print("moves: %d to 23 and 37 to 41, %d plies, legal, position = PGN after every one; mate: %s | result %s | %s" % (P.FIRST[P.V] // 2 + 1, k, bd.is_checkmate(), game.headers["Result"], game.headers["Date"]))
+    print("moves: %d to 23 and 37 to 41, %d plies, legal, position = PGN after every one; mate: %s | result %s | %s" % ((P.FIRST[P.V] + 1) // 2, k, bd.is_checkmate(), game.headers["Result"], game.headers["Date"]))
     print("seconds between landings: min %.2f, median %.2f, in the hush %.2f, after the entry %.2f-%.2f" % (gaps.min(), np.median(gaps), gaps[:P.TAKEN - 2].mean(), gaps[P.TAKEN:P.HOME].min(), gaps[P.TAKEN:P.HOME].max()))
     assert gaps.min() >= .4
     print("captures up to move 36:", got)
@@ -128,7 +130,7 @@ def files():
     mix = pcm(F["song"])
     src, _ = librosa.load(str(P.SONG), sr=48000, mono=False)
     src = src.T.astype(np.float64)
-    for t0 in (1, 9, 18, 25, 32, 41):
+    for t0 in (1, 9, 18, 25, 32, int(P.DUR) - 2):
         a = mix[int(t0 * 48000):int((t0 + 2) * 48000)].mean(1)
         c0 = int((P.SONG_IN + t0) * 48000)
         best = max((float(np.dot(a, src[c0 + o:c0 + o + len(a)].mean(1))), o) for o in range(-400, 401))
@@ -136,8 +138,11 @@ def files():
         g = np.dot(a, s) / np.dot(s, s)
         print("  song at %2d s: offset %+.2f ms, gain %.2f dB, rest %.0f dB" % (t0, best[1] / 48, 20 * np.log10(g), 20 * np.log10(np.std(a - g * s) / np.std(a))))
     print("  song version: %.2f LUFS, true peak %.2f dBTP | sfx version: true peak %.2f dBTP" % (pyln.Meter(48000).integrated_loudness(mix), A._true_peak_db(mix), A._true_peak_db(pcm(F["sfx"]))))
-    print('  song starts at %.3f s in both versions, true peak of b %.2f dBTP' % (P.SONG_IN, A._true_peak_db(pcm(F['b']))))
-    assert A._true_peak_db(mix) <= -1 and A._true_peak_db(pcm(F['b'])) <= -1
+    print('  song starts at %.3f s' % P.SONG_IN)
+    assert A._true_peak_db(mix) <= -1
+    if 'b' in F:
+        print('  true peak of b %.2f dBTP' % A._true_peak_db(pcm(F['b'])))
+        assert A._true_peak_db(pcm(F['b'])) <= -1
 
 
 def pictures():

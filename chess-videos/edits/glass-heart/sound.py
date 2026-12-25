@@ -1,7 +1,7 @@
 """Sound: one stretch of the owner's song, unchanged, at one constant gain (4 ms / 40 ms fades at the two ends against clicks); glass sounds at least 14 LU behind it.
 
-sound.py            writes build/.../mix.wav and sfx.wav
-sound.py draft      muxes mix.wav with draft_v.mp4        sound.py finals     writes edits/private and edits/out"""
+sound.py            writes <film>_mix.wav and <film>_sfx.wav for the four films
+sound.py preview    muxes them with the small films       sound.py finals     writes edits/private and edits/out"""
 import subprocess
 import sys
 from pathlib import Path
@@ -14,7 +14,6 @@ from engine2 import audio as A                          # noqa: E402
 from engine4.audio4 import SFX_GAIN, SFX_MARGIN_LU, k_power, short_term  # noqa: E402
 
 SR = A.SR
-SLUG = "glass-heart"
 
 
 def clink(rng, f0=1900, d=.5, hard=1.0):
@@ -69,8 +68,10 @@ def crackle(rng, d=.75):
     return A._bp(rng.normal(0, 1, m) * g, 1700, 9500) * 2.2
 
 
-def events():
+def events(film):
+    """sounds of one film, seconds from its own start"""
     rng = np.random.default_rng(31)
+    k = P.FILMS[film]
     game, _ = P.game()
     T = P.t_of
     ev = []
@@ -84,9 +85,15 @@ def events():
             ev.append((t, .55 * shatter(rng, .8, 60, 1.0 if m["i"] == 15 else .7)))
     ev += [(T(26), 1.5 * shatter(rng, 2.6, 420)), (T(26), 1.0 * A.s_impact(rng, 1.0))]
     ev += [(T(30) - .35, slide(rng, .38) * 1.6), (T(30), 1.3 * clink(rng, 1500, .8)), (T(30), .9 * shatter(rng, 1.3, 120, .75)), (T(30), .8 * A.s_impact(rng, 1.0))]
-    ev += [(T(b), .55 * thump(rng)) for b in (0.02, 1.0)] + [(T(b) + .155, .35 * thump(rng)) for b in (0.02, 1.0)]
     ev += [(T(b), .8 * thump(rng)) for b in [*P.KICKS, P.LAST]] + [(T(P.LAST) + .155, .5 * thump(rng))]
     ev.append((T(P.CRACK[0]), crackle(rng)))
+    ev += [(T(35) - .33, slide(rng, .33)), (T(35), 1.1 * clink(rng, 2250)), (T(35), .35 * shatter(rng, .8, 60, .7))]                    # the mate once more on the flat board
+    t0, t1 = T(k["start"]), T(k["start"] + k["first"])
+    ev = [(t - t0, x) for t, x in ev if t > t1 - .02]                                  # nothing from moves that this film does not show
+    if k["view"] == "why":
+        ev.append((0.0, .9 * shatter(rng, 1.8, 200)))
+    else:
+        ev += [(T(b) - t0 + o, a * thump(rng)) for b in P.beats_of_heart() if k["start"] <= b < k["start"] + k["first"] for o, a in ((0, .55), (.155, .35))]
     return ev
 
 
@@ -97,26 +104,26 @@ def track(ev, g, n):
     return SFX_GAIN * x[:n]
 
 
-def song(n):
+def song(film, n):
     """the mp3 has a long tag in front that libsndfile does not like: ffmpeg reads it, straight to 48 kHz stereo"""
     x = subprocess.run(["ffmpeg", "-v", "error", "-i", str(P.SONG), "-vn", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     y = np.frombuffer(x, np.float32).reshape(-1, 2).astype(np.float64)
-    a = int(round(P.SONG_AT * SR))
+    a = int(round(P.song_second(film) * SR))
     return y[a:a + n].copy()
 
 
-def build():
+def build(film):
     import pyloudnorm as pyln
     import soundfile as sf
-    n = int(round(P.DUR * SR))
-    y = song(n)
+    n = int(round((P.NF - P.frame_of(P.FILMS[film]["start"])) / P.FPS * SR))
+    y = song(film, n)
     assert len(y) == n
     i, o = int(.004 * SR), int(.040 * SR)
     y[:i] *= np.linspace(0, 1, i)[:, None]
     y[-o:] *= np.linspace(1, 0, o)[:, None]
     gain = min(0.0, A.CEIL_DBTP - 1.6 - A._true_peak_db(y))         # one number for the whole song
     mus = y * 10 ** (gain / 20)
-    ev, hop = events(), .1
+    ev, hop = events(film), .1
     g = np.zeros(len(ev))
     s = short_term(k_power(mus, SR, hop))
     for _ in range(3):
@@ -129,27 +136,29 @@ def build():
     while A._true_peak_db(mus + k * sfx[:, None]) > A.CEIL_DBTP - .30 and k > .05:
         k *= .85
     mix = mus + k * sfx[:, None]
-    sf.write(str(P.BUILD / "mix.wav"), mix.astype(np.float32), SR, subtype="PCM_24")
-    sf.write(str(P.BUILD / "sfx_in_mix.wav"), np.stack([k * sfx] * 2, 1).astype(np.float32), SR, subtype="FLOAT")      # exactly what was added (check.py takes it off again)
+    sf.write(str(P.BUILD / f"{film}_mix.wav"), mix.astype(np.float32), SR, subtype="PCM_24")
+    sf.write(str(P.BUILD / f"{film}_added.wav"), np.stack([k * sfx] * 2, 1).astype(np.float32), SR, subtype="FLOAT")      # exactly what was added (check.py takes it off again)
     alone = track(ev, np.zeros(len(ev)), n)
     alone *= 10 ** ((-3 - A._true_peak_db(np.stack([alone, alone], 1))) / 20)
-    sf.write(str(P.BUILD / "sfx.wav"), np.stack([alone, alone], 1).astype(np.float32), SR, subtype="PCM_24")
+    sf.write(str(P.BUILD / f"{film}_sfx.wav"), np.stack([alone, alone], 1).astype(np.float32), SR, subtype="PCM_24")
     m = s - short_term(k_power(k * sfx, SR, hop))
-    print(dict(seconds=round(P.DUR, 3), song_gain_db=round(float(gain), 2), lufs=round(pyln.Meter(SR).integrated_loudness(mix), 2), true_peak=round(float(A._true_peak_db(mix)), 2), sfx_scale=round(k, 2),
+    print(film, dict(seconds=round(n / SR, 3), song_from=round(P.song_second(film), 3), song_gain_db=round(float(gain), 2), lufs=round(pyln.Meter(SR).integrated_loudness(mix), 2), true_peak=round(float(A._true_peak_db(mix)), 2), sfx_scale=round(k, 2),
                song_minus_sfx_lu_min=round(float(m[9:].min()), 1), events=len(ev)))
 
 
-def mux(wav, out, v="full_v.mp4"):
+def mux(v, wav, out):
     out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(P.BUILD / v), "-i", str(P.BUILD / wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
-                    "-movflags", "+faststart", str(out)], check=True)
+    snd = ["-i", str(P.BUILD / wav), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "320k"] if wav else ["-an"]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(P.BUILD / v), *snd, "-c:v", "copy", "-movflags", "+faststart", str(out)], check=True)
 
 
 if __name__ == "__main__":
-    build()
-    if "draft" in sys.argv:
-        mux("mix.wav", P.BUILD / "draft.mp4", "draft_v.mp4")
-    if "finals" in sys.argv:
-        mux("mix.wav", P.ROOT / f"edits/private/{SLUG}.mp4")
-        mux("sfx.wav", P.ROOT / f"edits/out/{SLUG}_sfx.mp4")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(P.BUILD / "full_v.mp4"), "-c", "copy", "-an", "-movflags", "+faststart", str(P.ROOT / f"edits/out/{SLUG}_silent.mp4")], check=True)
+    for f in P.FILMS:
+        build(f)
+        if "preview" in sys.argv and (P.BUILD / f"{f}_preview_v.mp4").exists():
+            mux(f"{f}_preview_v.mp4", f"{f}_mix.wav", P.BUILD / f"{f}_preview.mp4")
+        if "finals" in sys.argv and (P.BUILD / f"{f}_final_v.mp4").exists():
+            mux(f"{f}_final_v.mp4", f"{f}_mix.wav", P.ROOT / f"edits/private/{f}.mp4")
+            if not f.endswith("-b"):
+                mux(f"{f}_final_v.mp4", f"{f}_sfx.wav", P.ROOT / f"edits/out/{f}_sfx.mp4")
+                mux(f"{f}_final_v.mp4", None, P.ROOT / f"edits/out/{f}_silent.mp4")
