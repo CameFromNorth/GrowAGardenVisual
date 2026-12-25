@@ -41,7 +41,7 @@ def _develop(R, G, BL, vig, gr, gx, gy, amp, ex, neg, lut, out):
                 l = (r if c == 0 else g if c == 1 else b) * .5
                 d = lut[min(N - 1, int(math.sqrt(l) * (N - 1)))]
                 if neg:
-                    d = sat * d + (1 - sat) * (255 - d)            # black and white change places, green stays green
+                    d = sat * d + (1 - sat) * (255 - lut[min(N - 1, int(math.sqrt((.35 * r + .65 * g) * .5) * (N - 1)))])            # black and white change places, green stays green
                 q = d / 255.0
                 d += n * amp * (1.0 + 2.6 * q * (1 - q))
                 out[y, x, c] = 0 if d < 0 else 255 if d > 255 else int(d + .5)

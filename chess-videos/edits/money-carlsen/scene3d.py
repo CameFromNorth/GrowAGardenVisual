@@ -60,13 +60,13 @@ def inst(q, T):
 
 
 def board_tex():
-    f = P.BUILD / "checker.png"
+    f = P.BUILD / "checker_a1dark.png"
     if not f.exists():
         n = 256
         a = np.zeros((8 * n, 8 * n), np.float32)
         for j in range(8):
             for i in range(8):
-                a[j * n:j * n + n, i * n:i * n + n] = .012 if (i + 7 - j) % 2 == 0 else .74
+                a[j * n:j * n + n, i * n:i * n + n] = .012 if (i + j) % 2 == 0 else .74             # row 0 of the picture is the first rank: a1 dark, h1 light
         r = np.random.default_rng(3)
         a *= 1 + .02 * cv2.GaussianBlur(r.normal(0, 1, a.shape).astype(np.float32), (0, 0), 2) / .14
         cv2.imwrite(str(f), np.clip(a * 65535, 0, 65535).astype(np.uint16))
@@ -284,7 +284,8 @@ def scene(sh, ob, c, W, H):
 def render(sh, f, spp, W, H):
     sub = [f]
     if sh.beat is not None and (sh.name != "K" and -.16 < sh.t(f) < .02 or sh.name == "K" and -.30 < sh.t(f) < .03):      # real motion blur while it falls
-        sub = [f + (j + .5) / 7 * .6 - .3 for j in range(7)]
+        k = 4 if sh.name == "K" else 7
+        sub = [f + (j + .5) / k * .6 - .3 for j in range(k)]
     acc = mt = 0
     for j, q in enumerate(sub):
         ob, c = sh.at(q)

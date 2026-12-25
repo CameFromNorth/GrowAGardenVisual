@@ -717,7 +717,7 @@ def words(c, t):
             x = 540 - (sum(wd) + sp * (len(ln) - 1)) / 2
             y = y0 + i * lead
             for (s, bw, col), q in zip(ln, wd):
-                u = (t - t_of(bw)) / .42 if bw > 11.2 else 1.0
+                u = (t - t_of(bw) + (.03 if size > 200 else 0)) / (.13 if size > 200 else .42) if bw > 11.2 else 1.0
                 if u > 0:
                     a = smooth(u) * go
                     bl = (1 - smooth(u)) * 9
@@ -893,7 +893,9 @@ def main():
     elif w == "encode":
         d = P.BUILD / sys.argv[2]
         (d / "list.txt").write_text("".join(f"file '{a:04d}.mkv'\n" for a in range(0, NF, STEP)))
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", str(d / "list.txt"), "-c", "copy", "-movflags", "+faststart", str(P.BUILD / f"{sys.argv[2]}_v.mp4")], check=True)
+        # one clean encode with exact time stamps: the pieces count in milliseconds
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", str(d / "list.txt"), "-vf", f"setpts=N/({FPS}*TB)", "-r", str(FPS), "-c:v", "libx264", "-threads", "3", "-crf", "18", "-preset", "slow", "-pix_fmt", "yuv420p",
+                        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-video_track_timescale", "15360", "-movflags", "+faststart", str(P.BUILD / f"{sys.argv[2]}_v.mp4")], check=True)
 
 
 if __name__ == "__main__":

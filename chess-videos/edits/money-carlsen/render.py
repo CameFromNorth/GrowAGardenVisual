@@ -245,7 +245,9 @@ def falling(l, m, c, src, t):
     x1, _ = proj(c, (src[0], src[1] + .55, 0))
     x2, _ = proj(c, (src[0] + .55, src[1], 0))
     w = max(abs(x1 - x0), abs(x2 - x0)) * 1.15
-    u = np.clip((w - np.abs(np.arange(CW) - x0)) / 24, 0, 1)[None] * np.clip((y0 + 10 - np.arange(CH)) / 60, 0, 1)[:, None]
+    z = 4.2 * clamp(-(t + .010) / .115) ** 1.35          # as in scene3d.drop_z: only what is above her foot is smeared
+    _, y0 = proj(c, (src[0], src[1], z))
+    u = np.clip((w - np.abs(np.arange(CW) - x0)) / 24, 0, 1)[None] * np.clip((y0 - np.arange(CH)) / 60, 0, 1)[:, None]
     u = u.astype(np.float32)
     k = 65
     la, a = cv2.blur(l * m, (1, k)), cv2.blur(m, (1, k))
@@ -283,6 +285,7 @@ def crack(R, G, to, m=None, grow=1.0):
     A, B = np.zeros(R.shape, np.uint8), np.zeros(R.shape, np.uint8)
     for c in CRACK:
         c = np.array(c)
+        c[:, 0] = np.minimum(c[:, 0], 3.985)            # they end at the edge of the board
         c = c[:max(2, int(round(len(c) * grow)))]
         d = np.gradient(c[:, :2], axis=0)
         n = np.stack([-d[:, 1], d[:, 0]], 1) / np.maximum(np.hypot(*d.T), 1e-6)[:, None]
@@ -457,8 +460,8 @@ FULL = (5.08, 3.05, 6.95, 0, 1085)                      # camera of the second h
 
 def act1_cam(t):
     k = 0
-    arr = [t_(b) - (.18 if b == 14 else .27 if b != 17 else .10) for b, *_ in CAMS]
-    trn = [.0, .30, .22, .22, .22, .22, .30, .30, .22, .30]
+    arr = [t_(b) - (.18 if b == 14 else .27) for b, *_ in CAMS]
+    trn = [.0, .30, .22, .22, .22, .22, .30, .30, .22, .27]
     c = np.array(CAMS[0][1:], float)
     for a, d, q in zip(arr, trn, CAMS):
         if d == 0:
@@ -539,14 +542,14 @@ def act1(FL, t):
         if 2.96 <= t < 3.82:
             z = fit("is done.", 940)
             word(R, G, "is", 66, 460, z, fg, t, 2.97, 3.82, **o)
-            word(R, G, "done.", 66 + int(width("is ", z)) + int(.17 * z), 460, z, fg, t, 3.22, 3.82, **o)
+            word(R, G, "done.", 66 + int(width("is ", z)), 460, z, fg, t, 3.22, 3.82, **o)
         if 3.83 <= t < 4.75:
             word(R, G, "check.", 60, 1470, fit("check.", 945), fg, t, 3.84, 4.75, **o)
         if 5.37 <= t < 6.16:
             word(R, G, "mate", 60, 1480, fit("mate", 945), fg, t, 5.38, 5.70, **o)
             word(R, G, "in one.", 60, 1480, fit("in one.", 945), fg, t, 5.70, 6.16, **o)
-        if t >= 7.26:
-            word(R, G, "against", 60, 1470, fit("against", 945), fg, t, 7.27, 7.71, **o)
+        if t >= 7.29:
+            word(R, G, "against", 60, 1470, fit("against", 945), fg, t, 7.30, 7.71, **o)
             word(R, G, "him.", 60, 1480, fit("him.", 945), fg, t, 7.71, **o)
     burn = clamp((t - 5.16) / .12) * (1 if b < 13 else 0) + clamp((t - 7.18) / .12) * (1.15 if b > 16 else 0)
     fly = None
@@ -605,6 +608,11 @@ def act3(FL, t):
     else:                                               # black room: not played
         look, fg = dict(wall=.010, light=.84, dark=.006, spot=(6.4, 2.2, 4.6, .34)), WHITE_INK
         c[2] *= 1 - .018 * (t - t_(25)) if b < 35 else 1 - .018 * (t - t_(35))
+    for b0, to in ((31.5, (5.55, 2.72, 5.35, 0, 1085)), (41, (5.12, 2.9, 6.25, 0, 1085))):        # hard zoom on the mated king
+        if b0 <= b < b0 + 2.4:
+            k = (1 - math.exp(-(t - t_(b0) + .012) / .034)) * (1 - io((b - 33.55) / .45) if b < 35 else 1)
+            c = lerp(c, np.array(to), k)
+            c[2] *= 1 - .02 * (t - t_(b0))
     if 25 <= b < 35:
         play("Kxh6", P.KXH6)
         if b >= P.RH8:
@@ -667,7 +675,7 @@ def first(t):
     _over(R, G, l, m, .95)
     e = lambda q: clamp((q - .20) / .27) ** 2.6
     base = lambda q: (1.0 + .05 * q + 13 * e(q), 0, 0, -10 * e(q))
-    return dive(R, G, cx=.5, cy=.43, path=shake_path(t, base, 10, .6))
+    return dive(R, G, cx=.655, cy=.55, path=shake_path(t, base, 14, .6))
 
 
 def lone(t):
@@ -688,7 +696,7 @@ def drop(name, f, t):
     if name == "A":
         R, G = backdrop((.010, .20), 3)
         ground(R, G, m)
-        gain = .82
+        gain = .95
     elif name == "B":
         R, G = backdrop((.008, .008), 2)
         gain = .80
@@ -700,7 +708,7 @@ def drop(name, f, t):
         gain = .92
     _over(R, G, l, m, gain)
     if name == "C" and q > 0:
-        exclaim(R, G, MX + 330, MY + 1010, 620, LIME, t, F(22) / 30 + .03, edge=(.95, .95), rot=-.08)
+        exclaim(R, G, MX + 640, MY + 1370, 480, LIME, t, F(22) / 30 + .03, edge=(.95, .95), rot=-.08)
         _over(R, G, l, p, gain)                          # the pieces stand in front of it
     if q > .012:
         crack(R, G, lambda v: proj(c, np.hstack([v, np.zeros((len(v), 1))])), p, clamp((q + .03) / .10))
@@ -724,7 +732,8 @@ def slam(name, f, t):
     l, m = falling(l, m, c, (3.5, 3.5) if name == "M1" else (1.5, 2.5), q)
     z = fit("rook", 520)
     word(R, G, "rook", MX + 480, MY + 440, z, WHITE_INK, t, F(b0) / 30)
-    word(R, G, "h8." if name == "M1" else "f7.", MX + 480, MY + 440 + int(.80 * z), z, LIME, t, F(b0) / 30 + .10)
+    w = "h8." if name == "M1" else "f7."
+    word(R, G, w, MX + 1000 - int(width(w, z)), MY + 440 + int(.80 * z), z, LIME, t, F(b0) / 30 + .10)
     small(R, G, "not played", MX + 1006, MY + 196, 46, (.80, .80), right=True)
     _over(R, G, l, m, .80)
     dust(R, G, c, (3.5, 3.5, 0) if name == "M1" else (1.5, 2.5, 0), q, 31 + b0)
@@ -769,8 +778,8 @@ def last(t):
         for k, w in enumerate(("carlsen - karjakin", "new york 2016", "CamefromXegave")):
             small(R, G, w, MX + 62, MY + 1010 + 54 * k + 18 * (k == 2), 42, (.80, .80), a)
     q = clamp((t - t_(51)) / (P.DUR - t_(51)))
-    base = lambda s: (1.10 - .10 * out3((s - t_(51)) / (P.DUR - t_(51))), 0, 0, 0)
-    return dive(R, G, cx=.5, cy=.55, path=shake_path(t, base, 6, .5))
+    base = lambda s: (1.0 + .45 * math.exp(-max(0, s - t_(51)) / .085) + .06 * (1 - clamp((s - t_(51)) / (P.DUR - t_(51)))), 0, 0, 0)       # out of the queen the camera dived into
+    return dive(R, G, cx=.62, cy=.50, path=shake_path(t, base, 9 if t < t_(52) else 5, .5))
 
 
 # ---- the film -----------------------------------------------------------------------------------------------------------------------
