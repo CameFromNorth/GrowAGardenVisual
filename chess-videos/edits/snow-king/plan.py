@@ -33,7 +33,8 @@ WORDS = [                                               # from, to, lines
     (47.40, 49.80, ("he melted", "for a queen.")),
 ]
 B_WORDS = [(4.70, 6.40, ("he should have", "stayed in the cold."))] + WORDS[1:]
-S_WORDS = [(529 / FPS, 20.55, ("she gave herself", "to bring him down."))] + WORDS[5:]
+SHORT0 = 529 / FPS                                      # the short one starts here, its first line stands from the first frame on
+S_WORDS = [(SHORT0, 20.55, ("she gave herself", "to bring him down."))] + WORDS[5:]
 VERSIONS = dict(a=(FILM0, FILM1, WORDS, "a"), b=(FILM0, FILM1, B_WORDS, "b"), short=(529, FILM1, S_WORDS, "a"))       # first, last frame, words, first picture
 DEGREES = [9, 3, -2, -7, -12, -18, -24, -30]             # rank 1 ... rank 8
 

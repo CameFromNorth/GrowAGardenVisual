@@ -476,10 +476,10 @@ def words(t, thermo=None):
     for a, b, ls in P.WORDS:
         if not a <= t < b:
             continue
-        i = clamp((t - a) / .38) if a > 5 else 1.0
+        i = clamp((t - a) / .38) if a > 5 and a != P.SHORT0 else 1.0
         o = clamp((b - t) / .25) if 6.5 < b < 49.5 and abs(b - 20.55) > .01 and abs(b - 44.96) > .01 else 1.0
         for k, l in enumerate(ls):
-            q = clamp((t - a - .16 * k) / .42) if a > 5 else 1.0
+            q = clamp((t - a - .16 * k) / .42) if a > 5 and a != P.SHORT0 else 1.0
             y = (226 if a < 6 or a > 47 else 300) + 100 * k if len(ls) > 1 else 350
             items.append((l, (104 if "safe" in ls[0] else 96) if len(ls) > 1 else (150 if l == "mate." else 116), y + 26 * (1 - smooth(q)) - 14 * (1 - o), smooth(q) * smooth(o), 1.5 + 0 * i))
     small = []
