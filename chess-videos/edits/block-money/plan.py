@@ -52,7 +52,7 @@ def sq(name):
 # projected from them with their depth, home = the board film: one plate per world and only the moving part again
 SHOTS = dict(
     A=(-9, 4.5, "void", "keys"), B=(4.5, 7.5, "void", "keys"), C=(7.5, 11, "void", "real"), D=(11, 14, "void", "real"), E=(14, 17, "void", "real"), F=(17, 19, "void", "real"),
-    M1=(19, 20.5, "meadow", "home"), H1=(20.5, 22, "meadow", "keys"), M2=(22, 27, "canyon", "home"), M3=(27, 28.5, "snow", "home"), H2=(28.5, 30, "snow", "keys"),
+    M1=(19, 22, "meadow", "home"), M2=(22, 27, "canyon", "home"), M3=(27, 28.5, "snow", "home"), H2=(28.5, 30, "snow", "keys"),
     M4=(30, 35, "moon", "home"), M5=(35, 36.5, "blossom", "home"), H3=(36.5, 38, "blossom", "keys"), M6=(38, 43, "void", "home"),
     X=(43, 46.6, "red", "real"), T=(46.6, 51, "red", "top"), Z=(51, 54.5, "red", "keys"), Y=(54.5, 99, "red", "keys"))
 
@@ -95,9 +95,6 @@ def cam(k, b):
     if k == "F":                                         # his king, calm; then he steps out of the check, and the bass drops
         e, g = u ** 1.6, smooth((b - 17.9) / 1.1)
         return mixv((-.75, -7.45, .75), (-.35, -5.9, .95), e) + sway(b), mixv((1.40, -3.5, 1.32), (.60, -2.6, 1.40), g), 2000, 2 - 2 * u, mixv((1.5, -3.5, 1.2), (.5, -2.5, 1.2), g)
-    if k == "H1":
-        e = out5(u) * .8 + .2 * u
-        return mixv((-2.6, -7.6, .75), (-1.35, -6.5, .95), e) + sway(b), mixv((.75, -2.5, 1.25), (.62, -2.5, 1.42), e), 1550, 3 * (1 - e), (.5, -2.5, 1.2)
     if k == "H2":                                        # the knight on g7, the black king in check behind him
         e = out5(u) * .8 + .2 * u
         return mixv((1.35, -1.75, .75), (1.62, -.95, .92), e) + sway(b) * .7, mixv((1.98, 2.7, 1.0), (1.92, 2.7, 1.10), e), 1720, -3 * (1 - e), (2.5, 2.3, .8)
@@ -121,9 +118,9 @@ def cam(k, b):
 
 
 TOP = ((0, -1.55, 14.2), (0, .28, 0), 1760)              # the mate read from above
-KEYS = dict(A=6, B=4, H1=4, H2=4, H3=4, Z=3, Y=4)        # pictures per "keys" shot
+KEYS = dict(A=6, B=4, H2=4, H3=4, Z=3, Y=4)        # pictures per "keys" shot
 FLASH = (19, 22, 27, 30, 35, 38, 43, 51, 54.5)           # white, at most two frames full
-WHIP = (4.5, 7.5, 11, 14, 17, 20.5, 28.5, 36.5)          # cuts with a whip of the camera
+WHIP = (4.5, 7.5, 11, 14, 17, 28.5, 36.5)          # cuts with a whip of the camera
 COVERED = ("c7", "e8", "e7")                             # flight squares of the king on d8 that White covers (c8, d7: his own pieces)
 
 # ---- words: box, first beat of every word is given in seconds of the song (measured on the voice), end ------------------------

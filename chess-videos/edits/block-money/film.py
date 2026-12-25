@@ -299,6 +299,6 @@ if __name__ == "__main__":
         for f in fs:
             C.set(P.bt(f), k)
             C.S.sc.render.use_motion_blur = mode == "real"
-            C.S.mark(P.COVERED if k == "T" else [])
+            C.S.mark(P.COVERED if k == "T" else [], "d8" if k == "T" else None)
             M, fo = matrix(k, P.bt(f))
             C.shoot(D / f"{k}_{f:04d}.exr", M, fo)

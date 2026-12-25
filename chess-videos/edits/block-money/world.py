@@ -166,6 +166,7 @@ def materials():
     MAT["gold"] = gold()
     MAT["lamp"] = block("lamp", (.5, .3, .1), rough=.4, glow=(1.0, .50, .16), power=14.0, grain=0)
     MAT["mark"] = block("mark", (.04, .30, .28), rough=.4, size=.25, edge=.055, glow=TURQ, power=.55, grain=0)
+    MAT["markk"] = block("markk", (.30, .05, .01), rough=.4, size=.25, edge=.055, glow=EMBER, power=.9, grain=0)
     MAT["water"] = water()
     MAT["lava"] = lava()
 

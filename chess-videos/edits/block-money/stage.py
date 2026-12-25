@@ -97,17 +97,17 @@ class Stage:
             if i < len(T):
                 o.location, o.rotation_quaternion = T[i, :3], T[i, 3:]
 
-    def mark(s, squares):
+    def mark(s, squares, king=None):
         for o in s.marks:
             bpy.data.objects.remove(o)
         s.marks = []
-        for q in squares:
+        for q in [*squares, *([king] if king else [])]:
             V, n = [], 4
             for i in range(n):
                 for j in range(n):
                     x, y = P.sq(q)[:2] - .5 + np.array([i, j]) / n
                     V.append(W.quads_box((x, y, -.1), (x + 1 / n, y + 1 / n, .012), [4]))
-            me = W.mesh("mark", np.concatenate(V), None, np.random.default_rng(1).random(n * n), [W.MAT["mark"]])
+            me = W.mesh("mark", np.concatenate(V), None, np.random.default_rng(1).random(n * n), [W.MAT["markk" if q == king else "mark"]])
             s.marks.append(W.obj("mark", me, parent=s.root))
 
     def layer(s, what):

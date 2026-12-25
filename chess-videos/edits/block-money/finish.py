@@ -11,6 +11,7 @@ import numpy as np
 from numba import njit
 from PIL import Image, ImageDraw, ImageFont
 
+cv2.setNumThreads(1)
 import film as F
 import lands as L
 import letters
@@ -161,6 +162,9 @@ def scene(tag, f):
         a, z = load(p)
     elif mode == "top":
         a, z = load(sorted(D.glob("T_*.exr"))[0])
+        u = (f - P.span("T")[0] + 1) / 9                 # the covered squares light up
+        if u < 1:
+            a = load(sorted(D.glob("X_*.exr"))[-1])[0] * (1 - u) + a * u
     else:
         q = sorted(int(x.stem.split("_")[1]) for x in D.glob(f"{k}_*.exr"))
         lo = max([g for g in q if g <= f] or [q[0]])
@@ -334,7 +338,7 @@ def subtitle(img, t, k, y=1408):
         if ws[0][0] - .02 <= t < end:
             s = " ".join(q for a, q in ws if a - .02 <= t)
             al = min(1, (t - ws[0][0] + .05) / .07) * min(1, (end - t) / .05)
-            boxed(img, s, 70, y, k, al)
+            boxed(img, s, *((70, y) if t < 10 else (62, 1446)), k, al)
 
 
 def line(img, s, px, weight, y, k, al, x=540, col=(.95, .93, .90)):
@@ -379,7 +383,7 @@ def move(img, f, q, k):
             off, vel = -.42 * h * u ** 3, .42 * h * 3 * u ** 2 / 4.5
             return vblur(shift(img, 0, off, 1 + .10 * u ** 2), vel * 1.1)
         if 0 <= d < 7:
-            u = 1 - (d + .5) / 7
+            u = max(0.0, 1 - (d + .5) / 7)
             off, vel = .30 * h * u ** 3.4, .30 * h * 3.4 * u ** 2.4 / 7
             return vblur(shift(img, 0, off, 1 + .06 * u ** 2), vel * 1.1)
     s, dx, dy, z = 1.0, 0.0, 0.0, (.004 if k[0] == "M" else .012)
@@ -422,8 +426,8 @@ def tone(x, kind):
     return np.clip((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0, 1) ** (1 / 2.2)
 
 
-APER = dict(A=34, B=20, C=14, D=14, E=12, F=20, H1=15, H2=16, H3=16, X=8, T=0, Z=10, Y=9)
-NAME = dict(B=("f1", 2.06, 9.0, 1.0), D=("f1", 2.06, 6.0, .8), E=("f1", 2.06, 7.0, .8), F=("f1", 2.06, 9.0, 1.1), H1=("e2", 2.06, 9.0, 1.0), H2=("g7", 1.42, 8.0, 1.0), H3=("f6", 1.75, 8.4, 1.0), Y=("e2", 2.06, 9.0, 1.3))
+APER = dict(A=34, B=20, C=14, D=14, E=12, F=20, H2=16, H3=16, X=8, T=0, Z=10, Y=9)
+NAME = dict(B=("f1", 2.06, 9.0, 1.0), D=("f1", 2.06, 6.0, .8), E=("f1", 2.06, 7.0, .8), F=("f1", 2.06, 9.0, 1.1), H2=("g7", 1.42, 8.0, 1.0), H3=("f6", 1.75, 8.4, 1.0), Y=("e2", 2.06, 9.0, 1.3))
 
 
 def frame(tag_, f, scale=1.0, words=True):
@@ -450,7 +454,20 @@ def frame(tag_, f, scale=1.0, words=True):
         fog = cv2.resize(L.sky(kind, hz, disc=2.0).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
         T = np.exp(-L.SKY[kind]["fog"] * np.maximum(0, dist - 17))[..., None]
         rgb = rgb * T + fog * (1 - T) * al
+    if home:                                             # the squares of the last move are softly lit (the picture knows its depth, so statues stay on top)
+        p, u = F.ply(b, k)
+        if u > 0 or p > 39:
+            at = (np.asarray(M)[:3, 3] + D * dist[..., None]) @ S.rot(S.TILT)[:3, :3]
+            m = F.GAME[p - 1]
+            col = np.array(W.TURQ if p % 2 else W.EMBER, np.float32)
+            for s_, on in ((m["a"], P.smooth(u * 2)), (m["b"], P.smooth((u - .85) * 6))):
+                e = np.maximum(np.abs(at[..., 0] - P.sq(s_)[0]), np.abs(at[..., 1] - P.sq(s_)[1]))
+                g = ((e < .5) & (np.abs(at[..., 2]) < .05)) * (.22 + .78 * np.clip((e - .30) / .2, 0, 1) ** 2)
+                fade = .35 + .65 * math.exp(-max(0, b - P.KEEP[p]) / 3)
+                rgb = rgb + (g * on * fade * dict(moon=.5, void=.45).get(kind, .85))[..., None].astype(np.float32) * col
     img = (rgb + sky * (1 - al)).astype(np.float32)
+    if kind == "moon":                                   # the moon on the water glitters, but does not burn out
+        img = np.where(img > 1, 1 + (img - 1) * .25, img)
     img = shafts(img, 1 - al * .85, M, fo, kind, w, h)
     zz = np.where(al[..., 0] < .5, FAR, z)
     ap = APER.get(k, 4.0)
@@ -467,7 +484,7 @@ def frame(tag_, f, scale=1.0, words=True):
         at = next(x for ch, _, x in F.state(b, k)[0] if ch == "K") if z0 > 1.9 else P.sq(sq)
         tag(img, at + [0, 0, z0], M, fo, cell, q, glow, P.smooth((b - 55.0) / .8) if k == "Y" else 1.0)
     elif k == "X":                                       # above the bishop that mates, until the camera rises
-        tag(img, P.sq("e7") + [0, 0, 1.66], M, fo, 8.4, q, 1.4, P.smooth((b - 43.5) / .3) * (1 - P.smooth((b - 45.0) / .5)))
+        tag(img, P.sq("e7") + [.36, 0, 1.66], M, fo, 6.0, q, 1.4, P.smooth((b - 43.5) / .3) * (1 - P.smooth((b - 45.0) / .5)))
     elif k == "T":
         tag(img, P.sq("e2") + [0, -.80, 0], M, fo, 5.6, q, 1.6, P.smooth((b - 46.6) / .4), .74)
     elif home:
@@ -477,8 +494,8 @@ def frame(tag_, f, scale=1.0, words=True):
     y, x = np.mgrid[:h, :w]
     v = 1 - .34 * np.clip(np.hypot((x / w - .5) * 1.25, (y / h - .5) * 1.25) - .30, 0, 1) ** 1.4
     img = img * v[..., None].astype(np.float32)
-    if f < 40:                                           # out of the dark
-        img = img * P.smooth((t - .05) / 1.25) ** 1.5
+    if f < 15:                                           # the first picture is already half lit: no black start in the feed
+        img = img * (.45 + .55 * P.smooth(t / .45))
     img = tone(img, kind).astype(np.float32)
     img = img + (.55 if home else .30) * (img - cv2.GaussianBlur(img, (0, 0), 1.3 * q))
     wh = white(f)
@@ -514,7 +531,7 @@ if __name__ == "__main__":
         out.mkdir(parents=True, exist_ok=True)
         a, z = (int(x) for x in arg.get("range", f"0-{P.N}").split("-"))
         for f in range(a, z, int(arg.get("step", 1))):
-            p = out / f"{f:04d}.png"
+            p = out / f"{f:04d}.jpg"
             if not p.exists():
-                cv2.imwrite(str(p)[:-4] + ".tmp.png", frame(sys.argv[2], f, float(arg.get("scale", 1)))[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1])
-                Path(str(p)[:-4] + ".tmp.png").rename(p)
+                cv2.imwrite(str(p)[:-4] + ".tmp.jpg", frame(sys.argv[2], f, float(arg.get("scale", 1)))[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 97])
+                Path(str(p)[:-4] + ".tmp.jpg").rename(p)

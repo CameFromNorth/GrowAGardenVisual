@@ -95,7 +95,7 @@ def build():
     y = song(n)
     fade = np.ones(n)
     fade[-int(FADE * SR):] = np.linspace(1, 0, int(FADE * SR))
-    gain = min(0.0, A.CEIL_DBTP - 1.6 - A._true_peak_db(y))        # one number for the whole song
+    gain = min(0.0, A.CEIL_DBTP - 2.6 - A._true_peak_db(y))        # one number for the whole song
     mus = y * 10 ** (gain / 20) * fade[:, None]
     ev, hop = events(), .1
     g = np.zeros(len(ev))

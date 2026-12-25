@@ -164,7 +164,7 @@ def materials():
     MAT["w"] = principled("porcelain", (.80, .655, .635), .20, Coat_Weight=.7, Coat_Roughness=.05, Specular_IOR_Level=.5, Subsurface_Weight=.10, Subsurface_Radius=(.10, .035, .03), Subsurface_Scale=.12)
     MAT["b"] = principled("lacquer", (.0100, .0065, .0145), .24, Coat_Weight=1.0, Coat_Roughness=.05, Coat_IOR=1.7, Specular_IOR_Level=.7)
     MAT["gold"] = principled("gold", (1.0, .60, .42), .24, Metallic=.75, Coat_Weight=.5)
-    MAT["ame"] = principled("amethyst", (.50, .34, .95), .20, Metallic=1.0)
+    MAT["ame"] = principled("amethyst", (.82, .70, 1.0), .30, Metallic=.65, Coat_Weight=.6)
     MAT["petal"] = principled("petal", (.300, .0040, .0140), .46, Sheen_Weight=.55, Sheen_Roughness=.35, Sheen_Tint=(1, .10, .16, 1), Subsurface_Weight=.16, Subsurface_Radius=(.09, .010, .010), Subsurface_Scale=.05, Specular_IOR_Level=.35)
     MAT["leaf"] = principled("leaf", (.010, .036, .012), .34, Specular_IOR_Level=.5)
     MAT["pink"] = emission("pink", (1.0, .045, .27), 17, 2.6)

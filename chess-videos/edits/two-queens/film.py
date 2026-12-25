@@ -50,6 +50,16 @@ def add(out, a, w, x0, y0):
 
 
 @nb.njit(cache=True, fastmath=True)
+def muladd(out, m, a, x0, y0):
+    """the shadow of a moving piece darkens whatever stone is under it, its mirror image is added"""
+    H_, W_ = out.shape[:2]
+    for y in range(max(0, -y0), min(a.shape[0], H_ - y0)):
+        for x in range(max(0, -x0), min(a.shape[1], W_ - x0)):
+            for c in range(3):
+                out[y + y0, x + x0, c] = max(0.0, out[y + y0, x + x0, c] * m[y, x] + a[y, x, c])
+
+
+@nb.njit(cache=True, fastmath=True)
 def shine(out, alb, X, Y, cx, cy, col, x0, y0, x1, y1):
     """a square with light in the stone: strongest in the middle, its marble shows, a little spills over the edge"""
     for y in range(y0, y1):
@@ -188,21 +198,25 @@ def pmat(X, Y, s, sx, sy, roll=0.0, tx=0.0, ty=0.0, f=2600.0):
 
 
 CAM = [  # beat, X, Y, size, screen x, screen y, way
-    (11, 4.0, 4.00, 0.715, 540, 1055, "io"),
-    (17, 4.0, 4.00, 0.732, 540, 1050, "io"),
-    (30.5, 4.0, 4.10, 0.711, 540, 1055, "io"),
-    (32, 4.0, 4.05, 0.736, 540, 1050, "in"),
-    (34, 4.0, 4.10, 0.717, 540, 1055, "out"),
-    (52, 4.0, 4.15, 0.740, 540, 1050, "io"),
-    (61.5, 4.0, 4.20, 0.730, 540, 1050, "io"),
-    (64, 4.0, 4.70, 0.769, 540, 1040, "io"),
-    (75, 4.0, 4.90, 0.781, 540, 1035, "io"),
-    (88, 4.0, 5.00, 0.795, 540, 1035, "io"),
+    (11, 4.0, 4.00, 0.703, 540, 1055, "io"),            # a very slow push in through the opening ...
+    (18.2, 4.0, 4.02, 0.711, 540, 1053, "io"),
+    (21.5, 3.86, 3.86, 0.748, 540, 1048, "io"),         # ... a dip towards d4: 4.Qxd4
+    (25.5, 4.0, 4.05, 0.717, 540, 1053, "io"),
+    (30.5, 4.0, 4.07, 0.717, 540, 1053, "io"),
+    (32, 4.0, 4.05, 0.742, 540, 1050, "in"),
+    (34, 4.0, 4.10, 0.722, 540, 1052, "out"),
+    (36.3, 4.0, 4.10, 0.724, 540, 1052, "io"),
+    (39.5, 3.86, 4.26, 0.762, 540, 1042, "io"),         # and one towards d5: 9...Bxd5 10.exd5
+    (44, 4.0, 4.14, 0.731, 540, 1050, "io"),
+    (61.5, 4.0, 4.22, 0.746, 540, 1048, "io"),
+    (64, 4.0, 4.70, 0.752, 540, 1040, "io"),
+    (75, 4.0, 4.90, 0.758, 540, 1035, "io"),
+    (88, 4.0, 5.00, 0.766, 540, 1035, "io"),
     (100.9, 4.0, 4.60, 0.761, 540, 1050, "io"),
     (102, 4.0, 4.60, 0.751, 540, 1050, "io"),
-    (108, 4.0, 4.90, 0.769, 540, 1040, "io"),
-    (115.9, 4.0, 4.90, 0.792, 540, 1040, "io"),
-    (120, 4.0, 4.70, 0.761, 540, 1045, "io"),
+    (108, 4.0, 4.90, 0.752, 540, 1040, "io"),
+    (115.9, 4.0, 4.90, 0.766, 540, 1040, "io"),
+    (120, 4.0, 4.70, 0.748, 540, 1045, "io"),
 ]
 
 
@@ -265,12 +279,14 @@ class Board:
             return
         E = {g: np.load(B / f"empty_{g}.npy").astype(np.float32) for g in ("key", "rim")}
         s.Sk, s.Sr, s.on = E["key"].copy(), E["rim"].copy(), {}
+        s.E = E
         s.sp = {}
         for p, q in K.poses():
             x0, y0, x1, y1 = K.crop(p, q)
             R = {g: np.load(B / f"{g}_{ord(p)}_{q}.npy").astype(np.float32) for g in (("key", "rim", "own") if p in "Qq" else ("key", "rim"))}
             A = np.clip(np.load(B / f"mat_{ord(p)}_{q}.npy").astype(np.float32), 0, 1)
             h, w = A.shape
+            x1, y1 = x0 + w, y0 + h                     # Blender rounds a crop up by a pixel now and then
             e = np.minimum(np.minimum(np.arange(w), np.arange(w)[::-1])[None], np.minimum(np.arange(h), np.arange(h)[::-1])[:, None])
             fade = np.clip(e / 26.0, 0, 1)
             fade = (fade * fade * (3 - 2 * fade)).astype(np.float32)[..., None]
@@ -433,8 +449,8 @@ class Board:
                 add(F, o["down"], one * own[p], o["x0"], o["y0"])
         layers = []
         for p, a, z, v in mv:
-            fl, pm, (x0, y0), yy = s.moving(p, a, z, v, md, own.get(p, 0), lp(p), t)
-            add(F, fl, one, x0, y0)
+            mul, fl, pm, (x0, y0), yy = s.moving(p, a, z, v, md, own.get(p, 0), lp(p), t)
+            muladd(F, mul, fl, x0, y0)
             layers.append((yy, "m", pm, x0, y0))
         pale(F, md["ghost"])
         for q, c, a in s.lit(b, k, u):
@@ -495,12 +511,20 @@ class Board:
                 bx.append((f[0] + (o["x0"] - o["foot"][0]) * r, f[1] + (o["y0"] - o["foot"][1]) * r - l * k, f[0] + (o["x0"] + wd - o["foot"][0]) * r, f[1] + (o["y0"] + h - o["foot"][1]) * r + l * k))
         bx = np.array(bx)
         x0, y0, x1, y1 = int(bx[:, 0].min()) - 2, int(bx[:, 1].min()) - 2, int(bx[:, 2].max()) + 3, int(bx[:, 3].max()) + 3
-        fl, pm = np.zeros((y1 - y0, x1 - x0, 3), np.float32), np.zeros((y1 - y0, x1 - x0, 4), np.float32)
+        fl, pm, mul = np.zeros((y1 - y0, x1 - x0, 3), np.float32), np.zeros((y1 - y0, x1 - x0, 4), np.float32), np.ones((y1 - y0, x1 - x0), np.float32)
         k2, r2 = (md["k"], md["r"]) if p.isupper() else black(md)
         for o, first in ((A, 1), (Z, 0)):
             c = o["ckey"] * (k2 * w) + o["crim"] * (r2 * w) + (o["cown"] * own if own else 0)
             src = np.dstack([c * o["A"][..., None], o["A"]]).astype(np.float32)
-            d = (o["dkey"] * md["k"] + o["drim"] * md["r"] + (o["down"] * own if own else 0)).astype(np.float32)
+            h, wd = o["dkey"].shape[:2]
+            here = np.s_[o["y0"]:o["y0"] + h, o["x0"]:o["x0"] + wd]
+            d = (o["dkey"] * md["k"] + o["drim"] * md["r"]).astype(np.float32)
+            em = (s.E["key"][here] * md["k"] + s.E["rim"][here] * md["r"]).sum(2) + 1e-4
+            dark = cv2.GaussianBlur(np.clip(np.minimum(d.sum(2), 0) / em, -1, 0).astype(np.float32), (0, 0), 1.6)
+            d = np.maximum(d, 0) * (d.sum(2, keepdims=True) > 0)
+            if own:
+                d = d + o["down"] * own
+            d = d.astype(np.float32)
             for e, f, k, l in st:
                 g = (1 - e) if first else e
                 if g < .004:
@@ -510,11 +534,12 @@ class Board:
                 M = np.float32([[r, 0, f[0] + (o["ax"] - o["foot"][0]) * r - x0], [0, r, f[1] + (o["ay"] - o["foot"][1]) * r - y0]])
                 N[1, 2] += .55 * l * k                 # its mirror image sinks as it rises
                 fl += cv2.warpAffine(d, N, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR) * (g / n * (1 - .55 * min(1, l * 1.6)))
+                mul += cv2.warpAffine(dark, N, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR) * (g / n * (1 - .55 * min(1, l * 1.6)))
                 M[1, 2] -= l * k * .53
                 pm += cv2.warpAffine(src, M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR) * (g / n)
         e = io(v)
         yy = ya + (yz - ya) * e - (.5 if s.lift(p, a, z, v) > .05 else 0)
-        return fl, pm, (x0, y0), yy
+        return mul, fl, pm, (x0, y0), yy
 
     def rain(s, F, t, md):
         q, sp = rain_clock(t), rain_speed(t)
@@ -589,8 +614,11 @@ class Air:
                     q.append(np.dstack([o, al * 255]).astype(np.uint8))
                 s.pt[c, k] = [im(x).withDefaultMipmaps() for x in q]
                 s.pt[c, k, "far"] = [im(cv2.GaussianBlur(np.pad(x, ((30, 30), (30, 30), (0, 0)), mode="constant"), (0, 0), 9)).withDefaultMipmaps() for x in q[::2]]
-        n = 17
-        s.fall = np.c_[r.uniform(-60, 1140, n), r.uniform(0, 1, n), r.uniform(.6, 1.2, n), r.uniform(0, 6.28, n), r.integers(0, 3, n), r.uniform(.5, 1.6, n), r.random(n) < .24]
+        n = 16                                          # most of them fall at the sides, the large blurred ones only there
+        side = r.random(n) < .5
+        nr = np.arange(n) % 4 == 3
+        x = np.where(nr, np.where(side, r.uniform(-70, 40, n), r.uniform(1040, 1150, n)), np.where(np.arange(n) % 3 == 0, r.uniform(250, 830, n), np.where(side, r.uniform(-20, 190, n), r.uniform(890, 1100, n))))
+        s.fall = np.c_[x, r.uniform(0, 1, n), r.uniform(.6, 1.2, n), r.uniform(0, 6.28, n), r.integers(0, 3, n), r.uniform(.5, 1.6, n), nr]
 
     def rain(s, c, t, k=1.0):
         q, v = rain_clock(t), rain_speed(t)
@@ -622,7 +650,7 @@ class Air:
         c.drawImage(i, -i.width() / 2, -i.height() / 2, LIN, p)
         c.restore()
 
-    def falling(s, c, t, near, k=1.0, box=(0, H)):
+    def falling(s, c, t, near, k=1.0, calm=False):
         q = rain_clock(t)
         for x0, y0, f, ph, kd, w, nr in s.fall:
             if bool(nr) != near:
@@ -631,7 +659,13 @@ class Air:
             y = (y0 * 2200 + q * sp) % 2200 - 140
             x = x0 + 46 * math.sin(ph + q * w * 1.3) + (24 if nr else 0) * math.sin(q * 2 + ph)
             z = (46 + 26 * f) if not nr else 190 + 90 * f
-            s.petal(c, ("red", int(kd), "far") if nr else ("red", int(kd)), q * w * .42 + ph, x, y, z, math.degrees(.8 * math.sin(ph + q * w)), k * (.95 if not nr else .72))
+            if not nr and 200 < x < 880 and calm:       # in the 3D shots and where time stands still nothing hangs in front of the pieces
+                continue
+            if not nr and 150 < x < 930:                # never in front of the words
+                k0 = clamp(abs(y - 300) / 40 - 4.6)
+            else:
+                k0 = 1.0
+            s.petal(c, ("red", int(kd), "far") if nr else ("red", int(kd)), q * w * .42 + ph, x, y, z, math.degrees(.8 * math.sin(ph + q * w)), k * k0 * (.95 if not nr else .70))
 
     def burst(s, c, d, x, y, col, seed, z):
         """what is taken turns into petals"""
@@ -710,7 +744,7 @@ def words(c, t):
             c.drawLine(540 + d * (q / 2 + 26), y - 17, 540 + d * (q / 2 + 150), y - 17, skia.Paint(AntiAlias=True, StrokeWidth=2.2, Color4f=skia.Color4f(*SI, .7 * a)))
     a = smooth((b - 120.6) / .9)
     if a > 0:
-        for s, y, size, k, col in (("CamefromXegave", 300, 84, "Bold", IV), ("adams - torre, 1920", 362, 46, "SemiBold", (.90, .80, .84))):
+        for s, y, size, k, col in (("CamefromXegave", 300, 84, "Bold", IV), ("adams - torre, 1920", 384, 69, "SemiBold", (.93, .84, .88))):
             f = skia.Font(face(k), size)
             f.setSubpixel(True)
             x = 540 - f.measureText(s) / 2
@@ -776,7 +810,7 @@ class Film:
 
     def finish(s, x, t, b, w, M, i):
         md, x = mood(b), np.ascontiguousarray(x.astype(np.float32))
-        tx = max([smooth((b - a[0]) / 1.0) * smooth((a[1] - b) / .7) for a in TEXT] + [0])
+        tx = max([smooth((b - a[0]) / 1.0) * smooth((a[1] - b) / .7) for a in TEXT] + [1.5 * smooth((b - 120.2) / .8)])
         x *= (1 - (.34 if not w else .22) * tx * s.scrim)[..., None]            # a calmer sky behind the words
         q = cv2.resize(x, (s.w // 4, s.h // 4), interpolation=cv2.INTER_AREA)
         l = q.max(2, keepdims=True)
@@ -790,13 +824,16 @@ class Film:
                 e *= 1 + 1.3 * math.exp(-(b - c0) * BEAT * 11)
         fade = smooth((b - (P.END - 1.0)) / .95)
         tone(x, o, e, s.vig * (1 - .999 * fade) + 1e-6)
+        if not w:                                       # board film: middle tones up for a phone in daylight, blacks and glow stay
+            v = o.max(2) / 255
+            o *= (1 + .19 * np.exp(-((v - .34) / .24) ** 2))[..., None]
         s.buf[..., :3] = np.clip(o + .5, 0, 255).astype(np.uint8)
         s.buf[..., 3] = 255
         c = s.sf.getCanvas()
         c.save()
         c.scale(s.k, s.k)
         rk = (.42 + .58 * md["d"]) * (1 - fade)
-        s.air.falling(c, t, False, (.0 if b < 31 else smooth((b - 31) / 1.5)) * (1 - fade))
+        s.air.falling(c, t, False, (.0 if b < 31 else smooth((b - 31) / 1.5)) * (1 - fade), bool(w) or md["ghost"] > .5)
         if M is not None:
             for j, m in enumerate(s.b.g):
                 if m["cap"] and 0 <= t - m["t"] < 1.5:
@@ -804,7 +841,7 @@ class Film:
                     px, py = at(M, X, Y, .35)
                     s.air.burst(c, t - m["t"], px, py, "pale" if m["before"][m["b"]].isupper() else "dark", j, 1.0)
         s.air.rain(c, t, rk)
-        s.air.falling(c, t, True, (.0 if b < 31 else smooth((b - 31) / 1.5)) * (1 - fade) * (1 if not (62 < b < 88) else .5))
+        s.air.falling(c, t, True, (.0 if b < 31 else smooth((b - 31) / 1.5)) * (1 - fade) * (1 if not (62 < b < 88) else .5) * (1 - .65 * md["ghost"]))
         words(c, t)
         c.restore()
         s.sf.flushAndSubmit()
@@ -841,7 +878,7 @@ def main():
         todo = [a for k, a in enumerate(range(0, NF, STEP)) if k % n0 == i0 - 1 and a + STEP > only[0] and a < only[1] and not (d / f"{a:04d}.mkv").exists()]
         if not todo:
             return
-        F, n, t0 = Film(scale=.5 if w == "preview" else 1.0), 0, time.time()
+        F, n, t0 = Film(scale=.5 if w == "preview" else 1.0, shots="prev" if w == "preview" else "film"), 0, time.time()
         for a in todo:
             tmp = d / f"{a:04d}.part.mkv"
             ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{F.w}x{F.h}", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-threads", "1",

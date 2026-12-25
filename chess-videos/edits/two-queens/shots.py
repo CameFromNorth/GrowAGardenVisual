@@ -137,7 +137,7 @@ def lie_petals(n, box, seed, avoid=()):
 
 # ---- A: face to face, and the black queen falls ------------------------------------------------------------------------------
 class A:
-    fast = [(P.FALL + .1, P.FALL + 2.2)]
+    fast = [(P.FALL + .3, P.FALL + 1.6)]
 
     def __init__(s):
         g, _ = P.game()
@@ -189,11 +189,11 @@ class A:
         p = smooth((b - 88) / 8)
         e = smooth((b - 96) / 3.4)
         c = lerp(lerp((3.55, 1.95, 1.42), (3.22, 2.42, 1.12), p), (3.42, 2.20, 1.30), e)
-        a = lerp(lerp((1.72, 5.10, .98), (1.66, 5.25, .92), p), (1.86, 5.25, .86), e)
+        a = lerp(lerp((1.60, 5.04, .98), (1.48, 5.15, .92), p), (2.02, 5.30, .84), e)
         d1 = max(0, d - .54)
         sh = .012 * math.exp(-d1 * 9) * math.sin(d1 * 60) if d > .54 else 0
         W.aim(s.cam, c + (0, 0, sh), a + (0, 0, sh), .6)
-        s.cam.data.angle = math.radians(56 - 4 * p + 2 * e)
+        s.cam.data.angle = math.radians(57 - 3 * p + 3.5 * e)
         foc = lerp((1.7, 5.0, .9), (1.5, 6.1, .9), smooth((b - 95) / 3))
         s.cam.data.dof.focus_distance = float(np.linalg.norm(foc - c))
         s.cam.data.dof.aperture_fstop = .62
@@ -202,7 +202,7 @@ class A:
 
 # ---- B: the mate that was not played -------------------------------------------------------------------------------------------
 class B:
-    fast = [(111.1, 112.9)]
+    fast = [(111.35, 112.6)]
 
     def __init__(s):
         g, _ = P.game()
@@ -248,7 +248,7 @@ class B:
         c, a = lerp(c, (3.15, 11.75, 2.02), e), lerp(a, (5.72, 7.2, 1.00), e)
         sh = .030 * math.exp(-d * 9) * math.sin(d * 55) if d > 0 else 0
         W.aim(s.cam, c + (0, 0, sh), a + (0, 0, sh), -.6)
-        s.cam.data.angle = math.radians(51 - 2 * p - 2 * e)
+        s.cam.data.angle = math.radians(54.5 - 1.5 * p - 1.5 * e)
         foc = lerp((5.2, 7.5, .6), (5.9, 7.5, .8), g)
         s.cam.data.dof.focus_distance = float(np.linalg.norm(foc - c))
         s.cam.data.dof.aperture_fstop = .55
@@ -264,18 +264,18 @@ class C:
         W.rose("rose", (3.93, 2.86, 0), .27, 60, 24, .95, drops=170)
         s.rings = Rings(7, (1.5, 1, 7.5, 8), 46, lambda t: rain_clock(t))
         W.slab(s.rings.img)
-        W.sky(.80, 292)
+        W.sky(.62, 281)
         W.area("key", (1.2, -.8, 5.5), (4.3, 3.1, .5), 1.6, 1.6, (1, .88, .85), 170)
         W.area("rimR", (9.0, 7.5, 3.0), (4.5, 3.5, .7), 1.4, 5, (.36, .15, 1), 330)
         W.area("rimL", (-.5, 8.0, 2.6), (4.5, 3.5, .7), 1.4, 5, (1, .10, .32), 330)
-        s.pg = W.point("pg", (4.5, 3.5, 1.0), (1, .05, .28), 5, .12)
+        s.pg = W.point("pg", (4.5, 3.5, 1.0), (1, .05, .28), 3, .12)
         s.cam = W.camera((0, 0, 1), (1, 1, 1), 36, 1.0, 3)
         lie_petals(26, (1.6, .8, 7.6, 7.8), 5, [(4.5, 3.5, .55), (3.9, 2.8, .55), (4.3, 1.2, .5)])
 
     def at(s, t):
         b = b_of(t)
         f = math.exp(-((b % 1) * 2.4))
-        strength("pink", 2.6 + .5 * f, 17 * (.85 + .4 * f))
+        strength("pink", 2.2 + .4 * f, 11.5 * (.85 + .4 * f))
         p = clamp((b - P.CUT_E) / (P.END - P.CUT_E))
         p = 1 - (1 - p) ** 1.6
         c = lerp((3.42, -.55, .66), (3.58, -.12, .62), p)
@@ -353,7 +353,7 @@ def main():
     for i, f in enumerate(fr):
         t = f / P.FPS
         b = b_of(t)
-        n = 5 if any(a <= b <= z for a, z in o.fast) else 1      # shutter 180 degrees: the average of n moments
+        n = 4 if any(a <= b <= z for a, z in o.fast) else 1      # shutter 180 degrees: the average of n moments
         s.cycles.samples = max(6, int(spp / n * 1.5)) if n > 1 else spp
         s.cycles.seed = f
         if n == 1:
