@@ -1,4 +1,4 @@
-"""check.py: moves, claims (Stockfish), captions.   check.py final: the finished files too, and two contact sheets in build/.../stills"""
+"""CUT=long check.py for the long cut.   check.py: moves, claims (Stockfish), captions.   check.py final: the finished files too, and two contact sheets in build/.../stills, for the cut that CUT names"""
 import json
 import subprocess
 import sys
@@ -19,8 +19,8 @@ F = dict(song=P.ROOT / f"edits/private/{P.NAME}.mp4", silent=P.ROOT / f"edits/ou
 def moves():
     g = chess.pgn.read_game(open(P.PGN))
     b = BD.Board.__new__(BD.Board)
-    b.moves, final = P.game()
-    b.t = [P.t_of(m["land"]) for m in b.moves]
+    b.tracks, (_, final) = P.tracks(), P.game()
+    b.use(0)
     bd, k, at = g.board(), 0, {}
     for n, mv in enumerate(g.mainline_moves(), 1):
         at[n] = bd.copy()                               # the position before ply n
@@ -32,14 +32,20 @@ def moves():
             pos, q, _ = b.state(b.t[k] + .001)
             assert pos == {s: p.symbol() for s, p in bd.piece_map().items()} and q is None, (n, mv)
             k += 1
-    assert k == len(P.LAND) and sorted(P.LAND) == list(range(102, n + 1)) and bd.fen() == final.fen()
+    first = P.game()[0][0]
+    assert k == len(P.LAND) and sorted(P.LAND) == list(range(min(P.LAND), n + 1)) and bd.fen() == final.fen()
     gaps = np.diff(b.t)
-    print("moves: 51...Be6 to 58...Ke5, %d plies, legal, position = PGN after every one, last ply = end of the PGN | %s, %s, round %s, %s" % (k, g.headers["Event"], g.headers["Date"], g.headers["Round"], g.headers["Result"]))
+    print("moves: %d%s%s to 58...Ke5, %d plies, legal, position = PGN after every one, last ply = end of the PGN | %s, %s, round %s, %s" % ((first["ply"] + 1) // 2, "." if first["ply"] % 2 else "...", first["san"], k, g.headers["Event"], g.headers["Date"], g.headers["Round"], g.headers["Result"]))
     print("seconds between landings: min %.2f, max %.2f; flight times %.2f-%.2f" % (gaps.min(), gaps.max(), min(b.dur(i) for i in range(k)), max(b.dur(i) for i in range(k))))
     assert gaps.min() >= .5 and g.headers["Result"] == "0-1" and g.headers["Round"] == "14"
     count = lambda q: "".join(sorted(p.symbol() for p in q.piece_map().values()))
     assert count(at[105]) == "BKPRbkppr" and count(bd) == "KPkpp", (count(at[105]), count(bd))
     print("material: 'a pawn down' before 53.Ba8 K R B P - k r b p p | 'two pawns against one' at the end K P - k p p")
+    if P.LONG:
+        worth = dict(p=1, n=3, b=3, r=5, q=9, k=0)
+        bal = lambda q: sum(worth[p.symbol().lower()] * (1 if p.color else -1) for p in q.piece_map().values())
+        assert bal(at[57]) == 0 and all(bal(at[n]) == -1 for n in range(65, 110, 2)), [bal(at[n]) for n in range(57, 110, 2)]
+        print("  'a pawn down since move 29': White to move, material balance on moves 29-55:", [bal(at[n]) for n in range(57, 110, 2)])
     x = at[113].copy()                                  # after 56...Bd5, White to move
     for m in [m for m in x.legal_moves if x.piece_at(m.from_square).piece_type == chess.BISHOP]:
         y = x.copy()
@@ -57,19 +63,101 @@ def moves():
         s = r["score"].white()
         print("  Stockfish 17, %-15s depth %d: %s   %s" % (name, r["depth"], s, q.variation_san(r["pv"][:6])))
         assert abs(s.score(mate_score=9999)) < 40 if name.startswith("before") else s.score(mate_score=9999) < -500
+    if P.LONG:                                          # "still a dead draw": every white move from 30 to 55
+        v = [e.analyse(at[n], chess.engine.Limit(depth=20))["score"].white().score() for n in range(59, 110, 2)]
+        print("  Stockfish depth 20 before White's moves 30-55: from %d to %d centipawns" % (min(v), max(v)))
+        assert max(map(abs, v)) < 50
+        for (b0, b1, ply, line), t in zip(P.NOT_PLAYED, P.tracks()[1:]):
+            q = at[ply].copy() if ply in at else bd.copy()
+            assert t[2][0]["before"] == {s: p.symbol() for s, p in q.piece_map().items()}
+            for san, _ in line:
+                q.push_san(san)
+                r = e.analyse(q, chess.engine.Limit(depth=30, time=60))
+                s = r["score"].white()
+                print("  not played, after %-6s depth %d: %s" % (san, r["depth"], s))
+                if ply == P.KEY_PLY:
+                    assert -20 < s.score(mate_score=9999) <= -5
+            if ply != P.KEY_PLY:
+                assert s.score(mate_score=9999) < -5000
+                assert chess.pgn.read_game(open(P.PGN)).end().board().piece_map() and [str(p) for p in q.piece_map().values()].count("p") == 1
+            assert any(b0 <= c[0] + .1 and c[1] >= b1 and any(l[0].startswith("not played") for l in c[2]) for c in P.CAPS)
+        print("  both variations carry 'not played' for their whole length")
     e.quit()
 
 
 def captions():
     from draw import width
-    for lines in [P.HOOK, P.KINGS, [P.WHERE], [P.SCORE], P.LEFT, [P.BLOW], P.RESIGNED, P.END1, P.END2] + [c[2] for c in P.CAPS]:
+    for lines in [P.HOOK, P.KINGS, [P.WHERE], *[q[1] for q in P.STRIKES], P.LEFT, [P.BLOW], P.RESIGNED, P.END1, P.END2] + [c[2] for c in P.CAPS]:
         for s, x, y, size, _ in lines:
             r = x + width(s, size)
             assert x >= 40 and r <= 1045, (s, r)
     j = lambda q: " / ".join(v[0] for v in q)
-    for s, a, z in [(j(P.HOOK), P.B0, P.C1), (j(P.KINGS + [P.WHERE]), P.C1, P.C2), (P.SCORE[0], P.C1 + 2, P.C2)] + [(j(c[2]), c[0], c[1]) for c in P.CAPS] + [
-            (j(P.LEFT), P.HUSH[0], 0), (P.BLOW[0], 0, 4.3), (j(P.RESIGNED), P.RESIGN, P.C3), (j(P.END1), P.C3, P.B1), (j(P.END2), P.E2, P.B1)]:
+    for s, a, z in sorted([(j(P.HOOK), P.B0, P.C1), (j(P.KINGS + [P.WHERE]), P.C1, P.C2)] + [(j(q[1]), q[0], P.C2) for q in P.STRIKES] + [(j(c[2]), c[0], c[1]) for c in P.CAPS] + [
+            (j(P.LEFT), P.HUSH[0], 0), (P.BLOW[0], 0, P.BLOW_END), (j(P.RESIGNED), P.RESIGN, P.C3), (j(P.END1), P.C3, P.B1), (j(P.END2), P.E2, P.B1)], key=lambda q: q[1]):
         print("  %-52s %5.2f - %5.2f s" % (s, max(0, P.t_of(a)), min(P.DUR, P.t_of(z))))
+
+
+def beats():
+    """{beat: (measured time in the film, strength)}: the strongest onset within 60 ms of every beat of the grid, all frequencies"""
+    import librosa
+    sr, hop = 48000, 96
+    y, _ = librosa.load(str(P.SONG), sr=sr, mono=True, offset=P.SONG_IN - .5, duration=P.DUR + 1)
+    S = np.log1p(20 * np.abs(librosa.stft(y, n_fft=2048, win_length=1024, hop_length=hop)))[1:512]
+    e = np.maximum(0, S[:, 3:] - S[:, :-3]).sum(0)
+    t = (np.arange(len(e)) + 1.5) * hop / sr - .5
+    out = {}
+    for b in np.arange(P.B0, P.B1, .5):
+        k = np.where(np.abs(t - P.t_of(b)) < .06)[0]
+        i = k[np.argmax(e[k])]
+        out[float(b)] = float(t[i]), float(e[i])
+    return out
+
+
+def sync():
+    """every landing against the nearest measured beat"""
+    m = beats()
+    med = lambda q: float(np.median([m[b][1] for b in q]))
+    print("strength of the onsets: even beats %.0f | odd beats %.0f | half beats %.0f" % (med([b for b in m if b % 2 == 0]), med([b for b in m if b % 2 == 1]), med([b for b in m if b % 1])))
+    rows = [((f"{(q['ply'] + 1) // 2}{'.' if q['ply'] % 2 else '...'}" if q["ply"] else "not played ") + q["san"], q["land"]) for t in P.tracks() for q in t[2]] + [("the white king falls", P.RESIGN)]
+    whole = {b: v for b, v in m.items() if b % 1 == 0 and v[1] > 150}
+    bad = []
+    print("  move                  beat   frame at   beat measured at   picture    sound    onset strength")
+    for name, land in sorted(rows, key=lambda q: q[1]):
+        frame = int(np.ceil(P.t_of(land) * P.FPS - .5)) / P.FPS                 # the first frame that shows the piece on its square
+        b = min(whole, key=lambda b: abs(whole[b][0] - P.t_of(land)))
+        t, s = whole[b]
+        e0, e1 = 1000 * (frame - t), 1000 * (P.t_of(land) - t)
+        print("  %-20s %5s %9.3f s %13.3f s %+10.0f ms %+6.0f ms %10.0f" % (name, land, frame, t, e0, e1, s))
+        if max(abs(e0), abs(e1)) > 33 or b != land:
+            bad.append(name)
+    print("  off the beat (> 33 ms, or no measured beat there):", bad or "none")
+    if P.LONG:
+        assert not bad
+        off = [b for b in [c[k] for c in P.CAPS for k in (0, 1)] + [P.C1, P.C2, P.C3, P.E2, P.RESIGN, P.HUSH[0], P.BLOW_END] + [q[0] for q in P.STRIKES] + [v for q in P.NOT_PLAYED for v in q[:2]]
+               + [e[1] for e in P.EVENTS] if b % 1]
+        assert not off, off
+        print("  cuts, changes of words and camera hits: all on whole beats")
+
+
+def crops():
+    """every piece whole at rest, outside the big zoom and the dives"""
+    import render as R
+    sh = R.Show.__new__(R.Show)
+    sh.b = BD.Board.__new__(BD.Board)
+    sh.b.tracks = P.tracks()
+    bad = set()
+    for i in range(P.NF):
+        b = P.b_of((i + .5) / P.FPS)
+        if P.C1 - .6 <= b < P.C2 + .7 or b >= P.C3 - .5 or -.6 < b < 4.5 or b < P.B0 + 1.3:
+            continue
+        c = sh.cam(b)
+        for s in sh.b.state(P.t_of(b))[0]:
+            x, y = BD.sq_xy(s)
+            q = [c.pt(x + e * .36 * BD.SQ, y + h * BD.SQ) for e in (-1, 1) for h in (.1, -1.0)]
+            if max(max(-p[0], p[0] - P.W, -p[1], p[1] - P.H) for p in q) > 4:
+                bad.add((round(b, 1), chess.square_name(s)))
+    print("pieces cut by the edge of the picture (outside the zoom on f2 and the dives):", sorted(bad) or "none")
+    assert not bad
 
 
 def files():
@@ -87,7 +175,7 @@ def files():
     mix = pcm(F["song"])
     src = librosa.load(str(P.SONG), sr=48000, mono=False)[0].T.astype(np.float64)
     got = []
-    for t0 in (0, 3, 6, 11, 14, 17, 20, 22):
+    for t0 in (0, 3, 6, 11, 14, 17, 21, 22, *range(25, int(P.DUR) - 1, 4)):
         a = mix[int(t0 * 48000):int((t0 + 1.8) * 48000)].mean(1)
         c0 = int((P.SONG_IN + t0) * 48000)
         o = max(range(-300, 301), key=lambda o: float(np.dot(a, src[c0 + o:c0 + o + len(a)].mean(1))))
@@ -99,6 +187,13 @@ def files():
     assert np.ptp(got[:, 0]) < .1 and np.ptp(got[:, 1]) < .4
     print("  -> one uncut stretch, one gain")
     print("  loudness per second (dB rms):", " ".join("%.0f" % (10 * np.log10(np.mean(mix[i * 48000:(i + 1) * 48000] ** 2))) for i in range(int(P.DUR))))
+    if P.LONG:                                          # the song ends by itself: the levels of the source, half a second each, up to the last frame
+        lv = lambda x, i: 10 * np.log10(np.mean(x[i * 24000:(i + 1) * 24000] ** 2) + 1e-12)
+        q = src[int(P.SONG_IN * 48000):int((P.SONG_IN + P.DUR) * 48000)]
+        n = len(q) // 24000
+        e = [lv(q, i) for i in range(n - 8, n)]
+        print("  the last 4 s in the song file itself, per half second:", " ".join("%.0f" % v for v in e), "| in the film:", " ".join("%.0f" % lv(mix, i) for i in range(n - 8, n)))
+        assert e[-1] < e[0] - 15 and all(np.diff(e[-4:]) < 0)
     tp = A._true_peak_db(mix)
     print("  song version %.2f LUFS, true peak %.2f dBTP | sfx version true peak %.2f dBTP" % (pyln.Meter(48000).integrated_loudness(mix), tp, A._true_peak_db(pcm(F["sfx"]))))
     assert tp <= -1
@@ -108,13 +203,17 @@ def files():
     m = np.array([np.abs(v[i].astype(np.float32) - v[i + 1]).mean() for i in range(len(v) - 1)])
     print("frames %d, change per frame: median %.2f, still frames (< 0.3): %d" % (len(v), np.median(m), (m < .3).sum()))
     pick = np.linspace(0, P.NF - 1, 40).astype(int)
-    cv2.imwrite(str(P.BUILD / "stills/check_sheet.jpg"), np.vstack([np.hstack([v[i] for i in pick[k:k + 10]]) for k in range(0, 40, 10)]))
+    cv2.imwrite(str(P.BUILD / f"stills/{P.NAME}_sheet.jpg"), np.vstack([np.hstack([v[i] for i in pick[k:k + 10]]) for k in range(0, 40, 10)]))
     cells = [v[min(P.NF - 1, int(P.f_of(q["land"]) + 2))] for q in P.game()[0]] + [v[-1], v[0], v[1]]
-    cv2.imwrite(str(P.BUILD / "stills/check_moves.jpg"), np.vstack([np.hstack(cells[k:k + 9]) for k in range(0, 18, 9)]))
+    cells += [np.zeros_like(cells[0])] * (-len(cells) % 9)
+    cv2.imwrite(str(P.BUILD / f"stills/{P.NAME}_moves.jpg"), np.vstack([np.hstack(cells[k:k + 9]) for k in range(0, len(cells), 9)]))
 
 
 if __name__ == "__main__":
     moves()
     captions()
+    sync()
+    if P.LONG:
+        crops()
     if "final" in sys.argv:
         files()

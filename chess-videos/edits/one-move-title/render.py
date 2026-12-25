@@ -82,7 +82,7 @@ class Show:
         """one rendered picture: light and matte"""
         c = self.__dict__.setdefault("_cache", {})
         if (shot, i, tag) not in c:
-            d = OUT / "plates" / shot
+            d = OUT / P.PLATES / shot
             l = load(d / f"{i:05d}{tag}.png")
             m = d / f"{i:05d}_m.png"
             m = cv2.imread(str(m), -1).astype(np.float32) / 255 if m.exists() and not tag else None
@@ -97,7 +97,7 @@ class Show:
     def plate(self, shot, i, tag=""):
         """picture at frame i; between two rendered pictures both are moved along the optical flow and mixed"""
         if shot not in self.__dict__.setdefault("_have", {}):
-            self._have[shot] = sorted(int(x.name[:5]) for x in (OUT / "plates" / shot).glob("?????.png"))
+            self._have[shot] = sorted(int(x.name[:5]) for x in (OUT / P.PLATES / shot).glob("?????.png"))
         q = self._have[shot]
         a, b = max([v for v in q if v <= i], default=q[0]), min([v for v in q if v >= i], default=q[-1])
         if a == b or b - a > 8:
@@ -125,12 +125,13 @@ class Show:
     # ---- camera ---------------------------------------------------------------------------------------------------------------
     def base(self, b, blow=1.0):
         """the camera on the whole board; blow = how much of the landings it feels"""
+        self.b.at(b)
         t = P.t_of(b)
         z, x, y, kick, jx, jy = 1.0, 0.0, 0.0, 0.0, 0.0, 0.0
         for i, m in enumerate(self.b.moves):            # every landing gives the camera a small push
             d = t - self.b.t[i]
             if -.03 < d < .8:
-                kind = "key" if i == P.KEY else "take" if m["cap"] is not None else "move"
+                kind = "key" if i == self.b.key else "take" if m["cap"] is not None else "move"
                 on = blow * (clamp((d + .03) / .03) if d < 0 else 1.0)
                 k = P.PUNCH[kind] * on * math.exp(-max(0, d) / .13)
                 z += k
@@ -143,7 +144,7 @@ class Show:
         d = t - P.t_of(P.RESIGN)                        # the king hits the board
         if 0 <= d < .8:
             z, jy = z + .05 * blow * math.exp(-d / .14), jy + 20 * blow * math.exp(-d / .09) * math.cos(d * 58)
-        for q0, q1, z0, z1 in [(-24, -15, .985, 1.015), (-11.5, -4, .985, 1.01), (-4, 0, 1.0, 1.05), (0, 13.6, .985, 1.015), (13.6, 26, .985, 1.03)]:
+        for q0, q1, z0, z1 in P.DRIFT:
             if q0 <= b < q1:
                 z *= z0 + (z1 - z0) * (b - q0) / (q1 - q0)
         rot = .005 * math.sin(2 * math.pi * b / 23.0) + kick
@@ -156,7 +157,7 @@ class Show:
                 e = ease(min(1.0, u)) * .7
                 x, dy, z, rot = x + (n[0] - m[0]) * e, dy + (n[1] - m[1]) * e, z + (n[2] - m[2]) * e, rot + (n[3] - m[3]) * e
         q = BD.Cam(540 + x, BD.Y0 + 488 + y, z, rot, 540 + jx, BD.Y0 + 488 + dy + jy)
-        k = 1 + .45 * (1 - out3((b - P.B0) / 1.3))      # first frames: the camera still comes out of the black king; the upper edge of the board stays put
+        k = 1 + P.OPEN * (1 - out3((b - P.B0) / 1.3))      # first frames: the camera still comes out of the black king; the upper edge of the board stays put
         if k > 1.001:
             px, py = q.pt(540, BD.Y0)
             q = BD.Cam(540, BD.Y0, z * k, rot, px, py)
@@ -210,8 +211,8 @@ class Show:
         if b < P.C1:
             cam = BD.Cam()                              # the hook is still and sharp from the first frame
             self.say(b, cam, P.HOOK)
-        elif 0 <= b < 4.4:
-            v = clamp((b - 3.75) / .55) ** 3
+        elif 0 <= b < P.BLOW_END:
+            v = clamp((b - P.BLOW_END + .65) / .55) ** 3
             self.say(b, BD.Cam(W / 2 + 1250 * v), [P.BLOW], slam=0)
         elif P.HUSH[0] <= b < 0:
             for n, q in enumerate(P.LEFT):
@@ -223,7 +224,7 @@ class Show:
         for b0, b1, lines in P.CAPS:
             if b0 <= b < b1:
                 for n, (s, x, y, size, c) in enumerate(lines):
-                    dx, vx = self.slide(b, b0, b1, (-1) ** n, hold=b1 in (-4, P.RESIGN))
+                    dx, vx = self.slide(b, b0, b1, (-1) ** n, hold=b1 in P.HOLD)
                     text(self.R, self.G, s, *cam.pt(x + dx, y), size, INK[c], zoom=cam.z, rot=cam.rot, vx=vx, over=True)
 
     # ---- the board -----------------------------------------------------------------------------------------------------------
@@ -258,7 +259,8 @@ class Show:
             cam = min(cs, key=lambda q: q.z)
             M = np.array([cam.mat() @ np.linalg.inv(q.mat()) for q in cs])
         R, G = self.R, self.G
-        self.b.draw(R, G, P.t_of(b), cam, None, dark=True)
+        self.b.at(b)
+        self.b.draw(R, G, P.t_of(b), cam, None, dark=True, **(dict(white=.27, grey=.045) if self.b.track else {}))     # a darker board: not played
         if M is not None:
             _planeblur(G, self.Y, M)
             _planeblur(R, self.X, M)
@@ -278,7 +280,7 @@ class Show:
             e = ease(clamp((b - P.HUSH[0]) / .14))
             pos, k, u = self.b.state(P.t_of(b))
             x, y = BD.sq_xy(chess.F4)
-            if k == P.KEY:
+            if k == self.b.key:
                 x, y, _ = self.b.where(self.b.moves[k], u)
             cx, cy = c.pt(x, y - .36 * BD.SQ)
             d = np.hypot(self.xx - cx, (self.yy - cy) * .94) / (BD.SQ * c.z)
@@ -286,7 +288,7 @@ class Show:
             m = 1 + (m - 1) * e
             R *= m
             G *= m
-        elif 0 <= b < 4.5:                              # dark behind the big words
+        elif 0 <= b < 4.5 and not self.b.track:          # dark behind the big words
             e = 1 - ease(clamp((b - 3.6) / .8))
             m = 1 - e * .93 * (1 - np.clip((self.yy - 470) / 220, 0, 1))
             R *= m
@@ -303,8 +305,9 @@ class Show:
             for q in (self.R, self.G):                  # the mirror of the floor fades under the names
                 q *= 1 - .72 * np.clip((self.yy - 1500) / 90, 0, 1)
             self.say(b, cam, P.KINGS + [P.WHERE])
-            if b >= P.C1 + 2:
-                self.say(b, cam, [P.SCORE], slam=P.C1 + 2)
+            for q, lines in P.STRIKES:
+                if b >= q:
+                    self.say(b, cam, lines, slam=q)
             c = S.Kings.cam(i - int(P.f_of(b0)))
             for lines, kx in zip(P.NAMES, (-.84, .84)):
                 x, y = S.project(c, (kx, -.6, 0))
@@ -375,7 +378,7 @@ class Show:
                     pl = out
                 ex *= 1 - .96 * clamp((e - .50) / .42) ** 1.5
         ex *= self.light(b)
-        slip = sum(a * math.exp(-(b - q) / .14) * math.cos((b - q) * 30) for q, a in ((P.C1 + 2, 26), (0, 46), (P.RESIGN, 26), (P.E2, 20)) if 0 <= b - q < 1.5)       # the picture jumps with the blow
+        slip = sum(a * math.exp(-(b - q) / .14) * math.cos((b - q) * 30) for q, a in ((P.STRIKES[-1][0], 26), (0, 46), (P.RESIGN, 26), (P.E2, 20)) if 0 <= b - q < 1.5)       # the picture jumps with the blow
         return self.f.develop(pl[0], pl[1], pl[2], i, ex=ex, slip=slip, amp=1.8, dirt=not P.HUSH[0] < b < 0)
 
     def light(self, b):
@@ -383,7 +386,7 @@ class Show:
         if P.HUSH[0] <= b < 0:
             return 1.25
         base = 1.25 * (1 + .05 * math.exp(-(b % 1) / .25) + .05 * math.exp(-((b - 1) % 2) / .3))
-        for q, a, l in ((P.C1 + 2, .30, .30), (0, .95, .45), (P.RESIGN, .45, .30), (P.E2, .30, .30)):
+        for q, a, l in ((P.STRIKES[-1][0], .30, .30), (0, .95, .45), (P.RESIGN, .45, .30), (P.E2, .30, .30)):
             if 0 <= b - q < 3:
                 base *= 1 + a * math.exp(-(b - q) / l)
         return base
@@ -427,7 +430,7 @@ def main():
             print(f, "%.2f s" % (time.time() - t), flush=True)
         return
     scale = .5 if a.draft else 1
-    dst = OUT / (a.dst or ("draft_v.mp4" if a.draft else "full_v.mp4"))
+    dst = OUT / (a.dst or P.NAME + ("_draft.mp4" if a.draft else "_v.mp4"))
     r0, r1 = (int(x) for x in a.range.split(",")) if a.range else (0, P.NF)
     w, h = int(W * scale), int(H * scale)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "30", "-i", "-",

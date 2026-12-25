@@ -137,7 +137,7 @@ def main():
     W, H = (int(v) for v in a.size.split("x"))
     sh = getattr(S, a.what)
     fr = [int(v) for v in a.frames.split(",")] if a.frames else S.keys(sh)[::a.step]
-    d = Path(a.out) if a.out else BUILD / "plates" / a.what
+    d = Path(a.out) if a.out else BUILD / S.P.PLATES / a.what
     t0, n = time.time(), 0
     for i in fr:
         if (d / f"{i:05d}.png").exists() and not a.redo:

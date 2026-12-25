@@ -50,7 +50,7 @@ def stand(ph, col, x, y, turn):
 
 
 class Kings(Room):
-    F1, PATH, AIM = 76, (-.5, .5, 11.4, 10.4), 1.72
+    F1, PATH, AIM = P.KINGS_F1, (-.5, .5, 11.4, 10.4), 1.72
 
     @classmethod
     def build(cls, ph, i):

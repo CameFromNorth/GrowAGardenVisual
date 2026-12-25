@@ -162,17 +162,26 @@ def noise_tile(seed, n=1024):
 
 class Board:
     def __init__(self):
-        self.moves, self.final = plan.game()
+        self.tracks = plan.tracks()
+        self.use(0)
         self.pc = Pieces()
         self.wall = (1 + .007 * noise_tile(3)).astype(np.float32)
         self.paper = (1 + .006 * noise_tile(4)).astype(np.float32)
         self.PA, self.AA = np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)
+
+    def use(self, k):
+        """0 = the game, 1.. = a variation that was not played"""
+        self.track, self.moves = k, self.tracks[k][2]
         self.t = [plan.t_of(m["land"]) for m in self.moves]
+        self.key = plan.KEY if k == 0 else -1           # the big move
+
+    def at(self, b):
+        self.use(next((k for k in range(1, len(self.tracks)) if self.tracks[k][0] <= b < self.tracks[k][1]), 0))
 
     # ---- the position at time t: list of (foot x, foot y, colour, kind, dict)
     def dur(self, i):
         gap = self.t[i] - (self.t[i - 1] if i else -9)
-        return .62 if i == plan.KEY else min(.42, gap * .78)
+        return .62 if i == self.key else min(.42, gap * .78)
 
     def state(self, t):
         """(position before the ply in the air or standing, index of that ply or None, its progress 0..1)"""
@@ -220,7 +229,7 @@ class Board:
         _plate(R, G, self.paper, I, cam.z, white, grey, .20 if dark else .03, tone, red, X0, Y0, SQ)
         items, mv = [], None
         d = t - plan.t_of(plan.RESIGN)                  # he tips faster and faster, hits the board, bounces once or twice
-        fall = 0 if d < -.42 else math.exp(8 * d) if d < 0 else 1 - .09 * abs(math.sin(math.pi * d / .17)) * math.exp(-d / .11)
+        fall = 0 if d < -.42 or self.track else math.exp(8 * d) if d < 0 else 1 - .09 * abs(math.sin(math.pi * d / .17)) * math.exp(-d / .11)
         for s, p in pos.items():
             x, y = sq_xy(s)
             if k is not None:
