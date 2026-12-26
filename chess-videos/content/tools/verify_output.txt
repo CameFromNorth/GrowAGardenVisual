@@ -1,0 +1,26 @@
+PASS  reti-etudu             start=       0 key=Kg7      engine_best=Kg7      
+PASS  saavedra               start=    +243 key=c8=R     engine_best=c8=R     
+PASS  piyon-yarmasi          start=    +642 key=b6       engine_best=b6       
+PASS  pat-kurtulusu          start=       0 key=Qxg2+    engine_best=Qxg2+    
+PASS  opera-oyunu            start=    +576 key=Qb8+     engine_best=Qb8+     
+PASS  lasker-thomas          start=     #+7 key=Qxh7+    engine_best=Qxh7+    
+PASS  philidor-mirasi        start=     #+4 key=Qg8+     engine_best=Qg8+     
+PASS  marshall-qg3           start=    +526 key=Qg3      engine_best=Qg3      
+PASS  legal-tuzagi           start=    +215 key=Nxe5     engine_best=Nxe5     
+PASS  yuzyilin-oyunu         start=    +232 key=Be6      engine_best=Be6      
+PASS  lucena-kopru           start=    +546 key=Rd4      engine_best=Kc7      
+PASS  fil-tuzagi-elephant    start=    +408 key=Nxd5     engine_best=Nxd5     
+PASS  anastasia-mati         start=     #+3 key=Qxh7+    engine_best=Qxh7+    
+PASS  boden-mati             start=     #+2 key=Qxc3+    engine_best=Qxc3+    
+PASS  torre-degirmen         start=    +470 key=Bf6      engine_best=Bf6      
+PASS  lasker-tuzagi-albin    start=     +10 key=fxg1=N+  engine_best=fxg1=N+  
+PASS  sibirya-tuzagi         start=    +311 key=Nd4      engine_best=Nd4      
+PASS  nuh-un-gemisi          start=    +301 key=c5       engine_best=c5       
+PASS  blackburne-silin       start=     +64 key=Qg5      engine_best=Qg5      
+PASS  halosar-tuzagi         start=    +339 key=Nb5      engine_best=Nb5      
+PASS  lasker-bauer           start=    +461 key=Bxg7     engine_best=Bxg7     
+PASS  englund-tuzagi         start=    +388 key=Bb4      engine_best=Bb4      
+PASS  olta-tuzagi            start=    +322 key=hxg4     engine_best=hxg4     
+PASS  kieninger-tuzagi       start=     -33 key=Ngxe5    engine_best=Ngxe5    
+
+24/24 PASS

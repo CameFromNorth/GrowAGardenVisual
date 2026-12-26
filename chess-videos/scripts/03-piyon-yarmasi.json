@@ -1,0 +1,363 @@
+{
+  "id": "03-piyon-yarmasi",
+  "title": "3 Piyona Karşı 3 Piyon: Hangisi Vezir Olur?",
+  "description": "Şahlar çok uzakta, piyonlar karşı karşıya kilitli. İki piyonu feda edip üçüncüsünü vezir yapan klasik yarma taktiği. Ders: ortadaki piyonu feda et, yanlardaki piyonlardan biri mutlaka geçer.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#satrançoyunsonu",
+    "#piyonyarması",
+    "#oyunsonu",
+    "#satrançtaktikleri",
+    "#chesstactics",
+    "#endgame"
+  ],
+  "orientation": "white",
+  "start_fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+  "notes": "Alternative hooks: (1) 'Üç piyona karşı üç piyon. Şahlar yok. Kim kazanır?' (2) 'Bu pozisyonda tek bir hamle kazanıyor. Bulabilir misin?' (3) 'İki piyonu feda et, üçüncüsü vezir olsun!' Delivers: education + entertainment (surprise double sacrifice). Key move b6 is unique per plan (key_move_unique: true).",
+  "beats": [
+    {
+      "caption": "ŞAHLAR ÇOK UZAKTA, PİYONLAR KİLİTLİ.",
+      "say": "Şahlar çok uzakta, piyonlar kilitli.",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "a5",
+            "b5",
+            "c5"
+          ],
+          "color": "yellow"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "a7",
+            "b7",
+            "c7"
+          ],
+          "color": "red",
+          "at": 0.5
+        }
+      ],
+      "expression": "surprised"
+    },
+    {
+      "caption": "BİR PİYONU NASIL VEZİR YAPARIZ?",
+      "say": "Bir piyonu nasıl vezir yaparız?",
+      "actions": [
+        {
+          "type": "clear"
+        },
+        {
+          "type": "arrow",
+          "from": "b5",
+          "to": "b8",
+          "color": "yellow",
+          "at": 0.3
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "a8",
+            "b8",
+            "c8"
+          ],
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "caption": "ŞAHLAR KARIŞAMAZ. HER ŞEY PİYONLARDA.",
+      "say": "Şahlar oyuna karışamaz. Her şey piyonlara bağlı.",
+      "actions": [
+        {
+          "type": "clear"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "g1",
+            "g8"
+          ],
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "caption": "a6 İLE BAŞLARSAK?",
+      "say": "Peki, önce a altı oynarsak?",
+      "actions": [
+        {
+          "type": "clear"
+        },
+        {
+          "type": "move",
+          "uci": "a5a6",
+          "badge": "mistake",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "bxa6 VE c6 OYNASAK BİLE...",
+      "say": "Siyah be piyonuyla alır. Ce altı oynasak bile,",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b7a6"
+        },
+        {
+          "type": "move",
+          "uci": "c5c6"
+        }
+      ]
+    },
+    {
+      "caption": "ŞAH GELİR, PİYONLARIMIZI TOPLAR.",
+      "say": "siyah şah gelir ve piyonlarımızı tek tek toplar.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g8f7"
+        },
+        {
+          "type": "arrow",
+          "from": "f7",
+          "to": "c6",
+          "color": "red"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "b5",
+            "c6"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "GERİ DÖNELİM.",
+      "say": "Yarma şansı bitti. Geri dönelim.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "KAZANAN TEK BİR HAMLE VAR. BULABİLİR MİSİN?",
+      "say": "Burada kazanan tek bir hamle var. Bulabilir misin?",
+      "expression": "thinking"
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ],
+      "expression": "thinking"
+    },
+    {
+      "caption": "b6!!",
+      "say": "Piyon be altıya! Ortadaki piyonu feda ediyoruz!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b5b6",
+          "badge": "brilliant"
+        },
+        {
+          "type": "arrow",
+          "from": "b6",
+          "to": "a7",
+          "color": "red",
+          "at": 0.55
+        },
+        {
+          "type": "arrow",
+          "from": "b6",
+          "to": "c7",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "TEHDİT: PİYONU ALIP VEZİR ÇIKMAK.",
+      "say": "Tehdit, piyonu alıp vezir çıkmak.",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "a8",
+            "c8"
+          ],
+          "color": "green",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "cxb6 İLE ALIRSA?",
+      "say": "Siyah ce piyonuyla alırsa?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c7b6",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "caption": "AYNI FİKİR: a6! bxa6 c6!",
+      "say": "Aynı fikir, ters yönden. Piyon a altıya, siyah alır, sonra ce altı ve ce piyonu geçer!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a5a6",
+          "badge": "great"
+        },
+        {
+          "type": "move",
+          "uci": "b7a6"
+        },
+        {
+          "type": "move",
+          "uci": "c5c6"
+        },
+        {
+          "type": "arrow",
+          "from": "c6",
+          "to": "c8",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "caption": "GERİ DÖNELİM: axb6.",
+      "say": "Şimdi geri dönelim. Bu sefer siyah, diğer piyonla alıyor.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "6k1/ppp5/1P6/P1P5/8/8/8/6K1 b - - 0 1",
+          "last_move": "b5b6"
+        },
+        {
+          "type": "move",
+          "uci": "a7b6",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "c6! BİR FEDA DAHA!",
+      "say": "Şimdi ce altı! Bir feda daha!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c5c6",
+          "badge": "great"
+        },
+        {
+          "type": "arrow",
+          "from": "c6",
+          "to": "b7",
+          "color": "red",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "SİYAH YİNE ALMALI: bxc6.",
+      "say": "Siyah yine almalı. Yoksa be yediyi alıp vezir çıkarız.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b7c6",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "caption": "VE a5'in ÖNÜ BOMBOŞ!",
+      "say": "Ve a piyonumuzun önü artık bomboş!",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "a5",
+          "to": "a8",
+          "color": "green",
+          "at": 0.3
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "a5"
+          ],
+          "color": "yellow"
+        }
+      ]
+    },
+    {
+      "caption": "a6! ŞAH KOŞUYOR AMA...",
+      "say": "Şimdi a piyonu ilerliyor! Siyah şah koşuyor ama,",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a5a6"
+        },
+        {
+          "type": "move",
+          "uci": "g8f7"
+        }
+      ]
+    },
+    {
+      "caption": "a7, Şe7. ÇOK GEÇ!",
+      "say": "Piyonumuz a yediye, şah da e yediye. Ama çok geç!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a6a7"
+        },
+        {
+          "type": "move",
+          "uci": "f7e7"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "a8"
+          ],
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "caption": "a8=V! YENİ VEZİRİMİZ HAZIR.",
+      "say": "a sekizde vezire terfi! Yeni vezirimiz hazır.",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a7a8q",
+          "badge": "great"
+        }
+      ]
+    },
+    {
+      "caption": "ORTADAKİNİ FEDA ET, YANDAKİ GEÇSİN!",
+      "say": "Ortadaki piyonu feda et, yandaki piyon geçsin!",
+      "expression": "happy",
+      "hold": 0.6
+    }
+  ]
+}

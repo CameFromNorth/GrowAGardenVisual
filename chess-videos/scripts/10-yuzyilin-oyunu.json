@@ -1,0 +1,287 @@
+{
+  "id": "10-yuzyilin-oyunu",
+  "title": "13 Yaşında Vezirini Verdi! Fischer'in Yüzyılın Oyunu",
+  "description": "New York 1956, Donald Byrne – Robert James Fischer. Vezirimiz saldırı altındayken Fischer onu kurtarmıyor, Fe6!! oynuyor. Veziri alan beyaz, at ve filin değirmen gibi dönen şahlarına yakalanıyor. Ders: vezirini vermek, karşılığında daha fazlasını alıyorsan bir kayıp değildir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#fischer",
+    "#yüzyılınoyunu",
+    "#vezirfedası",
+    "#bobbyfischer",
+    "#ünlüoyunlar",
+    "#satrançtaktikleri",
+    "#değirmen"
+  ],
+  "orientation": "black",
+  "start_fen": "r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17",
+  "notes": "Arc: hook (our queen is attacked - why did Fischer give it away on purpose?) -> story (New York 1956, Byrne-Fischer) -> setup (we are Black; queen and c3-knight both attacked) -> think + countdown -> Fe6!! -> side line: if Fxe6, Vb5+ Şg1 Ae2+ Şf1 Ag3+ (double check) Şg1 Vf1+!! Kxf1 Ae2# smothered mate -> game: Fxb6, then the windmill Fxc4+ Şg1 Ae2+ Şf1 Axd4+ Şg1 Ae2+ Şf1 Ac3+ Şg1 axb6 (all white replies are forced/only moves except Bxb6 itself) -> material count -> takeaway. Alt hooks: (1) '13 yaşında bir çocuk vezirini bilerek verdi. Neden?' (2) 'Bu hamleye yüzyılın hamlesi dediler.' (3) 'Vezirini kurtarmayan çocuk, oyunu nasıl kazandı?' Delivers: emotion + entertainment (prodigy story, queen sac), education (discovered checks / windmill).",
+  "beats": [
+    {
+      "caption": "VEZİRİMİZ SALDIRI ALTINDA. FISCHER NEDEN ONU BİLEREK VERDİ?",
+      "say": "Vezirimiz saldırı altında. Peki Fişer, onu neden bilerek verdi?",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "c5",
+          "to": "b6",
+          "color": "red",
+          "at": 0.25
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "b6"
+          ],
+          "color": "red",
+          "at": 0.25
+        }
+      ],
+      "expression": "surprised"
+    },
+    {
+      "caption": "NEW YORK, 1956: DONALD BYRNE – FISCHER.",
+      "say": "Yıl bin dokuz yüz elli altı, şehir Nev York. Beyazda Donald Bırn, siyahta ise Fişer var.",
+      "actions": [
+        {
+          "type": "clear"
+        }
+      ]
+    },
+    {
+      "caption": "SİYAHLA OYNUYORUZ. c3'TEKİ ATIMIZ DA TEHDİT ALTINDA.",
+      "say": "Biz siyahız. Üstelik ce üçteki atımız da tehdit altında.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "c5",
+          "to": "b6",
+          "color": "red",
+          "at": 0.2
+        },
+        {
+          "type": "arrow",
+          "from": "a3",
+          "to": "c3",
+          "color": "red",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
+      "say": "Peki şimdi sen ne yaparsın?",
+      "expression": "thinking"
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ],
+      "expression": "thinking"
+    },
+    {
+      "caption": "Fe6!! VEZİRİ KURTARMIYORUZ!",
+      "say": "Fil e altıya! Veziri kurtarmıyoruz bile!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g4e6",
+          "badge": "brilliant"
+        },
+        {
+          "type": "arrow",
+          "from": "e6",
+          "to": "c4",
+          "color": "orange",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "BEYAZ Fxe6 İLE FİLİ ALIRSA...",
+      "say": "Beyaz, veziri değil de bu fili alırsa ne olur?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c4e6",
+          "badge": "mistake"
+        }
+      ]
+    },
+    {
+      "caption": "Vb5+ Şg1 Ae2+ Şf1",
+      "say": "Önce vezir be beşe gelir, şah! Ardından at e ikiye gelir, yine şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b6b5"
+        },
+        {
+          "type": "move",
+          "uci": "f1g1"
+        },
+        {
+          "type": "move",
+          "uci": "c3e2"
+        },
+        {
+          "type": "move",
+          "uci": "g1f1"
+        }
+      ]
+    },
+    {
+      "caption": "Ag3+ ÇİFTE ŞAH! Şg1.",
+      "say": "Şimdi at ge üçe gider. Bu bir çifte şah! Beyaz şah ge bire dönüyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e2g3"
+        },
+        {
+          "type": "arrow",
+          "from": "b5",
+          "to": "f1",
+          "color": "red",
+          "at": 0.35
+        },
+        {
+          "type": "move",
+          "uci": "f1g1",
+          "at": 0.75
+        }
+      ]
+    },
+    {
+      "caption": "Vf1+! Kxf1 Ae2# BOĞMACA MAT!",
+      "say": "Vezir fe bire, şah! Kale veziri alır, at e ikiye ve boğmaca mat!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b5f1"
+        },
+        {
+          "type": "move",
+          "uci": "d1f1"
+        },
+        {
+          "type": "move",
+          "uci": "g3e2",
+          "badge": "mate"
+        }
+      ]
+    },
+    {
+      "caption": "GERİ DÖNELİM. OYUNDA BYRNE VEZİRİ ALIYOR: Fxb6.",
+      "say": "Geri dönelim. Oyunda Bırn veziri alıyor.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "r3r1k1/pp3pbp/1qp1b1p1/2B5/2BP4/Q1n2N2/P4PPP/3R1K1R w - - 4 18",
+          "last_move": "g4e6"
+        },
+        {
+          "type": "move",
+          "uci": "c5b6",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "Fxc4+ Şg1. ŞİMDİ DEĞİRMEN DÖNÜYOR!",
+      "say": "Önce fil ce dördü alır, şah! Ve değirmen dönmeye başlıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e6c4"
+        },
+        {
+          "type": "move",
+          "uci": "f1g1"
+        }
+      ]
+    },
+    {
+      "caption": "Ae2+ Şf1. Axd4+ AÇARAK ŞAH! Şg1.",
+      "say": "At e ikiye gelir, şah! Sonra de dördü alır. Açarak şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c3e2"
+        },
+        {
+          "type": "move",
+          "uci": "g1f1"
+        },
+        {
+          "type": "move",
+          "uci": "e2d4"
+        },
+        {
+          "type": "move",
+          "uci": "f1g1"
+        }
+      ]
+    },
+    {
+      "caption": "Ae2+ Şf1. Ac3+ Şg1.",
+      "say": "Yine at e ikiye, şah! Ve at ce üçe, bir açarak şah daha!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d4e2"
+        },
+        {
+          "type": "move",
+          "uci": "g1f1"
+        },
+        {
+          "type": "move",
+          "uci": "e2c3"
+        },
+        {
+          "type": "move",
+          "uci": "f1g1"
+        }
+      ]
+    },
+    {
+      "caption": "axb6. FİLİ DE ALIYORUZ.",
+      "say": "Şimdi sakince be altıdaki fili de alıyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a7b6",
+          "badge": "great",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRE KARŞILIK İKİ FİL, BİR PİYON. SIRADA d1'DEKİ KALE!",
+      "say": "Vezire karşılık iki fil ve bir piyon aldık. Ve sırada de birdeki kale var!",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "c3",
+          "to": "d1",
+          "color": "red",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRİ VERDİ, KARŞILIĞINDA ÇOK DAHA FAZLASINI ALDI!",
+      "say": "Yani Fişer veziri verdi, ama karşılığında çok daha fazlasını aldı ve oyunu kazandı!",
+      "expression": "happy",
+      "hold": 0.5
+    }
+  ]
+}

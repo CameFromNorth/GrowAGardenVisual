@@ -1,0 +1,313 @@
+{
+  "id": "08-marshall-qg3",
+  "title": "Vezirini Üç Taşın Ağzına Koydu, Rakip Terk Etti!",
+  "description": "Levitsky – Marshall, Breslau 1912. Vezirimiz saldırı altında; Marshall onu kaçırmak yerine üç taşın birden alabileceği g3 karesine koyuyor ve beyaz terk ediyor. Ders: bir taşı öyle bir kareye koyabilirsin ki onu almanın her yolu mat ya da taş kaybıyla biter.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#marshall",
+    "#vezirfedası",
+    "#satrançtarihi",
+    "#ünlüoyunlar",
+    "#satrançtaktikleri",
+    "#chesstactics",
+    "#brilliantmove"
+  ],
+  "orientation": "black",
+  "start_fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - - 1 23",
+  "notes": "Alt hooks: (1) 'Veziri üç taşın ağzına koymak: tarihin en güzel hamlelerinden biri.' (2) 'Rakip bu hamleyi görünce oyunu terk etti. Sen bulabilir misin?' (3) 'Vezir saldırı altında. Kaçırmak mı, yoksa daha da tehlikeli bir kareye koymak mı?' — Delivers: entertainment + education (famous game, wow move). Story: hook (queen & rook attacked) -> game context -> fleeing is fine but there is better -> countdown -> Qg3!! -> attacked three times, threat Qxh2#, g2 pinned -> each capture refuted (hxg3 Ne2#, fxg3 Ne2+ Kh1 Rxf1#, Qxg3 Ne2+ fork) -> White resigned -> takeaway. Writer-verified extras (python-chess + Stockfish): Rc5 attacks c3 and g2 attacks h3 in the start position; after Qg3 the g2 pawn is pinned (gxh3 illegal) and almost every White move allows Qxh2#; Qa3 (fleeing) is also clearly winning for Black (~-4.7), so we say fleeing is good but Qg3 is better; after Qxg3 Ne2+ the knight attacks g1 and g3 (fork) and after Kh1 Nxg3+ Black is a knight up.",
+  "beats": [
+    {
+      "caption": "VEZİRİMİZ ALINACAK GİBİ. ONU EN ZEHİRLİ KAREYE KOYALIM MI?",
+      "say": "Vezirimiz alınacak gibi. Onu kurtarmak yerine, en zehirli kareye koyalım mı?",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "c5",
+          "to": "c3",
+          "color": "red",
+          "at": 0.15
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "c3"
+          ],
+          "color": "red"
+        }
+      ],
+      "expression": "surprised"
+    },
+    {
+      "caption": "LEVİTSKY – MARSHALL, BRESLAU 1912.",
+      "say": "Yıl bin dokuz yüz on iki, şehir Breslau. Levitski ile Marşıl karşı karşıya. Siyah taşlarda Marşıl var, yani biz.",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "g8"
+          ],
+          "color": "green",
+          "at": 0.75
+        }
+      ]
+    },
+    {
+      "caption": "ÜSTELİK g2 PİYONU KALEMİZE SALDIRIYOR.",
+      "say": "Üstelik ge ikideki piyon da kalemize saldırıyor.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "g2",
+          "to": "h3",
+          "color": "red",
+          "at": 0.3
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "h3"
+          ],
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRİ KAÇIRSAK DA İYİYİZ. AMA DAHA GÜZELİ VAR.",
+      "say": "Veziri kaçırsak da iyi durumdayız. Ama Marşıl çok daha güzel bir kare buldu.",
+      "actions": [
+        {
+          "type": "clear"
+        },
+        {
+          "type": "arrow",
+          "from": "c3",
+          "to": "a3",
+          "color": "yellow",
+          "at": 0.15
+        },
+        {
+          "type": "clear",
+          "what": "arrows",
+          "at": 0.6
+        },
+        {
+          "type": "arrow",
+          "from": "d4",
+          "to": "e2",
+          "color": "orange",
+          "at": 0.65
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ ŞİMDİ NE YAPARSIN?",
+      "say": "Peki şimdi ne yaparsın? Düşün.",
+      "actions": [
+        {
+          "type": "clear"
+        }
+      ],
+      "expression": "thinking"
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ],
+      "expression": "thinking"
+    },
+    {
+      "caption": "Vg3!!",
+      "say": "Ve vezirimiz, ge üç karesine gidiyor!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c3g3",
+          "badge": "brilliant"
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRİMİZİ ÜÇ TAŞ BİRDEN ALABİLİR!",
+      "say": "Evet, vezirimizi şimdi üç taş birden alabilir!",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "h2",
+          "to": "g3",
+          "color": "red",
+          "at": 0.3
+        },
+        {
+          "type": "arrow",
+          "from": "f2",
+          "to": "g3",
+          "color": "red"
+        },
+        {
+          "type": "arrow",
+          "from": "g5",
+          "to": "g3",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "AMA TEHDİT: Vxh2# VE g2 AÇMAZDA!",
+      "say": "Ama vezir he ikiyi alıp mat etmekle tehdit ediyor. Ge piyonu da açmazda, kalemizi alamaz.",
+      "actions": [
+        {
+          "type": "clear",
+          "what": "arrows"
+        },
+        {
+          "type": "arrow",
+          "from": "g3",
+          "to": "h2",
+          "color": "orange",
+          "at": 0.1
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "h2"
+          ],
+          "color": "red"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "g2"
+          ],
+          "color": "yellow",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "hxg3 OLURSA: Ae2# MAT!",
+      "say": "He piyonu veziri alırsa, at e ikiye gider ve mat!",
+      "actions": [
+        {
+          "type": "clear"
+        },
+        {
+          "type": "move",
+          "uci": "h2g3",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "d4e2",
+          "badge": "mate"
+        }
+      ]
+    },
+    {
+      "caption": "fxg3 OLURSA: Ae2+ Şh1 Kxf1#",
+      "say": "Fe piyonu alırsa, at e iki şah, şah he bire kaçar ve kale fe biri alır, mat!",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/6qr/P1P2PPP/5RK1 w - - 2 24",
+          "last_move": "c3g3"
+        },
+        {
+          "type": "move",
+          "uci": "f2g3",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "d4e2"
+        },
+        {
+          "type": "move",
+          "uci": "g1h1"
+        },
+        {
+          "type": "move",
+          "uci": "f8f1",
+          "badge": "mate"
+        }
+      ]
+    },
+    {
+      "caption": "Vxg3 OLURSA: Ae2+ ÇATAL!",
+      "say": "Vezir alırsa, at e iki şah çeker ve vezire de çatal atar!",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/6qr/P1P2PPP/5RK1 w - - 2 24",
+          "last_move": "c3g3"
+        },
+        {
+          "type": "move",
+          "uci": "g5g3",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "d4e2",
+          "badge": "great"
+        },
+        {
+          "type": "arrow",
+          "from": "e2",
+          "to": "g1",
+          "color": "red"
+        },
+        {
+          "type": "arrow",
+          "from": "e2",
+          "to": "g3",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "caption": "Şh1 Axg3+ VE BİR TAŞ ÖNDEYİZ.",
+      "say": "Şah he bire kaçar, at veziri alır ve bir taş öndeyiz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g1h1"
+        },
+        {
+          "type": "move",
+          "uci": "e2g3"
+        }
+      ]
+    },
+    {
+      "caption": "OYUNDA BEYAZ, Vg3'ten SONRA TERK ETTİ!",
+      "say": "Oyunda beyaz, vezir ge üçü görünce terk etti!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/6qr/P1P2PPP/5RK1 w - - 2 24",
+          "last_move": "c3g3"
+        },
+        {
+          "type": "badge",
+          "square": "g3",
+          "kind": "brilliant",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "HER ALIŞ MAT YA DA TAŞ KAYBI: İŞTE ZEHİRLİ KARE!",
+      "say": "Almanın her yolu mat ya da taş kaybıysa, işte zehirli kare budur!",
+      "expression": "happy",
+      "hold": 0.6
+    }
+  ]
+}

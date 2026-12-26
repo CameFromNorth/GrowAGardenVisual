@@ -1,0 +1,359 @@
+{
+  "id": "09-legal-tuzagi",
+  "title": "Vezirini Ver, 3 Hamlede Mat Et: Légal Tuzağı",
+  "description": "Siyahın fili atımızı vezire karşı açmaza almış. Açmazı umursamayıp e5'i alıyoruz; rakip açgözlülük edip vezirimizi alırsa üç hafif taşla mat ediyoruz. Veziri almazsa da bir piyon öndeyiz. Ders: vezire karşı açmaz kesin değildir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#légaltuzağı",
+    "#satrançtuzakları",
+    "#açılış",
+    "#vezirfedası",
+    "#mat",
+    "#satrançdersi",
+    "#chesstraps"
+  ],
+  "orientation": "white",
+  "header": "Légal Tuzağı",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Stil 3, hand-written from scripts/09-legal-tuzagi.json + content/plan.json (legal-tuzagi). Alt hooks: (1) 'Vezirini bilerek kaptıran oyuncu nasıl kazanır?' (2) 'Atımız açmazda. Yine de oynarsak ne olur?' (3) 'Vezir gitti, üç taş kaldı: mat!' Delivers: entertainment + education. Attribution to Légal is traditional; no historical claim made in the video.",
+  "hook": {
+    "fen": "rn1q1bnr/ppp1kB1p/3p2p1/4N3/4P3/2N5/PPPP1PPP/R1BbK2R w KQ - 1 7",
+    "last_move": "e8e7",
+    "title": "Veziri ver, mat et",
+    "beats": [
+      {
+        "caption": "Vezirimizi bilerek verdik.",
+        "say": "Vezirimizi bilerek verdik.",
+        "actions": [
+          {
+            "type": "glow",
+            "square": "d1",
+            "color": "target",
+            "at": 0.3
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Çünkü sıradaki hamle mat!",
+        "highlight": [
+          "mat!"
+        ],
+        "say": "Çünkü sıradaki hamle, mat!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "c3d5",
+            "badge": "mate",
+            "burst": true,
+            "at": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Sakin bir başlangıç: e4, e5.",
+      "say": "Sakin bir başlangıç. e dört, e beş. Atımız fe üçe, siyah de altı.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "e4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "e5"
+        },
+        {
+          "type": "move",
+          "san": "Nf3"
+        },
+        {
+          "type": "move",
+          "san": "d6"
+        }
+      ]
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Filler çıkıyor, siyah g6 oynuyor.",
+      "say": "Filler oyuna giriyor. Diğer atımız ce üçe, siyah da ge altı oynuyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bc4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Bg4"
+        },
+        {
+          "type": "move",
+          "san": "Nc3"
+        },
+        {
+          "type": "move",
+          "san": "g6"
+        }
+      ]
+    },
+    {
+      "tag": "AÇMAZ",
+      "caption": "Siyahın fili atımızı vezire bağladı.",
+      "say": "Siyahın fili, atımızı vezire bağladı.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "g4",
+          "to": "d1",
+          "color": "target",
+          "at": 0.2
+        },
+        {
+          "type": "glow",
+          "square": "f3",
+          "color": "threat",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "tag": "AÇMAZ",
+      "caption": "At oynarsa vezirimiz açıkta kalır.",
+      "say": "At oynarsa, vezirimiz açıkta kalır.",
+      "actions": [
+        {
+          "type": "glow",
+          "square": "d1",
+          "color": "target",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İlk akla gelen, atı yerinde bırakmak. Değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "At yerinde kalsın, değil mi?",
+          "tag": "İlk akla gelen",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Hayır! At e5'teki piyonu alıyor.",
+      "highlight": [
+        "e5'teki piyonu alıyor."
+      ],
+      "say": "Hayır! Atımız e beşteki piyonu alıyor.",
+      "verify": {
+        "best": "Nxe5",
+        "at": "start"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f3e5",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.25
+        }
+      ]
+    },
+    {
+      "tag": "VEZİR AÇIKTA",
+      "caption": "Vezirimiz artık savunmasız.",
+      "say": "Açmazı hiç umursamadık. Vezirimiz artık savunmasız.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "g4",
+          "to": "d1",
+          "color": "threat",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "tag": "TUZAK",
+      "caption": "Siyah açgözlülük edip veziri alırsa...",
+      "say": "Siyah açgözlülük edip vezirimizi alırsa,",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g4d1",
+          "badge": "blunder",
+          "at": 0.4
+        }
+      ],
+      "dim": true
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Fil f7'yi alır, şah!",
+      "say": "filimiz fe yediyi alır, şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c4f7",
+          "badge": "great",
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "f7",
+          "to": "e8",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "caption": "Şahın gidebileceği tek kare e7.",
+      "say": "Şahın gidebileceği tek kare var: e yedi.",
+      "actions": [
+        {
+          "type": "glow",
+          "square": "e7",
+          "color": "target",
+          "at": 0.2
+        },
+        {
+          "type": "move",
+          "uci": "e8e7",
+          "at": 0.75
+        }
+      ]
+    },
+    {
+      "tag": "MAT",
+      "caption": "Öbür at d5'e gelir. Mat!",
+      "highlight": [
+        "Mat!"
+      ],
+      "say": "Öbür atımız de beşe gelir, ve mat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c3d5",
+          "badge": "mate",
+          "burst": true,
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "tag": "ÜÇ HAFİF TAŞ",
+      "caption": "Vezir yok, üç hafif taşla mat.",
+      "highlight": [
+        "üç hafif taşla mat."
+      ],
+      "say": "Vezir yok. Sadece üç hafif taşla mat!",
+      "verify": {
+        "fen": "rn1q1bnr/ppp1kB1p/3p2p1/4N3/4P3/2N5/PPPP1PPP/R1BbK2R w KQ - 1 7",
+        "mate_in": 1
+      },
+      "actions": [
+        {
+          "type": "glow",
+          "squares": [
+            "f7",
+            "e5",
+            "d5"
+          ],
+          "color": "target",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "tag": "İKİNCİ YOL",
+      "caption": "Peki siyah veziri almazsa?",
+      "say": "Peki siyah veziri almazsa? Piyonla atı alır.",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+          "last_move": "f3e5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "d6e5",
+          "at": 0.7
+        }
+      ]
+    },
+    {
+      "tag": "YİNE KAZANÇ",
+      "caption": "Vezir fili alır, bir piyon öndeyiz.",
+      "highlight": [
+        "bir piyon öndeyiz."
+      ],
+      "say": "Vezirimiz ge dörtteki fili alır, ve bir piyon öndeyiz.",
+      "verify": {
+        "eval_min": 1.5,
+        "for": "white",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d1g4",
+          "badge": "best",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Vezire bağlı taş yine de oynayabilir.",
+      "highlight": [
+        "yine de oynayabilir."
+      ],
+      "say": "Unutma: vezire bağlı bir taş, yine de oynayabilir!",
+      "hold": 0.4,
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+          "last_move": "f3e5",
+          "at": 0.0
+        },
+        {
+          "type": "burst",
+          "square": "e5",
+          "color": "target",
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "e5",
+          "to": "f7",
+          "color": "threat",
+          "at": 0.4
+        },
+        {
+          "type": "line",
+          "from": "c4",
+          "to": "f7",
+          "color": "threat",
+          "at": 0.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,382 @@
+{
+  "id": "19-blackburne-silin",
+  "title": "Açgözlüye Mat! Blackburne Shilling Tuzağı",
+  "description": "Blackburne Shilling Gambiti'nde beyaz e5 piyonunu alıyor, biz Vg5 ile hem ata hem g2'ye saldırıyoruz. Beyaz açgözlülük edip f7'yi alırsa g2 ve e4 düşüyor, atımız f3'te mat ediyor. Ders: açıkta duran her taş hediye değildir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#blackburne",
+    "#shillinggambit",
+    "#italyanoyunu",
+    "#satrançtuzakları",
+    "#mat",
+    "#chesstraps",
+    "#satrançdersi"
+  ],
+  "orientation": "black",
+  "header": "Blackburne Shilling",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Stil 3, written from content/plan.json (blackburne-silin); line re-verified with python-chess + Stockfish 1 thread d20: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nd4 4.Nxe5 Qg5 5.Nxf7? (5.O-O = equal) Qxg2 6.Rf1 Qxe4+ 7.Be2 Nf3# ; 7.Qe2 Nxe2 wins the queen (-6.5). Narrated as a trap that needs White's greed (5.Nxf7), not as a forced win. No historical claims about Blackburne. Alt hooks: 'Beyaz her şeyi aldı. Sonra mat oldu.' / 'f7'yi alan pişman olur.' / 'Bir kale, bir piyon... ve mat.' Delivers: entertainment + education.",
+  "hook": {
+    "fen": "r1b1kbnr/pppp1Npp/8/8/3nq3/8/PPPPBP1P/RNBQKR2 b Qkq - 1 7",
+    "last_move": "c4e2",
+    "title": "Açgözlüye mat",
+    "beats": [
+      {
+        "caption": "Beyaz f7'yi aldı, kalemize de saldırıyor.",
+        "say": "Beyaz fe yediyi aldı, kalemize de saldırıyor.",
+        "actions": [
+          {
+            "type": "line",
+            "from": "f7",
+            "to": "h8",
+            "color": "threat",
+            "at": 0.3
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Ama atımız f3'e geliyor: mat!",
+        "highlight": [
+          "mat!"
+        ],
+        "say": "Ama atımız fe üçe geliyor. Mat!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "d4f3",
+            "badge": "mate",
+            "burst": true,
+            "at": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Oyun İtalyan Oyunu gibi başlıyor.",
+      "say": "Oyun, İtalyan oyunu gibi başlıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "e4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "e5"
+        },
+        {
+          "type": "move",
+          "san": "Nf3"
+        },
+        {
+          "type": "move",
+          "san": "Nc6"
+        },
+        {
+          "type": "move",
+          "san": "Bc4"
+        }
+      ]
+    },
+    {
+      "tag": "GAMBİT",
+      "caption": "Atımız d4'e: Blackburne Shilling Gambiti.",
+      "highlight": [
+        "Blackburne Shilling Gambiti."
+      ],
+      "say": "Atımız de dörde. Bu, Blekbörn Şilin gambiti.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Nd4",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "tag": "YEM",
+      "caption": "Beyaz e5 piyonunu alıyor, f7'ye bakıyor.",
+      "say": "Beyaz, e beşteki piyonu alıyor ve fe yediye bakıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Nxe5",
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "e5",
+          "to": "f7",
+          "color": "threat",
+          "at": 0.6
+        },
+        {
+          "type": "line",
+          "from": "c4",
+          "to": "f7",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "ÇİFTE SALDIRI",
+      "caption": "Vezir g5'e: hem ata hem g2'ye saldırı.",
+      "highlight": [
+        "hem ata hem g2'ye"
+      ],
+      "say": "Vezirimiz ge beşe çıkıyor. Hem ata, hem ge ikiye saldırıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Qg5",
+          "burst": true,
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "g5",
+          "to": "e5",
+          "color": "threat",
+          "at": 0.6
+        },
+        {
+          "type": "line",
+          "from": "g5",
+          "to": "g2",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Beyaz için en cazibi, fe yediyi alıp çatal atmak. Değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "f7'yi alıp çatal atalım, değil mi?",
+          "tag": "Beyazın aklındaki",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "ÇATAL",
+      "caption": "Açgözlü beyaz f7'yi alıp çatal atıyor.",
+      "say": "Açgözlü beyaz fe yediyi alıyor. Vezirimize ve kalemize çatal!",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Nxf7",
+          "badge": "blunder",
+          "at": 0.2
+        },
+        {
+          "type": "line",
+          "from": "f7",
+          "to": "g5",
+          "color": "threat",
+          "at": 0.6
+        },
+        {
+          "type": "line",
+          "from": "f7",
+          "to": "h8",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "KARŞI SALDIRI",
+      "caption": "Umursamıyoruz: vezir g2'yi alıyor.",
+      "say": "Umursamıyoruz. Vezirimiz ge ikiyi alıyor, kale tehlikede.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Qxg2",
+          "at": 0.2
+        },
+        {
+          "type": "line",
+          "from": "g2",
+          "to": "h1",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "caption": "Kale f1'e kaçıyor.",
+      "say": "Kale, fe bire kaçıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Rf1",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Vezir e4'ü alıyor, şah!",
+      "say": "Vezirimiz e dördü alıyor, şah!",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Qxe4+",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "caption": "Beyaz araya filini koyuyor.",
+      "say": "Beyaz, araya filini koyuyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Be2",
+          "at": 0.2
+        },
+        {
+          "type": "line",
+          "from": "e4",
+          "to": "e2",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "MAT",
+      "caption": "At f3'e: mat!",
+      "highlight": [
+        "mat!"
+      ],
+      "say": "Atımız fe üçe. Mat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d4f3",
+          "badge": "mate",
+          "burst": true,
+          "at": 0.2
+        },
+        {
+          "type": "line",
+          "from": "f3",
+          "to": "e1",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "NEDEN MAT?",
+      "caption": "Şahın kaçacak karesi yok, fil de açmazda.",
+      "highlight": [
+        "açmazda."
+      ],
+      "say": "Şahın kaçacak karesi yok. Fil de açmazda, atı alamıyor.",
+      "actions": [
+        {
+          "type": "glow",
+          "squares": [
+            "d1",
+            "d2",
+            "e2",
+            "f1",
+            "f2"
+          ],
+          "color": "threat",
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "e4",
+          "to": "e2",
+          "color": "threat",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "tag": "İKİNCİ YOL",
+      "caption": "Araya vezir koysa da vezirini kaybeder.",
+      "highlight": [
+        "vezirini kaybeder."
+      ],
+      "say": "Araya vezirini koysa, bu kez vezirini kaybeder.",
+      "verify": {
+        "eval_min": 5.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r1b1kbnr/pppp1Npp/8/8/2Bnq3/8/PPPP1P1P/RNBQKR2 w Qkq - 0 7",
+          "last_move": "g2e4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "d1e2",
+          "at": 0.35
+        },
+        {
+          "type": "move",
+          "uci": "d4e2"
+        }
+      ]
+    },
+    {
+      "tag": "DOĞRU SAVUNMA",
+      "caption": "Beyaz rok atsaydı oyun dengede kalırdı.",
+      "say": "Beyaz fe yediyi almayıp rok atsaydı, oyun dengede kalırdı.",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r1b1kbnr/pppp1ppp/8/4N1q1/2BnP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 5",
+          "last_move": "d8g5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "e1g1",
+          "badge": "best",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Açıkta duran her taş hediye değildir.",
+      "highlight": [
+        "hediye değildir."
+      ],
+      "say": "Açıkta duran her taş, hediye değildir.",
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "r1b1kbnr/pppp1Npp/8/8/4q3/5n2/PPPPBP1P/RNBQKR2 w Qkq - 2 8",
+          "last_move": "d4f3",
+          "at": 0.0
+        },
+        {
+          "type": "burst",
+          "square": "f3",
+          "color": "target",
+          "at": 0.3
+        }
+      ],
+      "hold": 0.4
+    }
+  ]
+}

@@ -1,0 +1,665 @@
+[
+{
+"san": null,
+"cp": 24,
+"mate": null,
+"best": "e4",
+"pv": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4",
+"depth": 24
+},
+{
+"san": "Nf3",
+"cp": 21,
+"mate": null,
+"best": "d5",
+"pv": "1... d5 2. d4 e6 3. g3 c5 4. c4 dxc4 5. Bg2",
+"depth": 24
+},
+{
+"san": "Nf6",
+"cp": 22,
+"mate": null,
+"best": "d4",
+"pv": "2. d4 d5 3. c4 e6 4. g3 Bb4+ 5. Bd2 Be7",
+"depth": 24
+},
+{
+"san": "c4",
+"cp": 19,
+"mate": null,
+"best": "e6",
+"pv": "2... e6 3. d4 d5 4. g3 Bb4+ 5. Bd2 Be7 6. Bg2",
+"depth": 24
+},
+{
+"san": "g6",
+"cp": 42,
+"mate": null,
+"best": "Nc3",
+"pv": "3. Nc3 c5 4. e4 Nc6 5. d4 cxd4 6. Nxd4 d6",
+"depth": 24
+},
+{
+"san": "Nc3",
+"cp": 48,
+"mate": null,
+"best": "c5",
+"pv": "3... c5 4. e4 Nc6 5. d4 cxd4 6. Nxd4 Nxd4 7. Qxd4",
+"depth": 24
+},
+{
+"san": "Bg7",
+"cp": 48,
+"mate": null,
+"best": "e4",
+"pv": "4. e4 O-O 5. d4 d6 6. Be2 e5 7. O-O Nc6",
+"depth": 24
+},
+{
+"san": "d4",
+"cp": 31,
+"mate": null,
+"best": "d5",
+"pv": "4... d5 5. cxd5 Nxd5 6. e4 Nxc3 7. bxc3 c5 8. Rb1",
+"depth": 24
+},
+{
+"san": "O-O",
+"cp": 61,
+"mate": null,
+"best": "e4",
+"pv": "5. e4 d6 6. Be2 e5 7. O-O exd4 8. Nxd4 Re8",
+"depth": 24
+},
+{
+"san": "Bf4",
+"cp": 14,
+"mate": null,
+"best": "d5",
+"pv": "5... d5 6. Rc1 dxc4 7. e3 Be6 8. Ng5 Bd5 9. e4",
+"depth": 24
+},
+{
+"san": "d5",
+"cp": 14,
+"mate": null,
+"best": "Rc1",
+"pv": "6. Rc1 c5 7. dxc5 dxc4 8. Qxd8 Rxd8 9. e4 Nfd7",
+"depth": 24
+},
+{
+"san": "Qb3",
+"cp": -23,
+"mate": null,
+"best": "c5",
+"pv": "6... c5 7. cxd5 cxd4 8. Nxd4 Nxd5 9. Qxd5 Bxd4 10. O-O-O",
+"depth": 24
+},
+{
+"san": "dxc4",
+"cp": 10,
+"mate": null,
+"best": "Qxc4",
+"pv": "7. Qxc4 Bf5 8. e3 c6 9. Qb3 b5 10. a4 Qa5",
+"depth": 24
+},
+{
+"san": "Qxc4",
+"cp": 8,
+"mate": null,
+"best": "Bf5",
+"pv": "7... Bf5 8. e3 c6 9. Qb3 b5 10. Be2 a5 11. a3",
+"depth": 24
+},
+{
+"san": "c6",
+"cp": 16,
+"mate": null,
+"best": "e4",
+"pv": "8. e4 Qa5 9. b4 Qd8 10. a4 a5 11. b5 Be6",
+"depth": 24
+},
+{
+"san": "e4",
+"cp": 15,
+"mate": null,
+"best": "Qa5",
+"pv": "8... Qa5 9. b4 Qd8 10. a4 a5 11. b5 Be6 12. Qd3",
+"depth": 24
+},
+{
+"san": "Nbd7",
+"cp": 84,
+"mate": null,
+"best": "Rd1",
+"pv": "9. Rd1 Nh5 10. Be3 Nb6 11. Qb3 Be6 12. Qc2 Qc7",
+"depth": 24
+},
+{
+"san": "Rd1",
+"cp": 66,
+"mate": null,
+"best": "Qa5",
+"pv": "9... Qa5 10. b4 Qd8 11. Be2 Nb6 12. Qb3 Be6 13. Qb1",
+"depth": 24
+},
+{
+"san": "Nb6",
+"cp": 88,
+"mate": null,
+"best": "Qb3",
+"pv": "10. Qb3 Bg4 11. Be2 Nfd7 12. h4 Qe8 13. h5 Bxh5",
+"depth": 24
+},
+{
+"san": "Qc5",
+"cp": 16,
+"mate": null,
+"best": "Bg4",
+"pv": "10... Bg4 11. Be2 Bxf3 12. Bxf3 Nfd7 13. Qa3 e5 14. dxe5",
+"depth": 24
+},
+{
+"san": "Bg4",
+"cp": 17,
+"mate": null,
+"best": "Be2",
+"pv": "11. Be2 Bxf3 12. Bxf3 Nfd7 13. Qa3 e5 14. dxe5 Re8",
+"depth": 24
+},
+{
+"san": "Bg5",
+"cp": -235,
+"mate": null,
+"best": "Na4",
+"pv": "11... Na4 12. Qa3 Nxc3 13. bxc3 Nxe4 14. Be3 b5 15. Be2",
+"depth": 24
+},
+{
+"san": "Na4",
+"cp": -238,
+"mate": null,
+"best": "Qa3",
+"pv": "12. Qa3 Nxc3 13. bxc3 Nxe4 14. Be3 b5 15. Be2 a5",
+"depth": 24
+},
+{
+"san": "Qa3",
+"cp": -226,
+"mate": null,
+"best": "Nxc3",
+"pv": "12... Nxc3 13. bxc3 Nxe4 14. Be3 b5 15. Be2 a5 16. O-O",
+"depth": 24
+},
+{
+"san": "Nxc3",
+"cp": -222,
+"mate": null,
+"best": "bxc3",
+"pv": "13. bxc3 Nxe4 14. Be3 b5 15. Be2 a5 16. O-O Qd6",
+"depth": 24
+},
+{
+"san": "bxc3",
+"cp": -221,
+"mate": null,
+"best": "Nxe4",
+"pv": "13... Nxe4 14. Be3 Bxf3 15. gxf3 Nf6 16. c4 Qc7 17. Be2",
+"depth": 24
+},
+{
+"san": "Nxe4",
+"cp": -235,
+"mate": null,
+"best": "Be3",
+"pv": "14. Be3 b5 15. Be2 a5 16. O-O Qd6 17. Qxd6 exd6",
+"depth": 24
+},
+{
+"san": "Bxe7",
+"cp": -290,
+"mate": null,
+"best": "Qd5",
+"pv": "14... Qd5 15. c4 Qe6 16. Bxf8 Bxf8 17. c5 Bxf3 18. Qxf3",
+"depth": 24
+},
+{
+"san": "Qb6",
+"cp": -217,
+"mate": null,
+"best": "Bc4",
+"pv": "15. Bc4 Nxc3 16. Bc5 Rfe8+ 17. Kf1 Be6 18. Qxc3 Qxc5",
+"depth": 24
+},
+{
+"san": "Bc4",
+"cp": -208,
+"mate": null,
+"best": "Nxc3",
+"pv": "15... Nxc3 16. Bc5 Rfe8+ 17. Kf1 Be6 18. Qxc3 Qxc5 19. dxc5",
+"depth": 24
+},
+{
+"san": "Nxc3",
+"cp": -245,
+"mate": null,
+"best": "Bc5",
+"pv": "16. Bc5 Rfe8+ 17. Kf1 Be6 18. Qxc3 Qxc5 19. dxc5 Bxc3",
+"depth": 24
+},
+{
+"san": "Bc5",
+"cp": -241,
+"mate": null,
+"best": "Rfe8+",
+"pv": "16... Rfe8+ 17. Kf1 Be6 18. Qxc3 Qxc5 19. dxc5 Bxc3 20. Bxe6",
+"depth": 24
+},
+{
+"san": "Rfe8+",
+"cp": -265,
+"mate": null,
+"best": "Kf1",
+"pv": "17. Kf1 Be6 18. Qxc3 Qxc5 19. dxc5 Bxc3 20. Bxe6 Rxe6",
+"depth": 24
+},
+{
+"san": "Kf1",
+"cp": -265,
+"mate": null,
+"best": "Be6",
+"pv": "17... Be6 18. Qxc3 Qxc5 19. dxc5 Bxc3 20. Bxe6 Rxe6 21. g3",
+"depth": 24
+},
+{
+"san": "Be6",
+"cp": -257,
+"mate": null,
+"best": "Qxc3",
+"pv": "18. Qxc3 Qxc5 19. dxc5 Bxc3 20. Bxe6 Rxe6 21. g3 Rae8",
+"depth": 24
+},
+{
+"san": "Bxb6",
+"cp": -602,
+"mate": null,
+"best": "Bxc4+",
+"pv": "18... Bxc4+ 19. Kg1 Ne2+ 20. Kf1 Nxd4+ 21. Kg1 Ne2+ 22. Kf1",
+"depth": 24
+},
+{
+"san": "Bxc4+",
+"cp": -628,
+"mate": null,
+"best": "Kg1",
+"pv": "19. Kg1 Ne2+ 20. Kf1 Nxd4+ 21. Kg1 Ne2+ 22. Kf1 Nc3+",
+"depth": 24
+},
+{
+"san": "Kg1",
+"cp": -630,
+"mate": null,
+"best": "Ne2+",
+"pv": "19... Ne2+ 20. Kf1 Nxd4+ 21. Kg1 Ne2+ 22. Kf1 Nc3+ 23. Kg1",
+"depth": 24
+},
+{
+"san": "Ne2+",
+"cp": -637,
+"mate": null,
+"best": "Kf1",
+"pv": "20. Kf1 Nxd4+ 21. Kg1 Ne2+ 22. Kf1 Nc3+ 23. Kg1 axb6",
+"depth": 24
+},
+{
+"san": "Kf1",
+"cp": -642,
+"mate": null,
+"best": "Nc3+",
+"pv": "20... Nc3+ 21. Kg1 Ne2+ 22. Kf1 Nxd4+ 23. Kg1 Ne2+ 24. Kf1",
+"depth": 24
+},
+{
+"san": "Nxd4+",
+"cp": -640,
+"mate": null,
+"best": "Kg1",
+"pv": "21. Kg1 Ne2+ 22. Kf1 Nc3+ 23. Kg1 axb6 24. Qb4 Ra4",
+"depth": 24
+},
+{
+"san": "Kg1",
+"cp": -640,
+"mate": null,
+"best": "Ne2+",
+"pv": "21... Ne2+ 22. Kf1 Nc3+ 23. Kg1 axb6 24. Qb4 Ra4 25. Qxb6",
+"depth": 24
+},
+{
+"san": "Ne2+",
+"cp": -649,
+"mate": null,
+"best": "Kf1",
+"pv": "22. Kf1 Nc3+ 23. Kg1 axb6 24. Qb4 Ra4 25. Qxa4 Nxa4",
+"depth": 24
+},
+{
+"san": "Kf1",
+"cp": -651,
+"mate": null,
+"best": "Nd4+",
+"pv": "22... Nd4+ 23. Kg1 Ne2+ 24. Kf1 Nc3+ 25. Kg1 axb6 26. Qb4",
+"depth": 24
+},
+{
+"san": "Nc3+",
+"cp": -651,
+"mate": null,
+"best": "Kg1",
+"pv": "23. Kg1 axb6 24. Qb4 Ra4 25. Qxa4 Nxa4 26. h4 h5",
+"depth": 24
+},
+{
+"san": "Kg1",
+"cp": -634,
+"mate": null,
+"best": "Ne2+",
+"pv": "23... Ne2+ 24. Kf1 Nc3+ 25. Kg1 axb6 26. Qb4 Ra4 27. Qxa4",
+"depth": 24
+},
+{
+"san": "axb6",
+"cp": -648,
+"mate": null,
+"best": "Qb4",
+"pv": "24. Qb4 Ra4 25. Qxa4 Nxa4 26. h4 h5 27. a3 b5",
+"depth": 24
+},
+{
+"san": "Qb4",
+"cp": -639,
+"mate": null,
+"best": "Ra4",
+"pv": "24... Ra4 25. Qxa4 Nxa4 26. h4 h5 27. Kh2 Bc3 28. a3",
+"depth": 24
+},
+{
+"san": "Ra4",
+"cp": -649,
+"mate": null,
+"best": "Qxa4",
+"pv": "25. Qxa4 Nxa4 26. h4 h5 27. Kh2 Bc3 28. Ng5 b5",
+"depth": 24
+},
+{
+"san": "Qxb6",
+"cp": -646,
+"mate": null,
+"best": "Nxd1",
+"pv": "25... Nxd1 26. h3 Rxa2 27. Kh2 Nxf2 28. Re1 Ne4 29. Qxb7",
+"depth": 24
+},
+{
+"san": "Nxd1",
+"cp": -672,
+"mate": null,
+"best": "a3",
+"pv": "26. a3 Rxa3 27. Qxb7 Bd5 28. h4 Ra2 29. Qd7 Rea8",
+"depth": 24
+},
+{
+"san": "h3",
+"cp": -699,
+"mate": null,
+"best": "Rxa2",
+"pv": "26... Rxa2 27. Kh2 Nxf2 28. Re1 Ne4 29. Qc7 Bd5 30. Qd7",
+"depth": 24
+},
+{
+"san": "Rxa2",
+"cp": -699,
+"mate": null,
+"best": "Kh2",
+"pv": "27. Kh2 Nxf2 28. Re1 Ne4 29. Qc7 Bd5 30. Qd7 Raa8",
+"depth": 24
+},
+{
+"san": "Kh2",
+"cp": -704,
+"mate": null,
+"best": "Nxf2",
+"pv": "27... Nxf2 28. Re1 Ne4 29. Qc7 Bd5 30. Qd7 Raa8 31. Rd1",
+"depth": 24
+},
+{
+"san": "Nxf2",
+"cp": -725,
+"mate": null,
+"best": "Re1",
+"pv": "28. Re1 Ne4 29. Qc7 Bd5 30. Qd7 Raa8 31. Rc1 Bf8",
+"depth": 24
+},
+{
+"san": "Re1",
+"cp": -742,
+"mate": null,
+"best": "Ne4",
+"pv": "28... Ne4 29. Qc7 Bd5 30. h4 h5 31. Kh1 b5 32. Rc1",
+"depth": 24
+},
+{
+"san": "Rxe1",
+"cp": -796,
+"mate": null,
+"best": "Qd8+",
+"pv": "29. Qd8+ Bf8 30. Nxe1 Bd5 31. Qb8 Ne4 32. Nf3 Kg7",
+"depth": 24
+},
+{
+"san": "Qd8+",
+"cp": -815,
+"mate": null,
+"best": "Bf8",
+"pv": "29... Bf8 30. Nxe1 Bd5 31. Kg3 Kg7 32. Kf4 Re2 33. Nf3",
+"depth": 24
+},
+{
+"san": "Bf8",
+"cp": -822,
+"mate": null,
+"best": "Nxe1",
+"pv": "30. Nxe1 Bd5 31. Qc7 Ne4 32. Qb8 Kg7 33. Qe5+ f6",
+"depth": 24
+},
+{
+"san": "Nxe1",
+"cp": -836,
+"mate": null,
+"best": "Bd5",
+"pv": "30... Bd5 31. Qb8 Ne4 32. Nf3 Kg7 33. Qe5+ f6 34. Qc7+",
+"depth": 24
+},
+{
+"san": "Bd5",
+"cp": -840,
+"mate": null,
+"best": "Qb8",
+"pv": "31. Qb8 Ne4 32. Nd3 Kg7 33. Qe5+ f6 34. Qc7+ Bf7",
+"depth": 24
+},
+{
+"san": "Nf3",
+"cp": -861,
+"mate": null,
+"best": "Ne4",
+"pv": "31... Ne4 32. Qb8 Kg7 33. Qe5+ f6 34. Qc7+ Bf7 35. Ne5",
+"depth": 24
+},
+{
+"san": "Ne4",
+"cp": -870,
+"mate": null,
+"best": "Qb8",
+"pv": "32. Qb8 Kg7 33. Qe5+ f6 34. Qc7+ Bf7 35. Ne5 fxe5",
+"depth": 24
+},
+{
+"san": "Qb8",
+"cp": -883,
+"mate": null,
+"best": "Kg7",
+"pv": "32... Kg7 33. Qe5+ f6 34. Qc7+ Bf7 35. Ne5 fxe5 36. Qxe5+",
+"depth": 24
+},
+{
+"san": "b5",
+"cp": -780,
+"mate": null,
+"best": "Ne1",
+"pv": "33. Ne1 Nd6 34. h4 h5 35. Nd3 Rxg2+ 36. Kh3 Ra2",
+"depth": 24
+},
+{
+"san": "h4",
+"cp": -868,
+"mate": null,
+"best": "h5",
+"pv": "33... h5 34. Kh3 Re2 35. Kh2 Nf6 36. Kg1 Re8 37. Qb6",
+"depth": 24
+},
+{
+"san": "h5",
+"cp": -889,
+"mate": null,
+"best": "Kh3",
+"pv": "34. Kh3 Re2 35. Kh2 Nf6 36. Kg1 Re8 37. Qb6 b4",
+"depth": 24
+},
+{
+"san": "Ne5",
+"cp": -1028,
+"mate": null,
+"best": "Kg7",
+"pv": "34... Kg7 35. Qxf8+ Kxf8 36. Kh3 Ke7 37. Nf3 Be6+ 38. Kh2",
+"depth": 24
+},
+{
+"san": "Kg7",
+"cp": -1106,
+"mate": null,
+"best": "Nxf7",
+"pv": "35. Nxf7 Kxf7 36. Qf4+ Nf6 37. Qc7+ Be7 38. Qb7 b4",
+"depth": 24
+},
+{
+"san": "Kg1",
+"cp": -1335,
+"mate": null,
+"best": "Bc5+",
+"pv": "35... Bc5+ 36. Kh2 Bd6 37. Qxd6 Nxd6 38. Nd3 Rxg2+ 39. Kh3",
+"depth": 24
+},
+{
+"san": "Bc5+",
+"cp": null,
+"mate": -19,
+"best": "Kh2",
+"pv": "36. Kh2 Bd6 37. Qxd6 Nxd6 38. Kh3 Bxg2+ 39. Kh2 Bd5+",
+"depth": 24
+},
+{
+"san": "Kf1",
+"cp": null,
+"mate": -6,
+"best": "Ng3+",
+"pv": "36... Ng3+ 37. Ke1 Bb4+ 38. Kd1 Bb3+ 39. Kc1 Ne2+ 40. Kb1",
+"depth": 24
+},
+{
+"san": "Ng3+",
+"cp": null,
+"mate": -4,
+"best": "Ke1",
+"pv": "37. Ke1 Bb3 38. Qh8+ Kxh8 39. Nxf7+ Kg7 40. Nd6 Re2#",
+"depth": 24
+},
+{
+"san": "Ke1",
+"cp": null,
+"mate": -4,
+"best": "Bb3",
+"pv": "37... Bb3 38. Qh8+ Kxh8 39. Nxf7+ Kg7 40. Nd6 Re2#",
+"depth": 24
+},
+{
+"san": "Bb4+",
+"cp": null,
+"mate": -4,
+"best": "Kd1",
+"pv": "38. Kd1 Bb3+ 39. Kc1 Ne2+ 40. Kb1 Nc3+ 41. Kc1 Ba3#",
+"depth": 24
+},
+{
+"san": "Kd1",
+"cp": null,
+"mate": -4,
+"best": "Bb3+",
+"pv": "38... Bb3+ 39. Kc1 Ne2+ 40. Kb1 Nc3+ 41. Kc1 Ba3#",
+"depth": 24
+},
+{
+"san": "Bb3+",
+"cp": null,
+"mate": -3,
+"best": "Kc1",
+"pv": "39. Kc1 Ne2+ 40. Kb1 Nc3+ 41. Kc1 Ba3#",
+"depth": 24
+},
+{
+"san": "Kc1",
+"cp": null,
+"mate": -3,
+"best": "Ne2+",
+"pv": "39... Ne2+ 40. Kb1 Nc3+ 41. Kc1 Ba3#",
+"depth": 24
+},
+{
+"san": "Ne2+",
+"cp": null,
+"mate": -2,
+"best": "Kb1",
+"pv": "40. Kb1 Nc3+ 41. Kc1 Ba3#",
+"depth": 24
+},
+{
+"san": "Kb1",
+"cp": null,
+"mate": -2,
+"best": "Nc3+",
+"pv": "40... Nc3+ 41. Kc1 Ba3#",
+"depth": 24
+},
+{
+"san": "Nc3+",
+"cp": null,
+"mate": -1,
+"best": "Kc1",
+"pv": "41. Kc1 Ba3#",
+"depth": 24
+},
+{
+"san": "Kc1",
+"cp": null,
+"mate": -1,
+"best": "Ba3#",
+"pv": "41... Ba3#",
+"depth": 24
+},
+{
+"san": "Rc2#",
+"cp": null,
+"mate": 0,
+"best": null,
+"depth": 0
+}
+]

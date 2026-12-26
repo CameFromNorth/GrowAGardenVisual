@@ -1,0 +1,431 @@
+{
+  "id": "01-reti-etudu",
+  "title": "İmkânsız Görünen Beraberlik: Réti Etüdü",
+  "description": "Şahımız iki piyona da çok uzak, siyahın piyonu vezir olmak için koşuyor. Richard Réti'nin 1921 tarihli ünlü etüdünde şah çapraz yürüyerek oyunu kurtarıyor. Ders: çapraz giden şah iki hedefe birden yaklaşır.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#oyunsonu",
+    "#rétietüdü",
+    "#satrançetüdü",
+    "#şahyürüyüşü",
+    "#satrançdersi",
+    "#endgame"
+  ],
+  "orientation": "white",
+  "start_fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+  "notes": "Alt hooks: (1) 'Bu şah piyona asla yetişemez… değil mi?' (2) 'Geometri dersi: köşegen, düz yoldan kısa olabilir mi?' (3) 'Kaybedilmiş görünen bu oyunu tek bir fikir kurtarıyor.' Delivers: education + emotion (surprise).",
+  "beats": [
+    {
+      "caption": "ŞAHIMIZ İKİ PİYONA DA ÇOK UZAK. BU OYUNU NASIL KURTARIRIZ?",
+      "say": "Şahımız iki piyona da çok uzak. Bu oyunu nasıl kurtarırız?",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "h5",
+          "to": "h1",
+          "color": "red",
+          "at": 0.15
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "h8",
+            "c6"
+          ],
+          "color": "yellow",
+          "at": 0.15
+        }
+      ],
+      "expression": "surprised"
+    },
+    {
+      "caption": "RICHARD RÉTI, 1921. SIRA BİZDE.",
+      "say": "Bu etüt, Reti adlı ustanın yüz yıllık bir eseri. Hamle sırası bizde.",
+      "actions": []
+    },
+    {
+      "caption": "SİYAHIN PİYONU VEZİR OLMAYA KOŞUYOR,",
+      "say": "Siyahın piyonu vezir olmaya koşuyor,",
+      "actions": [
+        {
+          "type": "clear"
+        },
+        {
+          "type": "arrow",
+          "from": "h5",
+          "to": "h1",
+          "color": "red",
+          "at": 0.2
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "h1"
+          ],
+          "color": "red",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "caption": "ŞAHI DA c6'daki PİYONUMUZU YİYECEK.",
+      "say": "siyah şah da ce altıdaki piyonumuzu yiyecek.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "a6",
+          "to": "c6",
+          "color": "red",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "Şh7 İLE PİYONUN PEŞİNE DÜŞERSEK?",
+      "say": "Şah he yediye gidip piyonun peşine düşersek?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8h7",
+          "at": 0.2,
+          "badge": "mistake"
+        },
+        {
+          "type": "move",
+          "uci": "h5h4"
+        }
+      ]
+    },
+    {
+      "caption": "Şg6 h3, Şf5 h2…",
+      "say": "Şahımız koşar, piyon da koşar. Ama şahımız hep bir adım geride.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h7g6",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "h4h3"
+        },
+        {
+          "type": "move",
+          "uci": "g6f5"
+        },
+        {
+          "type": "move",
+          "uci": "h3h2"
+        }
+      ]
+    },
+    {
+      "caption": "BİR TEMPO GEÇ KALDIK. PİYON VEZİR OLUR.",
+      "say": "Bir tempo geç kaldık. Piyon vezir olur.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "h2",
+          "to": "h1",
+          "color": "red",
+          "at": 0.1
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "h1"
+          ],
+          "color": "red",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ ÖNCE c7 OYNARSAK?",
+      "say": "Peki önce piyonu ce yediye sürersek?",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "c6c7",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "Şb7 VE PİYONUMUZ DURUR.",
+      "say": "Şah be yediye gelir ve piyonumuz durur.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a6b7",
+          "at": 0.1
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "c8"
+          ],
+          "color": "red",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "SONRA ŞAH PİYONU YER, SİYAH VEZİR ÇIKARIR.",
+      "say": "Siyah şah piyonumuzu yer, sonra da yeni bir vezir çıkarır.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "h5",
+          "to": "h1",
+          "color": "red",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "GERİ DÖNELİM. PEKİ ŞİMDİ NE YAPARSIN?",
+      "say": "Hadi geri dönelim. Peki, şimdi ne yaparsın?",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+          "at": 0.0
+        }
+      ],
+      "expression": "thinking"
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ],
+      "expression": "thinking"
+    },
+    {
+      "caption": "Şg7!!",
+      "say": "Şahımızı ge yediye oynuyoruz! Çapraz gidiyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8g7",
+          "badge": "brilliant",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "caption": "HEM SİYAH PİYONA HEM c6'ya YAKLAŞIYORUZ.",
+      "say": "Hem siyahın piyonunun peşindeyiz, hem de kendi piyonumuza yaklaşıyoruz.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "g7",
+          "to": "g4",
+          "color": "orange",
+          "at": 0.1
+        },
+        {
+          "type": "arrow",
+          "from": "g7",
+          "to": "e5",
+          "color": "yellow",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "SİYAH PİYONU SÜRER: h4.",
+      "say": "Siyah piyonunu he dörde sürer.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h5h4",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "caption": "Şf6! YİNE ÇAPRAZ, YİNE İKİ HEDEF.",
+      "say": "Şahımız fe altıya! Yine çapraz, yine iki hedef.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g7f6",
+          "badge": "great",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "caption": "SİYAH KOŞMAYA DEVAM EDERSE: h3,",
+      "say": "Siyah koşmaya devam ederse, piyon he üçe,",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h4h3",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "Şe7! BİZİM PİYON DA KOŞAR.",
+      "say": "şahımız e yediye gider ve bizim piyonumuz da koşar.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f6e7",
+          "badge": "great",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "h3h2"
+        },
+        {
+          "type": "move",
+          "uci": "c6c7"
+        },
+        {
+          "type": "move",
+          "uci": "a6b7"
+        }
+      ]
+    },
+    {
+      "caption": "Şd7 h1=V c8=V+ VE BERABERLİK.",
+      "say": "Şah de yedi, iki taraf da vezir çıkarır. Beraberlik.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e7d7",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "h2h1q"
+        },
+        {
+          "type": "move",
+          "uci": "c7c8q"
+        }
+      ]
+    },
+    {
+      "caption": "İŞTE BU YÜZDEN SİYAH Şb6 OYNUYOR.",
+      "say": "İşte bu yüzden siyah, şahını be altıya oynuyor.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "8/8/k1P2K2/8/7p/8/8/8 b - - 1 2",
+          "last_move": "g7f6",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "a6b6",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "Şe5! ŞİMDİ c7 TEHDİDİ VAR.",
+      "say": "Şahımız e beşe! Şimdi piyonumuzu ce yediye sürmekle tehdit ediyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f6e5",
+          "badge": "great",
+          "at": 0.0
+        },
+        {
+          "type": "arrow",
+          "from": "c6",
+          "to": "c7",
+          "color": "orange",
+          "at": 0.45
+        },
+        {
+          "type": "arrow",
+          "from": "e5",
+          "to": "d6",
+          "color": "orange",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "SİYAH PİYONUMUZU ALIYOR: Şxc6.",
+      "say": "Siyah piyonumuzu alıyor, ama bir tempo harcıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b6c6",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "caption": "Şf4! ARTIK PİYONU YAKALARIZ.",
+      "say": "Şahımızı fe dörde getiriyoruz! Artık piyonu yakalayabiliriz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e5f4",
+          "badge": "great",
+          "at": 0.0
+        },
+        {
+          "type": "arrow",
+          "from": "f4",
+          "to": "g3",
+          "color": "green",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "h3 Şg3, h2 Şxh2. BERABERLİK!",
+      "say": "Piyon ilerler, şahımız onu yakalar. Beraberlik!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h4h3",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "f4g3"
+        },
+        {
+          "type": "move",
+          "uci": "h3h2"
+        },
+        {
+          "type": "move",
+          "uci": "g3h2",
+          "badge": "best"
+        }
+      ]
+    },
+    {
+      "caption": "ÇAPRAZ YÜRÜYEN ŞAH İKİ İŞİ BİRDEN YAPAR!",
+      "say": "Çapraz yürüyen şah, iki işi birden yapar!",
+      "expression": "happy",
+      "hold": 0.6,
+      "actions": []
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "id": "13-anastasia-mati",
+  "title": "Anastasya Matı: Önce Kilitle, Sonra Veziri Ver!",
+  "description": "Vezirimiz h7'ye bakıyor ama hemen alırsak siyah şah kaçıyor. Önce atla şah çekip kaçış karelerini kilitliyoruz, sonra vezir fedasıyla şahı h7'ye çekip kaleyle mat ediyoruz. Ders: önce kaçış karelerini kapat, sonra feda et.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#anastasyamatı",
+    "#matkalıpları",
+    "#vezirfedası",
+    "#satrançtaktikleri",
+    "#satrançdersi",
+    "#checkmate"
+  ],
+  "orientation": "white",
+  "start_fen": "q4rk1/5ppp/8/3N3Q/8/4R3/5PPP/6K1 w - - 0 1",
+  "notes": "Alt hooks: (1) 'Veziri hemen verirsek kaybederiz. Bir hamle önce ne yapmalıyız?' (2) 'At ile kalenin en sevdiği mat: Anastasya!' (3) '3 hamlede mat var. Görebiliyor musun?' Delivers: education + entertainment (mating pattern with queen sacrifice).",
+  "beats": [
+    {
+      "caption": "VEZİR h7'ye BAKIYOR AMA ŞAH KAÇIYOR. NASIL KİLİTLERİZ?",
+      "say": "Vezirimiz he yediye bakıyor ama şah kaçabiliyor. Onu nasıl kilitleriz?",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "h5",
+          "to": "h7",
+          "color": "red",
+          "at": 0.2
+        },
+        {
+          "type": "arrow",
+          "from": "e3",
+          "to": "h3",
+          "color": "orange",
+          "at": 0.5
+        }
+      ],
+      "expression": "surprised"
+    },
+    {
+      "caption": "HEMEN Vxh7+?? OYNARSAK?",
+      "say": "Peki hemen vezirle he yediyi alırsak?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h5h7",
+          "badge": "blunder",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "Şxh7 Kh3+ Şg6. ŞAH KAÇTI!",
+      "say": "Şah alır, kale şah çeker, ama şah ge altıya kaçar!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g8h7",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "e3h3"
+        },
+        {
+          "type": "move",
+          "uci": "h7g6"
+        }
+      ]
+    },
+    {
+      "caption": "VE BİR VEZİR EKSİĞİZ.",
+      "say": "Ve bir vezir eksik kaldık.",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "g6"
+          ],
+          "color": "yellow",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "caption": "GERİ DÖNELİM. ÖNCE KAÇIŞ KARELERİNİ KAPATMALIYIZ.",
+      "say": "Geri dönelim. Önce şahın kaçış karelerini kapatmalıyız.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "q4rk1/5ppp/8/3N3Q/8/4R3/5PPP/6K1 w - - 0 1",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "caption": "Ae7+! ŞAH!",
+      "say": "At e yediye, şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d5e7",
+          "badge": "great",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "caption": "ŞAHIN TEK KARESİ VAR: Şh8.",
+      "say": "Şahın gidebileceği tek kare var. Şah he sekize.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g8h8",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "caption": "AT e7'den g6 VE g8'i KİLİTLİYOR.",
+      "say": "At, e yediden ge altıyı ve ge sekizi kilitliyor.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "e7",
+          "to": "g6",
+          "color": "orange",
+          "at": 0.25
+        },
+        {
+          "type": "arrow",
+          "from": "e7",
+          "to": "g8",
+          "color": "orange",
+          "at": 0.45
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "g6",
+            "g8"
+          ],
+          "color": "red",
+          "at": 0.45
+        }
+      ]
+    },
+    {
+      "caption": "ŞİMDİ SIRA SENDE. NE YAPARSIN?",
+      "say": "Şimdi sıra sende. Ne yaparsın?",
+      "actions": [],
+      "expression": "thinking"
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ],
+      "expression": "thinking"
+    },
+    {
+      "caption": "Vxh7+!! VEZİRİ VERİYORUZ!",
+      "say": "Vezir he yediyi alır, şah! Vezirimizi veriyoruz!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h5h7",
+          "badge": "brilliant",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "caption": "ŞAH ALMAK ZORUNDA: Şxh7.",
+      "say": "Şah almak zorunda.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h8h7",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "Kh3# VE MAT!",
+      "say": "Kalemiz he üçe gider ve mat!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e3h3",
+          "badge": "mate",
+          "at": 0.0
+        },
+        {
+          "type": "arrow",
+          "from": "h3",
+          "to": "h7",
+          "color": "red",
+          "at": 0.45
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "g6",
+            "g8"
+          ],
+          "color": "red",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "BUNA ANASTASYA MATI DENİR.",
+      "say": "Buna Anastasya matı denir.",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "e7",
+          "to": "g6",
+          "color": "orange",
+          "at": 0.2
+        },
+        {
+          "type": "arrow",
+          "from": "e7",
+          "to": "g8",
+          "color": "orange",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "caption": "AT KAPIYI KİLİTLER, KALE MAT EDER!",
+      "say": "At kapıyı kilitler, kale mat eder!",
+      "expression": "wink",
+      "hold": 0.6,
+      "actions": []
+    }
+  ]
+}

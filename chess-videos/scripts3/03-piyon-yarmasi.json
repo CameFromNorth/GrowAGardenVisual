@@ -1,0 +1,190 @@
+{
+  "id": "03-piyon-yarmasi",
+  "title": "3 Piyona Karşı 3 Piyon: Hangisi Vezir Olur?",
+  "description": "Şahlar çok uzakta, piyonlar kilitli. b6! ile ortadaki piyonu, ardından c6! ile bir piyonu daha feda ediyoruz; yolu açılan a piyonu vezir oluyor. Ders: ortadakini feda et, yandaki geçsin.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#piyonyarması",
+    "#oyunsonu",
+    "#piyonoyunsonu",
+    "#satrançtaktikleri",
+    "#satrançdersi",
+    "#endgame"
+  ],
+  "orientation": "white",
+  "header": "Piyon Yarması",
+  "start_fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+  "notes": "Stil 3, hand-written from scripts/03-piyon-yarmasi.json and content/plan.json (piyon-yarmasi). b6 is unique (Stockfish +54 vs 0.00) - verified in the script. Hook = the promotion after two pawn sacrifices. Alt hooks: 'İki piyon ver, vezir al.' / 'Şahlar uzakta, kazanan piyonlar.' / 'Bu yarmayı bilen kazanır.' Delivers: education + surprise.",
+  "hook": {
+    "fen": "8/P1p1k3/1pp5/8/8/8/8/6K1 w - - 1 5",
+    "last_move": "f7e7",
+    "title": "İki piyon ver, vezir al",
+    "beats": [
+      {
+        "caption": "İki piyonumuzu bilerek feda ettik.",
+        "say": "İki piyonumuzu bilerek feda ettik.",
+        "actions": [
+          {"type": "glow", "squares": ["b6", "c6"], "color": "threat", "at": 0.3}
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Karşılığında yepyeni bir vezir!",
+        "highlight": ["yepyeni bir vezir!"],
+        "say": "Karşılığında, yepyeni bir vezir!",
+        "actions": [
+          {"type": "move", "uci": "a7a8q", "burst": true, "at": 0.2}
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "PİYON OYUNSONU",
+      "caption": "Şahlar çok uzakta, piyonlar kilitli.",
+      "say": "Şahlar çok uzakta, piyonlar kilitli. Her şey piyonlara bağlı.",
+      "actions": [
+        {"type": "glow", "squares": ["a5", "b5", "c5"], "color": "target", "at": 0.2}
+      ]
+    },
+    {
+      "tag": "YANLIŞ YOL",
+      "caption": "Önce a6 oynarsak?",
+      "say": "Önce a altı oynarsak?",
+      "actions": [
+        {"type": "move", "uci": "a5a6", "badge": "mistake", "at": 0.15}
+      ]
+    },
+    {
+      "caption": "Siyah alır, yarma şansı biter.",
+      "say": "Siyah alır. Ce altı oynasak bile, yarma şansı biter.",
+      "actions": [
+        {"type": "move", "uci": "b7a6", "at": 0.0},
+        {"type": "move", "uci": "c5c6"},
+        {"type": "move", "uci": "g8f7"}
+      ]
+    },
+    {
+      "caption": "Siyahın şahı gelir, piyonları toplar.",
+      "say": "Siyahın şahı gelir ve piyonlarımızı tek tek toplar.",
+      "verify": {"eval_min": 3.0, "for": "black"},
+      "actions": [
+        {"type": "line", "from": "f7", "to": "d5", "color": "target", "at": 0.2},
+        {"type": "glow", "squares": ["b5", "c6"], "color": "threat", "at": 0.45}
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Geri dönelim. Sen hangi piyonu sürerdin?",
+      "actions": [
+        {"type": "rewind", "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1", "at": 0.0},
+        {"type": "card", "text": "Hangi piyonu sürersin?", "tag": "Düşün", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "YARMA",
+      "caption": "b6! Ortadaki piyonu feda ediyoruz.",
+      "highlight": ["b6!"],
+      "say": "Be altı! Ortadaki piyonu feda ediyoruz.",
+      "verify": {"best": "b6", "at": "start", "unique_margin": 2.0},
+      "actions": [
+        {"type": "move", "uci": "b5b6", "badge": "brilliant", "burst": true, "at": 0.05}
+      ]
+    },
+    {
+      "tag": "TEHDİT",
+      "caption": "Tehdit: alıp vezir çıkmak.",
+      "say": "Tehdit, piyonlardan birini alıp vezir çıkmak.",
+      "actions": [
+        {"type": "line", "from": "b6", "to": "a7", "color": "threat", "at": 0.1},
+        {"type": "line", "from": "b6", "to": "c7", "color": "threat", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "AYNA",
+      "caption": "Siyah c piyonuyla alırsa?",
+      "say": "Siyah ce piyonuyla alırsa?",
+      "actions": [
+        {"type": "move", "uci": "c7b6", "at": 0.15}
+      ]
+    },
+    {
+      "tag": "AYNA",
+      "caption": "Aynı fikir: a6 ve c6, bu kez c geçer.",
+      "highlight": ["c geçer."],
+      "say": "Aynı fikir, ters yönden. A altı, sonra ce altı. Bu kez ce piyonu geçer.",
+      "actions": [
+        {"type": "move", "uci": "a5a6", "at": 0.0},
+        {"type": "move", "uci": "b7a6"},
+        {"type": "move", "uci": "c5c6"},
+        {"type": "line", "from": "c6", "to": "c8", "color": "target", "at": 0.85}
+      ]
+    },
+    {
+      "caption": "Siyah a piyonuyla alırsa: c6! Bir feda daha.",
+      "highlight": ["c6!"],
+      "say": "A piyonuyla alırsa, ce altı! Bir feda daha.",
+      "actions": [
+        {"type": "rewind", "fen": "6k1/ppp5/1P6/P1P5/8/8/8/6K1 b - - 0 1", "last_move": "b5b6", "at": 0.0},
+        {"type": "move", "uci": "a7b6", "at": 0.25},
+        {"type": "move", "uci": "c5c6", "badge": "great", "burst": true, "at": 0.55}
+      ]
+    },
+    {
+      "caption": "Siyah yine almalı, yoksa b7'yi alıp vezir çıkarız.",
+      "say": "Siyah yine almalı. Yoksa be yediyi alıp vezir çıkarız.",
+      "actions": [
+        {"type": "line", "from": "c6", "to": "b7", "color": "threat", "at": 0.1},
+        {"type": "move", "uci": "b7c6", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "YOL AÇIK",
+      "caption": "Ve a piyonunun önü bomboş!",
+      "highlight": ["bomboş!"],
+      "say": "Ve a piyonumuzun önü artık bomboş!",
+      "actions": [
+        {"type": "line", "from": "a5", "to": "a8", "color": "target", "at": 0.15},
+        {"type": "glow", "square": "a8", "color": "target", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "YARIŞ",
+      "caption": "Şah koşuyor, ama çok geç.",
+      "say": "Siyahın şahı koşuyor. Ama çok geç.",
+      "actions": [
+        {"type": "move", "uci": "a5a6", "at": 0.0},
+        {"type": "move", "uci": "g8f7"},
+        {"type": "move", "uci": "a6a7"},
+        {"type": "move", "uci": "f7e7"}
+      ]
+    },
+    {
+      "tag": "TERFİ",
+      "caption": "Yeni vezirimiz a8'de hazır!",
+      "highlight": ["Yeni vezirimiz"],
+      "say": "A sekizde yeni vezirimiz hazır!",
+      "actions": [
+        {"type": "move", "uci": "a7a8q", "badge": "best", "burst": true, "at": 0.1}
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Ortadakini feda et, yandaki geçsin.",
+      "highlight": ["yandaki geçsin."],
+      "say": "Ortadaki piyonu feda et, yandaki geçsin!",
+      "hold": 0.4,
+      "actions": [
+        {"type": "set_position", "style": "fade", "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1", "at": 0.0},
+        {"type": "burst", "square": "b5", "color": "target", "at": 0.2},
+        {"type": "line", "from": "b5", "to": "b6", "color": "target", "at": 0.4}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "id": "06-lasker-thomas",
+  "title": "Şahı g1'e Kadar Yürüttü! Lasker–Thomas 1912",
+  "description": "Londra 1912'de Edward Lasker veziri feda ediyor ve siyah şahı şahlarla tahtanın öbür ucuna, ta g1'e kadar sürüyor. Oyun, şahımızın kendi hamlesiyle gelen açarak mat ile bitiyor. Ders: doğru zamanda yapılan bir vezir fedası, şahı saklandığı yerden söküp çıkarabilir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#şahavı",
+    "#vezirfedası",
+    "#lasker",
+    "#ünlüoyunlar",
+    "#satrançtaktikleri",
+    "#mat",
+    "#kingwalk"
+  ],
+  "orientation": "white",
+  "header": "Lasker – Thomas, 1912",
+  "start_fen": "rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 6 11",
+  "notes": "Stil 3, hand-written from scripts/06-lasker-thomas.json and content/plan.json (lasker-thomas): Qxh7+ unique (#8), Kxh7 and every king move after Kh6 are the only legal replies (python-chess), 12...Kh8 13.Ng6# side line from the plan; game ends 18.Kd2# (O-O-O# also mates, not mentioned). Opponent moves narrated as 'oyunda'. Alt hooks: 'Bu şah 8. yataydan 1. yataya kadar yürüyecek.' / 'Veziri bedavaya veriyoruz, karşılığında şahı alıyoruz.' / 'Satranç tarihinin en ünlü şah yürüyüşü nasıl başladı?' Delivers: entertainment + emotion (king hunt), education (double check, discovered mate).",
+  "hook": {
+    "fen": "rn3r2/pbppq1p1/1p2pN2/8/3P2NP/6P1/PPP1BP1R/R3K1k1 w Q - 5 18",
+    "last_move": "g2g1",
+    "title": "Siyah şah g1'de!",
+    "beats": [
+      {
+        "caption": "Siyah şah, ta g1'e kadar geldi.",
+        "highlight": ["g1'e kadar"],
+        "say": "Siyah şah, ta ge bire kadar geldi.",
+        "actions": [
+          {"type": "glow", "square": "g1", "color": "target", "at": 0.3}
+        ],
+        "dim": true
+      },
+      {
+        "tag": "MAT",
+        "caption": "Ve son hamleyi şahımız yapıyor: mat!",
+        "highlight": ["mat!"],
+        "say": "Ve son hamleyi şahımız yapıyor. Mat!",
+        "actions": [
+          {"type": "move", "uci": "e1d2", "badge": "mate", "burst": true, "at": 0.35}
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "LONDRA, 1912",
+      "caption": "Edward Lasker, Thomas'a karşı oynuyor.",
+      "say": "Londra, bin dokuz yüz on iki. Edvard Lasker, Tomas'a karşı oynuyor."
+    },
+    {
+      "tag": "GÜVENDE Mİ?",
+      "caption": "Siyah şah rok atmış, güvende görünüyor.",
+      "say": "Siyah şah rok atmış, güvende görünüyor.",
+      "actions": [
+        {"type": "glow", "square": "g8", "color": "defend", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "HAZIRLIK",
+      "caption": "Ama vezirimiz h7'ye, filimiz de aynı kareye bakıyor.",
+      "say": "Ama vezirimiz he yediye bakıyor. Filimiz de e dörtteki atın arkasında bekliyor.",
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "line", "from": "h5", "to": "h7", "color": "threat", "at": 0.15},
+        {"type": "line", "from": "d3", "to": "h7", "color": "target", "at": 0.55}
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Vezirini, he yedide verir misin?",
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "card", "text": "Vezirini h7'de verir misin?", "tag": "Düşün", "at": 0.0}
+      ]
+    },
+    {
+      "tag": "VEZİR FEDASI",
+      "caption": "Vezirimizi h7'de feda ediyoruz, şah!",
+      "highlight": ["feda ediyoruz,"],
+      "say": "Vezir he yediyi alır, şah! Vezirimizi feda ediyoruz!",
+      "verify": {"best": "Qxh7+", "at": "start", "unique_margin": 2.0},
+      "actions": [
+        {"type": "move", "uci": "h5h7", "badge": "brilliant", "burst": true, "at": 0.15}
+      ]
+    },
+    {
+      "tag": "ZORUNLU",
+      "caption": "Siyah veziri almak zorunda.",
+      "say": "Siyahın başka hamlesi yok. Şah veziri alır.",
+      "verify": {"mate_in": 7, "at": "end"},
+      "actions": [
+        {"type": "move", "uci": "g8h7", "at": 0.5}
+      ]
+    },
+    {
+      "tag": "ÇİFTE ŞAH",
+      "caption": "At f6'yı alıyor: çifte şah!",
+      "highlight": ["çifte şah!"],
+      "say": "At fe altıyı alır. Hem at, hem fil şah çekiyor. Çifte şah!",
+      "actions": [
+        {"type": "move", "uci": "e4f6", "badge": "great", "at": 0.1},
+        {"type": "line", "from": "f6", "to": "h7", "color": "threat", "at": 0.45},
+        {"type": "line", "from": "d3", "to": "h7", "color": "threat", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "YAN YOL",
+      "caption": "Şah h8'e dönerse...",
+      "say": "Şah he sekize dönerse,",
+      "actions": [
+        {"type": "move", "uci": "h7h8", "at": 0.2}
+      ],
+      "dim": true
+    },
+    {
+      "tag": "MAT",
+      "caption": "...at g6'ya gelir, hemen mat!",
+      "highlight": ["hemen mat!"],
+      "say": "at ge altıya gelir ve hemen mat!",
+      "actions": [
+        {"type": "move", "uci": "e5g6", "badge": "mate", "at": 0.15}
+      ]
+    },
+    {
+      "tag": "OYUNDA",
+      "caption": "Oyunda şah ileri çıktı: h6.",
+      "say": "Oyunda ise şah, ileri çıktı. He altı.",
+      "actions": [
+        {"type": "rewind", "fen": "rn3r2/pbppq1pk/1p2pN2/4N3/3P4/3B4/PPP2PPP/R3K2R b KQ - 0 12", "last_move": "e4f6", "at": 0.0},
+        {"type": "move", "uci": "h7h6", "at": 0.5}
+      ]
+    },
+    {
+      "tag": "ŞAH AVI",
+      "caption": "Öbür at g4'e, şah! Av başlıyor.",
+      "highlight": ["Av başlıyor."],
+      "say": "Öbür at ge dörde, şah! Şah ge beşe iniyor. Av başlıyor!",
+      "actions": [
+        {"type": "move", "uci": "e5g4", "at": 0.05},
+        {"type": "move", "uci": "h6g5"}
+      ]
+    },
+    {
+      "tag": "ŞAH AVI",
+      "caption": "Piyonlar da şah çekiyor: önce h4, sonra g3.",
+      "say": "Şimdi piyonlar şah çekiyor. Önce he dört, sonra ge üç. Şah fe üçe kadar iniyor.",
+      "actions": [
+        {"type": "move", "uci": "h2h4", "at": 0.05},
+        {"type": "move", "uci": "g5f4"},
+        {"type": "move", "uci": "g2g3"},
+        {"type": "move", "uci": "f4f3"}
+      ]
+    },
+    {
+      "tag": "ŞAH AVI",
+      "caption": "Fil e2'ye, kale h2'ye: hep şah!",
+      "say": "Fil e ikiye, şah! Kale he ikiye, yine şah!",
+      "actions": [
+        {"type": "move", "uci": "d3e2", "at": 0.05},
+        {"type": "move", "uci": "f3g2"},
+        {"type": "move", "uci": "h1h2"},
+        {"type": "move", "uci": "g2g1"}
+      ]
+    },
+    {
+      "tag": "UZUN YOL",
+      "caption": "Siyah şah, tahtanın öbür ucunda!",
+      "highlight": ["öbür ucunda!"],
+      "say": "Siyah şah, tahtanın öbür ucuna kadar geldi!",
+      "actions": [
+        {"type": "glow", "square": "g1", "color": "target", "at": 0.2}
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Son darbeyi kim vuracak?",
+      "actions": [
+        {"type": "card", "text": "Son darbeyi kim vuracak?", "tag": "Düşün", "at": 0.0}
+      ]
+    },
+    {
+      "tag": "AÇARAK MAT",
+      "caption": "Şahımız d2'ye, kale açılıyor: mat!",
+      "highlight": ["mat!"],
+      "say": "Şahımız de ikiye gider. Kalemiz açılır ve mat!",
+      "actions": [
+        {"type": "move", "uci": "e1d2", "badge": "mate", "burst": true, "at": 0.1},
+        {"type": "line", "from": "a1", "to": "g1", "color": "threat", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Tek bir vezir fedası, şahı bütün tahta boyunca yürüttü.",
+      "highlight": ["bütün tahta boyunca"],
+      "say": "Tek bir vezir fedası, siyah şahı bütün tahta boyunca yürüttü!"
+    }
+  ]
+}

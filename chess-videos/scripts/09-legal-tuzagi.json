@@ -1,0 +1,273 @@
+{
+  "id": "09-legal-tuzagi",
+  "title": "Vezirini Ver, 3 Hamlede Mat Et: Légal Tuzağı",
+  "description": "Siyahın fili atımızı vezire karşı açmaza almış. Açmazı umursamayıp e5'i alıyoruz; rakip açgözlülük edip vezirimizi alırsa üç hafif taşla mat ediyoruz. Ders: vezire karşı açmaz kesin değildir, şaha karşı açmaz kesindir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#légaltuzağı",
+    "#satrançtuzakları",
+    "#açılış",
+    "#vezirfedası",
+    "#mat",
+    "#satrançdersi",
+    "#chesstraps"
+  ],
+  "orientation": "white",
+  "start_fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+  "notes": "Alt hooks: (1) 'Vezirini bilerek kaptıran oyuncu nasıl kazanır?' (2) '270 yıllık bir tuzak: hâlâ işe yarıyor!' (3) 'Atımız açmazda. Yine de oynarsak ne olur?' Delivers: entertainment + education (classic trap, queen sacrifice).",
+  "beats": [
+    {
+      "caption": "FİL ATIMIZI VEZİRE BAĞLAMIŞ. VEZİRİ FEDA EDERSEK?",
+      "say": "Fil, atımızı vezire bağlamış. Peki veziri feda edersek ne olur?",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "g4",
+          "to": "d1",
+          "color": "red",
+          "at": 0.2
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "f3"
+          ],
+          "color": "red",
+          "at": 0.2
+        }
+      ],
+      "expression": "surprised"
+    },
+    {
+      "caption": "GELENEKSEL OLARAK LÉGAL'E ATFEDİLEN BİR TUZAK.",
+      "say": "Bu tuzak, geleneksel olarak Fransız usta Legal'e atfedilir. Baştan başlayalım.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          "at": 0.75
+        }
+      ]
+    },
+    {
+      "caption": "e4 e5, Af3 d6,",
+      "say": "Piyonlar e dört ve e beş. At fe üç, piyon de altı.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "e4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "e5"
+        },
+        {
+          "type": "move",
+          "san": "Nf3"
+        },
+        {
+          "type": "move",
+          "san": "d6"
+        }
+      ]
+    },
+    {
+      "caption": "Fc4 Fg4, Ac3 g6.",
+      "say": "Filler ce dört ve ge dörde çıkar. Sonra at ce üçe, piyon da ge altıya.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bc4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Bg4"
+        },
+        {
+          "type": "move",
+          "san": "Nc3"
+        },
+        {
+          "type": "move",
+          "san": "g6"
+        }
+      ]
+    },
+    {
+      "caption": "f3'teki AT AÇMAZDA. OYNARSA VEZİR GİDER…",
+      "say": "Fe üçteki at açmazda. Oynarsa vezirimiz gider.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "g4",
+          "to": "d1",
+          "color": "red",
+          "at": 0.1
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "f3"
+          ],
+          "color": "red",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "caption": "DEĞİL Mİ? PEKİ ŞİMDİ NE YAPARSIN?",
+      "say": "Değil mi? Peki şimdi ne yaparsın?",
+      "actions": [],
+      "expression": "thinking"
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ],
+      "expression": "thinking"
+    },
+    {
+      "caption": "Axe5!! AÇMAZI UMURSAMIYORUZ.",
+      "say": "At e beşi alır! Açmazı hiç umursamıyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f3e5",
+          "badge": "brilliant",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRİMİZ ARTIK KORUMASIZ.",
+      "say": "Vezirimiz artık korumasız.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "g4",
+          "to": "d1",
+          "color": "red",
+          "at": 0.1
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "d1"
+          ],
+          "color": "red",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "caption": "RAKİP AÇGÖZLÜLÜK EDİP VEZİRİ ALIRSA: Fxd1??",
+      "say": "Rakip açgözlülük edip vezirimizi alırsa,",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g4d1",
+          "badge": "blunder",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "caption": "Fxf7+! ŞAH!",
+      "say": "fil fe yediyi alır, şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c4f7",
+          "badge": "great",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "caption": "ŞAHIN TEK KARESİ VAR: Şe7.",
+      "say": "Şahın gidebileceği tek kare var. Şah e yediye.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e8e7",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "Ad5# VE MAT!",
+      "say": "Atımız de beşe gider, ve mat!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c3d5",
+          "badge": "mate",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRSİZ, ÜÇ HAFİF TAŞLA MAT!",
+      "say": "Vezir yok, sadece üç hafif taşla mat!",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "f7",
+            "e5",
+            "d5"
+          ],
+          "color": "green",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "caption": "RAKİP VEZİRİ ALMAZSA: dxe5,",
+      "say": "Peki rakip veziri almazsa? Piyonla atı alır,",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P1b1/2N5/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+          "last_move": "f3e5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "d6e5",
+          "at": 0.75
+        }
+      ]
+    },
+    {
+      "caption": "Vxg4 VE BİR PİYON ÖNDEYİZ.",
+      "say": "vezirimiz de ge dörtteki fili alır ve bir piyon öndeyiz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d1g4",
+          "badge": "best",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "caption": "VEZİRE KARŞI AÇMAZDAKİ AT YİNE DE OYNAYABİLİR!",
+      "say": "Unutma, vezire karşı açmazdaki at yine de oynayabilir!",
+      "expression": "happy",
+      "hold": 0.6,
+      "actions": []
+    }
+  ]
+}

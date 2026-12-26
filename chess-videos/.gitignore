@@ -1,0 +1,25 @@
+.venv/
+vendor/
+build/
+__pycache__/
+*.pyc
+ref/
+out/*_draft.mp4
+out/*.partial
+gallery/videos/
+ref2/
+
+# owner-supplied songs and any render containing them: never commit (copyright)
+music_in/
+out2/private/
+ref3/
+out4/private/
+out4/*.partial.mp4
+out4/*.wav
+out5/private/
+out5/*.partial.mp4
+out5/*.wav
+out5/*_draft*
+edits/private/
+edits/out/
+edits/**/*.wav
