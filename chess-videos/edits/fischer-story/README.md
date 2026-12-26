@@ -7,6 +7,7 @@ were rewritten so that they tell the whole story alone. To bring him back: `NARR
 What was asked for: `BRIEF.md`. Two halves meet in `build/edits/fischer-story/timeline.json`: words and sound (this page), picture (`render.py`, `check.py`, `build.sh` and their modules).
 
     story.py        the story as data: narrator's words, lines on screen, which move falls on which word; prints the words, writes story.json
+    clean.py, clone.py  the narrator in a cloned voice, see below
     screen.py       what really stands on the screen, for every beat whose name in story.py is not shown as it is
     voice.py        narrator: Kokoro v1.0 through sherpa-onnx; "samples" = three voices to choose from, "check" = Whisper hears every sentence back
     timing.py       story + length of every sentence -> beats, moves (grid of 0.3 s = an eighth at 100 bpm), marks; prints the table
@@ -32,6 +33,19 @@ Mix, as the film is now: -23.3 LUFS, true peak -6.5 dB; music alone -24.0 LUFS a
 With the narrator: -14.0 LUFS, true peak -1.3 dB; the music lies 13 LU under the voice and comes up when he is silent.
 
 Voice: Kokoro-82M v1.0 (Apache 2.0), speaker am_michael. Music: made by music.py, no samples, no foreign melody.
+
+## The narrator in the owner's own voice
+
+An option; the default stays the film without a narrator, and nothing here touches its files. The recording and everything made from it are private (git-ignored).
+
+    .venv/bin/python edits/fischer-story/clean.py RAW.wav CLEAN.wav                      # room noise out of the recording first: the engine copies it with the voice
+    build/clone-venv/bin/python edits/fischer-story/clone.py CLEAN.wav [--first 12]      # the sentences (--new after another recording)
+    .venv/bin/python edits/fischer-story/voice.py check clone [12]                       # Whisper; a wrong word: clone.py CLEAN.wav --again "The sentence."
+    .venv/bin/python edits/fischer-story/sound.py --voice clone [--part 32]              # build/edits/fischer-story/clone/ (or clone_part/): timeline.json, mix.wav, clone.srt
+    .venv/bin/python edits/fischer-story/render.py --timeline build/edits/fischer-story/clone/timeline.json --workers 4 --dst edits/private/fischer-story_clone.mp4
+
+The voice is about 19 % slower than Kokoro, so all times are laid out again; `pace.json` (length of every Kokoro sentence) moves marks and second lines with their words. The whole film would last about 9:37.
+A 3D picture that would pass 6 s hands its last line to the board that follows. Mix: -16 LUFS, peak -1.6 dB, music 15 LU under the voice and still 13 LU under it between sentences.
 
 ## Two things that rhyme
 

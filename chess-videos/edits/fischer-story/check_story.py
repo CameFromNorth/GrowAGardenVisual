@@ -21,7 +21,8 @@ def check(path):
     tl, bad = json.load(open(path)), []
     say = lambda b, *q: bad.append((b["id"], *q))
     B, D = tl["beats"], tl["duration"]
-    if not 485 <= D <= 525:
+    slow = tl["audio"].get("voice") == "clone"          # the owner's voice speaks more slowly than the one the story was measured with
+    if not 485 <= D <= (660 if slow else 525):
         bad.append(("duration", D))
     if B[0]["t0"] != 0 or abs(B[-1]["t1"] - D) > .002:
         bad.append(("start or end", B[0]["t0"], B[-1]["t1"]))

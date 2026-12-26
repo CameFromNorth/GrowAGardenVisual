@@ -1,4 +1,8 @@
-"""story.py + the length of every spoken sentence -> when everything happens (beats, moves, voice clips).  Moves land on a grid of 0.3 s (an eighth at 100 bpm)."""
+"""story.py + the length of every spoken sentence -> when everything happens (beats, moves, voice clips).  Moves land on a grid of 0.3 s (an eighth at 100 bpm).
+
+The seconds of the marks in story.py and of the second lines in screen.py were set for the Kokoro voice; pace.json holds the length of each of its sentences.
+Another voice: build(length, pace=True) moves them with the words they belong to."""
+import json
 import math
 import re
 
@@ -16,6 +20,8 @@ EMPH = ("none", "key", "sac", "check", "mate")
 up = lambda t: math.ceil(t / GRID - 1e-6) * GRID
 near = lambda t: round(t / GRID) * GRID
 PGN = {}
+PACE = json.load(open(S.HERE / "pace.json"))
+LONGEST = 6.0                                           # a 3D picture
 
 
 def moves_of(name):
@@ -35,14 +41,28 @@ def where(q, dur):
     return out
 
 
-def build(length=lambda q: len(V.say(q)) / V.SR):
+def bend(old, new):
+    """second in a beat with the old voice -> second in the same beat with the new one; both = [0, start and end of every sentence, end of the beat]"""
+    def at(s):
+        for a, b, c, d in zip(old, old[1:], new, new[1:]):
+            if s <= b or b == old[-1]:
+                return c + (s - a) * (d - c) / max(b - a, 1e-6) if b > a else c
+    return at
+
+
+def build(length=lambda q: len(V.say(q)) / V.SR, pace=False, knots=None):
+    old = []
+    if pace:
+        build(PACE.__getitem__, knots=old)
     t, last = 0.0, -9.0                                 # the clock; the latest move
-    beats, clips, chapters = [], [], []
+    beats, clips, chapters, bends = [], [], [], []
     game = ply = None
     np_ = False
     for n, b in enumerate(S.BEATS):
         if not chapters or chapters[-1]["id"] != b.chapter:
             t = math.ceil(t / .6 - 1e-6) * .6
+            if pace and beats and beats[-1]["card"] and t - beats[-1]["t0"] > 4:             # a card that would stand too long: no extra pause after its last word
+                t = min(t, math.ceil((clips[-1]["t"] + clips[-1]["d"] + .1) / .6 - 1e-6) * .6)
             if chapters:
                 chapters[-1]["t1"] = beats[-1]["t1"] = t
             i, title, kick = next(c for c in S.CHAPTERS if c[0] == b.chapter)
@@ -110,17 +130,28 @@ def build(length=lambda q: len(V.say(q)) / V.SR):
         t = max(t, busy)
         if moves:
             t = max(t, moves[-1]["t"] + .5)
+        mine = [0.0, *(x - t0 for c in clips if c["beat"] == n for x in (c["t"], c["t"] + c["d"])), t - t0]
+        if knots is not None:
+            knots.append(mine)
+        bends.append(bend(old[n], mine) if pace else lambda s: s)
         q = dict(id=f"b{n + 1:03d}", chapter=b.chapter, t0=t0, t1=t, say=" ".join(b.sentences()) or None, line=b.line, accent=b.accent,
                  picture=b.pic.split(":")[0], card=b.card, shot=b.pic.split(":")[1] if ":" in b.pic else None, board=None)
         if b.pic == "board":
             flip, label = S.GAMES[game]
+            on = (lambda s: s) if not pace else bends[-1]
             marks = [dict(type="arrow" if m.b else "square", **({"from": m.a, "to": m.b} if m.b else {"from": m.a}),
-                          t0=round(t0 + m.at, 3), t1=round(min(t, t0 + m.to) if m.to else t, 3)) for m in b.items if isinstance(m, S.Mark)]
+                          t0=round(t0 + on(m.at), 3), t1=round(min(t, t0 + on(m.to)) if m.to else t, 3)) for m in b.items if isinstance(m, S.Mark)]
             q["board"] = dict(game=game, flip=flip, start_ply=start, label=b.label or label, not_played=np_, moves=moves, marks=marks)
         beats.append(q)
     chapters[-1]["t1"] = beats[-1]["t1"] = round(math.ceil(t * 30) / 30, 4)
+    if knots is not None:
+        return
+    if pace:
+        hand_over(beats, clips)
     settle(beats)
-    beats = on_screen(beats, clips)
+    beats = on_screen(beats, clips, bends)
+    if pace:
+        leave(beats)
     years(beats)
     for q in beats:
         q["t0"], q["t1"] = round(q["t0"], 3), round(q["t1"], 3)
@@ -146,12 +177,36 @@ def settle(beats):
         was, ply = ((q["game"], q["not_played"]), q["moves"][-1]["ply"] if q["moves"] else q["start_ply"]) if q else (None, None)
 
 
-def on_screen(beats, clips):
+def hand_over(beats, clips):
+    """a slow voice can hold a 3D picture for more than 6 s: the silence after its last word goes to the next picture"""
+    t0 = 0.0
+    for i, (b, z) in enumerate(zip(beats, beats[1:])):
+        if b["picture"] != "shot":
+            continue
+        t0 = t0 if i and beats[i - 1]["shot"] == b["shot"] else b["t0"]
+        if z["shot"] != b["shot"] and b["t1"] - t0 > LONGEST:
+            said = max([c["t"] + c["d"] for c in clips if c["beat"] == i], default=b["t0"])
+            b["t1"] = z["t0"] = min(b["t1"], max(said + .04, t0 + LONGEST))
+
+
+def leave(beats):
+    """and if it is still too long, its last line stands over the board that comes next, before the first move there"""
+    t0 = 0.0
+    for i, (b, z) in enumerate(zip(beats, beats[1:])):
+        if b["picture"] == "shot":
+            t0 = t0 if i and beats[i - 1]["shot"] == b["shot"] else b["t0"]
+            if z["shot"] != b["shot"] and b["t1"] - t0 > LONGEST + .001 and b["t0"] > t0 and z["board"]:
+                b.update(picture="board", shot=None, board=dict(z["board"], moves=[], marks=[]))
+
+
+def on_screen(beats, clips, bends):
     """puts the lines of screen.py on the beats; a second line splits its beat, for the picture it is one and the same board"""
     out, new, cost = [], {}, lambda s: sum(6 if x in ",;" else 0 if x == "." else 1 for x in s)
     for n, (b, parts, name) in enumerate(zip(beats, S.shown(), S.names())):
         new[n] = len(out)
-        cuts = [b["t0"] + p[0] for p in parts] + [b["t1"]]
+        cuts = [b["t0"] + bends[n](p[0]) for p in parts] + [b["t1"]]
+        if b["board"]:                                  # a line does not change in the moment after a move lands: it comes with the move
+            cuts = cuts[:1] + [next((m["t"] - .02 for m in b["board"]["moves"] if 0 < c - m["t"] < .2), c) for c in cuts[1:-1]] + cuts[-1:]
         said = [""] * len(parts)
         for c in (c for c in clips if c["beat"] == n):  # every word of the narrator goes to the part in which it falls
             for m in re.finditer(r"\S+", c["text"]):
@@ -182,7 +237,7 @@ def years(beats):
 
 
 if __name__ == "__main__":
-    be, cl, ch = build()
+    be, cl, ch = build()                                # the Kokoro voice, that is the film without a narrator too
     for c in ch:
         w = sum(len(re.findall(r"[\w'-]+", k["text"])) for k in cl if be[k["beat"]]["chapter"] == c["id"])
         print(c["id"], c["title"], c["t0"], c["t1"], round(c["t1"] - c["t0"], 1), "s", w, "words")

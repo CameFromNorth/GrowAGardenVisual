@@ -1,7 +1,8 @@
 """The narrator: Kokoro v1.0 through sherpa-onnx, one sentence at a time, cached; and the Whisper round trip.
 
 voice.py samples    three 15 s samples of the cold open -> edits/private/fischer-story_voice_<name>.wav
-voice.py check      hears every sentence of story.py back and lists the ones that differ"""
+voice.py check      hears every sentence of story.py back and lists the ones that differ
+voice.py check clone [12]   the same in the cloned voice (clone.py), for the first 12 sentences, and shows all it heard"""
 import hashlib
 import re
 import sys
@@ -26,6 +27,15 @@ VOICE = "michael"
 EAR = {}
 
 
+def use_clone():
+    """from now on say() takes the sentences that clone.py has made in the owner's voice"""
+    global CACHE, engine
+
+    def engine(_):
+        sys.exit("a sentence is missing in the cloned voice: run clone.py")
+    CACHE = BUILD / "voice_clone"
+
+
 def spoken(text):
     if text == "Four.":                                 # with a full stop it came out as "form"
         return "Four!"
@@ -45,11 +55,15 @@ def engine(lex):
     return s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(kokoro=k, num_threads=3), max_num_sentences=1))
 
 
+def path(text, voice=VOICE, speed=1.0):
+    return CACHE / (hashlib.sha1(f"{voice}|{VOICES[voice][2] * speed:.3f}|{spoken(text)}|3".encode()).hexdigest()[:16] + ".wav")
+
+
 def say(text, voice=VOICE, speed=1.0):
     """one sentence as 48 kHz mono, without the silence at both ends"""
     sid, lex, sp = VOICES[voice]
+    f = path(text, voice, speed)
     text = spoken(text)
-    f = CACHE / (hashlib.sha1(f"{voice}|{sp * speed:.3f}|{text}|3".encode()).hexdigest()[:16] + ".wav")
     if not f.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
         a = engine(lex).generate(text, sid=sid, speed=sp * speed)
@@ -115,17 +129,17 @@ def hear(x):
     return s.result.text.strip()
 
 
-def check():
+def check(first=None, tell=False):
     sys.path.insert(0, str(ROOT))
     from engine.asr import edit_distance
     import story
     bad = 0
-    lines = list(dict.fromkeys(q for b in story.BEATS for q in b.sentences()))
+    lines = list(dict.fromkeys(q for b in story.BEATS for q in b.sentences()))[:first]
     for q in lines:
         h = hear(say(q))
         a, b = norm(q), norm(h)
         sim = 1 - edit_distance(a, b) / max(1, len(a))
-        if sim < .97:
+        if sim < .97 or tell:
             bad += sim < .85
             print(f"{'<<' if sim < .85 else '  '} {sim:.2f}  {q}\n         heard: {h}", flush=True)
     print(f"{len(lines)} sentences, {bad} under 0.85")
@@ -143,4 +157,8 @@ def samples():
 
 
 if __name__ == "__main__":
-    {"samples": samples, "check": check}[sys.argv[1]]()
+    if sys.argv[1:3] == ["check", "clone"]:
+        use_clone()
+        check(int(sys.argv[3]) if sys.argv[3:] else None, True)
+    else:
+        {"samples": samples, "check": check}[sys.argv[1]]()

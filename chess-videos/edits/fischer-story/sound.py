@@ -2,7 +2,10 @@
 
 sound.py            everything (about 6 minutes the first time, the voice is cached)
 sound.py --lines    only the words on screen have changed: new timeline.json and story.json, the sound stays as it is (checked: no beat, move or mark may differ)
+sound.py --voice clone            the film with the narrator in the owner's voice (clone.py): everything goes to build/edits/fischer-story/clone/, nothing of the silent film is touched
+sound.py --voice clone --part 30  only its opening, to the end of the story beat after second 30; later sentences may be missing, their length is estimated
 sound.py --keep-music   takes the music.wav of the last run (only when no time in the story has changed)"""
+import argparse
 import json
 import os
 import re
@@ -29,6 +32,8 @@ SRT = S.ROOT / "edits/private/fischer-story.srt"
 LUFS, CEIL = -14.0, -1.3
 DUCK = 9.0                                              # dB the music steps back while he speaks
 UNDER = 13.0                                            # LU between the voice and the music under it, on average
+OWN = dict(lufs=-16.0, ceil=-1.7, duck=4.0, under=15.0, pieces=-9.0)     # the mix with the owner's voice: the music stays low between the sentences too
+OUT = BUILD                                             # where the files go
 db = lambda x: 10 ** (x / 20)
 
 
@@ -167,25 +172,83 @@ def subtitles(clips):
 
 def write(v, mus, f, mix, clips):
     for name, x in (("voice", np.stack([v, v], 1)), ("music", mus), ("sfx", f), ("mix", mix)):
-        sf.write(str(BUILD / f"{name}.wav"), x.astype(np.float32), SR, subtype="PCM_24")
+        sf.write(str(OUT / f"{name}.wav"), x.astype(np.float32), SR, subtype="PCM_24" if np.abs(x).max() < 1 else "FLOAT")
     subtitles(clips)
     S.dump()
-    json.dump(clips, open(BUILD / "clips.json", "w"), indent=0)
+    json.dump(clips, open(OUT / "clips.json", "w"), indent=0)
 
 
 def finish(tl):
     for b in tl["beats"]:
         b.pop("name", None)
-    tmp = BUILD / "timeline.tmp.json"
+    tmp = OUT / "timeline.tmp.json"
     tmp.write_text(json.dumps(tl, indent=1, ensure_ascii=False))
     import check_story
     if check_story.check(tmp):
         sys.exit("timeline.json not written")
-    os.replace(tmp, BUILD / "timeline.json")
+    os.replace(tmp, OUT / "timeline.json")
     print("timeline.json written")
 
 
+def own(part):
+    """the film, or its opening, with the narrator in the owner's voice"""
+    global OUT, SRT
+    V.use_clone()
+    OUT = BUILD / ("clone_part" if part else "clone")
+    OUT.mkdir(exist_ok=True)
+    SRT = OUT / "clone.srt"
+    done = {q: len(V.say(q)) / SR for q in timing.PACE if V.path(q).exists()}
+    slow = sum(done.values()) / sum(timing.PACE[q] for q in done)
+    missing = [q for q in timing.PACE if q not in done]
+    assert part or not missing, f"{len(missing)} sentences are missing: run clone.py"
+    beats, clips, chapters = timing.build(lambda q: done[q] if q in done else timing.PACE[q] * slow, pace=True)
+    D = beats[-1]["t1"]
+    n = int(round(D * SR))
+    E = min(b["t1"] for b in beats if b["t1"] >= part and next((c["name"] for c in beats if c["t0"] == b["t1"]), True)) if part else D
+    tl = dict(fps=30, size=[1920, 1080], duration=D, audio=dict(mix=str((OUT / "mix.wav").relative_to(S.ROOT)), narrator=True, voice="clone", **(dict(part=E) if part else {})), chapters=chapters, beats=beats)
+    import music
+    m = music.render(tl, n).astype(np.float32)
+    fx = pieces(tl, n)
+    n = int(round(E * SR))
+    m, fx, clips = m[:n], fx[:n], [c for c in clips if c["t"] < E - .01]
+    assert all(c["text"] in done for c in clips), "a sentence of the opening is missing: run clone.py --first"
+    assert clips[-1]["t"] + clips[-1]["d"] <= E
+    v, on = voice_track(clips, n)
+    out = .7 if part else 1.1
+    fade = np.interp(np.arange(n) / SR, [0, .01, E - out, E - .02], [0, 1, 1, 0])[:, None]
+    talk = smooth(on[:n // 480 + 1], 1.6).clip(0, 1)
+    said = np.repeat(on, 480)[:n] > .5
+    vv = loud(v[said])
+    mus = gain(gain(m, even(m, on)), -OWN["duck"] * talk)
+    mus = mus * db(vv - OWN["under"] - loud(mus[said])) * fade
+    f = gain(fx * db(vv + OWN["pieces"] - loud(fx[~said] if (~said).sum() > 3 * SR else fx)), -3.5 * talk) * fade
+    voice = np.stack([v, v], 1)
+    g = 1.0
+    for _ in range(4):                                  # one gain for all three; the limiter only takes the tips
+        mix = limit((voice + mus + f) * g, OWN["ceil"])
+        g *= db(OWN["lufs"] - loud(mix))
+    mix = limit((voice + mus + f) * g, OWN["ceil"])
+    voice, mus, f = voice * g, mus * g, f * g
+    write(voice[:, 0], mus, f, mix, clips)
+    r = lambda x: round(float(x), 1)
+    pk = lambda x: r(A._true_peak_db(x))
+    win = [loud(voice[a:a + SR // 2][:, 0]) - loud(mus[a:a + SR // 2]) for a in range(0, n - SR // 2, SR // 4) if said[a:a + SR // 2].all()]
+    print(dict(film=D, part=E, slower_than_kokoro=round(slow, 3), sentences=len(clips), missing=len(missing)))
+    print(dict(mix=r(loud(mix)), mix_peak=pk(mix), before_limiter=pk(voice + mus + f), voice=r(loud(voice[said])), voice_peak=pk(voice), music_under_voice=r(loud(mus[said])),
+               music_between=r(loud(mus[~said])) if (~said).sum() > SR else None, music_all=r(loud(mus)), pieces=r(loud(f)), pieces_peak=pk(f), first_second_music=r(loud(mus[:SR])),
+               voice_minus_music_half_seconds=[r(q) for q in np.percentile([w for w in win if np.isfinite(w)], [0, 5, 50])]))
+    finish(tl)
+
+
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lines", action="store_true")
+    ap.add_argument("--keep-music", action="store_true")
+    ap.add_argument("--voice", choices=["clone"])
+    ap.add_argument("--part", type=float, default=0)
+    a = ap.parse_args()
+    if a.voice:
+        return own(a.part)
     beats, clips, chapters = timing.build()
     D = beats[-1]["t1"]
     n = int(round(D * SR))
