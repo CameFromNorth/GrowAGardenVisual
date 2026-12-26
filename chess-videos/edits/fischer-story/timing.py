@@ -11,7 +11,7 @@ import chess.pgn
 
 import story as S
 import voice as V
-from screen import SILENT
+from screen import MARKS, SILENT
 
 GRID, MIN = .3, .6
 SEEN = .4                                               # a move comes at least this long after a cut
@@ -56,6 +56,7 @@ def build(length=lambda q: len(V.say(q)) / V.SR, pace=False, knots=None):
         build(PACE.__getitem__, knots=old)
     t, last = 0.0, -9.0                                 # the clock; the latest move
     beats, clips, chapters, bends = [], [], [], []
+    shown = S.shown(True) if pace else None
     game = ply = None
     np_ = False
     for n, b in enumerate(S.BEATS):
@@ -130,6 +131,14 @@ def build(length=lambda q: len(V.say(q)) / V.SR, pace=False, knots=None):
         t = max(t, busy)
         if moves:
             t = max(t, moves[-1]["t"] + .5)
+        if pace:
+            if n == len(S.BEATS) - 1:                   # the end card does not stay long
+                t = max(clips[-1]["t"] + clips[-1]["d"] + 1.6, min(t, t0 + 4.4))
+            line = shown[n][-1]                         # and every last line has its time to be read
+            if line[1] and not (n + 1 < len(shown) and shown[n + 1][0][1] == line[1]):
+                at = [c["t"] - t0 for c in clips if c["beat"] == n]
+                at = at[int(line[0]) - 1] if isinstance(line[0], str) else bend(old[n], [0.0, *(x - t0 for c in clips if c["beat"] == n for x in (c["t"], c["t"] + c["d"])), t - t0])(line[0])
+                t = max(t, t0 + at + .97 * max(1.6, .4 * len(line[1].split())))
         mine = [0.0, *(x - t0 for c in clips if c["beat"] == n for x in (c["t"], c["t"] + c["d"])), t - t0]
         if knots is not None:
             knots.append(mine)
@@ -141,6 +150,8 @@ def build(length=lambda q: len(V.say(q)) / V.SR, pace=False, knots=None):
             on = (lambda s: s) if not pace else bends[-1]
             marks = [dict(type="arrow" if m.b else "square", **({"from": m.a, "to": m.b} if m.b else {"from": m.a}),
                           t0=round(t0 + on(m.at), 3), t1=round(min(t, t0 + on(m.to)) if m.to else t, 3)) for m in b.items if isinstance(m, S.Mark)]
+            if pace and b.line in MARKS:
+                marks.append(dict(type="square", **{"from": MARKS[b.line][1]}, t0=round(t0 + on(MARKS[b.line][0]), 3), t1=round(t, 3)))
             q["board"] = dict(game=game, flip=flip, start_ply=start, label=b.label or label, not_played=np_, moves=moves, marks=marks)
         beats.append(q)
     chapters[-1]["t1"] = beats[-1]["t1"] = round(math.ceil(t * 30) / 30, 4)
@@ -149,7 +160,7 @@ def build(length=lambda q: len(V.say(q)) / V.SR, pace=False, knots=None):
     if pace:
         hand_over(beats, clips)
     settle(beats)
-    beats = on_screen(beats, clips, bends)
+    beats = on_screen(beats, clips, bends, pace)
     if pace:
         leave(beats)
     years(beats)
@@ -186,7 +197,10 @@ def hand_over(beats, clips):
         t0 = t0 if i and beats[i - 1]["shot"] == b["shot"] else b["t0"]
         if z["shot"] != b["shot"] and b["t1"] - t0 > LONGEST:
             said = max([c["t"] + c["d"] for c in clips if c["beat"] == i], default=b["t0"])
-            b["t1"] = z["t0"] = min(b["t1"], max(said + .04, t0 + LONGEST))
+            if t0 + LONGEST - b["t0"] < 1.6:            # its last line would hardly be seen: leave() puts it over the board
+                continue
+            over = said + .04 - t0 - LONGEST            # a last syllable may fall on the next picture
+            b["t1"] = z["t0"] = min(b["t1"], t0 + LONGEST + (over if over > .25 else 0))
 
 
 def leave(beats):
@@ -199,12 +213,13 @@ def leave(beats):
                 b.update(picture="board", shot=None, board=dict(z["board"], moves=[], marks=[]))
 
 
-def on_screen(beats, clips, bends):
+def on_screen(beats, clips, bends, narrated):
     """puts the lines of screen.py on the beats; a second line splits its beat, for the picture it is one and the same board"""
     out, new, cost = [], {}, lambda s: sum(6 if x in ",;" else 0 if x == "." else 1 for x in s)
-    for n, (b, parts, name) in enumerate(zip(beats, S.shown(), S.names())):
+    for n, (b, parts, name) in enumerate(zip(beats, S.shown(narrated), S.names())):
         new[n] = len(out)
-        cuts = [b["t0"] + bends[n](p[0]) for p in parts] + [b["t1"]]
+        at = lambda s: [c["t"] for c in clips if c["beat"] == n][int(s) - 1] if isinstance(s, str) else b["t0"] + bends[n](s)
+        cuts = [at(p[0]) for p in parts] + [b["t1"]]
         if b["board"]:                                  # a line does not change in the moment after a move lands: it comes with the move
             cuts = cuts[:1] + [next((m["t"] - .02 for m in b["board"]["moves"] if 0 < c - m["t"] < .2), c) for c in cuts[1:-1]] + cuts[-1:]
         said = [""] * len(parts)
@@ -218,7 +233,7 @@ def on_screen(beats, clips, bends):
                 my = lambda x: (k == 0 or x >= cuts[k]) and (k == len(parts) - 1 or x < cuts[k + 1])
                 a = b["board"]
                 before = [m for m in a["moves"] if k and m["t"] < cuts[k]]
-                q["board"] = dict(a, start_ply=a["start_ply"] + len(before), moves=[m for m in a["moves"] if my(m["t"])], marks=[m for m in a["marks"] if my(m["t0"])])
+                q["board"] = dict(a, start_ply=a["start_ply"] + len(before), moves=[m for m in a["moves"] if my(m["t"])], marks=[dict(m, t1=min(m["t1"], round(cuts[k + 1], 3))) for m in a["marks"] if my(m["t0"])])
             out.append(q)
     for c in clips:
         c["beat"] = new[c["beat"]]

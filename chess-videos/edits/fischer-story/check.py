@@ -94,6 +94,9 @@ def plan(path):
     seen, lo = set(), [9e9, 9e9, 9e9, 9e9]
     for t in np.arange(.1, T.duration, .25):
         r = T.run_at(t)
+        t = float(t)
+        if any(0 <= t - g < .2 for x in r.spans for g in (x[4] or ())):                 # "check. check.": a new word is larger for a few frames while it lands; look when it stands
+            t = min(t + .2, r.t1 - .01)
         DR.LOG = []
         getattr(s, r.kind)(r, t) if r.kind != "board" else s.column(None, None, r, t)
         for w, x0, y0, x1, y1, a, v in DR.LOG:

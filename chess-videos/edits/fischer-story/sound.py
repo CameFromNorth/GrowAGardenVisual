@@ -32,9 +32,10 @@ SRT = S.ROOT / "edits/private/fischer-story.srt"
 LUFS, CEIL = -14.0, -1.3
 DUCK = 9.0                                              # dB the music steps back while he speaks
 UNDER = 13.0                                            # LU between the voice and the music under it, on average
-OWN = dict(lufs=-16.0, ceil=-1.7, duck=4.0, under=15.0, pieces=-9.0)     # the mix with the owner's voice: the music stays low between the sentences too
+OWN = dict(lufs=-16.0, ceil=-2.8, duck=4.0, under=15.0, pieces=-9.0)     # the mix with the owner's voice: the music stays low between the sentences too
 OUT = BUILD                                             # where the files go
 db = lambda x: 10 ** (x / 20)
+db_of = lambda x: 20 * np.log10(x)
 
 
 def loud(x):
@@ -223,6 +224,7 @@ def own(part):
     mus = mus * db(vv - OWN["under"] - loud(mus[said])) * fade
     f = gain(fx * db(vv + OWN["pieces"] - loud(fx[~said] if (~said).sum() > 3 * SR else fx)), -3.5 * talk) * fade
     voice = np.stack([v, v], 1)
+    f = limit(f, db_of(np.abs(v).max()) - 5)             # the heaviest blows must not push the voice down
     g = 1.0
     for _ in range(4):                                  # one gain for all three; the limiter only takes the tips
         mix = limit((voice + mus + f) * g, OWN["ceil"])

@@ -536,7 +536,7 @@ class Show:
         if DR.LOG is None:
             BD._wall(R, G, self.b.wall, BD.Cam(960 + 8 * math.sin(t * .4), 540).inv(), .017)
         a, d = t - run.t0, run.t1 - run.t0
-        z = 1.0 + .020 * a / max(1, d) * min(d, 8) / 4 + .05 * math.exp(-a / .07)
+        z = 1.0 + .020 * a / max(1, d) * min(d, 4.5) / 4 + .05 * math.exp(-a / .07)
         on = lambda x, y: (960 + (x - 960) * z, 540 + (y - 540) * z)
         c = next((b.get("card") for b in run.beats if b["t0"] <= t < b["t1"]), None) or {}
         x0, x1 = L.MX + 24, L.W0 - L.MX - 64

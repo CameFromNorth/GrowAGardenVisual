@@ -7,7 +7,7 @@ were rewritten so that they tell the whole story alone. To bring him back: `NARR
 What was asked for: `BRIEF.md`. Two halves meet in `build/edits/fischer-story/timeline.json`: words and sound (this page), picture (`render.py`, `check.py`, `build.sh` and their modules).
 
     story.py        the story as data: narrator's words, lines on screen, which move falls on which word; prints the words, writes story.json
-    clean.py, clone.py  the narrator in a cloned voice, see below
+    clean.py, clone.py, pick.py  the narrator in a cloned voice, see below
     screen.py       what really stands on the screen, for every beat whose name in story.py is not shown as it is
     voice.py        narrator: Kokoro v1.0 through sherpa-onnx; "samples" = three voices to choose from, "check" = Whisper hears every sentence back
     timing.py       story + length of every sentence -> beats, moves (grid of 0.3 s = an eighth at 100 bpm), marks; prints the table
@@ -36,16 +36,21 @@ Voice: Kokoro-82M v1.0 (Apache 2.0), speaker am_michael. Music: made by music.py
 
 ## The narrator in the owner's own voice
 
-An option; the default stays the film without a narrator, and nothing here touches its files. The recording and everything made from it are private (git-ignored).
+The second film: edits/private/fischer-story_clone.mp4, 570.3 s (9:30.3), all 156 sentences. sound.py without options still builds the silent film, and nothing here touches its files.
+The recording and everything made from it are private (git-ignored).
 
-    .venv/bin/python edits/fischer-story/clean.py RAW.wav CLEAN.wav                      # room noise out of the recording first: the engine copies it with the voice
-    build/clone-venv/bin/python edits/fischer-story/clone.py CLEAN.wav [--first 12]      # the sentences (--new after another recording)
-    .venv/bin/python edits/fischer-story/voice.py check clone [12]                       # Whisper; a wrong word: clone.py CLEAN.wav --again "The sentence."
-    .venv/bin/python edits/fischer-story/sound.py --voice clone [--part 32]              # build/edits/fischer-story/clone/ (or clone_part/): timeline.json, mix.wav, clone.srt
-    .venv/bin/python edits/fischer-story/render.py --timeline build/edits/fischer-story/clone/timeline.json --workers 4 --dst edits/private/fischer-story_clone.mp4
+    P=.venv/bin/python; C=build/clone-venv/bin/python; S=edits/fischer-story; R=build/edits/fischer-story/ref/owner_clean.wav
+    $P $S/clean.py RAW.wav $R                       # room noise out of the recording first: the engine copies it with the voice
+    $C $S/clone.py $R --share 1/2 & $C $S/clone.py $R --share 2/2      # two takes of every sentence, about 65 minutes
+    $P $S/pick.py                                   # Whisper hears every take; the liveliest right one goes into the film; again.txt = the rest
+    $C $S/clone.py $R --takes 3 --more build/edits/fischer-story/voice_clone/again.txt       # then pick.py again, until nothing is left
+    $P $S/sound.py --voice clone [--part 32]        # build/edits/fischer-story/clone/ (clone_part/ = only the opening): timeline.json, mix.wav, clone.srt
+    $P $S/render.py --timeline build/edits/fischer-story/clone/timeline.json --workers 4 --dst edits/private/fischer-story_clone.mp4
 
-The voice is about 19 % slower than Kokoro, so all times are laid out again; `pace.json` (length of every Kokoro sentence) moves marks and second lines with their words. The whole film would last about 9:37.
-A 3D picture that would pass 6 s hands its last line to the board that follows. Mix: -16 LUFS, peak -1.6 dB, music 15 LU under the voice and still 13 LU under it between sentences.
+Delivery: exaggeration .8, cfg_weight .35 (the owner asked for a livelier narrator), and the choice among takes by pitch movement. One or two words alone came out as noise: they are spoken in company and cut out (TOGETHER in clone.py).
+A take that passes alone but is not understood in the finished mix goes into voice_clone/refused.json.
+The voice is about 16 % slower than Kokoro, so all times are laid out again; `pace.json` (length of every Kokoro sentence) moves marks and second lines with their words. A few long sentences have their own lines (`NARRATED` in screen.py).
+A 3D picture that would pass 6 s hands its last line to the board that follows. Mix: -16 LUFS, peak -1.9 dB after AAC, music 15 LU under the voice, 10 LU under it between sentences and in the runs of moves.
 
 ## Two things that rhyme
 

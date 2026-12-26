@@ -89,7 +89,7 @@ def check(path):
         was = q and (q["game"], q["not_played"], ply)
         for e in sorted(events):
             if e - seen > 4:
-                quiet.append((b["id"], round(e - seen, 1)))
+                quiet.append((max((q for q in B if q["t0"] <= seen + .001), key=lambda q: q["t0"])["id"], round(seen, 1), round(e - seen, 1)))
             seen = e
     if share.get("shot", 0) > .12 * D:
         bad.append(("3D share", share["shot"] / D))

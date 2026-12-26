@@ -112,3 +112,20 @@ SCREEN = {
     "he took the answer with him.": [(0, "he kept the answer.", "answer")],
     "he was sixty-four.": [(0, "he died at sixty-four.", "sixty-four")],
 }
+
+# only when the narrator speaks (his sentences are longer than the lines, a line may follow each of them): in place of the entry above.
+# "2" = when his second sentence of the beat begins
+NARRATED = {
+    "card:the run": [(0, card("1970 - 1971", "the run"), None), (1.8, card("1970", "one more time, for the world title."), None)],
+    "the state took his salary.": [(0, "taimanov went home.", None), (1.7, "the state took his salary.", "salary")],
+    "it looked wrong.": [(0, "white took it.", None), (3.3, "it looked wrong.", "wrong")],
+    "the first time in his life.": [(0, "for the first time ever,", "first"), (1.95, "he had beaten boris spassky.", None)],
+    "nothing could stop it.": [(0, "mate was coming.", "mate"), (2.15, "nothing could stop it.", "nothing")],
+    "a new challenger.": [(0, "1975: a new challenger.", "new"), (2.35, "anatoly karpov.", None)],
+    "card:7 - 0": [(0, card("1970, the qualifier", "his last seven games"), None), (1.7, card("his last seven games", "7 - 0"), None)],
+    "a strange trade.": [(0, "his knight was his best piece.", "best"), ("2", "he traded it for a bad bishop.", "bad")],
+    "almost always, this pawn.": [(0, "then the score was even.", "even"), ("2", "nearly all his life, he opened with this pawn.", "this")],
+}
+MARKS = {                                               # and a square that lights up in a long sentence without a move: (second, square)
+    "the champion clapped too.": (1.9, "h8"),           # the king that could not be saved
+}

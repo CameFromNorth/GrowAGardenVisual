@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 
-from screen import SCREEN
+from screen import NARRATED, SCREEN
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -245,14 +245,15 @@ def names():
     return out
 
 
-def shown():
+def shown(narrated=False):
     """for every beat its parts on screen: (second inside the beat, line, accent, card)"""
     out, used = [], set()
+    table = dict(SCREEN, **NARRATED) if narrated else SCREEN
     for b, (k, n) in zip(BEATS, names()):
-        key = (k, n) if (k, n) in SCREEN else k if k in SCREEN else None
+        key = (k, n) if (k, n) in table else k if k in table else None
         used.add(key)
-        out.append([(t, None if isinstance(q, dict) else q, [a] if a else None, q if isinstance(q, dict) else None) for t, q, a in SCREEN[key]] if key else [(0, b.line, b.accent, b.card)])
-    assert not set(SCREEN) - used, set(SCREEN) - used
+        out.append([(t, None if isinstance(q, dict) else q, [a] if a else None, q if isinstance(q, dict) else None) for t, q, a in table[key]] if key else [(0, b.line, b.accent, b.card)])
+    assert not set(table) - used, set(table) - used
     return out
 
 
