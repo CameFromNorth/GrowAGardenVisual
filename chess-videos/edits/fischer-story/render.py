@@ -2,6 +2,7 @@
 
 render.py [--timeline FILE] [--draft] [--range t0,t1] [--workers N] [--dst FILE] [--audio FILE|none]
 render.py --stills t1,t2,.. [--name still]            single pictures as PNG
+--vertical: 1080 x 1920, the layout of vertical.py (timelines made by shorts.py)
 """
 import argparse
 import math
@@ -28,6 +29,7 @@ from draw import _bil, BLACK_INK, H, K, RED_INK, W, aff, ink, jit, load, sprite,
 
 PAPER, GREY_ON_DARK, GREY_ON_LIGHT = (.93, .93), (.36, .36), (.20, .20)
 RED_LIGHT = (.74, .020)                                 # red type on black
+PW, PH = int(L.PW * K), int(L.PH * K)                   # size of the 3D pictures
 MARK_TIME = 1.5                                         # seconds "move 17" stays
 NAME = "CamefromXegave"
 
@@ -56,7 +58,7 @@ def poster(line, accent, box, cap=230, low=64, centre=.5):
     w = line.split()
     bw, bh = box[2] - box[0], box[3] - box[1]
     best = None
-    same = 1 < len(w) <= 5 and len(set(w)) == 1          # "check. check. check.": one under the other
+    same = 1 < len(w) <= 5 and len(set(w)) == 1 and not L.VERTICAL          # "check. check. check.": one under the other
     for n in [len(w) - 1] if same else range(min(len(w), 5)):
         for cut in combinations(range(1, len(w)), n):
             rows = [" ".join(w[a:b]) for a, b in zip((0, *cut), (*cut, len(w)))]
@@ -70,6 +72,8 @@ def poster(line, accent, box, cap=230, low=64, centre=.5):
             worst = min(size)
             small = sum(r.split()[-1] in ("a", "the", "of", "and", "to", "in", "his", "no", "by", "at", "was") for r in rows[:-1])
             q = worst ** 1.1 * (sum(s * wide(r) / 100 for s, r in zip(size, rows)) / n_(rows) / bw) ** .6 * .94 ** small * (.97 ** n)
+            if L.VERTICAL and len(set(w)) > 1:           # narrow and tall: a sentence ends where the row ends
+                q *= .70 ** sum(v[-1] in '.?!:' for r in rows for v in r.split()[:-1])
             if best is None or q > best[0]:
                 best = (q, rows, size, high)
     _, rows, size, high = best
@@ -479,8 +483,8 @@ class Show:
             if (name, v) not in self.plates:
                 d = L.BUILD / "plates" / name
                 l, m = load(d / f"{v:05d}.png"), cv2.imread(str(d / f"{v:05d}_m.png"), -1).astype(np.float32) / 255
-                if l.shape != (H, W):
-                    l, m = (cv2.resize(p, (W, H), interpolation=cv2.INTER_AREA if l.shape[0] > H else cv2.INTER_CUBIC) for p in (l, m))
+                if l.shape != (PH, PW):
+                    l, m = (cv2.resize(p, (PW, PH), interpolation=cv2.INTER_AREA if l.shape[0] > PH else cv2.INTER_CUBIC) for p in (l, m))
                 while len(self.plates) > 5:
                     self.plates.pop(next(iter(self.plates)))
                 self.plates[name, v] = l, m
@@ -491,9 +495,9 @@ class Show:
         if self.flow.get("key") != (name, a, b):
             g = [np.round(255 * np.sqrt(np.clip(cv2.resize(p, (960, 540), interpolation=cv2.INTER_AREA), 0, 1))).astype(np.uint8) for p in (la, lb)]
             f = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM).calc(g[0], g[1], None)
-            self.flow = dict(key=(name, a, b), f=2 * K * cv2.resize(cv2.GaussianBlur(f, (0, 0), 1.5), (W, H), interpolation=cv2.INTER_LINEAR))
+            self.flow = dict(key=(name, a, b), f=2 * K * cv2.resize(cv2.GaussianBlur(f, (0, 0), 1.5), (PW, PH), interpolation=cv2.INTER_LINEAR))
         f, s = self.flow["f"], (i - a) / (b - a)
-        y, x = self.__dict__.setdefault("_grid", np.mgrid[:H, :W].astype(np.float32))
+        y, x = self.__dict__.setdefault("_grid", np.mgrid[:PH, :PW].astype(np.float32))
         w = lambda P, c: cv2.remap(P, x - c * f[..., 0], y - c * f[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         mix = lambda p, q: w(p, s) * (1 - s) + w(q, s - 1) * s
         return mix(la, lb), mix(ma, mb)
@@ -642,7 +646,11 @@ _s = None
 def _init(path):
     global _s
     cv2.setNumThreads(1)
-    _s = Show(path)
+    if L.VERTICAL:
+        from vertical import Show as Tall
+        _s = Tall(path)
+    else:
+        _s = Show(path)
 
 
 def _one(i):
@@ -660,6 +668,7 @@ def main():
     ap.add_argument("--stills")
     ap.add_argument("--name", default="still")
     ap.add_argument("--draft", action="store_true")
+    ap.add_argument("--vertical", action="store_true")  # read in layout.py
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--range")
     ap.add_argument("--audio")
@@ -685,7 +694,7 @@ def main():
     au = ["-ss", f"{r0 / L.FPS:.4f}", "-t", f"{(r1 - r0) / L.FPS:.4f}", "-i", str(snd)] if snd else []
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(L.FPS), "-i", "-", *au,
                            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast" if a.draft else "faster",
-                           "-crf", "24" if a.draft else "20", "-maxrate", "12M", "-bufsize", "24M", "-x264-params", "keyint=60", "-colorspace", "bt709", "-color_primaries", "bt709",
+                           "-crf", "24" if a.draft else "20", "-maxrate", "10M" if L.VERTICAL else "12M", "-bufsize", "20M" if L.VERTICAL else "24M", "-x264-params", "keyint=60", "-colorspace", "bt709", "-color_primaries", "bt709",
                            "-color_trc", "bt709", *(["-c:a", "aac", "-b:a", "256k", "-ar", "48000"] if snd else []), "-movflags", "+faststart", str(dst) + ".part.mp4"], stdin=subprocess.PIPE)
     print(path, "| frames", r0, "to", r1, "| sound:", snd or "none", flush=True)
     t = time.time()

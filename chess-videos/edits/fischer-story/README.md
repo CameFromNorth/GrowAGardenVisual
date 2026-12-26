@@ -277,3 +277,8 @@ gone (1975)
 
 
 Font: Inter Tight (The Inter Project Authors), SIL OFL 1.1, `fonts/OFL-InterTight.txt`.
+
+## Shorts
+
+Four Shorts cut out of the narrated film, 1080x1920: `shorts.py --render` (12 minutes), then `shorts.py --check`; `--sound` only mixes again. Out: `edits/private/fischer-shorts/` (queen, not-seen, clapped, gone; .mp4 and a contact sheet).
+The stretches, hooks and end cards stand in `SHORTS` in shorts.py. `render.py --vertical` draws them with `vertical.py`: words above, flat board below, 3D pictures cropped from the same plates. The 16:9 film does not change.

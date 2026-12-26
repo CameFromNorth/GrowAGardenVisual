@@ -60,7 +60,7 @@ class Timeline:
     def __init__(self, path):
         d = json.load(open(path))
         self.d, self.beats, self.duration = d, d["beats"], float(d["duration"])
-        assert d.get("fps", 30) == FPS and list(d.get("size", [L.W0, L.H0])) == [L.W0, L.H0], "30 fps, 1920x1080 only"
+        assert d.get("fps", 30) == FPS and list(d.get("size", [L.W0, L.H0])) == [L.W0, L.H0], f"30 fps, {L.W0}x{L.H0} only"
         self.nf = round(self.duration * FPS)
         self.chapters = d.get("chapters") or []
         self.mix = (d.get("audio") or {}).get("mix")
@@ -220,7 +220,7 @@ class Timeline:
         """centre (in squares) and zoom that show all these squares inside the window"""
         c = [self.cell(r, s) for s in squares]
         x0, x1, y0, y1 = min(q[0] for q in c), max(q[0] for q in c) + 1, min(q[1] for q in c), max(q[1] for q in c) + 1
-        w, h = (L.W0 if full else L.W0 - L.EDGE) / L.SQ, L.H0 / L.SQ
+        w, h = (L.W0 if full else L.WIN[0]) / L.SQ, L.WIN[1] / L.SQ
         z = min(z, w / (x1 - x0 + 1.3), h / (y1 - y0 + 1.5))
         if full:
             z = max(z, 1.98)                            # the board fills the whole picture
@@ -228,7 +228,11 @@ class Timeline:
         ex, ey = .42, .42                               # how much of the wall may show beside the board
         hw, hh = w / 2 / z, h / 2 / z
         lim = lambda c, h_, e: 4.0 if 2 * h_ >= 8 + 2 * e else min(8 + e - h_, max(h_ - e, c))
-        return lim(cx, hw, ex if not full else .02), lim(cy, hh, ey), z
+        cy = lim(cy, hh, ey)
+        if L.VERTICAL and cy - hh > -ey:                # the wall above cuts between two rows, not through the pieces of one
+            top = min([-ey] + [k - .07 for k in range(1, 8)], key=lambda q: abs(q - cy + hh))
+            cy = top + hh
+        return lim(cx, hw, ex if not full else .02), cy, z
 
     def _camera(self, r):
         """events: [start, arrival, leaving, back, centre x, centre y, zoom, kind, whole picture, chained to the event before]"""

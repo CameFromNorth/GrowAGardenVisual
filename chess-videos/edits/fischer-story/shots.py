@@ -27,14 +27,14 @@ def frame(c):
     f /= np.linalg.norm(f)
     r = np.cross(f, up)
     r /= np.linalg.norm(r)
-    return o, r, np.cross(r, f), f, L.H0 / 2 / math.tan(math.radians(c["fov"] / 2))
+    return o, r, np.cross(r, f), f, L.PH / 2 / math.tan(math.radians(c["fov"] / 2))
 
 
 def project(c, p):
     """world point -> px of the 1920 x 1080 world"""
     o, r, u, f, k = frame(c)
     v = np.array(p, float) - o
-    return L.W0 / 2 + v @ r / (v @ f) * k, L.H0 / 2 - v @ u / (v @ f) * k
+    return L.PW / 2 + v @ r / (v @ f) * k, L.PH / 2 - v @ u / (v @ f) * k
 
 
 def plane(c, y=0.0):
@@ -42,7 +42,7 @@ def plane(c, y=0.0):
     o, r, u, f, k = frame(c)
     cols = []
     for e in (np.array([1., 0, 0]), np.array([0, 0, 1.]), np.array([0, y, 0]) - o):
-        cols.append([e @ r * k + e @ f * L.W0 / 2, -(e @ u) * k + e @ f * L.H0 / 2, e @ f])
+        cols.append([e @ r * k + e @ f * L.PW / 2, -(e @ u) * k + e @ f * L.PH / 2, e @ f])
     return np.array(cols).T
 
 
