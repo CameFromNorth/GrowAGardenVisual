@@ -1,0 +1,236 @@
+"""The 3D pictures: geometry, light and camera path, shared by the renderer (photo.py) and the compositor (render.py).
+
+One unit = one board square.  Wall y = 0 (camera on the -y side), floor z = 0.
+"""
+import math
+from pathlib import Path
+
+import numpy as np
+
+import plan as P
+
+BUILD = P.BUILD
+KINDS = ("pawn", "knight", "bishop", "rook", "queen", "king")
+FOV = 31.5
+
+
+def clamp(u):
+    return min(1.0, max(0.0, u))
+
+
+def io(u, p=2.6):
+    u = clamp(u)
+    return u ** p / (u ** p + (1 - u) ** p)
+
+
+def mix(a, b, u):
+    return tuple(x + (y - x) * u for x, y in zip(a, b))
+
+
+# ---- camera maths ---------------------------------------------------------------------------------------------------------
+def frame(c):
+    o, t, up = np.array(c["o"], float), np.array(c["t"], float), np.array(c.get("up", (0, 0, 1)), float)
+    f = t - o
+    f /= np.linalg.norm(f)
+    r = np.cross(f, up)
+    r /= np.linalg.norm(r)
+    return o, r, np.cross(r, f), f, P.H / 2 / math.tan(math.radians(c["fov"] / 2))
+
+
+def project(c, p):
+    o, r, u, f, k = frame(c)
+    v = np.array(p, float) - o
+    return P.W / 2 + v @ r / (v @ f) * k, P.H / 2 - v @ u / (v @ f) * k
+
+
+def plane(c, y=0.0):
+    """homography: (x, z) on the plane y = const -> screen px"""
+    o, r, u, f, k = frame(c)
+    cols = []
+    for e in (np.array([1., 0, 0]), np.array([0, 0, 1.]), np.array([0, y, 0]) - o):
+        cols.append([e @ r * k + e @ f * P.W / 2, -(e @ u) * k + e @ f * P.H / 2, e @ f])
+    return np.array(cols).T
+
+
+def lean_T(ph, kind, th, az, x, spin=0.0, wall=-.002):
+    """a piece tipped by th degrees towards azimuth az (0 = left along the wall, 90 = into the wall): foot on the floor, head on the wall"""
+    a = math.radians(az)
+    ax = np.cross([0, 0, 1.], [-math.cos(a), math.sin(a), 0.0])
+    T = ph.M().rotate(ax.tolist(), th) @ ph.M().rotate([0, 0, 1], spin)
+    v = ph.verts(kind)[::5] @ np.array(T.matrix)[:3, :3].T
+    return ph.M().translate([x, wall - v[:, 1].max(), -v[:, 2].min()]) @ T
+
+
+def window(ph, o, t, w, h, e, nx=2, nz=3, bar=.07):
+    """a window of nx x nz panes at o, facing t: its panes show up in the lacquer"""
+    o, t = np.array(o, float), np.array(t, float)
+    f = (t - o) / np.linalg.norm(t - o)
+    r = np.cross(f, [0, 0, 1.])
+    r /= np.linalg.norm(r)
+    u = np.cross(r, f)
+    pw, pz = (w - bar * (nx - 1)) / nx, (h - bar * (nz - 1)) / nz
+    out = {}
+    for i in range(nx):
+        for j in range(nz):
+            c = o + r * ((i + .5) * pw + i * bar - w / 2) + u * ((j + .5) * pz + j * bar - h / 2)
+            out[f"win{i}{j}"] = ph.lamp(c.tolist(), (c + f).tolist(), pw / 2, pz / 2, e)
+    return out
+
+
+def face_down(ph, x, y, z, az, r, th):
+    """a piece standing at (x, y, z), tipped by th degrees over the edge of its foot (radius r) towards azimuth az"""
+    ax, ay = math.cos(math.radians(az)), math.sin(math.radians(az))
+    return ph.M().translate([x + r * ax, y + r * ay, z]) @ ph.M().rotate([-ay, ax, 0], th) @ ph.M().translate([-r * ax, -r * ay, 0])
+
+
+# ---- 1. a queen given for a knight ----------------------------------------------------------------------------------------------
+class Hook:
+    F0, F1, DEPTH = 0, int(P.f_of(P.HOOK[1])) + 1, 6
+    KN = (.14, -.75)                                   # the black knight
+    QU = (1.16, -1.95)                                   # foot of the white queen that lies in front of him
+
+    @classmethod
+    def cam(cls, i):
+        u = (P.b_of(i / P.FPS) - P.B0) / 7
+        return dict(o=(.55 - .80 * u, -10.3 + .75 * u, 1.75 + .05 * u), t=(.05 - .03 * u, 0, 1.93), fov=FOV)
+
+    @classmethod
+    def build(cls, ph, i):
+        c = cls.cam(i)
+        d = dict(env=dict(type="constant", radiance=ph.rgb(.15)),
+                 **window(ph, (-6.2, -5.4, 3.4), (.3, -1, .7), 3.4, 4.6, 15.),
+                 top=ph.lamp((.5, -4.6, 9.0), (.2, -1.0, 0), 3.6, 2.6, 5.0),
+                 strip=ph.lamp((4.6, -3.2, 1.6), (.3, -1, .6), .35, 1.7, 9.0),
+                 wall=dict(type="rectangle", to_world=ph.M().rotate([1, 0, 0], 90) @ ph.M().scale([14, 14, 1]), bsdf=ph.dif(.84)),
+                 floor=dict(type="rectangle", to_world=ph.M().translate([0, -10, 0]) @ ph.M().scale([14, 10, 1]),
+                            bsdf=dict(type="principled", base_color=ph.rgb(.012), roughness=.20, specular=.24)),
+                 skirt=ph.box(-14, 14, -.035, 0, 0, .12, ph.dif(.040)))
+        k = dict(knight=ph.piece("knight", "b", ph.M().translate([*cls.KN, 0]) @ ph.M().rotate([0, 0, 1], 28)),
+                 queen=ph.piece("queen", "w", face_down(ph, *cls.QU, 0, 188, .415, 93.0) @ ph.M().rotate([0, 0, 1], 11)))
+        yield "", dict(d, **k), k, c
+
+
+# ---- 2. the king on his column ----------------------------------------------------------------------------------------------------
+class Throne:
+    F0, F1, DEPTH = int(P.f_of(P.THRONE[0])), int(P.f_of(P.THRONE[1])) + 1, 6
+    WALL, TOP, X = 2.2, 1.95, -.62                      # the wall with the type, the column
+    AZ, R, HIT = -27, .425, 387.0                       # he falls towards us and hits the floor on this beat
+    END = (-.86, -1.22)                                 # where his foot ends up
+    REL, TH0, END_TH = .43, 48.0, 95.0                  # seconds in the air, angle at which he leaves the column
+
+    @classmethod
+    def pose(cls, ph, i):
+        t = (P.b_of(i / P.FPS) - cls.HIT) * P.T
+        a = math.radians(cls.AZ)
+        ax = [-math.sin(a), math.cos(a), 0]
+        off = lambda th: np.array([math.cos(a) * cls.R * (1 - math.cos(math.radians(th))), math.sin(a) * cls.R * (1 - math.cos(math.radians(th))), cls.R * math.sin(math.radians(th))])
+        up = np.array([cls.X, 0, cls.TOP])
+        dn = np.array([*cls.END, 0])
+        if t < -cls.REL:                                # tips over the edge
+            th = cls.TH0 * math.exp(5.2 * (t + cls.REL)) if t > -1.5 else 0.0
+            p = up + off(th)
+        elif t < 0:
+            u = 1 + t / cls.REL
+            th = cls.TH0 + (cls.END_TH - cls.TH0) * u
+            p0, p1 = up + off(cls.TH0), dn + off(cls.END_TH)
+            p = p0 + (p1 - p0) * np.array([u, u, .35 * u + .65 * u * u])
+        else:                                           # bounces twice
+            th = cls.END_TH - 7.0 * abs(math.sin(math.pi * t / .22)) * math.exp(-t / .10) if t < .5 else cls.END_TH
+            p = dn + off(th)
+        return ph.M().translate(p.tolist()) @ ph.M().rotate(ax, th)
+
+    @classmethod
+    def cam(cls, i):
+        u = (P.b_of(i / P.FPS) - P.THRONE[0]) / (P.THRONE[1] - P.THRONE[0])
+        return dict(o=(-.75 + 1.25 * u, -12.6 + .9 * u, 2.15), t=(.06, 0, 2.72), fov=FOV)
+
+    @classmethod
+    def build(cls, ph, i):
+        c = cls.cam(i)
+        st = ph.dif(.060)
+        d = dict(env=dict(type="constant", radiance=ph.rgb(.13)), **window(ph, (-5.6, -5.4, 4.4), (0, 0, 2.0), 3.0, 4.2, 11.),
+                 top=ph.lamp((.6, -1.4, 9.5), (.2, .6, 0), 3.4, 2.4, 3.2), strip=ph.lamp((4.8, -1.8, 2.6), (0, 0, 2.2), .2, 2.2, 11.),
+                 wall=dict(type="rectangle", to_world=ph.M().translate([0, cls.WALL, 0]) @ ph.M().rotate([1, 0, 0], 90) @ ph.M().scale([30, 30, 1]), bsdf=ph.dif(.84)),
+                 floor=dict(type="rectangle", to_world=ph.M().scale([30, 30, 1]), bsdf=dict(type="principled", base_color=ph.rgb(.34), roughness=.30, specular=.4)))
+        x = cls.X
+        bl = dict(type="principled", base_color=ph.rgb(.016), roughness=.28, specular=.45, clearcoat=.6, clearcoat_gloss=.9)
+        q = dict(base=ph.box(x - .66, x + .66, -.66, .66, 0, .16, bl), shaft=ph.box(x - .48, x + .48, -.48, .48, .16, cls.TOP - .13, bl),
+                 slab=ph.box(x - .60, x + .60, -.60, .60, cls.TOP - .13, cls.TOP, bl),
+                 king=ph.piece("king", "w", cls.pose(ph, i) @ ph.M().rotate([0, 0, 1], -14)))
+        yield "", dict(d, **q), q, c
+
+
+# ---- 3. the clock, evening ----------------------------------------------------------------------------------------------------------
+class Last:
+    F0, F1, DEPTH = int(P.f_of(P.LAST[0])), int(P.f_of(P.LAST[1])) + 1, 6
+    WK, BK, CL = (.84, -.20), (1.20, -2.15), (-.44, .30)
+
+    @classmethod
+    def cam(cls, i):
+        b = P.b_of(i / P.FPS)
+        u = (b - P.LAST[0]) / (P.LAST[1] - P.LAST[0])
+        an = math.radians(5 - 9 * u)
+        D = 12.2 - 1.1 * u
+        t = (.03, 0, 1.70)
+        return dict(o=(t[0] + D * math.sin(an), -D * math.cos(an), 2.05), t=t, fov=FOV)
+
+    @staticmethod
+    def dials():
+        """the face of a chess clock: two dials"""
+        import cv2
+        k = 4
+        a = np.full((480 * k, 840 * k), 16, np.uint8)
+        for cx, h, m in ((215, 5.93, 56), (625, 5.72, 43)):
+            q = lambda an, r: (int((cx + r * math.sin(an)) * k), int((240 - r * math.cos(an)) * k))
+            cv2.circle(a, (cx * k, 240 * k), 188 * k, 120, -1, cv2.LINE_AA)
+            cv2.circle(a, (cx * k, 240 * k), 176 * k, 232, -1, cv2.LINE_AA)
+            for n in range(60):
+                an = n * math.pi / 30
+                cv2.line(a, q(an, 164), q(an, 136 if n % 5 == 0 else 152), 18, (9 if n % 5 == 0 else 3) * k, cv2.LINE_AA)
+            cv2.line(a, q(h * math.pi / 6, -18), q(h * math.pi / 6, 92), 14, 15 * k, cv2.LINE_AA)
+            cv2.line(a, q(m * math.pi / 30, -24), q(m * math.pi / 30, 142), 14, 9 * k, cv2.LINE_AA)
+            cv2.circle(a, (cx * k, 240 * k), 15 * k, 14, -1, cv2.LINE_AA)
+        return cv2.resize(a, (1680, 960), interpolation=cv2.INTER_AREA)[::-1].copy()
+
+    @classmethod
+    def build(cls, ph, i):
+        c = cls.cam(i)
+        base = dict(wall=dict(type="rectangle", to_world=ph.M().translate([0, 1.05, 0]) @ ph.M().rotate([1, 0, 0], 90) @ ph.M().scale([14, 14, 1]), bsdf=ph.dif(.82)),
+                    floor=dict(type="rectangle", to_world=ph.M().scale([14, 14, 1]), bsdf=dict(type="principled", base_color=ph.rgb(.40), roughness=.30, specular=.45)),
+                    skirt=ph.box(-14, 14, 1.0, 1.05, 0, .13, ph.dif(.70)))
+        x, y = cls.CL
+        wd = dict(type="principled", base_color=ph.rgb(.030), roughness=.30, specular=.45, clearcoat=.6, clearcoat_gloss=.9)
+        q = dict(king=ph.piece("king", "w", ph.M().translate([*cls.WK, 0]) @ ph.M().rotate([0, 0, 1], -18)),
+                 fallen=ph.piece("king", "b", face_down(ph, *cls.BK, 0, 186, .425, 95.0)),
+                 clock=ph.box(x - .84, x + .84, y - .20, y + .20, .07, 1.05, wd), foot=ph.box(x - .92, x + .92, y - .27, y + .27, 0, .07, wd),
+                 b1=dict(type="cylinder", p0=[x - .41, y, 1.05], p1=[x - .41, y, 1.20], radius=.045, bsdf=ph.dif(.35)), b1t=ph.box(x - .53, x - .29, y - .08, y + .08, 1.20, 1.25, ph.dif(.35)),
+                 b2=dict(type="cylinder", p0=[x + .41, y, 1.05], p1=[x + .41, y, 1.11], radius=.045, bsdf=ph.dif(.35)), b2t=ph.box(x + .29, x + .53, y - .08, y + .08, 1.11, 1.16, ph.dif(.35)),
+                 dial=dict(type="rectangle", to_world=ph.M().translate([x, y - .203, .56]) @ ph.M().rotate([1, 0, 0], 90) @ ph.M().scale([.80, .457, 1]),
+                           bsdf=dict(type="diffuse", reflectance=ph.tex(cls.dials, "dials"))))
+        sun = {}
+        o, tg = np.array([9.5, -11.0, 5.6]), np.array([.2, 1.0, 1.35])        # low sun through a window
+        f = (tg - o) / np.linalg.norm(tg - o)
+        sun["sun"] = ph.lamp((o - f * 9).tolist(), tg.tolist(), .55, .55, 900.)
+        rr = np.cross(f, [0, 0, 1.])
+        rr /= np.linalg.norm(rr)
+        uu = np.cross(rr, f)
+        m = o + f * 6.5                                 # the frame of that window throws its cross on the wall
+        fr = ph.M(np.array([[rr[0], f[0], uu[0], m[0]], [rr[1], f[1], uu[1], m[1]], [rr[2], f[2], uu[2], m[2]], [0, 0, 0, 1.0]]))
+        dk = ph.dif(.02)
+        W2, H2, B = 1.55, 2.15, .055
+        for k, (x0, x1, z0, z1) in enumerate([(-3.3, -W2, -3.6, 3.6), (W2, 3.3, -3.6, 3.6), (-W2, W2, H2, 3.6), (-W2, W2, -3.6, -H2), (-B, B, -H2, H2), (-W2, W2, .55, .55 + 2 * B), (-W2, W2, -1.0, -1.0 + 2 * B)]):
+            sun[f"fr{k}"] = dict(type="cube", to_world=fr @ ph.M().translate([(x0 + x1) / 2, 0, (z0 + z1) / 2]) @ ph.M().scale([(x1 - x0) / 2, .01, (z1 - z0) / 2]), bsdf=dk)
+        yield "", dict(base, **q, **sun), q, c
+        sky = dict(env=dict(type="constant", radiance=ph.rgb(.20)), soft=ph.lamp((-5.5, -5.5, 4.4), (0, 0, .9), 2.2, 2.2, 3.4), rim=ph.lamp((-3.6, .2, 2.2), (0, 0, .9), .25, 1.4, 6.0))
+        yield "s", dict(base, **q, **sky), None, c
+
+
+def keys(sh):
+    """frames that are really rendered: all of them, except where the camera hardly moves (the rest is interpolated)"""
+    if sh is Throne:                                    # he falls: every frame; before and after every fifth
+        a, b = int(P.f_of(385.0)), int(P.f_of(388.6))
+        return sorted({*range(sh.F0, a, 5), *range(a, b), *range(b, sh.F1, 5), sh.F1 - 1})
+    return sorted({*range(sh.F0, sh.F1, 7 if sh is Last else 3), sh.F1 - 1})
+
+
+SHOTS = dict(Hook=Hook, Throne=Throne, Last=Last)
