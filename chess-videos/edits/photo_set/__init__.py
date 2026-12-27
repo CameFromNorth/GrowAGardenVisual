@@ -28,6 +28,8 @@ def _worker():
     global _w
     if _w is None or _w.poll() is not None:
         py = BUILD / "venv/bin/python"
+        if not py.exists():                            # Windows layout
+            py = BUILD / "venv/Scripts/python.exe"
         if not py.exists() or not (BUILD / "mesh/king_c.ply").exists():
             raise RuntimeError("photo set not built yet: run edits/photo_set/setup.sh")
         _w = subprocess.Popen([str(py), str(HERE / "render.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=dict(os.environ))
