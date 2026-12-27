@@ -87,7 +87,7 @@ def letters(s, w, h, size, fg, bg, wght=700):
 
 # ---- 1. the king who lay down -----------------------------------------------------------------------------------------
 class Hook:
-    F0, F1, DEPTH, STEP = 0, int(P.f_of(P.HOOK[1])) + 1, 6, 6
+    F0, F1, DEPTH, STEP = 0, int(P.f_of(P.HOOK[1])) + 1, 6, 3
     AT = (1.24, -1.20)
 
     @classmethod
@@ -121,9 +121,9 @@ class Office:
     def build(cls, ph, i):
         dr, fr = ph.dif(.20), ph.dif(.80)
         d = dict(env=dict(type="constant", radiance=ph.rgb(.30)), top=ph.lamp((-5.0, -8.5, 9.0), (0, -.6, 1.2), 2.0, 2.0, 26.), strip=ph.lamp((4.8, -4.6, 1.8), (0, -1.8, 1.0), .35, 1.9, 8.0),
-                 wall=wall(ph, 0, .80), skirt=ph.box(-14, 14, -.05, 0, 0, .30, ph.dif(.55)),
+                 wall=wall(ph, 0, .80), skirt=ph.box(-14, 14, -.03, 0, 0, .30, ph.dif(.55)),
                  floor=dict(type="rectangle", to_world=ph.M().scale([30, 30, 1]), bsdf=dict(type="principled", base_color=ph.rgb(.34), roughness=.36, specular=.35)),
-                 door=ph.box(-1.0, 1.0, -.05, .02, 0, 3.72, dr), jl=ph.box(-1.24, -1.0, -.17, 0, 0, 3.96, fr), jr=ph.box(1.0, 1.24, -.17, 0, 0, 3.96, fr),
+                 door=ph.box(-1.0, 1.0, -.06, .02, 0, 3.72, dr), jl=ph.box(-1.24, -1.0, -.17, 0, 0, 3.96, fr), jr=ph.box(1.0, 1.24, -.17, 0, 0, 3.96, fr),
                  jt=ph.box(-1.24, 1.24, -.17, 0, 3.72, 3.96, fr), cor=ph.box(-1.36, 1.36, -.26, 0, 3.96, 4.08, fr), step=ph.box(-1.5, 1.5, -.75, 0, 0, .10, ph.dif(.62)),
                  knob=dict(type="sphere", center=[.80, -.17, 1.86], radius=.085, bsdf=dict(type="principled", base_color=ph.rgb(.75), roughness=.18, metallic=1.0)),
                  plate=ph.box(.72, .88, -.07, 0, 1.55, 2.12, ph.dif(.5)))
@@ -143,8 +143,8 @@ class Queen:
     @staticmethod
     def index(b):
         """frame of the other film for step b of this one"""
-        if b < P.C6 - 3:                                # her face, turning slowly
-            return 949.0 + 25.0 * (b - P.C4) / (P.C5 - P.C4)
+        if b < 90:                                # her face, turning slowly
+            return 949.0 + 25.0 * (b - P.C4) / 5.0
         return min(1077.0, Queen.HIT + (P.t_of(b) - P.t_of(P.CRASH)) * P.FPS)
 
     @staticmethod
@@ -160,7 +160,7 @@ class Queen:
 
 # ---- 4. the king on the law books, evening ------------------------------------------------------------------------------------------
 class Last:
-    F0, F1, DEPTH, STEP = int(P.f_of(P.LAST[0])), min(P.NF, int(P.f_of(P.LAST[1])) + 1), 6, 8
+    F0, F1, DEPTH, STEP = int(P.f_of(P.LAST[0])), min(P.NF, int(P.f_of(P.LAST[1])) + 1), 6, 4
     TOP = 1.02
     WALL = 1.35
 

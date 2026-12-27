@@ -39,7 +39,7 @@ def moves():
         if i + 1 < len(b.moves):
             assert b.t[i + 1] - b.dur(i + 1) > b.t[i], (i, "next move starts before this one lands")
     print("moves: whole game of %d plies legal; plies %d-%d shown, position = PGN after every ply; result %s" % (n, P.P0, P.P1, game.headers["Result"]))
-    assert n == 56 and len(b.moves) == P.P1 - P.P0 + 1
+    assert n == 56 == P.P1 and len(b.moves) == P.P1 - P.P0 + 1      # no jump: every move from the first one shown to the end
     print("landing table (beat = measured kick/snare of the song, every one 0.739 s)")
     worst = 0
     for m in b.moves:
@@ -70,8 +70,9 @@ def engine():
     print("'white wanted to trade queens': after 17.Qa6 the queens on a6 and d3 attack each other: True")
     x = at(35)
     assert not [s for s in chess.SquareSet(chess.BB_FILE_G) if (p := x.piece_at(s)) and p.symbol() == "P"]
-    print("'lost his wall / the door was open': no white pawn left on the g-file after 18.gxf3: True; king on", chess.square_name(at(35).king(chess.WHITE)))
-    print("'the king ran in circles':", " ".join(chess.square_name(at(n).king(chess.WHITE)) for n in (35, 37, 41, 43, 45, 47)))
+    print("'lost his wall': no white pawn left on the g-file after 18.gxf3: True; king on", chess.square_name(at(35).king(chess.WHITE)))
+    print("'the king had to run / back and forth':", " ".join(chess.square_name(at(n).king(chess.WHITE)) for n in (35, 37, 41, 43, 45, 47)))
+    assert all(at(n).is_check() for n in (36, 40, 42, 44, 46))
     x = at(48)
     x.push(chess.Move.null())
     t = [x.san(m) for m in x.legal_moves if (x.push(m), x.is_checkmate(), x.pop())[1]]
@@ -81,8 +82,10 @@ def engine():
     print("  white moves that stop it:", ok)
     e = chess.engine.SimpleEngine.popen_uci(str(P.ROOT / "vendor/sf"))
     e.configure({"Threads": 1, "Hash": 256})
-    for n, s in ((33, "17.Qa6"), (34, "17...Qxf3"), (39, "20.Rd1"), (48, "24...Bxf2"), (52, "26...Re2"), (56, "28...Be3, White resigned")):
+    for n, s in ((33, "17.Qa6"), (34, "17...Qxf3"), (39, "20.Rd1"), (43, "22.Kf1"), (45, "23.Kg1"), (48, "24...Bxf2"), (56, "28...Be3, White resigned")):
         z = e.analyse(at(n), chess.engine.Limit(depth=20))
+        if n in (43, 45):                               # 'no way out'
+            assert z["score"].white().is_mate()
         print("  after %-26s %s depth %d, best %s" % (s, z["score"].white(), z["depth"], at(n).san(z["pv"][0])))
     e.quit()
 
@@ -102,40 +105,61 @@ def mated(b, m):
 
 
 def captions():
-    """how long every line of type behind the board can be read: nearly still, inside the picture, camera not on its way"""
-    from draw import width
+    """every line of type: how long all of its caption stands still, how far it stays from the edges, whether letters touch; the squares of every move at its landing"""
+    import cv2
+    from draw import W, line, width
     sh = R.Show.__new__(R.Show)
     sh.b = BD.Board.__new__(BD.Board)
     sh.b.moves, _ = P.game()
     sh.b.t = [P.t_of(m["land"]) for m in sh.b.moves]
-    for b0, b1, lines, come, still in R.CAPS:
+    X = [("|".join(q[0] for q in c[2]), c[0], c[1], c[2], c[3], c[4], True) for c in R.CAPS]
+    X += [("|".join(q[0] for q in T), a, b, T, False, out, dives) for T, a, b, out, dives in (
+        (R.HOOK_T, 0, P.C1, False, True), (R.OFFICE_T, P.C2, P.C3, False, True), (R.PRICE_T, P.C4 + .5, R.PRICE_END, True, False), (R.RESIGN_T, P.C6, P.C7, False, True), (R.LAST_T, P.C7, P.C8, False, True))]
+    for name, b0, b1, lines, come, go, dives in sorted(X, key=lambda q: q[1]):
         n = 0
-        for i in range(int(P.f_of(b0)), int(P.f_of(b1)) + 1):
-            b, ok = P.b_of((i + .5) / P.FPS), True
-            if not b0 <= b < b1:
-                continue
-            c, d = sh.cam(b), sh.cam(b + .08)
-            for s, x, y, size, _, side in lines:
-                dx, vx = sh.slide(b, b0, b1, side, come=come)
-                p, q, r = c.pt(x + dx, y), c.pt(x + dx + width(s, size), y - .7 * size), d.pt(x + dx, y)
-                ok &= abs(vx) < 9 and p[0] > -14 and q[0] < P.W + 8 and q[1] > 0 and abs(r[0] - p[0]) + abs(r[1] - p[1]) < 24
-            n += ok
-        print("  %-34s %6.2f-%6.2f s  readable %.2f s" % (" / ".join(q[0] for q in lines), P.t_of(b0), P.t_of(b1), n / P.FPS))
+        for i in range(P.NF):
+            b = P.b_of((i + .5) / P.FPS)
+            if b0 <= b < b1:
+                n += abs(sh.slide(b, b0, b1, 1, come, go)[0]) < 1.5 and (not dives or R.dive_scale(b) < 1.012) and not any(e[0] <= b < e[3] for e in R.EVENTS if dives and b < P.C6)
+        need = 2.0 if len({q[2] for q in lines}) > 2 else 1.5
+        l, r = min(q[1] for q in lines), max(q[1] + width(q[0], q[3], track=q[5] if len(q) > 5 and isinstance(q[5], float) else R.TRACK) for q in lines)
+        top = min(q[2] - .74 * q[3] for q in lines)
+        print("  %-52s %6.2f-%6.2f s  still %.2f s (needs %.1f)  margins left %d right %d top %d px" % (name, P.t_of(max(0, b0)), P.t_of(b1), n / P.FPS, need, l, W - r, top))
+        assert n / P.FPS >= need and l >= 60 and W - r >= 60 and top >= 60
+        for q in lines:                                 # letters: every sign except i, j and quotes is one blob; fewer blobs than letters = two of them touch
+            m = line(q[0], q[3], track=q[5] if len(q) > 5 and isinstance(q[5], float) else R.TRACK)[0]
+            k = cv2.connectedComponents((m > .35).astype(np.uint8))[0] - 1
+            want = sum(2 if c in "ij" else 1 for c in q[0] if c != " ")
+            assert k == want, ("letters touch", q[0], k, want)
     for (a0, a1, *_), (b0, b1, *_) in zip(R.CAPS, R.CAPS[1:]):
-        assert b0 >= a1 - .2, "two captions at once"
+        assert b0 >= a1 - .1, "two captions at once"
     for m, t in zip(sh.b.moves, sh.b.t):                # both squares of every move are in the picture when it lands
         c = sh.cam(P.b_of(t))
         for q in (m["a"], m["b"]):
             x, y = c.pt(*BD.sq_xy(q))
-            if not (30 < x < P.W - 30 and 40 < y < P.H + 10):
-                print("  %s: square %s is outside the picture when it lands" % (m["san"], chess.square_name(q)))
-                assert q != m["b"]
+            assert 40 < x < P.W - 40 and 60 < y < P.H - 10, (m["san"], chess.square_name(q), x, y)
+    print("  both squares of every move are in the picture when it lands")
     run, best = 0, 0
     for i in range(P.NF):
         b = P.b_of((i + .5) / P.FPS)
         run = run + 1 if any(q0 <= b < q1 for q0, q1 in P.BOARDS) and sh.cam(b).z > 1.13 else 0
         best = max(best, run)
     print("  longest time on the board without the whole board: %.2f s" % (best / P.FPS))
+    w = sum(len(q[0].split()) for q in R.LAST_T)
+    print("  last move %.2f s, cut to the resignation %.2f, king on the floor %.2f, end %.2f; closing text %d words" % (sh.b.t[-1], P.t_of(P.C6), P.t_of(P.CRASH), P.DUR, w))
+    assert w <= 10 and P.DUR - P.t_of(P.CRASH) <= 5
+
+
+def drums():
+    """how hard the drums hit on every beat of the stretch (percussive part, above 2 kHz: snare and hats)"""
+    import librosa
+    a = P.BEATS[0] - 3
+    y, sr = librosa.load(str(P.SONG), sr=22050, offset=a, duration=P.BEATS[-1] - a + 3)
+    S_ = np.abs(librosa.stft(librosa.effects.percussive(y, margin=2.0), n_fft=1024, hop_length=110)) ** 2
+    hi = S_[librosa.fft_frequencies(sr=sr, n_fft=1024) > 2000].sum(0)
+    v = np.array([10 * np.log10(hi[int((t - a - .02) * sr / 110):int((t - a + .07) * sr / 110)].sum() + 1e-9) for t in P.BEATS])
+    k = P.KEY // 2
+    print("drums: 17...Qxf3 on beat %d, %.1f dB; loudest beat %d, %.1f dB; rank %d of %d; mean of even beats %.1f, odd %.1f" % (k, v[k], v.argmax(), v.max(), (v > v[k]).sum() + 1, len(v), v[::2].mean(), v[1::2].mean()))
 
 
 def files():
@@ -145,6 +169,7 @@ def files():
     for n, f in F.items():
         q = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-f", "null", "-"], capture_output=True, text=True)
         p = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(f)], capture_output=True, text=True).stdout)
+        assert f.stat().st_size < 60e6
         print("%s: %.1f MB, decode errors %d |" % (n, f.stat().st_size / 1e6, len(q.stderr.splitlines())),
               " | ".join(" ".join(str(s.get(k, "")) for k in ("codec_name", "width", "height", "r_frame_rate", "nb_frames", "duration", "color_space")) for s in p["streams"]))
         assert not q.stderr
@@ -177,6 +202,11 @@ def pictures():
     print("frames: %d | loop: last against first %.2f grey levels (first against second %.2f)" % (len(v), d(-1, 0), d(0, 1)))
     m = np.array([d(i, i + 1) for i in range(len(v) - 1)])
     print("picture change per frame: median %.2f, still frames (< 0.4): %d" % (np.median(m), int((m < .4).sum())))
+    g = v.astype(np.float32).mean(3)
+    white = np.array([(q > 249).mean() for q in g])
+    hot = [i for i in range(P.NF) if R.dive_scale(P.b_of((i + .5) / P.FPS)) > 1.05]
+    print("dives: most burnt-out frame %d has %.0f %% pure white; brightest mean %.0f of 255" % (hot[int(white[hot].argmax())], 100 * white[hot].max(), g[hot].mean((1, 2)).max()))
+    assert white[hot].max() < .35
     game, _ = P.game()
     cells = []
     for q in game:
@@ -186,6 +216,9 @@ def pictures():
     while len(cells) % 12:
         cells.append(np.zeros_like(cells[0]))
     cv2.imwrite(str(P.BUILD / "stills/check_moves.png"), np.vstack([np.hstack(cells[k:k + 12]) for k in range(0, len(cells), 12)]))
+    T = [(c[0], c[1]) for c in R.CAPS] + [(0, P.C1), (P.C2, P.C3), (P.C4, R.PRICE_END), (P.C6, P.C7), (P.C7, P.C8)]
+    T = [v[int(P.f_of((max(0, a) + b) / 2))] for a, b in sorted(T)] + [np.zeros_like(v[0])]
+    cv2.imwrite(str(P.BUILD / "stills/check_captions.png"), np.vstack([np.hstack(T[k:k + 8]) for k in (0, 8)]))
     pick = np.linspace(0, P.NF - 1, 40).astype(int)
     cv2.imwrite(str(P.BUILD / "stills/check_sheet.png"), np.vstack([np.hstack([v[i] for i in pick[k:k + 10]]) for k in range(0, 40, 10)]))
 
@@ -194,6 +227,7 @@ if __name__ == "__main__":
     moves()
     engine()
     captions()
+    drums()
     if "final" in sys.argv:
         files()
         pictures()

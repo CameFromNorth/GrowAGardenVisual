@@ -1,7 +1,7 @@
 """pride-and-sorrow: every time in the edit, and the game itself.
 
 A step (b) is half a beat of "Space Song (sped up)", about 0.3697 s; the beats of the song (kick / snare) are the EVEN steps, 0.739 s apart.
-BEATS are measured (beats.py).  Step 0 = 145.784 s, first chord of a phrase; step 56 = 166.495 s, the chorus; step 120 = 190.149 s, end of the chorus.
+BEATS are measured (beats.py).  Step 0 = 51.148 s, first chord of a phrase; step 56 = 71.851 s, the first chorus; step 120 = 95.511 s, end of the chorus.
 """
 from pathlib import Path
 
@@ -16,10 +16,10 @@ SONG = ROOT / "music_in/space-song-sped-up.mp3"
 FPS, W, H = 30, 1080, 1920
 SQ, BX, BY = 122.0, 40.0, 612.0                         # board: square size, left and top edge on screen
 BEATS = np.array([
-    145.784, 146.528, 147.271, 148.009, 148.747, 149.483, 150.227, 150.966, 151.703, 152.444, 153.179, 153.917, 154.661, 155.407, 156.137, 156.894,
-    157.616, 158.360, 159.103, 159.827, 160.574, 161.313, 162.054, 162.798, 163.532, 164.272, 165.008, 165.751, 166.495, 167.233, 167.970, 168.715,
-    169.460, 170.196, 170.932, 171.661, 172.407, 173.154, 173.885, 174.625, 175.363, 176.095, 176.838, 177.593, 178.334, 179.074, 179.816, 180.561,
-    181.279, 182.014, 182.756, 183.514, 184.243, 184.988, 185.718, 186.461, 187.197, 187.938, 188.674, 189.420, 190.149])
+    51.148, 51.881, 52.628, 53.370, 54.110, 54.848, 55.587, 56.331, 57.067, 57.809, 58.544, 59.273, 60.021, 60.742, 61.500, 62.249,
+    62.981, 63.723, 64.458, 65.195, 65.937, 66.678, 67.416, 68.147, 68.893, 69.633, 70.371, 71.109, 71.851, 72.591, 73.334, 74.081,
+    74.811, 75.554, 76.289, 77.028, 77.765, 78.509, 79.250, 79.991, 80.742, 81.477, 82.204, 82.947, 83.678, 84.422, 85.167, 85.914,
+    86.644, 87.392, 88.119, 88.859, 89.597, 90.328, 91.052, 91.800, 92.556, 93.291, 94.034, 94.773, 95.511])
 B0, B1 = 0, 120
 LEAD = .030                                             # the cut starts 30 ms before the beat, so its attack is whole
 SONG_IN = float(BEATS[0]) - LEAD
@@ -42,19 +42,19 @@ def f_of(b):
 
 
 # ---- landings: ply -> step ------------------------------------------------------------------------------------------------------
-P0, P1 = 16, 52                                         # shown: 8...b5 to 26...Re2
+P0, P1 = 16, 56                                         # shown: 8...b5 to the end, 28...Be3
 LAND = {16: 10, 17: 12, 18: 14}                         # 8...b5  9.Be2 Nxe4
 LAND.update({19 + i: 24 + 2 * i for i in range(15)})    # 10.Nxe4 ... 17.Qa6 on 52, then one beat of nothing
 LAND[34] = 56                                           # 17...Qxf3 on the first note of the chorus
-LAND.update({35 + i: 66 + 2 * i for i in range(18)})    # 18.gxf3 ... 25...Bxf1 on 96, 26.Rxf1 Re2 on 100
+LAND.update({35 + i: 62 + 2 * i for i in range(22)})    # 18.gxf3 ... 28...Be3 on 104: Black moves on the stronger (even) beats
 KEY = 56
 ply = lambda p: p - P0                                  # index in the list of moves
 KEYI = ply(34)
 # ---- pictures: (first step with the picture on screen, last) -----------------------------------------------------------------------
-C1, C2, C3, C4, C5, C6, C7, C8 = 9.2, 15.2, 23.0, 57.3, 65.0, 102.0, 106.8, 119.1
+C1, C2, C3, C4, C5, C6, C7, C8 = 9.2, 15.2, 23.0, 57.3, 60.0, 105.6, 111.0, 119.2
 HOOK, OFFICE, QUEEN, FALL, LAST = (0, C1 + .1), (C2 - .1, C3 + .1), (C4, C5), (C6, C7), (C7 - .1, C8 + .1)
 BOARDS = ((C1, C2), (C3, C4), (C5, C6))
-CRASH = 104                                             # the white king hits the floor
+CRASH = 108                                             # the white king hits the floor
 
 
 def game():

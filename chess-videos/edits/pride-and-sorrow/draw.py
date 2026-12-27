@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 FONT = str(HERE / "fonts/InterTight-VF.ttf")
 W, H = plan.W, plan.H
 BLACK_INK, RED_INK, WHITE_INK = (.022, .022), (.60, .012), (.93, .93)
+TRACK = -.034                                           # tight, but no two letters touch (check.py)
 KIND = dict(p="pawn", n="knight", b="bishop", r="rook", q="queen", k="king")
 
 jit = nb.njit(cache=True, fastmath=True, nogil=True)
@@ -101,7 +102,23 @@ def font(size, wght=800):
 
 
 @lru_cache(None)
-def line(text, size, wght=800, track=-.058, ss=2):
+def pair_gap(a, b, wght):
+    """smallest distance between two letters set at their plain advance width, in units of the size (rows a little apart count too)"""
+    n = 200
+    f, m = font(n, wght), []
+    for c in (a, b):
+        im = Image.new("L", (3 * n, 2 * n), 0)
+        ImageDraw.Draw(im).text((n, n + n // 2), c, font=f, fill=255, anchor="ls")
+        m.append(cv2.dilate((np.asarray(im) > 60).astype(np.uint8), np.ones((5, 1), np.uint8)) > 0)
+    adv, best = f.getlength(a), 9e9
+    for u, v in zip(*m):
+        if u.any() and v.any():
+            best = min(best, adv + np.flatnonzero(v)[0] - np.flatnonzero(u)[-1] - 1)
+    return best / n
+
+
+@lru_cache(None)
+def line(text, size, wght=800, track=TRACK, ss=2):
     """mask of one line at ss x size, plus the x offset of every glyph; anchor = left end of the baseline -> (mask, ox, oy, width px, ss)"""
     f = font(size * ss, wght)
     x, xs = 0.0, []
@@ -109,6 +126,8 @@ def line(text, size, wght=800, track=-.058, ss=2):
         xs.append(x)
         k = f.getlength(text[i:i + 2]) - f.getlength(text[i + 1:i + 2]) if i + 1 < len(text) else f.getlength(c)
         x += k + track * size * ss
+        if i + 1 < len(text) and " " not in text[i:i + 2]:      # never closer than a hair
+            x += max(0.0, .020 - pair_gap(text[i], text[i + 1], wght) - (k - f.getlength(c)) / (size * ss) - track) * size * ss
     x -= track * size * ss
     pad, asc, dsc = int(.12 * size * ss), int(.98 * size * ss), int(.32 * size * ss)
     im = Image.new("L", (int(x) + 2 * pad, asc + dsc), 0)
@@ -118,7 +137,7 @@ def line(text, size, wght=800, track=-.058, ss=2):
     return np.asarray(im, np.float32) / 255, pad, asc, x / ss, ss
 
 
-def width(text, size, wght=800, track=-.058):
+def width(text, size, wght=800, track=TRACK):
     return line(text, size, wght, track)[3]
 
 
@@ -128,7 +147,7 @@ def smear(text, size, wght, track, k):
     return cv2.blur(cv2.copyMakeBorder(m, 0, 0, k, k, cv2.BORDER_CONSTANT, value=0), (k, 1)), ox + k, oy, w, ss
 
 
-def text(R, G, s, x, y, size, col=BLACK_INK, alpha=1.0, rot=0.0, wght=800, track=-.058, zoom=1.0, vx=0.0, ylim=H, over=False):
+def text(R, G, s, x, y, size, col=BLACK_INK, alpha=1.0, rot=0.0, wght=800, track=TRACK, zoom=1.0, vx=0.0, ylim=H, over=False):
     """left end of the baseline at (x, y); vx = speed in px per frame (smears the letters)"""
     k = int(abs(vx) * .55 * 2)
     if k > 5:
@@ -248,7 +267,7 @@ def on_plane(R, G, A, P2S, ppu, x, z, occ, ox=0, oy=0, alpha=1.0, col=BLACK_INK,
         _ink_h(R, G, A, np.linalg.inv(M), occ, alpha, col[0], col[1], over, x0, x1, y0, y1)
 
 
-def text_on(R, G, s, P2S, x, z, size, occ, col=BLACK_INK, alpha=1.0, vx=0.0, wght=800, track=-.058, px=300, over=0):
+def text_on(R, G, s, P2S, x, z, size, occ, col=BLACK_INK, alpha=1.0, vx=0.0, wght=800, track=TRACK, px=300, over=0):
     """a line of type on a plane; (x, z) left end of the baseline, size in units; vx in units per frame"""
     k = int(abs(vx) / size * px * 1.1)
     if k > 5:

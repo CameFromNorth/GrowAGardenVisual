@@ -3,7 +3,7 @@ import librosa
 import numpy as np
 from scipy.signal import butter, sosfilt
 
-A, Z, SR = 142, 196, 48000
+A, Z, SR = 47, 101, 48000
 y, _ = librosa.load("music_in/space-song-sped-up.mp3", sr=SR)
 
 
@@ -30,8 +30,6 @@ while i >= 0:
     b.append(A + i / 1000)
     i = bk[i]
 b = np.array(b[::-1])
-k = np.abs(b - 159.109).argmin()                        # beat 0: a snare of the drum break
-b = b[k%2::2] - .006
-
-allb=np.array([v for v in b]);print(np.round(allb,3).tolist())
-print(", ".join("%.3f" % v for v in b))
+n = np.round((b - 15.69057) / .36968806).astype(int)      # half beats counted from the grid of the whole song: the even ones are the beats
+b = b[(n % 2 == 0) & (b > 51) & (b < 95.9)] - .006      # the start of the rise is 6 ms before its peak
+print(len(b), ", ".join("%.3f" % v for v in b))

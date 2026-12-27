@@ -17,42 +17,63 @@ import film as FM                                       # noqa: E402
 import plan as P                                        # noqa: E402
 import shots as S                                       # noqa: E402
 from board import clamp, ease, in3, io, out3, out5      # noqa: E402
-from draw import _bil, BLACK_INK, H, KIND, RED_INK, W, aff, ink, jit, load, on_plane, sprite, text, text_on, width  # noqa: E402
+from draw import _bil, BLACK_INK, H, KIND, RED_INK, W, aff, ink, jit, load, sprite, text, text_on, TRACK, width  # noqa: E402
 
 OUT = P.BUILD
 
 # ---- type behind the board: (first step, last step, [(words, x, baseline, size, ink, side it comes from)], steps to slide in, stays put) ----
 K = BLACK_INK
-CAPS = [
-    (9.0, 15.4, [("two years", 42, 300, 232, K, 1), ("earlier,", 44, 480, 216, K, -1), ("new york, 1857", 46, 572, 80, K, 1)], 1.25, False),
-    (22.9, 28.7, [("too young.", 42, 356, 212, K, 1), ("so he played.", 42, 586, 178, K, -1)], 1.25, False),
-    (28.6, 33.4, [("it was", 42, 350, 270, K, 1), ("the final.", 42, 586, 262, K, -1)], 1.25, False),
-    (35.2, 41.3, [("in walked", 42, 372, 186, K, 1), ("his queen.", 42, 586, 178, K, -1)], 1.1, False),
-    (41.2, 48.7, [("white looked", 42, 372, 180, K, 1), ("the other way.", 42, 586, 162, K, -1)], 1.25, False),
-    (48.6, 55.35, [("white wanted", 42, 382, 168, K, 1), ("to trade queens.", 42, 586, 143, K, -1)], 1.1, False),
-    (64.9, 71.3, [("the white king", 42, 380, 164, K, 1), ("lost his wall.", 42, 586, 192, K, -1)], 1.1, False),
-    (73.4, 79.3, [("the door", 42, 356, 268, K, 1), ("was open.", 42, 586, 220, K, -1)], 1.1, False),
-    (81.5, 87.3, [("the king ran", 42, 366, 164, K, 1), ("in circles.", 42, 586, 196, K, -1)], 1.1, False),
-    (89.5, 95.35, [("mate", 54, 350, 330, RED_INK, 1), ("was next.", 42, 586, 236, K, -1)], .9, False),
-    (97.3, 102.2, [("white’s queen", 42, 380, 160, K, 1), ("for a bishop.", 42, 586, 188, K, -1)], .9, False),
+CAPS = [                                                # they stand still on the screen; (first step, last, lines, slides in, slides out)
+    (9.0, 15.4, [("two years", 72, 352, 210, K, 1), ("earlier.", 72, 552, 210, K, -1)], False, False),
+    (22.9, 29.6, [("too young.", 72, 342, 190, K, 1), ("so he played.", 72, 548, 156, K, -1)], False, True),
+    (35.7, 41.7, [("his queen", 66, 346, 162, K, 1), ("walked in.", 66, 548, 162, K, -1)], True, True),
+    (41.7, 48.7, [("white attacked", 72, 350, 142, K, 1), ("on the other side.", 72, 548, 121, K, -1)], True, True),
+    (48.8, 54.9, [("white wanted", 72, 352, 152, K, 1), ("to trade queens.", 72, 548, 130, K, -1)], True, True),
+    (63.9, 69.95, [("the white king", 72, 350, 138, K, 1), ("lost his wall.", 72, 548, 162, K, -1)], True, True),
+    (69.9, 75.2, [("the king", 66, 346, 180, K, 1), ("had to run.", 66, 548, 154, K, -1)], True, True),
+    (77.6, 83.2, [("back and forth.", 72, 350, 136, K, 1), ("no way out.", 72, 548, 170, K, -1)], True, True),
+    (85.6, 91.2, [("mate", 72, 330, 270, RED_INK, 1), ("was next.", 72, 548, 200, K, -1)], True, True),
+    (93.5, 101.4, [("white paid", 72, 350, 190, K, 1), ("with his queen.", 72, 548, 132, K, -1)], True, True),
 ]
+def fit(lines):
+    """the size is the one asked for, or as large as the right margin allows"""
+    out = []
+    for q in lines:
+        z = q[3]
+        while q[1] + width(q[0], z, track=q[5] if len(q) > 5 and isinstance(q[5], float) else TRACK) > 1016:
+            z -= 2
+        out.append((*q[:3], z, *q[4:]))
+    return out
+
+
+CAPS = [(*c[:2], fit(c[2]), *c[3:]) for c in CAPS]
+# type in the pictures: (words, x, baseline, size, ink)
+_r = 1010 - width("paul morphy, 1859", 60, track=-.02)
+HOOK_T = [("the best", 66, 390, 262, K), ("in the world", 68, 668, 184, K), ("quit", 66, 962, 212, RED_INK), ("at 22.", 66 + width("quit", 212) + 42, 962, 212, K),
+          ("paul morphy, 1859", _r, 1092, 60, K, -.02)]
+OFFICE_T = [("he was 20.", 66, 214, 172, K), ("he wanted to be", 68, 362, 132, K), ("a lawyer.", 68, 520, 172, K)]
+PRICE_T, PRICE_END = [("his queen", 66, 350, 206, RED_INK), ("for a bishop.", 68, 548, 166, K)], 63.9
+RESIGN_T = [("white", 68, 380, 262, K), ("resigned.", 68, 630, 222, K)]
+LAST_T = [("he became", 72, 178, 132, K), ("a lawyer.", 72, 308, 132, K), ("people saw", 72, 460, 132, K), ("a chess player.", 72, 590, 132, K)]
+CREDIT_T = [("CamefromXegave", 68, 1790, 34), ("paulsen – morphy, 1857", 68, 1836, 34)]
+HOOK_T, OFFICE_T, PRICE_T, RESIGN_T, LAST_T = (fit(q) for q in (HOOK_T, OFFICE_T, PRICE_T, RESIGN_T, LAST_T))
 # giants behind the board: (kind, colour, rises from step, sinks from step, x, px per unit)
-GIANTS = [("queen", "b", 34.9, 39.9, 872, 288), ("king", "w", 80.6, 85.9, 926, 296)]
+GIANTS = [("queen", "b", 35.9, 40.8, 890, 262), ("king", "w", 70.2, 74.3, 900, 262)]
 
 # ---- camera events on the board: they arrive with a landing, hold, and pull back to the whole board -------------------------------------
 # (start, arrival, leave, back, [(step, (file, rank) from Black's left, zoom)], tilt, a hit stops dead / a glide eases in)
 EVENTS = [
-    (33.1, 34.0, 34.5, 35.5, [(33.1, (4.5, 2.6), 2.15)], .022, "glide"),                      # 12...Qd3
-    (55.1, 56.0, 58.0, 59.0, [(55.1, (2.9, 2.45), 2.15)], -.034, "hit"),                      # 17...Qxf3: the chorus
-    (71.2, 72.0, 72.4, 73.6, [(71.2, (1.4, 2.4), 2.05)], .026, "glide"),                      # 19...Bh3
-    (79.2, 80.0, 80.4, 81.6, [(79.2, (2.0, 1.9), 2.10)], -.030, "hit"),                       # 21...Bxf3+
-    (87.2, 88.0, 88.4, 89.6, [(87.2, (1.0, 1.9), 2.05)], .030, "hit"),                        # 23...Bh3+
-    (95.2, 96.0, 96.4, 97.5, [(95.2, (1.9, 1.3), 2.30)], -.034, "hit"),                       # 25...Bxf1
+    (33.0, 34.0, 34.5, 35.6, [(33.0, (4.5, 4.9), 1.46)], .016, "glide"),                      # 12...Qd3, all the way from d8
+    (55.1, 56.0, 58.0, 59.0, [(55.1, (3.3, 2.6), 2.05)], -.034, "hit"),                       # 17...Qxf3: the chorus
+    (75.2, 76.0, 76.4, 77.6, [(75.2, (2.0, 1.9), 2.10)], -.030, "hit"),                       # 21...Bxf3+
+    (83.2, 84.0, 84.4, 85.6, [(83.2, (1.3, 1.9), 2.05)], .030, "hit"),                        # 23...Bh3+
+    (91.2, 92.0, 92.4, 93.5, [(91.2, (1.9, 1.6), 2.20)], -.034, "hit"),                       # 25...Bxf1
+    (103.0, 104.0, 106.0, 107.0, [(103.0, (3.0, 2.2), 1.80)], .024, "glide"),                 # 28...Be3
 ]
 
 # ---- dives: the camera falls into a black piece and comes out of it in the next picture ------------------------------------------------
 # (step of the cut, steps before, steps after)
-DIVES = [(P.C1, .95, .95), (P.C2, .85, 1.15), (P.C3, .85, .95), (P.C4, .80, 1.35), (P.C5, .85, .95), (P.C6, .85, 1.1), (P.C7, .85, 1.6), (P.C8, .95, .9)]
+DIVES = [(P.C1, .90, .80), (P.C2, .80, .85), (P.C3, .80, .80), (P.C4, .80, .90), (P.C6, .75, .65), (P.C7, .65, .70), (P.C8, .75, .75)]
 
 
 @jit
@@ -168,17 +189,15 @@ class Show:
         return bg / wt * (1 - al) + fg, al, i
 
     @staticmethod
-    def slide(b, b0, b1, side, far=1250.0, creep=11.0, mid=None, come=1.25):
-        """x offset of a line of type and its speed in px per frame: thrown in, creeping, thrown out"""
-        mid = (b0 + b1) / 2 if mid is None else mid
-
+    def slide(b, b0, b1, side, come=True, go=True, far=1250.0):
+        """x offset of a line of type and its speed in px per frame: thrown in, standing still, thrown out"""
         def x(q):
-            u, v = (q - b0) / come, (q - (b1 - .85)) / .85
-            return side * (far * (1 - out5(u)) - creep * (q - mid) - (far * 1.05 * clamp(v) ** 3 if v > 0 else 0))
+            u, v = (q - b0) / .75, (q - (b1 - .5)) / .5
+            return side * ((far * (1 - out5(u)) if come else 0) - (far * 1.05 * clamp(v) ** 3 if go and v > 0 else 0))
         return x(b), (x(b + .06) - x(b - .06)) / .12 / P.T / P.FPS
 
     # ---- the board -----------------------------------------------------------------------------------------------------------
-    HARD = {P.KEYI: .075, P.ply(36): .028, P.ply(42): .045, P.ply(46): .040, P.ply(48): .030, P.ply(50): .060}
+    HARD = {P.KEYI: .075, P.ply(36): .028, P.ply(42): .045, P.ply(46): .040, P.ply(48): .030, P.ply(50): .060, P.ply(56): .040}
 
     def base(self, b):
         t = P.t_of(b)
@@ -249,19 +268,19 @@ class Show:
 
     def back(self, b):
         def f(R, G, cam):
-            for b0, b1, lines, come, _ in CAPS:
+            for b0, b1, lines, come, go in CAPS:
                 if b0 <= b < b1:
                     for s, x, y, size, col, side in lines:
-                        dx, vx = self.slide(b, b0, b1, side, come=come)
-                        text(R, G, s, *cam.pt(x + dx, y), size, col, zoom=cam.z, rot=cam.rot, vx=vx)
+                        dx, vx = self.slide(b, b0, b1, side, come, go)
+                        text(R, G, s, x + dx, y, size, col, vx=vx)
             for kind, colour, b0, b1, x, size in GIANTS:
                 if b0 <= b < b1 + 1.1:
                     P_, A, fx, fy, U = self.g[kind, colour]
                     up = out3((b - b0) / 1.4) * (1 - in3((b - b1) / 1.0))
-                    s = size / U * cam.z
-                    sx, sy = cam.pt(x + 9 * math.sin(b * .8), 1210 - 560 * up)
-                    ink(R, G, self._soft(kind, colour), aff(s, s, sx + 30, sy + 12, cam.rot, ox=fx, oy=fy), .30, .05, .05, H, 0)
-                    sprite(R, G, P_, A, aff(s, s, sx, sy, cam.rot, ox=fx, oy=fy), 1.0, 1.05, H)
+                    s = size / U
+                    sx, sy = x, 1210 - 560 * up
+                    ink(R, G, self._soft(kind, colour), aff(s, s, sx + 30, sy + 12, 0, ox=fx, oy=fy), .30, .05, .05, H, 0)
+                    sprite(R, G, P_, A, aff(s, s, sx, sy, 0, ox=fx, oy=fy), 1.0, 1.05, H)
         return f
 
     @lru_cache(None)
@@ -286,7 +305,7 @@ class Show:
         lim = lambda q: max(q0, min(q1 - 1e-3, q))
         A = [self.cam(lim(b + q)).mat() for q in (-db, db)]
         v = max(np.abs((A[1] - A[0]) @ [x, y, 1])[:2].max() for x, y in ((40, 600), (1016, 600), (40, 1590), (1016, 1590), (cam.x, cam.y)))
-        if v > 2.5:                                     # draw the widest view of the shutter time and mix all its positions
+        if v > 2.5 and any(e[0] <= b < e[3] for e in EVENTS):                                     # draw the widest view of the shutter time and mix all its positions
             cs = [self.cam(lim(b - db + 2 * db * (k + .5) / 64)) for k in range(64)]
             cam = min(cs, key=lambda q: q.z)
             M = np.array([cam.mat() @ np.linalg.inv(q.mat()) for q in cs])
@@ -311,96 +330,51 @@ class Show:
         self.G *= g
 
     # ---- pictures ----------------------------------------------------------------------------------------------------------------
-    def spot(self, c, x, y, z=0.0):
-        """screen point -> point on the plane y = z seen by camera c, and px per unit there"""
-        h = np.linalg.inv(S.plane(c, z))
-        p = h @ [x, y, 1]
-        q = h @ [x + 100, y, 1]
-        return p[0] / p[2], p[1] / p[2], 100 / (q[0] / q[2] - p[0] / p[2])
-
-    def lay(self, c0, plane, items):
-        """type given in screen px of the reference camera c0 -> items on the plane"""
-        out = []
-        for s, x, y, size, col in items:
-            X, Z, k = self.spot(c0, x, y, plane)
-            out.append((s, X, Z, size / k, col, k))
-        return out
+    def words(self, R, G, m, lines, ink_=1.0):
+        """type standing still on the screen, behind the pieces of a picture (m = their matte)"""
+        ident = np.array([[1.0, 0, 0], [0, -1.0, 0], [0, 0, 1.0]])
+        for s, x, y, size, col, *o in lines:
+            text_on(R, G, s, ident, x, -y, size, m, col, track=o[0] if o else TRACK)
 
     def hook(self, i, b):
         l, m, i = self.plate("Hook", i)
         R, G = self.R, self.G
         R[:], G[:] = l, l
-        W0, ref = S.plane(S.Hook.cam(i), 0.0), S.Hook.cam(30)
-        for n, (s, x, z, size, col, k) in enumerate(self.lay(ref, 0.0, [("the best", 40, 414, 286, BLACK_INK), ("in the world", 42, 692, 202, BLACK_INK), ("quit", 42, 988, 240, RED_INK),
-                                                                       ("at 22.", 42 + width("quit at 22.", 240) - width("at 22.", 240), 988, 240, BLACK_INK)])):
-            text_on(R, G, s, W0, x + (.012, -.012, .012, .012)[n] * (b - 3.5), z, size, m, col)
-        a = out5((b - 3.0) / 1.4)
-        if a > 0:
-            for s, x, z, size, col, k in self.lay(ref, 0.0, [("paul morphy, 1859", 1000 - width("paul morphy, 1859", 62, track=-.045), 1104, 62, BLACK_INK)]):
-                text_on(R, G, s, W0, x + (1 - a) * 1.4 - .013 * (b - 6), z, size, m, col, vx=(1 - a) ** 1.2 * .10, track=-.045)
+        self.words(R, G, m, HOOK_T)
 
     def office(self, i, b):
         l, m, i = self.plate("Office", i)
         R, G = self.R, self.G
         R[:], G[:] = l, l
-        on_plane(R, G, np.ones((20, 198), np.float32), S.plane(S.Office.cam(i), -.055), 100, -.985, .305, m, 0, 0, 1.0, (.16, .16), 1)      # kick plate of the door
-        W0 = S.plane(S.Office.cam(i), 0.0)
-        for (s, x, z, size, col, k), b0, side in zip(self.lay(S.Office.cam(P.f_of(19.4) + .6 * (i - P.f_of(19.4))), 0.0, [("he was 20.", 56, 206, 190, BLACK_INK), ("he wanted to be", 56, 350, 144, BLACK_INK), ("a lawyer.", 56, 504, 190, BLACK_INK)]),
-                                                     (15.0, 16.9, 17.7), (1, -1, 1)):
-            if b >= b0:
-                a, vx = self.slide(b, b0, 199, side, mid=19.4)
-                text_on(R, G, s, W0, x + a / k, z, size, m, col, vx=vx / k)
+        self.words(R, G, m, OFFICE_T)
 
     def queen(self, b):
         """her portrait, and later the fall of the white king: the pictures of edits/queen-for-king, mirrored"""
-        fall = b > 90
         l, m, i = self.plate("Queen", S.Queen.index(b))
         R, G = self.R, self.G
         R[:], G[:] = l, l
-        w = S.plane(S.Queen.cam(i), S.Queen.WALL)
-        if fall:                                        # a darker lower half, so that the white king stands out
+        if b > 90:                                      # a darker lower half, so that the white king stands out
             y = np.arange(H, dtype=np.float32)[:, None]
             g = 1 - (.46 * ease(np.clip((y - 560) / 620, 0, 1)) - .10 * ease(np.clip((y - 1350) / 500, 0, 1)))
             R *= g + (1 - g) * m
             G[:] = R
-            ref, items = S.Queen.index(105.2), [("two moves later,", 100, 226, 92, BLACK_INK), ("white", 96, 452, 262, BLACK_INK), ("resigned.", 100, 674, 214, BLACK_INK)]
-            starts, b0_, b1 = (101.9, 102.1, 102.4), 102, 199
-        else:
-            ref, items = S.Queen.index(61) + .7 * (i - S.Queen.index(61)), [("his queen", 54, 470, 216, RED_INK), ("for a bishop.", 44, 690, 180, BLACK_INK)]
-            starts, b0_, b1 = (57.3, 58.0), 57.3, 199
-        for n, ((s, x, z, size, col, k), b0) in enumerate(zip(self.lay(S.Queen.cam(ref), S.Queen.WALL, items), starts)):
-            if b >= b0:
-                a, vx = self.slide(b, b0, b1, (-1) ** n, mid=105.2 if fall else 61, come=1.1)
-                text_on(R, G, s, w, x + a / k, z, size, m, col, vx=vx / k)
+        if b > 90:
+            self.words(R, G, m, RESIGN_T)
 
     def last(self, i, b):
         l, m, i = self.plate("Last", i)
         s, _, _ = self.plate("Last", i, "s")
-        c = S.Last.cam(i)
-        w = S.plane(c, S.Last.WALL)
         T, U = np.ones((H, W), np.float32), np.ones((H, W), np.float32)
-        r0 = S.Last.cam(int(P.f_of(115)))
-        q = [("he opened", 70, 262, 190, 107.1, 111.3), ("a law office.", 70, 448, 184, 107.5, 111.3),
-             ("they only saw", 70, 236, 160, 111.5, 999), ("the chess player.", 70, 390, 132, 112.0, 999), ("“the pride and sorrow of chess”", 74, 486, 62, 113.2, 999)]
-        for n, (t, x, z, size, col, k) in enumerate(self.lay(r0, S.Last.WALL, [(*v[:4], (.05, .05)) for v in q])):
-            a = clamp((b - q[n][4]) / 1.0)
-            o = 1 - ease(clamp((b - q[n][5]) / .7))
-            if a > 0 and o > 0:
-                text_on(T, U, t, w, x + .05 * (1 - out3(a)), z, size, m, col, alpha=ease(a) * o, track=-.045 if q[n][3] < 100 else -.058)
-        for t, x, y, size, b0 in (("CamefromXegave", 62, 1800, 34, 112.0), ("paulsen – morphy, 1857", 62, 1846, 34, 112.0)):
-            a = clamp((b - b0) / 1.6)
-            if a > 0:
-                text(T, U, t, x, y, size, (.10, .10), alpha=ease(a) * .92, wght=640, track=-.03)
-        warm = ease(clamp((b - 107.2) / 3.4))           # the only colour in the film comes up slowly
-        warm *= 1 - ease(clamp((b - 117.9) / 1.0))
+        self.words(T, U, m, LAST_T)
+        for t, x, y, size in CREDIT_T:
+            text(T, U, t, x, y, size, (.10, .10), alpha=.92, wght=640, track=-.02)
+        warm = ease(clamp((b - P.C7) / 2.6))            # the only colour in the film comes up
+        warm *= 1 - ease(clamp((b - 118.4) / .7))
         k0, s0 = np.array([.98, .98, .98]), np.array([.86, .86, .86])
         k1, s1 = np.array([1.38, .80, .37]), np.array([.80, .74, .80])
         a, d = k0 + (k1 - k0) * warm, s0 + (s1 - s0) * warm
-        sun = .05 + .95 * ease(clamp((b - 107.0) / 2.2))                             # the evening sun comes through the window
-        sky = 1.45 - .50 * ease(clamp((b - 107.0) / 2.2))
-        pl = [(l * a[j] * 1.32 * sun + s * d[j] * sky) * T for j in range(3)]
-        soft = 6.0 * (1 - ease(clamp((b - 107.0) / 1.4)))                                  # the lens finds its focus
-        return [cv2.GaussianBlur(q, (0, 0), soft) for q in pl] if soft > .4 else pl
+        up = ease(clamp((b - P.C7 + .3) / 1.6))         # the evening sun comes through the window
+        return [(l * a[j] * 1.32 * (.25 + .75 * up) + s * d[j] * (1.35 - .40 * up)) * T for j in range(3)]
 
     # ---- one frame ---------------------------------------------------------------------------------------------------------------
     def picture(self, i, b):
@@ -429,8 +403,7 @@ class Show:
         office = lambda: S.project(S.Office.cam(i), (S.Office.KX, S.Office.KY, .62))
         last = lambda: S.project(S.Last.cam(i), (.02, 0, S.Last.TOP + .55))
         a, z = {P.C1: (lambda: hook(i), lambda: self.at(chess.G8, b)), P.C2: (lambda: self.at(chess.G8, b), office), P.C3: (office, lambda: self.at(chess.G8, b)),
-                P.C4: (lambda: self.at(chess.F3, b), lambda: queen(1.25)), P.C5: (lambda: queen(1.0), lambda: self.at(chess.G8, b)),
-                P.C6: (lambda: self.at(chess.E2, b), lambda: queen(.8)), P.C7: (lambda: queen(.7), last), P.C8: (last, lambda: hook(0))}[cut]
+                P.C4: (lambda: self.at(chess.F3, b), lambda: queen(1.25)), P.C6: (lambda: self.at(chess.E3, b), lambda: queen(.8)), P.C7: (lambda: queen(.7), last), P.C8: (last, lambda: hook(0))}[cut]
         return (a if b < cut else z)()
 
     def at(self, sq, b):
@@ -441,7 +414,6 @@ class Show:
         b = P.b_of((i + .5) / P.FPS)                    # the middle of the frame: a landing is at most half a frame off the beat
         pl = self.picture(i, b)
         ex = 1.0
-        # dive
         for cut, before, after in DIVES:
             if cut - before <= b < cut + after:
                 def sc(q):
@@ -467,8 +439,12 @@ class Show:
                         out.append(D)
                     pl = out
                 ex *= 1 - .96 * clamp((e - .50) / .42) ** 1.5
+        if P.C4 <= b < PRICE_END:                       # the price stays where it is while the picture cuts back to the board
+            for (s_, x, y, size, col), side in zip(PRICE_T, (1, -1)):
+                dx, vx = self.slide(b, P.C4, PRICE_END, side, False, True)
+                text(pl[0], pl[1], s_, x + dx, y, size, col, vx=vx)
         ex *= self.light(b)
-        slip = sum(a * math.exp(-(b - q) / .16) for q, a in ((P.C1, 34), (P.KEY, 46), (80, 22), (96, 30)) if 0 <= b - q < 2)       # the film jumps in the gate
+        slip = sum(a * math.exp(-(b - q) / .16) for q, a in ((P.C1, 34), (P.KEY, 46), (76, 22), (92, 30)) if 0 <= b - q < 2)       # the film jumps in the gate
         im = self.f.develop(pl[0], pl[1], pl[2], i, ex=ex, slip=slip)
         return im
 
@@ -477,10 +453,19 @@ class Show:
         base = 1.30 if b < P.C1 or b >= P.C8 else 1.16 if P.C2 <= b < P.C3 else 1.30 if P.C4 <= b < P.C5 or P.C6 <= b < P.C7 else 1.0 if b >= P.C7 else 1.06
         k = .07 if b < P.C1 else .10 if P.KEY <= b < P.C7 else .045
         base *= 1 + k * math.exp(-(b % 2) / .42) if b < P.C7 else 1
-        for q, a, l in ((P.C1, .8, .35), (P.KEY, .85, .45), (80, .35, .35), (88, .25, .35), (96, .55, .40), (P.CRASH, .25, .35)):
+        for q, a, l in ((P.KEY, .55, .45), (76, .25, .35), (84, .20, .35), (92, .35, .40), (P.CRASH, .25, .35)):
             if 0 <= b - q < 3:
                 base *= 1 + a * math.exp(-(b - q) / l)
         return base
+
+
+def dive_scale(b):
+    """enlargement of the picture at step b (1 = no dive)"""
+    s = 1.0
+    for cut, before, after in DIVES:
+        if cut - before <= b < cut + after:
+            s = math.exp(2.55 * clamp((b - cut + before) / before) ** 2.6) if b < cut else math.exp(2.55 * (1 - clamp((b - cut) / after)) ** 3.4)
+    return s
 
 
 _s = None
@@ -527,7 +512,7 @@ def main():
     w, h = int(W * scale), int(H * scale)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "30", "-i", "-",
                            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast" if a.draft else "medium",
-                           "-crf", "24" if a.draft else "20", "-maxrate", "9900k", "-bufsize", "20M", "-x264-params", "keyint=150:scenecut=0", "-colorspace", "bt709", "-color_primaries", "bt709",
+                           "-crf", "24" if a.draft else "20", "-maxrate", "9800k", "-bufsize", "16M", "-x264-params", "keyint=150:scenecut=0", "-colorspace", "bt709", "-color_primaries", "bt709",
                            "-color_trc", "bt709", "-movflags", "+faststart", str(dst)], stdin=subprocess.PIPE)
     t = time.time()
     with mp.Pool(a.workers, _init, (kw,)) as pool:

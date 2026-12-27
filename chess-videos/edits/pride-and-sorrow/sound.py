@@ -79,7 +79,7 @@ def build():
             g[i] += allow[k:k + 30].min()
     sfx = track(ev, g, n)
     k = 1.0
-    while A._true_peak_db(mus + k * sfx[:, None]) > A.CEIL_DBTP - .22 and k > .05:
+    while A._true_peak_db(mus + k * sfx[:, None]) > A.CEIL_DBTP - .60 and k > .05:
         k *= .85
     mix = mus + k * sfx[:, None]
     sf.write(str(P.BUILD / "mix.wav"), mix.astype(np.float32), SR, subtype="PCM_24")
