@@ -180,8 +180,6 @@ class Board:
         while k < len(self.moves) and self.t[k] <= t:
             k += 1
         pos = self.moves[k - 1]["after"] if k else self.moves[0]["before"]
-        if k == plan.IX["end"] and t >= plan.t_of(plan.JUMP):         # the marked jump to the end of the game
-            pos = self.moves[k]["before"]
         if k < len(self.moves) and t > self.t[k] - self.dur(k):
             return pos, k, (t - (self.t[k] - self.dur(k))) / self.dur(k)
         return pos, None, 0.0
@@ -204,7 +202,7 @@ class Board:
         tone, red = np.ones((8, 8)), np.zeros((8, 8))
         pos, k, u = self.state(t)
         last = [i for i in range(len(self.moves)) if self.t[i] <= t]
-        if last and not (last[-1] == plan.IX["bxa6"] and t >= plan.t_of(plan.JUMP)):        # the two squares of the last move, a shade darker
+        if last:        # the two squares of the last move, a shade darker
             m = self.moves[last[-1]]
             a = clamp((t - self.t[last[-1]]) / .08 + 1)
             if k is not None:
@@ -383,8 +381,8 @@ class Board:
             for m, along, x0, y0 in self.rays:
                 ink(R, G, m * np.clip((a * 1.05 - along) / .03, 0, 1) * np.clip((along - .24) / .02, 0, 1) * np.clip((.80 - along) / .02, 0, 1),
                     aff(cam.z / 2, cam.z / 2, *cam.pt(x0, y0), cam.rot, ox=0, oy=0), .95, .74, .02, H, 1)
-        a = clamp((b - plan.C3 - .7) / .5)
+        a = clamp((b - plan.C3 - .9) / .5)
         if a > 0:
             m = self.words
-            sx, sy = cam.pt(*look["note"])
-            ink(R, G, m, aff(cam.z / 2 * 1.12, cam.z / 2 * 1.12, sx, sy, cam.rot - .055), a, .80, .80, H, 1)
+            sx, sy = look["note"]
+            ink(R, G, m, aff(1.0, 1.0, sx, sy, cam.rot - .055), a, .80, .80, H, 1)

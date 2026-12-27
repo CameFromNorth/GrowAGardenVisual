@@ -17,7 +17,7 @@ T, P0 = .38842, .059
 B0 = 363
 LEAD = .030                                             # the cut starts 30 ms before the beat, so its attack is whole
 SONG_IN = P0 + B0 * T - LEAD
-NF = 1261
+NF = 1256
 DUR = NF / FPS
 B1 = B0 + (DUR - LEAD) / T
 
@@ -34,21 +34,33 @@ def f_of(b):
     return t_of(b) * FPS
 
 
-# ---- the game: plies FIRST..LASTP (13.c5 ... 26.Bxa6) are shown one by one, then a marked jump to the last move, 49.Rg5 ----------------
-FIRST, LASTP, END = 24, 50, 96
-LAND = [372 + 2 * i for i in range(5)]                  # 13.c5 dxc5 14.dxe5 Qxe5 15.Qa4+
-LAND += [392 + 2 * i for i in range(12)]                # 15...c6 ... 21.Bf5 on 414
-LAND += [426 + 2 * i for i in range(10)]                # 21...Nxh4 ... 26.Bxa6 on 444
-LAND += [448]                                           # 49.Rg5
-IX = {k: v for k, v in dict(pawn=1, qa4=4, exf6=12, gone=13, bf5=16, nxh4=17, back=18, nd6=19, bxa6=26, end=27).items()}
-KEY, TAKEN, BACK = 406, 408, 428
-JUMP = 446                                              # "23 moves later"
-GHOST = [418, 420]                                      # not played: 21...Qxf5 22.Nd6+
-# ---- pictures ----------------------------------------------------------------------------------------------------------------
-C0, C1, C2, C3, C4, C5, C6 = 370.0, 382.3, 390.9, 415.7, 424.4, 455.4, 469.6
+# ---- the game: every ply from 11.e4 to 26.Bxa6, one every two beats; the only pause (six beats more) holds the line that was not played ------
+FIRST, LASTP = 20, 50
+LAND = [384 + 2 * i for i in range(21)]                 # 11.e4 ... 19.exf6 on 416, 19...bxa4 on 418 ... 21.Bf5 on 424
+LAND += [436 + 2 * i for i in range(10)]                # 21...Nxh4, 22.Bxe6 on 438 ... 26.Bxa6 on 454
+IX = dict(pawn=5, castle=10, nc4=12, exf6=16, gone=17, bf5=20, nxh4=21, back=22, nd6=23, bc4=26, bxa6=30)
+KEY, TAKEN, BACK = 416, 418, 438
+GHOST = [428, 430]                                      # not played: 21...Qxf5 22.Nd6+
+RESIGN = 457.9
+# ---- pictures: column (his title), board, blackboard, board, clock ----------------------------------------------------------------
+C0, C2, C3, C4, C5, C6 = 370.3, 380.4, 425.2, 434.8, 455.4, 469.6
 HOOK = (B0, C0)
-THRONE = (C1, C2)
+HIT = 375                                               # the king hits the floor
+# The two later pictures were rendered on an older clock: the column between its beats 382.3 and 390.9 with the hit on 387; after the
+# fall that picture now runs at .62 of its speed.  The clock picture keeps its own beats.
+THRONE = (382.3, 390.9)
 LAST = (C5, C6)
+
+
+def throne_frame(i):
+    """frame of the film -> (fractional) frame of the rendered column picture"""
+    b = b_of(i / FPS)
+    q = 387 + (b - HIT) if b < HIT + 1.4 else 388.4 + (b - HIT - 1.4) * .62
+    return max(f_of(THRONE[0]) + .5, min(q_max(), f_of(q)))
+
+
+def q_max():
+    return f_of(THRONE[1])
 
 
 def game():
@@ -69,7 +81,7 @@ def game():
         before = {s: q.symbol() for s, q in b.piece_map().items()}
         san = b.san(m)
         b.push(m)
-        if FIRST <= i <= LASTP or i == END:
+        if FIRST <= i <= LASTP:
             out.append(dict(i=len(out), ply=i, san=san, a=m.from_square, b=m.to_square, piece=p.symbol(), cap=cap, rook=rook, before=before,
                             after={s: q.symbol() for s, q in b.piece_map().items()}, check=b.is_check(), land=LAND[len(out)]))
     return out, b
@@ -81,7 +93,7 @@ def label(m):
 
 if __name__ == "__main__":
     g, b = game()
-    assert len(g) == len(LAND) == 28
+    assert len(g) == len(LAND) == 31
     print("dur %.3f s, %d frames, song %.3f - %.3f" % (DUR, NF, SONG_IN, SONG_IN + DUR), b.fen())
     for m in g:
         print(f"{m['i']:2d} {label(m):9s} beat {m['land']:6.1f} t {t_of(m['land']):6.2f} frame {f_of(m['land']):7.1f}")

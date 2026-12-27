@@ -37,7 +37,6 @@ def scratch(rng, d):
 
 def events():
     import render as R
-    import shots as S
     rng = np.random.default_rng(11)
     game, _ = P.game()
     ev = []
@@ -53,14 +52,13 @@ def events():
             ev.append((t + .05, .5 * A.s_tock(rng)))
     for cut, before, after in R.DIVES:
         ev.append((P.t_of(cut) - .55 * .62, whoosh(rng)))
-    ev.append((P.t_of(P.JUMP) - .24, .8 * whoosh(rng, .5, .48)))
     for e in R.EVENTS:
         ev.append((P.t_of(e[1]) - .24, .7 * whoosh(rng, .5, .48)))
-    t = P.t_of(S.Throne.HIT)                            # the king hits the floor and bounces
+    t = P.t_of(P.HIT)                            # the king hits the floor and bounces
     ev += [(t, .5 * A.s_impact(rng, 1.0)), (t, 1.1 * A.s_tock(rng, True)), (t + .22, .45 * A.s_tock(rng)), (t + .37, .2 * A.s_tock(rng))]
     ev += [(P.t_of(b), .9 * A.s_tock(rng, k == 0)) for k, b in enumerate(P.GHOST)]
     ev += [(P.t_of(P.GHOST[1] + .06), scratch(rng, .17)), (P.t_of(P.GHOST[1] + .30), scratch(rng, .15))]
-    ev += [(P.t_of(P.C3 + .7) + .07 * k, .8 * scratch(rng, .055)) for k in range(8)]
+    ev += [(P.t_of(P.C3 + .9) + .07 * k, .8 * scratch(rng, .055)) for k in range(8)]
     return [(max(0, t), x) for t, x in ev if t < P.DUR - .02]
 
 

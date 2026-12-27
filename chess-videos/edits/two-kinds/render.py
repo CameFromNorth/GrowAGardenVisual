@@ -16,46 +16,35 @@ import board as BD                                      # noqa: E402
 import film as FM                                       # noqa: E402
 import plan as P                                        # noqa: E402
 import shots as S                                       # noqa: E402
+import words as WD                                      # noqa: E402
 from board import clamp, ease, in3, io, out3, out5      # noqa: E402
 from draw import _bil, BLACK_INK, H, KIND, RED_INK, W, aff, ink, jit, load, on_plane, sprite, text, text_on, width  # noqa: E402
 
 OUT = P.BUILD
 CHALK = (.66, .66)
-DARK = dict(white=.085, grey=.022, wall=.026, note=(676, 150))           # the board on the blackboard
+DARK = dict(white=.085, grey=.022, wall=.026, note=(330, 1690))           # the board on the blackboard
 
-# ---- type behind the board: (first beat, last beat, [(words, x, baseline, size, ink, side it comes from)], beats to slide in, stays put) ----
-CAPS = [
-    (369.9, 374.6, [("varna, 1962.", 42, 356, 172, BLACK_INK, 1), ("he was 25.", 42, 586, 212, BLACK_INK, -1)], 1.25, False),
-    (374.5, 383.2, [("he gave away", 42, 344, 160, BLACK_INK, 1), ("a pawn.", 42, 586, 248, BLACK_INK, -1)], 1.25, False),
-    (390.0, 397.4, [("he did not", 42, 356, 206, BLACK_INK, 1), ("play safer.", 42, 586, 206, BLACK_INK, -1)], 1.25, False),
-    (401.9, 407.9, [("black attacked", 42, 366, 152, BLACK_INK, 1), ("his queen.", 42, 586, 184, BLACK_INK, -1)], 1.1, False),
-    (407.95, 412.05, [("his queen", 42, 340, 218, RED_INK, 1), ("for a knight.", 42, 586, 178, BLACK_INK, -1)], .9, False),
-    (412.0, 416.5, [("he offered", 42, 352, 208, BLACK_INK, 1), ("a bishop.", 42, 586, 230, BLACK_INK, -1)], 1.0, False),
-    (427.95, 433.0, [("the black queen", 42, 366, 143, BLACK_INK, 1), ("for a bishop.", 42, 586, 172, BLACK_INK, -1)], .9, False),
-    (433.4, 439.6, [("he kept", 42, 340, 232, BLACK_INK, 1), ("offering.", 42, 586, 246, BLACK_INK, -1)], 1.25, False),
-    (440.9, 445.9, [("a knight", 42, 346, 230, BLACK_INK, 1), ("for a bishop.", 42, 586, 172, BLACK_INK, -1)], 1.1, False),
-    (445.95, 452.0, [("23 moves later,", 42, 190, 116, BLACK_INK, 1)], .7, False),
-    (447.95, 452.0, [("black", 42, 390, 236, BLACK_INK, 1), ("resigned.", 42, 586, 224, BLACK_INK, -1)], .8, False),
-    (451.9, 456.4, [("a correct one,", 42, 346, 158, BLACK_INK, 1), ("and his.", 42, 586, 262, RED_INK, -1)], 1.0, False),
-]
-# giants behind the board: (colour, kind, rises from beat, tips on beat, x, px per unit)
-GIANTS = [("white", "queen", 399.4, 402.0, 850, 288), ("black", "queen", 425.0, 428.0, 850, 288)]
+INKS = dict(black=BLACK_INK, red=RED_INK, chalk=CHALK, chalkred=(.74, .020), small=(.10, .10))
+SCR = np.array([[1.0, 0, 0], [0, -1.0, 0], [0, 0, 1.0]])                 # the "plane" of the screen itself
+# giants behind the board: (colour, kind, rises from beat, sinks on beat, x, px per unit)
+GIANTS = [("white", "queen", 411.4, 414.6, 850, 288), ("black", "queen", 434.9, 437.2, 850, 288)]
 
-# ---- camera events on the board: they arrive with a landing, hold, and pull back to the whole board -------------------------------------
-# (start, arrival, leave, back, [(beat, square or (file, rank) from the left and from the top, zoom)], tilt, a hit stops dead / a glide eases in)
+# ---- camera events: the board grows from its top edge, so that the type above it stays put; both squares of the move stay in the picture -------
+# (start, arrival, leave, back, [(beat, file from the left, zoom)], a hit stops dead / a glide eases in)
 EVENTS = [
-    (377.2, 378.0, 378.4, 379.5, [(377.2, (4.5, 3.5), 1.75)], .022, "hit"),                 # 14...Qxe5
-    (397.1, 398.0, 398.6, 399.8, [(397.1, (3.6, 4.0), 1.70)], -.018, "glide"),              # 17.Nc4 at her side
-    (405.35, 406.0, 406.35, 407.4, [(405.35, (4.4, 3.0), 2.05)], -.036, "hit"),               # 19.exf6: she stays where she is
-    (431.35, 432.0, 432.4, 433.5, [(431.35, (3.6, 1.8), 2.20)], -.034, "hit"),              # 23.Nd6+
-    (439.4, 440.0, 440.3, 441.2, [(439.4, (5.6, 5.0), 1.60)], .020, "glide"),               # 25.g3
+    (389.1, 390.0, 390.2, 391.2, [(389.1, 5.0, 1.24)], "glide"),                             # 12...Nf8
+    (397.2, 398.0, 398.15, 399.05, [(397.2, 4.5, 1.42)], "hit"),                              # 14...Qxe5
+    (407.1, 408.0, 408.6, 409.8, [(407.1, 3.6, 1.40)], "glide"),                            # 17.Nc4 at her side
+    (415.1, 416.0, 418.12, 418.96, [(416.15, 4.6, 1.52), (416.95, 2.75, 1.50)], "hit"),         # 19.exf6, and across to 19...bxa4
+    (437.2, 438.0, 438.12, 438.96, [(437.2, 4.6, 1.62)], "hit"),                              # 22.Bxe6
+    (441.2, 442.0, 442.4, 443.5, [(441.2, 3.6, 1.50)], "hit"),                              # 23.Nd6+
+    (453.2, 454.0, 456.0, 457.0, [(453.2, 2.7, 1.50)], "hit"),                              # 26.Bxa6
 ]
-MID = (390.95, 455.4)                                   # the middle of the game: busier camera, more light
+MID = (381.6, P.C5)                                     # the middle of the game: busier camera, more light
 
 # ---- dives: the camera falls into a black piece and comes out of it in the next picture ------------------------------------------------
 # (beat of the cut, beats before, beats after)
-DIVES = [(P.C0, 1.05, 1.15), (P.C1, .85, 1.15), (P.C2, .85, 1.10), (P.C3, .75, 1.10), (P.C4, .75, 1.10), (P.C5, .95, 1.45), (P.C6, 1.0, 1.1)]
-BRIGHT = (P.C1, P.C2)                                   # these two go through the white king: the film burns out instead of going dark
+DIVES = [(P.C0, 1.0, 1.0), (P.C2, .85, 1.10), (P.C3, .75, .95), (P.C4, .75, 1.0), (P.C5, .95, 1.0), (P.C6, .95, 1.0)]     # all through something black
 
 
 @jit
@@ -151,15 +140,16 @@ class Show:
         mix = lambda p, q: w(p, t) * (1 - t) + w(q, t - 1) * t
         return mix(la, lb), mix(ma, mb) if ma is not None else None, i
 
-    @staticmethod
-    def slide(b, b0, b1, side, far=1250.0, creep=11.0, mid=None, come=1.25):
-        """x offset of a line of type and its speed in px per frame: thrown in, creeping, thrown out"""
-        mid = (b0 + b1) / 2 if mid is None else mid
-
-        def x(q):
-            u, v = (q - b0) / come, (q - (b1 - .85)) / .85
-            return side * (far * (1 - out5(u)) - creep * (q - mid) - (far * 1.05 * clamp(v) ** 3 if v > 0 else 0))
-        return x(b), (x(b + .06) - x(b - .06)) / .12 / P.T / P.FPS
+    def words(self, scene, R, G, b, occ=None, over=False):
+        """the type of one scene, straight on the screen; occ = what stands in front of it"""
+        for sc, b0, b1, come, lines in WD.CAPS:
+            if sc != scene or not b0 <= b < b1:
+                continue
+            for s, x, y, size, col, side in WD.place(lines):
+                dx, al = WD.motion(b, b0, b1, come, side)
+                if abs(dx) < 1200 and al > 0:
+                    text_on(R, G, s, SCR, x + dx, -y, size, self.none if occ is None else occ, INKS[col], alpha=al, vx=0 if not side else WD.speed(b, b0, b1, come, side),
+                            wght=640 if size < 70 else 800, track=WD.track(s, size), over=int(over))
 
     # ---- the board -----------------------------------------------------------------------------------------------------------
     def base(self, b):
@@ -170,37 +160,35 @@ class Show:
             if -.05 < d < .8:
                 a = .018 if m["cap"] is not None else .007
                 a = max(a, .013) if i >= P.IX["exf6"] else a
-                a = {P.IX["exf6"]: .050, P.IX["gone"]: .075, P.IX["bf5"]: .034, P.IX["back"]: .070, P.IX["nd6"]: .034, P.IX["bxa6"]: .040, P.IX["end"]: .055}.get(i, a)
+                a = {P.IX["exf6"]: .060, P.IX["gone"]: .060, P.IX["bf5"]: .034, P.IX["back"]: .060, P.IX["nd6"]: .034, P.IX["bxa6"]: .040}.get(i, a)
                 k = a * (clamp((d + .05) / .05) if d < 0 else math.exp(-d / .13))
                 z += k
                 fx, fy = BD.sq_xy(m["b"])
                 x += (fx - 540) * k * 1.6
                 y += (fy - BD.Y0 - 488) * k * 1.6
                 if i >= P.IX['exf6']:                             # and tilts it, left and right in turn
-                    kick += (-1) ** i * .0125 * (clamp((d + .05) / .05) if d < 0 else math.exp(-d / .15))
+                    kick += (-1) ** i * .0050 * (clamp((d + .05) / .05) if d < 0 else math.exp(-d / .15))
         dark = P.C3 <= b < P.C4
-        for q0, q1, z0, z1 in ((P.C0, P.C1, 1.0, 1.04), (P.C2, 404, 1.0, 1.04), (404, P.C3, 1.0, 1.04), (P.C3, P.C4, 1.01, 1.06), (P.C4, 436, 1.0, 1.04), (436, 446, 1.0, 1.035), (446, P.C5 + 1, 1.0, 1.045)):
+        for q0, q1, z0, z1 in ((P.C2, 404, 1.0, 1.035), (404, P.C3, 1.0, 1.035), (P.C3, P.C4, 1.0, 1.035), (P.C4, 446, 1.0, 1.035), (446, P.C5 + 1, 1.0, 1.03)):
             if q0 <= b < q1:
                 z *= z0 + (z1 - z0) * (b - q0) / (q1 - q0)
-        rot = .0055 * math.sin(2 * math.pi * (b - 370) / 23.0) + kick
+        rot = .0020 * math.sin(2 * math.pi * (b - 370) / 23.0) + kick
         x += 7 * math.sin(2 * math.pi * (b - 370) / 17.0)
-        dy = 0.0
         if MID[0] <= b < MID[1] and not dark:           # every landing also moves the frame on, quickly, to a new place
-            for i, t0 in enumerate(self.b.t[5:27], 5):
+            for i, t0 in enumerate(self.b.t[1:], 1):
                 u = (t - t0 + .10) / .30
                 if u > 0:
                     w = 1.0 if i >= P.IX['exf6'] else .55
-                    n, m = self.place(i), self.place(i - 1) if i > 5 else (0, 0, 0, 0)
+                    n, m = self.place(i), self.place(i - 1) if i > 1 else (0, 0, 0, 0)
                     e = ease(min(1.0, u)) * w
                     x += (n[0] - m[0]) * e
-                    dy += (n[1] - m[1]) * e
                     z += (n[2] - m[2]) * e
-                    rot += (n[3] - m[3]) * e
-            k = 1 - ease(clamp((b - 445.9) / .8))       # quiet again for the end
-            f = ease(clamp((b - 391.3) / 1.5))
-            x, dy, z, rot = x * (k * f + (1 - k * f) * .4), dy * k * f, 1 + (z - 1) * (.35 + .65 * f), rot * f
-        # the board's centre stays put: zoom about it
-        return BD.Cam(528 + x, BD.Y0 + 488 + y, z, rot, 534, BD.Y0 + 488 + dy)
+                    rot += .3 * (n[3] - m[3]) * e
+            f = ease(clamp((b - 382.0) / 1.5))
+            x, z, rot = x * f, 1 + (z - 1) * (.35 + .65 * f), rot * f
+        c = BD.Cam(528 + .5 * x, BD.Y0, z, rot, 534, BD.Y0 + 6)             # hangs from its top edge: it never climbs into the type
+        c.lx = 528
+        return c
 
     @staticmethod
     def place(i):
@@ -211,56 +199,39 @@ class Show:
     def cam(self, b):
         """the base camera, or on its way to and from an event"""
         c = self.base(b)
-        for b0, b1, b2, b3, keys, tilt, kind in EVENTS:
+        for b0, b1, b2, b3, keys, kind in EVENTS:
             if b0 <= b < b3:
                 if b < b1:
                     u = (b - b0) / (b1 - b0)
-                    e = u ** 2.7 if kind[:3] == "hit" else u * u * (3 - 2 * u) * .5 + u * .5 if kind == "slow" else io(u, 2.7)
+                    e = u ** 2.7 if kind == "hit" else io(u, 2.7)
                 elif b < b2:
-                    e = 1 + (.07 * math.exp(-(b - b1) / .20) * math.sin((b - b1) * 11) if kind[:3] == "hit" else 0)
+                    e = 1 + (.05 * math.exp(-(b - b1) / .20) * math.sin((b - b1) * 11) if kind == "hit" else 0)
                 else:
                     e = 1 - io((b - b2) / (b3 - b2), 2.5)
-                (k0, sq, z1) = keys[0]
+                k0, f, z1 = keys[0]
                 if len(keys) > 1:                       # the event itself travels
-                    k1, s2, z2 = keys[1]
+                    k1, f2, z2 = keys[1]
                     w = ease(clamp((b - k0) / (k1 - k0)))
-                    sq, z1 = (sq[0] + (s2[0] - sq[0]) * w, sq[1] + (s2[1] - sq[1]) * w), z1 * (z2 / z1) ** w
-                z1 *= 1 + .030 * max(0.0, b - b1)       # never still
-                fx, fy = BD.X0 + sq[0] * BD.SQ, BD.Y0 + sq[1] * BD.SQ
-                p0 = c.pt(fx, fy)
-                z = c.z * (z1 / c.z) ** e
-                y1 = c.pt(fx, BD.Y0)[1] + (fy - BD.Y0) * z if kind == "hit top" else p0[1] + (930 - p0[1]) * e
-                g = BD.Cam(fx, fy, z, c.rot + tilt * e, p0[0] + (540 - p0[0]) * e, y1)
+                    f, z1 = f + (f2 - f) * w, z1 + (z2 - z1) * w
+                z1 *= 1 + .012 * max(0.0, b - b1)       # never still
+                fx = BD.X0 + f * BD.SQ
+                p0 = c.pt(fx, BD.Y0)
+                g = BD.Cam(fx, BD.Y0, c.z * (z1 / c.z) ** e, c.rot * (1 - .7 * e), p0[0] + (540 - p0[0]) * e, BD.Y0 + 6)
                 g.lx = (np.linalg.inv(g.mat()) @ [534, g.py, 1])[0]
                 return g
         return c
 
-    @staticmethod
-    def on_top(b):
-        """an event is on in which only the board moves, not the wall behind it"""
-        return any(e[0] <= b < e[3] and e[6] == "hit top" for e in EVENTS)
-
     def back(self, b):
         def f(R, G, cam):
-            if self.on_top(b):
-                cam = self.base(b)
-            for b0, b1, lines, come, _ in CAPS:
-                if b0 <= b < b1:
-                    for s, x, y, size, col, side in lines:
-                        dx, vx = self.slide(b, b0, b1, side, come=come)
-                        text(R, G, s, *cam.pt(x + dx, y), size, col, zoom=cam.z, rot=cam.rot, vx=vx)
             for colour, kind, b0, b1, x, size in GIANTS:
-                if b0 <= b < b1 + 1.9:
+                if b0 <= b < b1 + 1.2:
                     P_, A, fx, fy, U = self.g[kind, colour]
-                    up = out3((b - b0) / 1.4)
-                    v = max(0.0, (b - b1) / 1.3)
-                    if colour == "white" and kind == "queen":                  # she is not taken yet: she only sinks back
-                        up, v = up * (1 - in3(v / .8)), 0.0
-                    rot = -1.62 * min(1, v) ** 2.2                                   # falls over the word, then sinks behind the board
-                    s = size / U * cam.z
-                    sx, sy = cam.pt(x + 9 * math.sin(b * .8), 1190 - 520 * up + 260 * max(0, v - .55) ** 1.6)
-                    ink(R, G, self._soft((kind, colour)), aff(s, s, sx + 30, sy + 12, rot, ox=fx, oy=fy), .30, .05, .05, H, 0)
-                    sprite(R, G, P_, A, aff(s, s, sx, sy, rot, ox=fx, oy=fy), 1.0, 1.05, H)
+                    up = out3((b - b0) / 1.4) * (1 - in3((b - b1) / 1.1))
+                    s = size / U
+                    sx, sy = x, 1190 - 520 * up
+                    ink(R, G, self._soft((kind, colour)), aff(s, s, sx + 30, sy + 12, 0, ox=fx, oy=fy), .30, .05, .05, H, 0)
+                    sprite(R, G, P_, A, aff(s, s, sx, sy, 0, ox=fx, oy=fy), 1.0, 1.05, H)
+            self.words("board", R, G, b)
         return f
 
     @lru_cache(None)
@@ -292,15 +263,16 @@ class Show:
         R, G = self.R, self.G
         self.b.draw(R, G, P.t_of(b), cam, self.back(b))
         if M is not None:
+            k = np.clip((np.arange(H, dtype=np.float32)[:, None] - 560) / 40, 0, 1)            # the wall and its words stand still
             _planeblur(G, self.Y, M)
-            if self.on_top(b):                          # the wall and its words stand still
-                k = np.clip((np.arange(H, dtype=np.float32)[:, None] - 545) / 45, 0, 1)
-                self.Y *= k
-                self.Y += G * (1 - k)
-            if not P.TAKEN - .3 <= b < P.TAKEN + 5 and not 450.5 < b:
+            self.Y *= k
+            self.Y += G * (1 - k)
+            if not P.KEY - 1 <= b < P.TAKEN + 7:        # no red in the picture
                 self.X[:] = self.Y
             else:
                 _planeblur(R, self.X, M)
+                self.X *= k
+                self.X += R * (1 - k)
             R[:], G[:] = self.X, self.Y
         # the light of the window wanders over wall and board
         u = b - 370
@@ -328,13 +300,7 @@ class Show:
         cam = self.cam(b)
 
         def back(R, G, cam):
-            if b < P.GHOST[1] + .7:
-                for t, x, y, size, side in (("if black", 42, 366, 196, 1), ("takes it:", 42, 586, 226, -1)):
-                    a, vx = self.slide(b, P.C3 + .1, P.GHOST[1] + .7, side, come=1.0)
-                    text(R, G, t, *cam.pt(x + a, y), size, CHALK, zoom=cam.z, rot=cam.rot, vx=vx, over=True)
-            if b >= P.GHOST[1]:
-                a, vx = self.slide(b, P.GHOST[1], 499, 1, mid=P.GHOST[1] + 2.0, come=.9)
-                text(R, G, "fork.", *cam.pt(36 + a, 586), 420, (.74, .020), zoom=cam.z, rot=cam.rot, vx=vx, over=True)
+            self.words("dark", R, G, b, over=True)
         self.b.ghost(R, G, b, cam, back, DARK)
 
     # ---- pictures ----------------------------------------------------------------------------------------------------------------
@@ -365,54 +331,21 @@ class Show:
         R, G = self.R, self.G
         R[:], G[:] = l, l
         self.dim(m, 1.0, 960, 480, .66)
-        c = S.Hook.cam(i)
-        w = S.plane(c, 0.0)
-        u = b - P.B0
-        ln = [("“", "there are two kinds of", "", 101, 262, BLACK_INK), ("", "sacrifices:", "", 226, 470, BLACK_INK), ("", "correct ones,", "", 178, 676, BLACK_INK)]
-        items = [(a + t, 52 - width(a, z), y, z, col) for a, t, _, z, y, col in ln]
-        z = 216
-        items += [("and", 44, 910, z, BLACK_INK), ("mine.”", 44 + width("and mine.”", z) - width("mine.”", z), 910, z, RED_INK)]
-        for n, (s, x, z, size, col, k) in enumerate(self.lay(S.Hook.cam(34), 0.0, items)):
-            text_on(R, G, s, w, x + (1 if n % 2 else -1) * (0 < n < 3) * .010 * (u - 3.5), z, size, m, col)
-        a = out5((b - 365.2) / 1.4)
-        if a > 0:
-            for s, x, z, size, col, k in self.lay(S.Hook.cam(60), 0.0, [(t, 1000 - width(t, 58, track=-.045), y, 58, BLACK_INK) for t, y in (("mikhail tal,", 1030), ("as reported", 1090))]):
-                text_on(R, G, s, w, x + (1 - a) * 1.4 - .013 * (u - 5), z, size, m, col, vx=(1 - a) ** 1.2 * .10, track=-.045)
+        self.words("hook", R, G, b, m)
 
     def throne(self, i, b):
-        l, m, i = self.plate("Throne", i)
+        l, m, i = self.plate("Throne", P.throne_frame(i))
         R, G = self.R, self.G
-        c = S.Throne.cam(i)
         R[:], G[:] = l, l
-        self.dim(m, 1.0, 520, 420, .52)
-        w = S.plane(c, S.Throne.WALL)
-        r0, r1 = S.Throne.cam(int(P.f_of(385.0))), S.Throne.cam(int(P.f_of(388.8)))
-        A = [("two years earlier,", 50, 208, 124, BLACK_INK), ("he was world", 50, 382, 166, BLACK_INK), ("champion.", 50, 582, 218, BLACK_INK)]
-        B = [("it lasted", 60, 366, 236, BLACK_INK), ("one year.", 60, 600, 230, BLACK_INK)]
-        for ref, items, starts, b1 in ((r0, A, (382.5, 382.9, 383.3), 387.6), (r1, B, (387.0, 387.2), 499)):
-            for n, ((s, x, z, size, col, k), b0) in enumerate(zip(self.lay(ref, S.Throne.WALL, items), starts)):
-                if b0 <= b < b1:
-                    a, vx = self.slide(b, b0, b1, (-1) ** (n + (items is B)), mid=385.2 if items is A else 388.8, come=1.0)
-                    text_on(R, G, s, w, x + a / k, z, size, m, col, vx=vx / k)
+        self.dim(m, 1.0, 640 + 230 * ease(clamp((b - 374.4) / 1.2)), 360, .52)
+        self.words("throne", R, G, b, m)
 
     def last(self, i, b):
         l, m, i = self.plate("Last", i)
         s, _, _ = self.plate("Last", i, "s")
-        c = S.Last.cam(i)
-        w = S.plane(c, 1.05)
         T = np.ones((H, W), np.float32)
         U = np.ones((H, W), np.float32)
-        x0, out = 70, 461.2
-        q = [("30 years later,", x0, 236, 112, 456.0, out, .058), ("he beat", x0, 430, 216, 456.5, out, .058), ("kasparov.", x0, 650, 216, 457.2, out, .058), ("moscow blitz, may 1992", x0 + 6, 738, 60, 458.3, out, .035),
-             ("a month later", x0, 330, 158, 461.5, 499, .058), ("he was gone.", x0, 520, 174, 462.3, 499, .058), ("he never stopped playing.", x0 + 4, 654, 84, 464.0, 499, .058),
-             ("CamefromXegave", 62, 1790, 36, 462.8, 499, .03), ("tal – hecht, 1962", 62, 1838, 36, 462.8, 499, .03)]
-        r0, r1 = S.Last.cam(int(P.f_of(458.8))), S.Last.cam(int(P.f_of(465.0)))
-        for t, x, y, size, b0, b1, tr in q:
-            a = clamp((b - b0) / 1.1) * (1 - clamp((b - b1) / .55))
-            if a > 0:
-                X, Z, k = self.spot(r0 if b1 == out else r1, x, y, 1.05)
-                small = size < 70
-                text_on(T, U, t, w, X + .05 * (1 - out3(a)), Z, size / k, m, (.10, .10) if small else (.05, .05), alpha=ease(a) * (.92 if small else 1), wght=640 if small else 800, track=-tr)
+        self.words("last", T, U, b, m)
         warm = ease(clamp((b - 455.8) / 3.2))           # the only colour in the film comes up slowly
         k0, s0 = np.array([.98, .98, .98]), np.array([.86, .86, .86])
         k1, s1 = np.array([1.38, .80, .37]), np.array([.80, .74, .80])
@@ -428,8 +361,6 @@ class Show:
         """linear planes of the scene that is on at beat b"""
         if b < P.C0:
             self.hook(i, b)
-        elif b < P.C1:
-            self.board(b)
         elif b < P.C2:
             self.throne(i, b)
         elif b < P.C3:
@@ -444,7 +375,7 @@ class Show:
             self.hook(0, P.B0)
         return [self.R, self.G, self.G]
 
-    def target(self, b):
+    def target(self, b, i):
         """screen point the dive around beat b goes into / comes out of"""
         cut = min((d[0] for d in DIVES), key=lambda q: abs(q - b))
         before = b < cut
@@ -452,12 +383,12 @@ class Show:
         knight = lambda j: S.project(S.Hook.cam(j), (*S.Hook.KN, .80))
         lying = lambda: S.project(S.Last.cam(int(P.f_of(b))), (.45, -2.15, .42))
         k = int(P.f_of(b))
-        return {P.C0: lambda: knight(k) if before else self.at(chess.F8, b),
-                P.C1: lambda: self.at(chess.E1, b) if before else S.project(S.Throne.cam(k), (S.Throne.X, 0, 2.9)),
-                P.C2: lambda: S.project(S.Throne.cam(k), (-.15, -1.6, .42)) if before else self.at(chess.E1, b),
+        col = lambda: S.project(S.Throne.cam(P.throne_frame(i)), (S.Throne.X, 0, .95))
+        return {P.C0: lambda: knight(k) if before else col(),
+                P.C2: lambda: col() if before else self.at(chess.E8, b),
                 P.C3: lambda: self.at(chess.E6, b),
                 P.C4: lambda: self.at(chess.F5 if before else chess.E6, b),
-                P.C5: lambda: self.at(chess.C2, b) if before else lying(),
+                P.C5: lambda: self.at(chess.D6, b) if before else lying(),
                 P.C6: lambda: lying() if before else knight(0)}[cut]()
 
     def at(self, sq, b):
@@ -477,7 +408,7 @@ class Show:
                     return math.exp(2.55 * (1 - clamp((q - cut) / after)) ** 3.4)
                 db = .55 / P.FPS / P.T
                 s0, s1 = sc(b - db / 2 if b >= cut or b - db / 2 < cut else b), sc(b + db / 2 if (b < cut) == (b + db / 2 < cut) else b)
-                cx, cy = self.target(b)
+                cx, cy = self.target(b, i)
                 s = sc(b)
                 e = clamp(math.log(s) / 2.55)
                 if s > 1.004:
@@ -494,28 +425,21 @@ class Show:
                         out.append(D)
                     pl = out
                 v = clamp((e - .50) / .42) ** 1.5
-                ex *= 1 + 5.0 * v if cut in BRIGHT else 1 - .96 * v
+                ex *= 1 - .96 * v
         ex *= self.light(b)
-        neg = self.negative(b)
-        slip = sum(a * math.exp(-(b - q) / .16) for q, a in ((P.KEY, 26), (P.TAKEN, 44), (P.BACK, 34), (P.JUMP, 40), (448, 24)) if 0 <= b - q < 2)       # the film jumps in the gate
+        slip = sum(a * math.exp(-(b - q) / .16) for q, a in ((P.KEY, 30), (P.BACK, 30)) if 0 <= b - q < 2)       # the film jumps in the gate
         im = self.f.develop(pl[0], pl[1], pl[2], i, ex=ex, slip=slip)
-        if neg:
-            im = 255 - im
         return im
 
     def light(self, b):
         """exposure: base of the scene, pulse on the snare (odd beats), flashes on the big moments"""
-        base = 1.12 if b < P.C0 or b >= P.C6 else 1.06 if b < P.C1 else 1.18 if b < P.C2 else 1.06 if b < P.C3 else 1.0 if b < P.C4 else 1.06 if b < P.C5 else .98
-        k = .06 if b < P.C0 else .10 if P.KEY <= b < P.C3 or P.BACK <= b < P.C5 else .05
+        base = 1.12 if b < P.C0 or b >= P.C6 else 1.18 if b < P.C2 else 1.06 if b < P.C3 else 1.0 if b < P.C4 else 1.06 if b < P.C5 else .98
+        k = .06 if b < P.C0 else .09 if P.KEY <= b < P.C3 or P.BACK <= b < P.C5 else .05
         base *= 1 + k * math.exp(-(b % 2) / .42) if b < P.C5 else 1                     # on the kick, with the pieces
-        for q, a, l in ((P.KEY, .45, .40), (P.TAKEN, .70, .45), (P.BACK, .60, .40), (P.JUMP, 1.1, .30), (448, .40, .35)):
+        for q, a, l in ((P.KEY, .32, .40), (P.TAKEN, .32, .45), (P.BACK, .30, .40)):
             if 0 <= b - q < 3:
                 base *= 1 + a * math.exp(-(b - q) / l)
         return base
-
-    @staticmethod
-    def negative(b):
-        return P.JUMP - .30 <= b < P.JUMP
 
 
 _s = None
@@ -562,7 +486,7 @@ def main():
     w, h = int(W * scale), int(H * scale)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "30", "-i", "-",
                            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast" if a.draft else "medium",
-                           "-crf", "24" if a.draft else "20", "-maxrate", "14M", "-bufsize", "42M", "-x264-params", "keyint=150:scenecut=0", "-colorspace", "bt709", "-color_primaries", "bt709",
+                           "-threads", "2", "-b:v", "10400k", "-maxrate", "16M", "-bufsize", "32M", "-x264-params", "keyint=150:scenecut=0", "-colorspace", "bt709", "-color_primaries", "bt709",
                            "-color_trc", "bt709", "-movflags", "+faststart", str(dst)], stdin=subprocess.PIPE)
     t = time.time()
     with mp.Pool(a.workers, _init, (kw,)) as pool:
