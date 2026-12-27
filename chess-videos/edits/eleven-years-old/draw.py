@@ -101,15 +101,37 @@ def font(size, wght=800):
 
 
 @lru_cache(None)
-def line(text, size, wght=800, track=-.058, ss=2):
+def gap(a, b, wght=800, n=200):
+    """smallest distance of two neighbouring letters at natural spacing, in units of the size"""
+    f, out = font(n, wght), []
+    for c in (a, b):
+        im = Image.new("L", (3 * n, 2 * n), 0)
+        ImageDraw.Draw(im).text((n, int(1.2 * n)), c, font=f, fill=255, anchor="ls")
+        out.append(np.asarray(im) > 90)
+    A = np.where(out[0].any(1), 3 * n - 1 - out[0][:, ::-1].argmax(1), -10 ** 6)
+    B = np.where(out[1].any(1), out[1].argmax(1), 10 ** 6)
+    r = int(.03 * n)
+    near = np.array([B[max(0, y - r):y + r + 1].min() for y in range(len(B))])
+    return float((near - A).min() + f.getlength(a + b) - f.getlength(b)) / n
+
+
+TIGHT = .020                                            # what stays between two letters at least, in units of the size
+
+
+@lru_cache(None)
+def line(text, size, wght=800, track=-.045, ss=2):
     """mask of one line at ss x size, plus the x offset of every glyph; anchor = left end of the baseline -> (mask, ox, oy, width px, ss)"""
     f = font(size * ss, wght)
     x, xs = 0.0, []
     for i, c in enumerate(text):
         xs.append(x)
         k = f.getlength(text[i:i + 2]) - f.getlength(text[i + 1:i + 2]) if i + 1 < len(text) else f.getlength(c)
-        x += k + track * size * ss
-    x -= track * size * ss
+        q = track
+        if i + 1 < len(text) and " " not in text[i:i + 2]:
+            q = max(q, TIGHT + (.028 if size < 80 else 0) - gap(c, text[i + 1], wght))
+        elif i + 1 == len(text):
+            q = 0
+        x += k + q * size * ss
     pad, asc, dsc = int(.12 * size * ss), int(.98 * size * ss), int(.32 * size * ss)
     im = Image.new("L", (int(x) + 2 * pad, asc + dsc), 0)
     d = ImageDraw.Draw(im)
@@ -118,8 +140,14 @@ def line(text, size, wght=800, track=-.058, ss=2):
     return np.asarray(im, np.float32) / 255, pad, asc, x / ss, ss
 
 
-def width(text, size, wght=800, track=-.058):
+def width(text, size, wght=800, track=-.045):
     return line(text, size, wght, track)[3]
+
+
+@lru_cache(None)
+def fit(text, wide, most):
+    """largest size up to most at which the line is at most wide"""
+    return min(most, int(200 * wide / width(text, 200)))
 
 
 @lru_cache(64)
@@ -128,7 +156,7 @@ def smear(text, size, wght, track, k):
     return cv2.blur(cv2.copyMakeBorder(m, 0, 0, k, k, cv2.BORDER_CONSTANT, value=0), (k, 1)), ox + k, oy, w, ss
 
 
-def text(R, G, s, x, y, size, col=BLACK_INK, alpha=1.0, rot=0.0, wght=800, track=-.058, zoom=1.0, vx=0.0, ylim=H, over=False):
+def text(R, G, s, x, y, size, col=BLACK_INK, alpha=1.0, rot=0.0, wght=800, track=-.045, zoom=1.0, vx=0.0, ylim=H, over=False):
     """left end of the baseline at (x, y); vx = speed in px per frame (smears the letters)"""
     k = int(abs(vx) * .55 * 2)
     if k > 5:
@@ -248,7 +276,7 @@ def on_plane(R, G, A, P2S, ppu, x, z, occ, ox=0, oy=0, alpha=1.0, col=BLACK_INK,
         _ink_h(R, G, A, np.linalg.inv(M), occ, alpha, col[0], col[1], over, x0, x1, y0, y1)
 
 
-def text_on(R, G, s, P2S, x, z, size, occ, col=BLACK_INK, alpha=1.0, vx=0.0, wght=800, track=-.058, px=300, over=0):
+def text_on(R, G, s, P2S, x, z, size, occ, col=BLACK_INK, alpha=1.0, vx=0.0, wght=800, track=-.045, px=300, over=0):
     """a line of type on a plane; (x, z) left end of the baseline, size in units; vx in units per frame"""
     k = int(abs(vx) / size * px * 1.1)
     if k > 5:

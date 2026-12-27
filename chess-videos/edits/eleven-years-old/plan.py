@@ -1,7 +1,7 @@
 """eleven-years-old: every time in the edit, in beats of the song, and the game itself.
 
 The song (High Hopes, sped up) was played by hand, so the beats are a measured table (beats.py), not a grid.  One step = an eighth, about 0.333 s;
-the main beat is every ODD one.  29 (127.808 s) is the blow on which the drums stop and the voice stays; 57 (137.121 s) they come back; 101 (151.754 s) is the
+the main beat is every ODD one, 21 + 8n the first of a bar.  21 (125.145 s): full drums; 29 (127.808 s) is the blow on which the drums stop and the voice stays; 57 (137.121 s) they come back; 101 (151.754 s) is the
 strongest bass blow; 121-124 the drums are out again; 125 (159.698 s) they come back; 157 (170.366 s) is the last chord of the song, which rings out by itself.
 """
 from pathlib import Path
@@ -16,8 +16,9 @@ PGN = ROOT / "edits/games/gukesh-ding-2024-g11.pgn"
 SONG = ROOT / "music_in/high-hopes-sped-up.mp3"
 FPS, W, H = 30, 1080, 1920
 SQ, BX, BY = 122.0, 52.0, 640.0                         # board: square size, left and top edge on screen
-FIRST = 28
-BEATS = np.array([                                      # seconds of the song, beats 28, 29, ...
+FIRST = 20
+BEATS = np.array([                                      # seconds of the song, beats 20, 21, ...
+    124.800, 125.145, 125.471, 125.813, 126.146, 126.486, 126.811, 127.133,
     127.468, 127.808, 128.146, 128.496, 128.828, 129.144, 129.473, 129.813, 130.143, 130.470, 130.798, 131.133, 131.471,
     131.807, 132.147, 132.483, 132.810, 133.138, 133.459, 133.813, 134.140, 134.464, 134.798, 135.136, 135.463, 135.793,
     136.132, 136.475, 136.805, 137.121, 137.450, 137.791, 138.122, 138.462, 138.788, 139.121, 139.468, 139.810, 140.135,
@@ -32,7 +33,7 @@ BEATS = np.array([                                      # seconds of the song, b
 BEATS = np.concatenate([BEATS, BEATS[-1] + .3328 * np.arange(1, 13)])      # after the last chord only a clock
 _i = np.arange(len(BEATS)) + FIRST
 T = .3328                                               # mean length of a beat
-B0 = 29
+B0 = 21
 LEAD = .030                                             # the cut starts 30 ms before the beat, so its attack is whole
 SONG_IN = float(BEATS[B0 - FIRST]) - LEAD
 SONG_OUT = 171.62                                       # the last chord has rung down by about 20 dB (171.0 s) to 33 dB
@@ -54,26 +55,26 @@ def f_of(b):
 
 B1 = b_of(DUR)
 # ---- landings: every one on a main (odd) beat, two eighths apart = .665 s ------------------------------------------------------
-START = 20                                              # the film begins with ply 21, 11.g3
-LAND = [41 + 2 * i for i in range(5)]                   # 11.g3 ... 13.O-O
-LAND += [63 + 2 * i for i in range(32)]                 # 13...Ne5 ... 22...Qxb6 on 99, 23.Rab1 on 101, 24.Rb5 on 105 ... 29.Qxc6 on 125
+START = 19                                              # the film begins with ply 20, 10...Nbd7; from there every move is shown
+LAND = [35 + 2 * i for i in range(6)]                   # 10...Nbd7 ... 13.O-O
+LAND += [63 + 2 * i for i in range(32)]                 # 13...Ne5 ... 22...Qxb6 on 99, 23.Rab1 on 101, 24.Rb5 on 105 ... 28.Rdb1 on 121, 29.Qxc6 on 125
 KEY = 125
 LASTPLY = len(LAND) - 1
 # where the stroke itself sits more than 10 ms beside the smooth beat (measured, check.py), the piece follows the stroke
-STROKE = {47: .017, 65: .035, 81: .014, 91: -.024}
+STROKE = {65: .035, 81: .014, 91: -.024}
 
 
 def t_land(b):
     return t_of(b) + STROKE.get(b, 0.0)
 
 
-GHOST = [137, 139]                                      # not played: 29...bxc6 30.Rxb8
-C1, C2, C3 = 134.6, 142.6, 158.8                        # her portrait -> not played -> the evening -> the first frame again
+GHOST = [139, 141]                                      # not played: 29...bxc6 30.Rxb8
+C1, C2, C3 = 134.6, 146.3, 152.2                        # the light goes out (not played) -> on again (black resigns) -> the evening; the last frame meets the first
+FALL = 149                                              # the black king lies on the board
 # ---- pictures: (first beat with the picture on screen, last) ----------------------------------------------------------------
-HOOK = (29, 38.6)
-TALLY = (50.6, 61.4)
-QUEEN = (126.45, C1)
-LAST = (C2, C3)
+HOOK = (21, 30.6)
+TALLY = (46.6, 61.2)
+LAST = (C3, B1 + .5)
 
 
 def song():
@@ -112,7 +113,7 @@ def game():
 
 if __name__ == "__main__":
     g, b = game()
-    assert len(g) == len(LAND) == 37
+    assert len(g) == len(LAND) == 38
     assert all(x < y for x, y in zip(LAND, LAND[1:]))
     print("dur %.3f s, %d frames, song from %.3f" % (DUR, NF, SONG_IN), b.fen())
     for m in g:

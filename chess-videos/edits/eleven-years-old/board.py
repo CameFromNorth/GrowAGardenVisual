@@ -232,6 +232,9 @@ class Board:
                     items.append((y - .2, x, p, ("tip", e * .10, m)))
                     continue
             items.append((y, x, p, 1.0))
+        if plan.b_of(t + .5 / plan.FPS) >= plan.C2:      # black resigns: his king is laid down
+            items = [q for q in items if q[2] != "k"]
+            king = clamp((plan.b_of(t + .5 / plan.FPS) - plan.C2 - .5) / (plan.FALL - plan.C2 - .5)) ** 3
         for i in last:                                  # just captured: pushed over, behind the piece that took it
             if self.moves[i]["cap"] is not None and t - self.t[i] < .34:
                 m = self.moves[i]
@@ -255,6 +258,10 @@ class Board:
                 self._tip(R, G, a[1], a[2], p, c, sx, sy, px, cam, 1.0)
             else:
                 self._tip(R, G, .10 + .90 * a[1], a[2], p, c, sx, sy, px, cam, 1 - in3(a[1]) ** .8)
+        if plan.b_of(t + .5 / plan.FPS) >= plan.C2:
+            x, y = sq_xy(chess.G8)
+            sx, sy = cam.pt(x - .30 * SQ * king, y - .20 * SQ * king)
+            self.pc.draw(R, G, "b", "king", sx, sy, px, 1.0, cam.rot - 1.50 * king, lean(x) * (1 - king), pivot=(-.30, 0.0))
         if mv:
             p, x, y, z = mv
             c, kind = "w" if p.isupper() else "b", KIND[p.lower()]
@@ -377,7 +384,7 @@ class Board:
                 put(p, x, y)
         for p, x, y, z in move:
             put(p, x, y, 1.0, z)
-        a = clamp((b - plan.C1 - .9) / .5)
+        a = 1.0
         if a > 0:
             m = self.words
             sx, sy = cam.pt(*look["note"])

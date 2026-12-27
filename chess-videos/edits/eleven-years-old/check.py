@@ -39,7 +39,7 @@ def moves():
         if i + 1 < len(b.moves):
             assert b.t[i + 1] - b.dur(i + 1) > b.t[i], (i, "next move starts before this one lands")
     print("moves: %d legal, in order, shown position = PGN after every ply; result %s, final %s" % (len(b.moves), game.headers["Result"], bd.fen()))
-    assert bd.fen() == b.final.fen() and len(b.moves) == 37
+    assert bd.fen() == b.final.fen() and len(b.moves) == 38
     onset, step = strokes()
     print("landings: measured beat = the table in plan.py; onset = the stroke = the rise of the song itself in five bands, measured without the table")
     bad = 0
@@ -102,48 +102,84 @@ def engine(bd):
     print("  after every black reply the queen can be taken")
 
 
+def all_words():
+    """every caption: (lines, first beat, last beat, beat from which each line slides (None: stands at once), way out)"""
+    out = [(R.Show.quote(), P.HOOK[0], P.HOOK[1], None, False)]
+    out += [(it, a, min(b, P.C1), a, b < P.C1) for a, b, it in R.CAPS]
+    out += [(R.Show.missed(), P.TALLY[0], P.TALLY[1], 52.6, False), (R.DARK1, P.C1, R.DARK_AT, None, False), (R.DARK2, R.DARK_AT, P.C2, R.DARK_AT, False), (R.RESIGNED, P.C2, P.C3, None, False),
+            (R.Show.quote() + R.CLOSE, P.C3, P.B1, P.C3 + .8, False)]
+    return sorted(out, key=lambda q: q[1])
+
+
+def zoomed(b):
+    """a dive is under way"""
+    return any(c - a + .10 < b < c or c <= b < c + z * .62 for c, a, z in R.DIVES)
+
+
 def captions():
-    """how long every line of type behind the board can be read: nearly still, inside the picture, camera not on its way"""
-    from draw import width
+    """lessons 1, 5, 6, 8, 9"""
+    import cv2
+    from draw import line
+    parts = lambda m: cv2.connectedComponents((m > .35).astype(np.uint8), connectivity=8)[0] - 1
+    for items, b0, b1, slide, leaves in all_words():
+        n = 0
+        for i in range(P.NF):
+            b = P.b_of((i + .5) / P.FPS)
+            if b0 <= b < b1 and not zoomed(b):
+                dx, vx = (0, 0) if slide is None else R.Show.slide(b, slide, b1 if leaves else 999, 1)
+                n += abs(dx) < 3 and abs(vx) < 1.5
+        name = " / ".join(q[0].strip() for q in items)
+        big = [q for q in items if q[3] > 80]
+        rows = len({q[2] for q in big})
+        A, want = np.zeros((P.H, P.W), np.float32), 0
+        for s, x, y, size, _ in items:
+            t = np.zeros_like(A)
+            u = np.zeros_like(A)
+            R.text_on(t, u, s, R.FLAT, x, -y, size, u * 0, (1.0, 1.0), px=int(size), over=1)
+            A = np.maximum(A, t)
+            want += sum(parts(line(ch, 200)[0]) for ch in s if ch != " ")
+        ys, xs = np.nonzero(A > .35)
+        got = parts(A)
+        need = 2.0 if rows >= 3 else 1.5
+        print("  %5.2f-%5.2f s  still %.2f s (needs %.1f)  x %d-%d  y %d-%d  letters apart: %s  | %s" % (P.t_of(b0), P.t_of(b1), n / P.FPS, need, xs.min(), xs.max(), ys.min(), ys.max(), got == want, name))
+        assert n / P.FPS >= need - .001 and xs.min() >= 58 and xs.max() <= 1022 and ys.min() >= 60 and got == want, (name, got, want)
+    words = " ".join(q[0] for q in R.CLOSE)
+    small = " ".join(q[0] for q in R.CREDIT[1:])
+    print("  resignation to the end: %.2f s | new words at the end: %s" % (P.DUR - P.t_of(P.C2), words + " + small: " + small))
+    assert P.DUR - P.t_of(P.C2) <= 5 and len((words + " " + small).split()) <= 10
     sh = R.Show.__new__(R.Show)
     sh.b = BD.Board.__new__(BD.Board)
     sh.b.moves, _ = P.game()
-    sh.b.t = [P.t_land(m["land"]) for m in sh.b.moves]
-    for b0, b1, lines, come, still in R.CAPS:
-        n = 0
-        for i in range(int(P.f_of(b0)), int(P.f_of(b1)) + 1):
-            b, ok = P.b_of((i + .5) / P.FPS), True
-            if not b0 <= b < b1:
-                continue
-            c, d = (sh.base(b), sh.base(b + .08)) if sh.on_top(b) else (sh.cam(b), sh.cam(b + .08))
-            for s, x, y, size, _, side in lines:
-                dx, vx = sh.slide(b, b0, b1, side, come=come)
-                p, q, r = c.pt(x + dx, y), c.pt(x + dx + width(s, size), y - .7 * size), d.pt(x + dx, y)
-                ok &= abs(vx) < 9 and p[0] > -12 and q[0] < P.W + 4 and q[1] > 0 and abs(r[0] - p[0]) + abs(r[1] - p[1]) < 24
-            n += ok
-        print("  %-28s %6.2f-%6.2f  readable %.2f s" % (" / ".join(q[0] for q in lines), b0, b1, n / P.FPS))
-    for name, b0, b1, come, until in (("his queen / took a knight.", 126.75, 130.7, 1.25, 199), ("black / resigned.", 130.5, 199, 1.25, P.C1 - .55), ("if black / takes her:", P.C1 + .2, P.GHOST[1] + .7, 1.1, 199),
-                                      ("black's queen / falls.", P.GHOST[1], 199, 1.0, P.C2 - .55), ("he missed the record ...", 52.7, 199, 1.25, P.TALLY[1] - .55), ("by 17 days.", 56.35, 199, 1.25, P.TALLY[1] - .55)):
-        n = sum(abs(sh.slide(b, b0, b1, 1, come=come)[1]) < 9 and b0 <= b < min(b1, until) for b in (P.b_of((i + .5) / P.FPS) for i in range(P.NF)))
-        print("  %-28s %6.2f-%6.2f  readable %.2f s" % (name, b0, b1, n / P.FPS))
-    for (a0, a1, *_), (b0, b1, *_) in zip(R.CAPS, R.CAPS[1:]):
-        assert b0 >= a1 - .2, "two captions at once"
-    for m, t in zip(sh.b.moves, sh.b.t):                # both squares of every move are in the picture when it lands
-        if m["land"] < 62 or m["land"] >= 125:
-            continue
-        c = sh.cam(P.b_of(t))
-        for q in (m["a"], m["b"]):
-            x, y = c.pt(*BD.sq_xy(q))
-            if not (30 < x < P.W - 30 and 40 < y < P.H + 10):
-                print("  %s: square %s is outside the picture when it lands" % (m["san"], chess.square_name(q)))
-                assert q != m["b"]
-    away = [(e[0], e[3]) for e in R.EVENTS]
-    full = [i for i in range(int(P.f_of(P.TALLY[1] + 1)), int(P.f_of(125))) if sh.cam(P.b_of((i + .5) / P.FPS)).z > 1.13]
-    run, best = 0, 0
-    for i in range(int(P.f_of(P.TALLY[1] + 1)), int(P.f_of(125))):
-        run = run + 1 if i in full else 0
-        best = max(best, run)
-    print("  camera events:", away, "| longest time without the whole board %.2f s" % (best / P.FPS))
+    sh.b.t = [P.t_land(m["land"]) - .5 / P.FPS for m in sh.b.moves]
+    for m, t in zip(sh.b.moves, sh.b.t):                # both squares of every move, whole, from the start of the move to its landing
+        dur = sh.b.dur(m["i"])
+        room = 9999
+        for u in np.linspace(0, 1, 9):
+            cam = sh.cam(P.b_of(t - dur * (1 - u) + .5 / P.FPS))
+            for q in (m["a"], m["b"]):
+                cx, cy = BD.cell(q)
+                for ex in (0, 1):
+                    for ey in (0, 1):
+                        x, y = cam.pt(BD.X0 + (cx + ex) * BD.SQ, BD.Y0 + (cy + ey) * BD.SQ)
+                        room = min(room, x, P.W - x, y, P.H - y)
+        if cam.z > 1.12:
+            print("  punch-in at %s: zoom %.2f, both squares inside by at least %.0f px" % (m["san"], cam.z, room))
+        assert room > 0, (m["san"], room)
+    away = 0
+    best = 0
+    for i in range(P.NF):
+        b = P.b_of((i + .5) / P.FPS)
+        away = away + 1 if P.TALLY[1] + 1.3 < b < P.C3 - .7 and sh.cam(b).z > 1.12 else 0
+        best = max(best, away)
+    print("  longest time without the whole board %.2f s" % (best / P.FPS))
+    assert best / P.FPS <= 1.8
+    y = P.song().mean(1)
+    from scipy.signal import butter, sosfilt
+    lo = sosfilt(butter(4, 120, fs=48000, output="sos"), y)
+    lev = lambda s, d: 20 * np.log10(np.std(lo[int(s * 48000):int((s + d) * 48000)]) + 1e-9)
+    k = P.SONG_IN + P.t_of(P.KEY)
+    print("  drums and bass (below 120 Hz): %.0f dB in the 1.2 s before 29.Qxc6, %.0f dB in the 1.2 s from it on" % (lev(k - 1.25, 1.2), lev(k, 1.2)))
+    assert lev(k, 1.2) - lev(k - 1.25, 1.2) > 8
 
 
 def files():
@@ -184,6 +220,11 @@ def pictures():
     assert len(v) == P.NF
     d = lambda a, b: float(np.abs(v[a].astype(np.float32) - v[b].astype(np.float32)).mean())
     print("frames: %d | loop: last against first %.2f grey levels (first against second %.2f)" % (len(v), d(-1, 0), d(0, 1)))
+    for cut_, a, z in R.DIVES:                          # lesson 7
+        k = range(int(P.f_of(cut_ - a)), min(P.NF, int(P.f_of(cut_ + z))))
+        burnt = max(float((v[i].min(-1) >= 250).mean()) for i in k)
+        print("  dive at %.2f s: at most %.1f %% of a frame at 250 or more, brightest mean %.0f" % (P.t_of(cut_), 100 * burnt, max(v[i].mean() for i in k)))
+        assert burnt < .12
     m = np.array([d(i, i + 1) for i in range(len(v) - 1)])
     print("picture change per frame: median %.2f, still frames (< 0.4): %d" % (np.median(m), int((m < .4).sum())))
     game, _ = P.game()

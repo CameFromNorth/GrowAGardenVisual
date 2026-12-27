@@ -1,7 +1,7 @@
 """Sound: one unbroken stretch of the owner's song at one constant gain; piece, chalk and air sounds at least 14 LU behind it.
 
 sound.py            writes build/.../mix.wav and sfx.wav
-sound.py finals     muxes both with final_v.mp4 -> edits/private and edits/out"""
+sound.py finals     muxes both with full_v.mp4 -> edits/private and edits/out"""
 import subprocess
 import sys
 from pathlib import Path
@@ -55,12 +55,11 @@ def events():
     ev += [(P.t_of(b) - .06, (.8 if k < 16 else 1.2) * scratch(rng, .10)) for k, b in enumerate(R.TALLY_AT)]        # seventeen strokes
     for e in R.EVENTS:
         ev.append((P.t_of(e[1]) - .24, .7 * whoosh(rng, .5, .48)))
-    import shots as S
-    t = P.t_of(S.Queen.HIT)                             # the white king hits the floor and bounces
-    ev += [(t, 1.1 * A.s_tock(rng, True)), (t + .22, .45 * A.s_tock(rng)), (t + .37, .2 * A.s_tock(rng))]
+    t = P.t_of(P.FALL)                                  # the black king is laid down
+    ev += [(t, 1.0 * A.s_tock(rng, True)), (t + .14, .35 * A.s_tock(rng))]
     ev += [(P.t_of(b), .9 * A.s_tock(rng, k == 1)) for k, b in enumerate(P.GHOST)]
     ev.append((P.t_of(P.GHOST[1] + .15), scratch(rng, .20)))                          # the line of the rook
-    ev += [(P.t_of(P.C1 + .9) + .07 * k, .8 * scratch(rng, .055)) for k in range(8)]
+    ev += [(P.t_of(P.C1) + .07 * k, .8 * scratch(rng, .055)) for k in range(8)]
     return [(t, x) for t, x in ev if t < P.DUR - .02]
 
 
@@ -104,7 +103,7 @@ def build():
                true_peak=round(float(A._true_peak_db(mix)), 2), sfx_scale=round(k, 2), song_minus_sfx_lu_min=round(float(m[9:].min()), 1), events=len(ev)))
 
 
-def mux(wav, out, v="final_v.mp4"):
+def mux(wav, out, v="full_v.mp4"):
     out.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(P.BUILD / v), "-i", str(P.BUILD / wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-aac_coder", "fast", "-b:a", "320k", "-ar", "48000",
                     "-movflags", "+faststart", str(out)], check=True)
@@ -117,4 +116,4 @@ if __name__ == "__main__":
     if "finals" in sys.argv:
         mux("mix.wav", P.ROOT / f"edits/private/{SLUG}.mp4")
         mux("sfx.wav", P.ROOT / f"edits/out/{SLUG}_sfx.mp4")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(P.BUILD / "final_v.mp4"), "-c", "copy", "-an", "-movflags", "+faststart", str(P.ROOT / f"edits/out/{SLUG}_silent.mp4")], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(P.BUILD / "full_v.mp4"), "-c", "copy", "-an", "-movflags", "+faststart", str(P.ROOT / f"edits/out/{SLUG}_silent.mp4")], check=True)

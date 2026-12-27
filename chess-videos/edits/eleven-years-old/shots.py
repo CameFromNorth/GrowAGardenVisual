@@ -87,11 +87,11 @@ class Hook:
     F0, F1, DEPTH = 0, int(P.f_of(P.HOOK[1])) + 1, 5
     PX, PY = -.50, -1.45                                # the pawn
     KEY = (-2.75, -7.0, 1.75)                           # the lamp, low on the left
-    SHADOW = ("king", 1.22)                             # what its shadow is, and how large
+    SHADOW = ("king", 1.10)                             # what its shadow is, and how large
 
     @classmethod
     def cam(cls, i):
-        u = (P.b_of(i / P.FPS) - 29) / 8
+        u = (P.b_of(i / P.FPS) - P.HOOK[0]) / 9.6
         return dict(o=(.46 - .62 * u, -9.75 + .55 * u, 1.62 + .05 * u), t=(.04 - .02 * u, 0, 1.97 - .02 * u), fov=FOV)
 
     @classmethod
@@ -141,51 +141,7 @@ class Tally:
         yield "", dict(d, **k), k, c
 
 
-# ---- 3. his queen --------------------------------------------------------------------------------------------------------------------
-class Queen:
-    F0, F1, DEPTH = int(P.f_of(P.QUEEN[0])), int(P.f_of(P.QUEEN[1])) + 1, 5
-    WALL = 2.6                                          # the type stands on this plane
-    KX, KY, HIT = 1.72, -.30, 131.0                     # the black king falls at her feet and hits the floor on this beat
-    TURN = 132.4                                        # from here on the turn runs out and the camera creeps closer
-
-    @classmethod
-    def fall(cls, b):
-        """angle of the black king: tips slowly, falls, bounces twice"""
-        t = (b - cls.HIT) * P.T
-        end = 95.4
-        if t < 0:
-            return min(end, end * math.exp(4.6 * t)) if t > -1.2 else 0.0
-        return end - 7.0 * abs(math.sin(math.pi * t / .22)) * math.exp(-t / .10) if t < .5 else end
-
-    @classmethod
-    def cam(cls, i):
-        b = P.b_of(i / P.FPS)
-        v = max(0.0, b - cls.TURN)
-        w = io((b - 128.6) / 2.1, 2.2)                   # from her face back to the two of them
-        an = math.radians(-20 + 4.2 * (min(b, cls.TURN) - P.QUEEN[0] + 1.3 * (1 - math.exp(-v / 1.3))))
-        D = 4.55 - .55 * clamp((b - 126.3) / 2.6) + 7.9 * w - .05 * v * v
-        t = (.0 + .52 * w, .10 * w, 1.46 - .20 * w)
-        return dict(o=(t[0] + D * math.sin(an), t[1] - D * math.cos(an), t[2] + .34 + .25 * w), t=t, fov=FOV)
-
-    @classmethod
-    def build(cls, ph, i):
-        c = cls.cam(i)
-        b = P.b_of(i / P.FPS)
-        d = dict(env=dict(type="constant", radiance=ph.rgb(.10)), **window(ph, (-5.6, -5.0, 3.4), (0, 0, 1.1), 3.0, 4.2, 6.5),
-                 top=ph.lamp((1.0, -1.0, 8.5), (1.0, 1.2, 0), 3.4, 2.4, 2.4), strip=ph.lamp((4.6, -1.6, 1.8), (0, 0, 1.1), .30, 1.9, 13.),
-                 rim=ph.lamp((-3.6, 2.2, 2.4), (.6, 0, .7), .35, 1.7, 14.),
-                 wall=dict(type="rectangle", to_world=ph.M().translate([0, cls.WALL, 0]) @ ph.M().rotate([1, 0, 0], 90) @ ph.M().scale([30, 30, 1]), bsdf=ph.dif(.075)),
-                 floor=dict(type="rectangle", to_world=ph.M().scale([30, 30, 1]), bsdf=dict(type="principled", base_color=ph.rgb(.12), roughness=.34, specular=.4)))
-        th = cls.fall(b)
-        az = 180 + 21.0                                 # falls to the left, a little towards us
-        r = .412
-        ax, ay = math.cos(math.radians(az)), math.sin(math.radians(az))
-        T = ph.M().translate([cls.KX, cls.KY, 0]) @ ph.M().translate([r * ax, r * ay, 0]) @ ph.M().rotate([-ay, ax, 0], th) @ ph.M().translate([-r * ax, -r * ay, 0])
-        q = dict(queen=ph.piece("queen", "w", ph.M().rotate([0, 0, 1], 20)), king=ph.piece("king", "b", T @ ph.M().rotate([0, 0, 1], -14)))
-        yield "", dict(d, **q), q, c
-
-
-# ---- 4. the king that throws the shadow of a pawn, evening ---------------------------------------------------------------------------
+# ---- 3. the king that throws the shadow of a pawn, evening ---------------------------------------------------------------------------
 class Last:
     F0, F1, DEPTH = int(P.f_of(P.LAST[0])), int(P.f_of(P.LAST[1])) + 1, 5
     PX, PY = .62, -1.35
@@ -228,10 +184,7 @@ class Last:
 
 def keys(sh):
     """frames that are really rendered; the rest is mixed from its neighbours (render.py: plate, between)"""
-    if sh is Queen:                                     # every frame while the king falls and the camera pulls back
-        a, b = int(P.f_of(129.0)), int(P.f_of(131.8))
-        return sorted({*range(sh.F0, a, 2), *range(a, b), *range(b, sh.F1, 3), sh.F1 - 1})
     return sorted({*range(sh.F0, sh.F1, 6), sh.F1 - 1})
 
 
-SHOTS = dict(Hook=Hook, Tally=Tally, Queen=Queen, Last=Last)
+SHOTS = dict(Hook=Hook, Tally=Tally, Last=Last)
