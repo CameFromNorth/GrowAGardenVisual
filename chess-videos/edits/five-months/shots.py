@@ -1,4 +1,5 @@
 """The 3D pictures: geometry, light and camera path, shared by the renderer (photo.py) and the compositor (render.py).
+Each picture has its own clock in beats; render.py (CLOCK) says which moment of it is on screen.
 
 One unit = one board square.  Wall y = 0 (camera on the -y side), floor z = 0.
 """
@@ -103,7 +104,7 @@ def disc():
 
 
 class Hook:
-    F0, F1, DEPTH = 0, int(P.f_of(P.HOOK[1])) + 1, 6
+    F0, F1, DEPTH = 0, int(P.f_of(7)) + 1, 6
     TH, WALL = 23.0, 2.0
 
     @classmethod
@@ -147,34 +148,9 @@ class Hook:
         yield "", dict(d, **k), k, c
 
 
-# ---- 2. the score: five white pawns against three black ones; one still, moved in the plane ----------------------------------------------
-class Score:
-    F0, F1, DEPTH, WALL = 0, 1, 6, 2.4
-    KX = .80                                            # his king stands behind his three pawns
-
-    @classmethod
-    def cam(cls, i):
-        return dict(o=(.0, -10.5, 1.75), t=(-.07, 0, 1.78), fov=FOV)
-
-    @classmethod
-    def build(cls, ph, i):
-        c = cls.cam(i)
-        d = dict(env=dict(type="constant", radiance=ph.rgb(.15)), **window(ph, (-6.2, -5.4, 3.4), (.0, 0, .8), 3.4, 4.6, 12.),
-                 top=ph.lamp((.5, -3.0, 9.0), (.0, .4, 0), 3.6, 2.6, 5.0), strip=ph.lamp((4.6, -3.2, 1.6), (.3, 0, .8), .35, 1.7, 8.0),
-                 wall=dict(type="rectangle", to_world=ph.M().translate([0, cls.WALL, 0]) @ ph.M().rotate([1, 0, 0], 90) @ ph.M().scale([24, 24, 1]), bsdf=ph.dif(.60)),
-                 floor=dict(type="rectangle", to_world=ph.M().scale([24, 24, 1]), bsdf=dict(type="principled", base_color=ph.rgb(.42), roughness=.32, specular=.4)))
-        k = dict(king=ph.piece("king", "b", ph.M().translate([cls.KX, .55, 0]) @ ph.M().rotate([0, 0, 1], -8)))
-        k["kingw"] = ph.piece("king", "w", ph.M().translate([-.80, .55, 0]) @ ph.M().rotate([0, 0, 1], 8))
-        for n, (x, y) in enumerate(((-1.38, -.55), (-.84, -.55), (-.30, -.55), (-1.12, -1.35), (-.50, -1.35))):
-            k[f"w{n}"] = ph.piece("pawn", "w", ph.M().translate([x, y, 0]))
-        for n, (x, y) in enumerate(((.36, -.55), (.90, -.55), (.62, -1.35))):
-            k[f"b{n}"] = ph.piece("pawn", "b", ph.M().translate([x, y, 0]))
-        yield "", dict(d, **k), k, c
-
-
-# ---- 3. the knight steps aside, the white king falls -------------------------------------------------------------------------------------
+# ---- 2. the knight steps aside, the white king falls -------------------------------------------------------------------------------------
 class Fall:
-    F0, F1, DEPTH = int(P.f_of(P.FALL[0])), int(P.f_of(P.FALL[1])) + 1, 6
+    F0, F1, DEPTH = int(P.f_of(65)), int(P.f_of(72)) + 1, 6
     WALL = 2.6
     KX, KY, HIT = .93, -.20, 69.0                      # the white king falls to the left at his feet and hits the floor on this beat
     BK = (-.75, .75)                                    # the black king
@@ -230,15 +206,15 @@ class Fall:
 KNIGHT_YAW = 150
 
 
-# ---- 4. the same two kings, evening: he stands, the other one lies ---------------------------------------------------------------------------
+# ---- 3. the same two kings, evening: he stands, the other one lies ---------------------------------------------------------------------------
 class Last:
-    F0, F1, DEPTH = int(P.f_of(P.LAST[0])), int(P.f_of(P.LAST[1])) + 1, 6
+    F0, F1, DEPTH = int(P.f_of(79)), int(P.f_of(87)) + 1, 6
     WALL = 1.05
 
     @classmethod
     def cam(cls, i):
         b = P.b_of(i / P.FPS)
-        u = (b - P.LAST[0]) / (P.LAST[1] - P.LAST[0])
+        u = (b - 79) / 8
         an = math.radians(9 - 12 * u)
         D = 9.6 - .9 * u
         t = (.0, 0, 1.52)
@@ -275,12 +251,10 @@ class Last:
 def keys(sh):
     """frames that are really rendered; between them the pictures are moved along the optical flow"""
     a, b = sh.F0, sh.F1
-    if sh is Score:
-        return [0]
     if sh is Fall:                                      # every frame while the knight leaves and while the king comes down
         h = int(P.f_of(sh.HIT))
         return sorted({a, a + 4, *range(a + 8, a + 46), *range(a + 46, h - 8, 3), *range(h - 8, h + 9), *range(h + 9, b, 8), b - 1})
     return sorted({*range(a, b, 8), b - 1})
 
 
-SHOTS = dict(Hook=Hook, Score=Score, Fall=Fall, Last=Last)
+SHOTS = dict(Hook=Hook, Fall=Fall, Last=Last)

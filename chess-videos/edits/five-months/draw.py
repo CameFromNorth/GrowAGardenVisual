@@ -100,6 +100,29 @@ def font(size, wght=800):
     return f
 
 
+GAP = .020                                              # least room between two letters, in type sizes
+
+
+def _apart(text, f, xs, end, gap):
+    """tight type, but never touching: pushes a letter on where its outline comes closer than gap to the one before"""
+    H_, prof = int(f.size * 1.5), []
+    for c in text:
+        im = Image.new("L", (int(f.size * 1.6), H_), 0)
+        ImageDraw.Draw(im).text((int(f.size * .3), int(f.size)), c, font=f, fill=255, anchor="ls")
+        a = cv2.dilate((np.asarray(im) > 60).astype(np.uint8), np.ones((max(1, int(gap) | 1), 1), np.uint8))
+        on = a.any(1)
+        prof.append((on, np.where(on, a.argmax(1), 0) - int(f.size * .3), np.where(on, a.shape[1] - 1 - a[:, ::-1].argmax(1), 0) - int(f.size * .3)))
+    out, push = [], 0.0
+    for i, q in enumerate(xs):
+        if i:
+            both = prof[i][0] & prof[i - 1][0]
+            if both.any():
+                room = ((q + push + prof[i][1]) - (out[-1] + prof[i - 1][2]))[both].min()
+                push += max(0.0, gap - room)
+        out.append(q + push)
+    return out, end + push
+
+
 @lru_cache(None)
 def line(text, size, wght=800, track=-.058, ss=2):
     """mask of one line at ss x size, plus the x offset of every glyph; anchor = left end of the baseline -> (mask, ox, oy, width px, ss)"""
@@ -108,8 +131,9 @@ def line(text, size, wght=800, track=-.058, ss=2):
     for i, c in enumerate(text):
         xs.append(x)
         k = f.getlength(text[i:i + 2]) - f.getlength(text[i + 1:i + 2]) if i + 1 < len(text) else f.getlength(c)
-        x += k + track * size * ss
+        x += k + track * size * ss + (.055 * size * ss if c == " " else 0)      # tight letters, clear words
     x -= track * size * ss
+    xs, x = _apart(text, f, xs, x, GAP * size * ss)
     pad, asc, dsc = int(.12 * size * ss), int(.98 * size * ss), int(.32 * size * ss)
     im = Image.new("L", (int(x) + 2 * pad, asc + dsc), 0)
     d = ImageDraw.Draw(im)

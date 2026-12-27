@@ -174,18 +174,12 @@ class Board:
         gap = self.t[i] - (self.t[i - 1] if i else -9)
         return min(.40, gap * .80) if i != plan.NK else .46
 
-    def jumped(self, t, k):
-        """between the cut in the game and the first move after it"""
-        return 0 < k < len(self.moves) and self.moves[k]["ply"] != self.moves[k - 1]["ply"] + 1 and t >= plan.t_of(plan.CUT)
-
     def state(self, t):
         """(position before the ply in the air or standing, index of that ply or None, its progress 0..1)"""
         k = 0
         while k < len(self.moves) and self.t[k] <= t:
             k += 1
         pos = self.moves[k - 1]["after"] if k else self.moves[0]["before"]
-        if self.jumped(t, k):                           # nine moves are left out here
-            pos = self.moves[k]["before"]
         if k < len(self.moves) and t > self.t[k] - self.dur(k):
             return pos, k, (t - (self.t[k] - self.dur(k))) / self.dur(k)
         return pos, None, 0.0
@@ -208,8 +202,6 @@ class Board:
         tone, red = np.ones((8, 8)), np.zeros((8, 8))
         pos, k, u = self.state(t)
         last = [i for i in range(len(self.moves)) if self.t[i] <= t]
-        if last and self.jumped(t, last[-1] + 1):
-            last = []
         if last:                                        # the two squares of the last move, a shade darker
             m = self.moves[last[-1]]
             a = clamp((t - self.t[last[-1]]) / .08 + 1)

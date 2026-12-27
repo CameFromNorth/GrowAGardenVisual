@@ -22,7 +22,7 @@ from draw import _bil, BLACK_INK, H, KIND, RED_INK, W, aff, ink, jit, load, on_p
 
 OUT = P.BUILD
 CHALK = (.66, .66)
-DARK = dict(white=.085, grey=.022, wall=.026, note=(628, 176))           # the board on the blackboard
+DARK = dict(white=.085, grey=.022, wall=.026, note=(660, 150))           # the board on the blackboard
 
 
 
@@ -37,47 +37,64 @@ def cap(b0, b1, *lines, come=1.0):
 
 
 # ---- type behind the board: first beat, last beat, lines ----------------------------------------------------------------------------------
-CAPS = [
-    cap(12.05, 15.05, ("a new match.", 42, 288, 880), ("the last game.", 42, 478, 940), ("moscow, november 1985", 46, 572, 640), come=.8),
-    cap(14.80, 18.00, ("white had", 42, 338, 860), ("to win.", 42, 586, 800), come=.8),
-    cap(18.05, 22.75, ("nine moves later,", 42, 340, 950), ("he hit back.", 42, 570, 930)),
-    cap(24.15, 29.15, ("he gave", 42, 340, 690), ("a pawn.", 42, 586, 690)),
-    cap(29.35, 34.85, ("a rook came", 42, 346, 920), ("for his king.", 42, 578, 940)),
-    cap(35.05, 39.15, ("then he gave", 42, 336, 700), ("one more.", 42, 582, 700)),
-    cap(39.25, 42.85, ("a knight for", 42, 350, 690), ("a bishop.", 42, 586, 690)),
-    cap(46.15, 50.15, ("white took", 42, 340, 900), ("two more pawns.", 42, 572, 960)),
-    cap(50.10, 54.45, ("he took", 42, 330, 760), ("a knight.", 42, 580, 800)),
-    cap(56.05, 60.25, ("one pawn move", 42, 344, 950), ("too many.", 42, 586, 880)),
-    cap(60.25, 65.10, ("a bishop for", 42, 350, 690), ("a bishop.", 42, 586, 690)),
+CAPS = [                                                # x 100, at most 850 px: the 60 px margin holds while the camera moves
+    cap(7.0, 17.35, ("a new match.", 100, 318, 780), ("the last game.", 100, 536, 850)),              # stands there when the dive comes out
+    cap(17.0, 21.35, ("white had", 100, 318, 760), ("to win.", 100, 536, 640), come=.8),
+    cap(23.3, 27.9, ("he gave", 100, 318, 600), ("a pawn.", 100, 536, 600), come=.8),                 # 28.Bxb6
+    cap(28.2, 33.0, ("a rook came", 100, 318, 850), ("for his king.", 100, 536, 850), come=.8),       # 30.Rg4, 31.Rh4
+    cap(34.3, 38.9, ("he gave", 100, 318, 560), ("one more.", 100, 536, 600), come=.8),               # 32.fxg5
+    cap(44.2, 48.75, ("white went", 100, 318, 840), ("for the pawns.", 100, 536, 850), come=.8),      # 36.Rxd6, 37.Qxa6
+    cap(48.45, 53.2, ("he took", 100, 318, 700), ("a knight.", 100, 536, 760), come=.8),              # 37...Rxb3
+    cap(55.4, 59.95, ("one pawn move", 100, 318, 850), ("lost the game.", 100, 536, 850), come=.8),   # 40.e5
+    cap(59.75, 66.5, ("he gave check", 100, 318, 850), ("after check.", 100, 536, 800), come=.8),       # 40...Qa7+ 41...Bxg2+ 42...Nd4+
 ]
-# giants behind the board: (kind, rises from beat, tips on beat, x, px per unit): what he gives away
-GIANTS = [("pawn", 24.2, 25.4, 890, 440), ("pawn", 35.2, 36.4, 890, 440), ("knight", 39.4, 41.1, 890, 370), ("bishop", 60.6, 63.1, 900, 330)]
+# giants behind the board: (kind, rises from beat, sinks back from beat, x, px per unit): the pawns he gives away
+GIANTS = [("pawn", 23.2, 26.6, 868, 400), ("pawn", 34.2, 37.6, 868, 400)]
 
-# ---- camera events on the board: they arrive with a landing, hold, and pull back to the whole board -------------------------------------
+# ---- camera events on the board: they arrive with a landing, hold, and pull back; the piece's old and its new square are both in the picture ----
 # (start, arrival, leave, back, [(beat, (file, rank) from Black's left, zoom)], tilt, a hit stops dead / hit top: only the board moves)
 EVENTS = [
-    (22.2, 23.0, 23.35, 24.6, [(22.2, (1.5, 2.45), 2.05)], .026, "hit"),                   # 27.Rg3
-    (42.2, 43.0, 43.5, 44.9, [(42.2, (5.5, 1.55), 2.25)], -.034, "hit"),                   # 34...Nxc2
-    (50.4, 51.0, 51.3, 52.4, [(50.4, (5.6, 2.45), 1.46)], .0, "hit top"),                  # 37...Rxb3
-    (56.4, 57.0, 57.3, 58.4, [(56.4, (3.5, 3.0), 1.36)], .0, "hit top"),                   # 40.e5
-    (60.45, 61.0, 61.25, 62.3, [(60.45, (2.0, 1.5), 1.44)], .0, "hit top"),                # 41...Bxg2+
+    (23.4, 24.0, 24.4, 25.5, [(23.4, (4.75, 3.0), 1.27)], .0, "hit top"),                  # 28.Bxb6 (e3-b6)
+    (40.2, 41.0, 41.5, 42.8, [(40.2, (5.9, 2.6), 1.80)], -.030, "hit"),                    # 34...Nxc2 (b4-c2)
+    (48.4, 49.0, 49.4, 50.5, [(48.4, (4.9, 3.0), 1.36)], .0, "hit top"),                   # 37...Rxb3 (b7-b3)
+    (55.4, 56.0, 57.2, 58.5, [(55.4, (3.5, 3.0), 1.45)], .0, "hit top"),                   # 40.e5 (e4-e5)
 ]
-# ---- type on the walls of the pictures: (first beat, last beat, [(words, x, baseline, width in px or -size, ink, beats later)]) -------------------
+# ---- type on the walls of the pictures: (first beat, last beat, beat of rest, [(words, x, baseline, width in px, ink)]) ---------------------------
 WALL_RED = (1.0, .02)                                   # printed on a grey wall
-HOOK = [(-9, 3.55, [("they played", 48, 222, 950, BLACK_INK, 0), ("for", 52, 484, 330, BLACK_INK, 0), ("five", 425, 484, 480, WALL_RED, 0), ("months.", 48, 736, 910, WALL_RED, 0)]),
-        (3.0, 99, [("then the", 48, 268, 830, BLACK_INK, 0), ("match was", 48, 490, 940, BLACK_INK, 0), ("stopped.", 48, 734, 920, BLACK_INK, .1)])]
-TAG = ("karpov – kasparov, moscow 1984 – 85", 64, 1668, 720)
-SCORE = [(6.9, 99, [("kasparov was 21", 48, 330, 980, BLACK_INK, 0), ("and behind.", 48, 556, 960, BLACK_INK, .4), ("three wins to five.", 54, 690, 740, BLACK_INK, 2.0)])]
-FALL = [(64.9, 68.85, [("a knight", 48, 330, 900, BLACK_INK, 0), ("stepped aside.", 48, 556, 980, BLACK_INK, .15)]),
-        (68.6, 99, [("white", 60, 340, 760, BLACK_INK, 0), ("resigned.", 60, 590, 950, BLACK_INK, .15)])]
-# words, x, baseline, width or -size, beats after the cut, thin
-LAST = [("this time there was a winner.", 84, 216, 760, .55, False), ("he was 22,", 80, 422, 860, 1.3, False), ("the youngest", 80, 580, 860, 2.2, False),
-        ("champion until then.", 80, 716, 900, 3.0, False), ("CamefromXegave", 84, 1748, -40, 3.6, True), ("karpov – kasparov, moscow 1985", 84, 1798, -34, 3.6, True)]
+HOOK = [(-9, 4.6, 2.0, [("they played", 72, 236, 930, BLACK_INK), ("for", 76, 500, 300, BLACK_INK), ("five", 426, 500, 440, WALL_RED), ("months.", 72, 756, 880, WALL_RED)]),
+        (4.0, 99, 6.5, [("then the match", 72, 420, 930, BLACK_INK), ("was stopped.", 72, 640, 930, BLACK_INK)])]
+TAG = ("karpov – kasparov, moscow 1984 – 85", 70, 1668, 720)
+SCORE = [(-9, 99, 11, [("kasparov was 21", 70, 380, 930, BLACK_INK), ("and behind, 3 – 5.", 70, 590, 930, BLACK_INK)])]
+ASIDE = [(-9, 99, 67.5, [("a knight", 70, 300, 740, BLACK_INK), ("stepped aside.", 70, 500, 920, BLACK_INK)])]
+RESIGN = [(78.55, 99, 80.5, [("white", 70, 330, 700, BLACK_INK), ("resigned.", 70, 580, 920, BLACK_INK)])]
+LAST = [("he was 22", 84, 380, 860, False), ("and world champion.", 84, 580, 880, False), ("CamefromXegave", 84, 1748, -40, True), ("karpov – kasparov, moscow 1985", 84, 1798, -34, True)]
 MID = (P.CS, P.CF)
+DARK_TEXT, DARK_OUT, MATE_IN = (("if the king", 100, 340, 600, 1), ("hides on g1:", 100, 536, 850, -1)), 74.35, 73.95
 
 # ---- dives: the camera falls into a black piece and comes out of it in the next picture ------------------------------------------------
 # (beat of the cut, beats before, beats after)
-DIVES = [(P.CH, .75, .95), (P.CS, .70, .90), (P.CF, .72, 1.0), (P.C1, .70, .95), (P.C2, .65, 1.05), (P.C3, .85, 1.0)]
+DIVES = [(P.CH, .5, .8), (P.CS, .5, .8), (P.CF, .72, .8), (P.C1, .5, .8), (P.CR, .5, .8), (P.C2, .5, .8), (P.C3, .5, 1.0)]
+
+
+def dive(b):
+    """scale of the picture at beat b"""
+    for cut, before, after in DIVES:
+        if cut - before <= b < cut:
+            return math.exp(2.55 * clamp((b - cut + before) / before) ** 2.6)
+        if cut <= b < cut + after:
+            return math.exp(2.55 * (1 - (b - cut) / after) ** 3.4)
+    return 1.0
+
+
+def clock(b):
+    """beat of the film -> moment of the 3D picture that is on (in the picture's own beats)"""
+    if b < P.CH:
+        return b * 7 / P.CH
+    if P.CF <= b < P.C1:
+        return 65 + (b - 65) * .52
+    if P.CR <= b < P.C2:
+        return b - 10 if b < 79.6 else 69.6 + (b - 79.6) * .66
+    return b
 
 
 @jit
@@ -155,7 +172,7 @@ class Show:
             self._have[shot] = sorted(int(x.name[:5]) for x in (OUT / self.plates / shot).glob("?????.png"))
         q = self._have[shot]
         a, b = max([v for v in q if v <= i], default=q[0]), min([v for v in q if v >= i], default=q[-1])
-        if a == b or b - a > 8:
+        if a == b or b - a > 8 or (shot == "Fall" and b - a == 1 and a > 1055):     # every frame of the falling king is a real one
             return *self._load(shot, a if i - a <= b - i else b, tag), i
         (la, ma), (lb, mb) = self._load(shot, a, tag), self._load(shot, b, tag)
         k = self.__dict__.setdefault("_flow", {})
@@ -170,7 +187,7 @@ class Show:
         return mix(la, lb), mix(ma, mb) if ma is not None else None, i
 
     @staticmethod
-    def slide(b, b0, b1, side, far=1250.0, creep=11.0, mid=None, come=1.0):
+    def slide(b, b0, b1, side, far=1250.0, creep=4.0, mid=None, come=1.0):
         """x offset of a line of type and its speed in px per frame: thrown in, creeping, thrown out"""
         mid = (b0 + b1) / 2 if mid is None else mid
 
@@ -187,22 +204,22 @@ class Show:
             d = t - self.b.t[i]
             if -.05 < d < .8:
                 a = .018 if m["cap"] is not None else .007
-                a = max(a, .014) if i >= 26 else a      # from 36...Rb7 on it hits harder
-                a = {28: .045, 33: .034, 36: .034, P.NK: .075}.get(i, a)
+                a = max(a, .014) if i >= 24 else a      # from 36...Rb7 on it hits harder
+                a = {26: .040, 31: .070, 34: .034, P.NK: .055}.get(i, a)
                 k = a * (clamp((d + .05) / .05) if d < 0 else math.exp(-d / .13))
                 z += k
                 fx, fy = BD.sq_xy(m["b"])
                 x += (fx - 540) * k * 1.6
                 y += (fy - BD.Y0 - 488) * k * 1.6
-                if i >= 28:                             # and tilts it, left and right in turn
+                if i >= 26:                             # and tilts it, left and right in turn
                     kick += (-1) ** i * .0125 * (clamp((d + .05) / .05) if d < 0 else math.exp(-d / .15))
         if b < P.C1 - .01:
-            seg = [(11, 18, 1.0, 1.04), (18, 35, 1.0, 1.04), (35, 50, 1.0, 1.04), (50, 66, 1.0, 1.04)]
-            for q0, q1, z0, z1 in seg:
+            seg = [(12, 28, 1.0, 1.03), (28, 44, 1.0, 1.03), (44, 66, 1.0, 1.03)]
+            for q0, q1, z0, z1 in seg:                 # slow push-ins
                 if q0 <= b < q1:
                     z *= z0 + (z1 - z0) * (b - q0) / (q1 - q0)
         else:
-            z *= 1.02 + .06 * (b - P.C1) / (P.C2 - P.C1)
+            z *= 1.0 + .035 * (b - P.C1) / (P.CR - P.C1)
         rot = .0055 * math.sin(2 * math.pi * b / 17.0) + kick
         x += 7 * math.sin(2 * math.pi * b / 13.0)
         dy = 0.0
@@ -210,7 +227,7 @@ class Show:
             for i, t0 in enumerate(self.b.t[:P.NK]):
                 u = (t - t0 + .10) / .30
                 if u > 0:
-                    w = 1.0 if i >= 26 else .6
+                    w = 1.0 if i >= 24 else .6
                     n, m = self.place(i), self.place(i - 1) if i else (0, 0, 0, 0)
                     e = ease(min(1.0, u)) * w
                     x += (n[0] - m[0]) * e
@@ -218,7 +235,7 @@ class Show:
                     z += (n[2] - m[2]) * e
                     rot += (n[3] - m[3]) * e
             k = 1 - ease(clamp((b - 63.2) / .6))       # quiet again for the queen's move
-            f = ease(clamp((b - 12.2) / 1.2))
+            f = ease(clamp((b - 13.2) / 1.2))
             x, dy, z, rot = x * (k * f + (1 - k * f) * .4), dy * k * f, 1 + (z - 1) * (.35 + .65 * f), rot * f
         # the board's centre stays put: zoom about it
         return BD.Cam(528 + x, BD.Y0 + 488 + y, z, rot, 534, BD.Y0 + 488 + dy)
@@ -258,13 +275,17 @@ class Show:
 
     @staticmethod
     def on_top(b):
-        """an event is on in which only the board moves, not the wall behind it"""
-        return any(e[0] <= b < e[3] and e[6] == "hit top" for e in EVENTS)
+        """the wall and its words do not follow the jolts of the board, except in the events that leave them (no words are up then)"""
+        return P.CS <= b < P.CF and not any(e[0] <= b < e[3] and e[6] != "hit top" for e in EVENTS)
+
+    def calm(self, b):
+        """the camera of the wall: only a slow push-in and a slow drift"""
+        return BD.Cam(528 + 4 * math.sin(2 * math.pi * b / 13.0), BD.Y0 + 488, 1 + .0006 * (b - P.CS), 0.0, 534, BD.Y0 + 488)
 
     def back(self, b):
         def f(R, G, cam):
             if self.on_top(b):
-                cam = self.base(b)
+                cam = self.calm(b)
             for b0, b1, lines, come in CAPS:
                 if b0 <= b < b1:
                     for s, x, y, size, col, side in lines:
@@ -274,10 +295,10 @@ class Show:
                 if b0 <= b < b1 + 1.9:
                     P_, A, fx, fy, U = self.g[kind]
                     up = out3((b - b0) / 1.05)
-                    v = max(0.0, (b - b1) / 1.0)
-                    rot = -1.62 * min(1, v) ** 2.2                                   # falls over the word, then sinks behind the board
+                    up *= 1 - in3((b - b1) / .8)        # and it sinks back behind the board, clear of the words
+                    rot = 0.0
                     s = size / U * cam.z
-                    sx, sy = cam.pt(x + 9 * math.sin(b * .8), 1190 - 520 * up + 260 * max(0, v - .55) ** 1.6)
+                    sx, sy = cam.pt(x + 9 * math.sin(b * .8), 1190 - 520 * up)
                     ink(R, G, self._soft(kind), aff(s, s, sx + 30, sy + 12, rot, ox=fx, oy=fy), .30, .05, .05, H, 0)
                     sprite(R, G, P_, A, aff(s, s, sx, sy, rot, ox=fx, oy=fy), 1.0, 1.05, H)
         return f
@@ -320,6 +341,9 @@ class Show:
                 self.X[:] = self.Y
             else:
                 _planeblur(R, self.X, M)
+                if self.on_top(b):
+                    self.X *= k
+                    self.X += R * (1 - k)
             R[:], G[:] = self.X, self.Y
         # the light of the window wanders over wall and board
         if MID[0] <= b < MID[1]:
@@ -344,13 +368,13 @@ class Show:
         cam = self.cam(b)
 
         def back(R, G, cam):
-            if b < P.GHOST[3] + .5:
-                for t, x, y, w, side in (("if the king", 42, 386, 590, 1), ("hides on g1:", 42, 578, 900, -1)):
-                    a, vx = self.slide(b, P.C1 + .1, P.GHOST[3] + .5, side)
+            if b < DARK_OUT:
+                for t, x, y, w, side in DARK_TEXT:
+                    a, vx = self.slide(b, 40, DARK_OUT, side, mid=72.3)
                     text(R, G, t, *cam.pt(x + a, y), fit(t, w), CHALK, zoom=cam.z, rot=cam.rot, vx=vx, over=True)
-            if b >= P.GHOST[3] - .35:
-                a, vx = self.slide(b, P.GHOST[3] - .35, 199, 1, mid=P.GHOST[3] + 1.2, come=.8)
-                text(R, G, "mate.", *cam.pt(36 + a, 586), 372, (.74, .020), zoom=cam.z, rot=cam.rot, vx=vx, over=True)
+            if b >= MATE_IN:
+                a, vx = self.slide(b, MATE_IN, 199, 1, mid=76.0, come=.7)
+                text(R, G, "mate.", *cam.pt(100 + a, 536), fit("mate.", 850), (.74, .020), zoom=cam.z, rot=cam.rot, vx=vx, over=True)
         self.b.ghost(R, G, b, cam, back, DARK)
 
     # ---- pictures ----------------------------------------------------------------------------------------------------------------
@@ -362,15 +386,15 @@ class Show:
         return p[0] / p[2], p[1] / p[2], 100 / (q[0] / q[2] - p[0] / p[2])
 
     def wall_type(self, c, ref, plane, m, b, blocks):
-        """blocks: (first beat, last beat, [(words, x, baseline, width or -size, ink, delay)]) in screen px of the camera ref, painted on the wall"""
+        """blocks as in HOOK, in screen px of the camera ref, painted on the wall"""
         w = S.plane(c, plane)
-        for b0, b1, lines in blocks:
+        for b0, b1, mid, lines in blocks:
             rows = sorted({q[2] for q in lines})
-            for s, x, y, wd, col, late in lines:
-                if b0 + late <= b < b1:
-                    size = fit(s, wd) if wd > 0 else -wd
+            for s, x, y, wd, col in lines:
+                if b0 <= b < b1:
+                    size = fit(s, wd)
                     X, Z, k = self.spot(ref, x, y, plane)
-                    a, vx = self.slide(b, b0 + late, b1, (-1) ** rows.index(y), mid=2.0 if b0 < 0 else b0 + 2.6, creep=7.0)
+                    a, vx = self.slide(b, b0, b1, (-1) ** rows.index(y), mid=mid, creep=3.0, come=.8 if b0 != 78.55 else .6)
                     text_on(self.R, self.G, s, w, X + a / k, Z, size / k, m, col, vx=vx / k)
 
     def shade(self, m, y0, k):
@@ -381,34 +405,68 @@ class Show:
         self.G[:] = self.R
 
     def hook(self, i, b):
-        l, m, i = self.plate("Hook", i)
+        l, m, i = self.plate("Hook", P.f_of(clock(b)))
         self.R[:], self.G[:] = l, l
         self.shade(m, 520, .34)
-        self.wall_type(S.Hook.cam(i), S.Hook.cam(20), S.Hook.WALL, m, b, HOOK)
+        self.wall_type(S.Hook.cam(i), S.Hook.cam(i), S.Hook.WALL, m, b, HOOK)
         a = ease(clamp((b - .9) / .7))
         if a > 0:
             text(self.R, self.G, TAG[0], TAG[1], TAG[2], fit(TAG[0], TAG[3], track=-.03), (.42, .42), alpha=a, track=-.03, over=True)
 
+    def _score(self):
+        """the score as pieces: the cut-outs of edits/photo_set on a dark floor in front of our grey wall; light and matte"""
+        sys.path.insert(0, str(P.ROOT / "edits"))
+        from photo_set import cutout
+        y, x = np.mgrid[:H, :W].astype(np.float32)
+        l = .60 - .05 * (x / W - .3) ** 2 - .36 * ease(np.clip((y - 560) / 480, 0, 1))
+        fy = 1452.0
+        floor = .050 + .055 * np.clip((y - fy) / 468, 0, 1)
+        k = np.clip(y - fy, 0, 1)
+        l = l * (1 - k) + floor * k
+        g, m = l.copy(), np.zeros((H, W), np.float32)
+        put = []
+        for col, kx, xs in (("white", 300, (124, 306, 488, 212, 398)), ("black", 812, (716, 908, 812))):
+            put.append((col, "king", kx, 1500, 330))
+            n = len(xs) - (2 if col == "white" else 1)
+            put += [(col, "pawn", q, 1556 if j < n else 1640, 300 if j < n else 325) for j, q in enumerate(xs)]
+        for col, kind, px, py, size in sorted(put, key=lambda q: q[3]):
+            im, me = cutout(kind, col, yaw=0, pitch=3, lens=120, light="studio", size=1100, aspect=.86 if kind == "pawn" else .8, meta=True)
+            a = np.ascontiguousarray(im[..., 3].astype(np.float32) / 255)
+            v = (im[..., 0].astype(np.float32) / 255) ** 2.2 * (1.35 if col == "white" else 1.1)
+            v = np.ascontiguousarray(v * a)
+            s, (ox, oy) = size / me["unit"], me["base"]
+            flip = aff(s, -s * .8, px, py + 10, ox=ox, oy=oy)
+            sh = cv2.GaussianBlur(np.exp(-(((x - px - 14) / (size * .50)) ** 2 + ((y - py + 8) / (size * .13)) ** 2) ** 2).astype(np.float32), (0, 0), 9)
+            l *= 1 - .75 * sh
+            q = np.zeros((H, W), np.float32)            # its reflection in the floor
+            sprite(q, q.copy(), v, a, flip, 1.0, 1.0, H)
+            l += cv2.GaussianBlur(q, (0, 0), 7) * .13 * np.clip(1 - (y - py) / (size * 1.3), 0, 1) * (y > py - 14)
+            sprite(l, g, v, a, aff(s, s, px, py, ox=ox, oy=oy), 1.0, 1.0, H)
+            sprite(m, g, a, a, aff(s, s, px, py, ox=ox, oy=oy), 1.0, 1.0, H)
+        return l, np.clip(m, 0, 1)
+
     def score(self, i, b):
         """one still, moved in the plane"""
-        l, m, _ = self.plate("Score", 0)
+        if not hasattr(self, "_sc"):
+            self._sc = self._score()
+        l, m = self._sc
         self.R[:], self.G[:] = l, l
-        self.shade(m, 480, .42)
-        c = S.Score.cam(0)
-        self.wall_type(c, c, S.Score.WALL, m, b, SCORE)
+        for b0, b1, mid, lines in SCORE:
+            for s, x, y, wd, col in lines:
+                text(self.R, self.G, s, x, y, fit(s, wd), col)
         u = (b - P.CH) / (P.CS - P.CH)
-        z = 1.012 + .055 * u
-        M = np.float32([[z, 0, 330 * (1 - z) + 6], [0, z, 1250 * (1 - z)]])
+        z = 1.0 + .022 * u
+        M = np.float32([[z, 0, 540 * (1 - z)], [0, z, 1250 * (1 - z)]])
         self.R[:] = cv2.warpAffine(self.R, M, (W, H), borderMode=cv2.BORDER_REPLICATE)
-        self.G[:] = cv2.warpAffine(self.G, M, (W, H), borderMode=cv2.BORDER_REPLICATE)
+        self.G[:] = self.R
         self.score_m = M
 
     def fall(self, i, b):
-        l, m, i = self.plate("Fall", i)
+        l, m, i = self.plate("Fall", P.f_of(clock(b)))
         self.R[:], self.G[:] = l, l
         self.shade(m, 440, .52)
         c = S.Fall.cam(i)
-        self.wall_type(c, c, S.Fall.WALL, m, b, FALL)   # the words stay in the frame while the camera moves
+        self.wall_type(c, c, S.Fall.WALL, m, b, ASIDE if b < P.C1 else RESIGN)   # the words stay in the frame while the camera moves
 
     def last(self, i, b):
         l, m, i = self.plate("Last", i)
@@ -418,19 +476,16 @@ class Show:
         w = S.plane(c, S.Last.WALL)
         T = np.ones((H, W), np.float32)
         U = np.ones((H, W), np.float32)
-        r0 = S.Last.cam(int(P.f_of(P.C2 + 4.5)))
-        for t, x, y, wd, b0, thin in LAST:
-            a = clamp((q - b0) / 1.0)
-            if a > 0:
-                X, Z, k = self.spot(r0, x, y, S.Last.WALL)
-                kw = dict(wght=640, track=-.03) if thin else {}
-                text_on(T, U, t, w, X + .05 * (1 - out3(a)), Z, (fit(t, wd) if wd > 0 else -wd) / k, m, (.05, .05), alpha=ease(a) * (.92 if thin else 1), **kw)
-        warm = ease(clamp((q - .4) / 2.8)) * (1 - ease(clamp((b - P.C3 + .7) / .7)))         # the only colour in the film comes up slowly
+        for t, x, y, wd, thin in LAST:
+            X, Z, k = self.spot(c, x, y, S.Last.WALL)
+            kw = dict(wght=640, track=-.03) if thin else {}
+            text_on(T, U, t, w, X, Z, (fit(t, wd) if wd > 0 else -wd) / k, m, (.05, .05), alpha=.92 if thin else 1, **kw)
+        warm = ease(clamp((q - .1) / 1.5)) * (1 - ease(clamp((b - P.C3 + .5) / .5)))         # the only colour in the film comes up slowly
         k0, s0 = np.array([.98, .98, .98]), np.array([.86, .86, .86])
         k1, s1 = np.array([1.38, .80, .37]), np.array([.80, .74, .80])
         a, d = k0 + (k1 - k0) * warm, s0 + (s1 - s0) * warm
-        sun = .05 + .95 * ease(clamp((q - .2) / 1.9))   # the evening sun comes through the window
-        sky = 1.45 - .50 * ease(clamp((q - .2) / 1.9))
+        sun = .05 + .95 * ease(clamp((q - .0) / 1.2))   # the evening sun comes through the window
+        sky = 1.45 - .50 * ease(clamp((q - .0) / 1.2))
         pl = [(l * a[j] * 1.32 * sun + s * d[j] * sky) * T for j in range(3)]
         return pl
 
@@ -445,8 +500,10 @@ class Show:
             self.board(b)
         elif b < P.C1:
             self.fall(i, b)
-        elif b < P.C2:
+        elif b < P.CR:
             self.dark(b)
+        elif b < P.C2:
+            self.fall(i, b)
         elif b < P.C3:
             return self.last(i, b)
         else:
@@ -458,21 +515,22 @@ class Show:
         import chess
         cut = min((d[0] for d in DIVES), key=lambda q: abs(q - b))
         before = b < cut
-        f = lambda sh, p, q=b: S.project(sh.cam(P.f_of(q)), p)
+        f = lambda sh, p, q=b: S.project(sh.cam(P.f_of(clock(q))), p)
         hook = lambda q: f(S.Hook, (.62, 0, .95), q)
         if cut == P.CS and before or cut == P.CH and not before:
-            x, y = S.project(S.Score.cam(0), (S.Score.KX, .55, 1.35))
-            return tuple(self.score_m @ [x, y, 1])
+            return tuple(self.score_m @ [812, 1230, 1])
         if cut == P.CH:
             return hook(b)
         if cut == P.CS:
             return self.at(chess.G8, b)
         if cut == P.CF:
-            return self.at(chess.D4, b) if before else f(S.Fall, (*S.Fall.knight(b), .75))
+            return self.at(chess.D4, b) if before else f(S.Fall, (*S.Fall.knight(clock(b)), .75))
         if cut == P.C1:
             return f(S.Fall, (*S.Fall.BK, 1.0)) if before else self.at(chess.H8, b)
+        if cut == P.CR:
+            return self.at(chess.H8, b) if before else f(S.Fall, (*S.Fall.BK, 1.0))
         if cut == P.C2:
-            return self.at(chess.H8, b) if before else f(S.Last, (-.42, .05, .95))
+            return f(S.Fall, (*S.Fall.BK, 1.2)) if before else f(S.Last, (-.42, .05, .95))
         return f(S.Last, (-.42, .05, .95)) if before else hook(0)
 
     def at(self, sq, b):
@@ -510,27 +568,20 @@ class Show:
                     pl = out
                 ex *= 1 - .96 * clamp((e - .50) / .42) ** 1.5
         ex *= self.light(b)
-        neg = self.negative(b)
-        slip = sum(a * math.exp(-(b - q) / .16) for q, a in ((P.CUT, 60), (51, 34), (P.KEY, 34)) if 0 <= b - q < 2)       # the film jumps in the gate
+        slip = sum(a * math.exp(-(b - q) / .16) for q, a in ((P.MISTAKE, 46), (P.KEY, 34)) if 0 <= b - q < 2)       # the film jumps in the gate
         im = self.f.develop(pl[0], pl[1], pl[2], i, ex=ex, slip=slip)
-        if neg:
-            im = 255 - im
         return im
 
     def light(self, b):
         """exposure: base of the scene, pulse on the snare (odd beats), flashes on the big moments"""
-        base = 1.12 if b < P.CS or b >= P.C3 else 1.06 if b < P.CF else 1.20 if b < P.C1 else 1.0
+        base = 1.12 if b < P.CS or b >= P.C3 else 1.03 if b < P.CF else 1.16 if b < P.C1 or P.CR <= b < P.C2 else 1.0
         d = (b - 1) % 2
-        k = .06 if b < P.CS else .11 if 47 <= b < P.CF else .055 if b < P.CF else .04
+        k = .06 if b < P.CS else .09 if 48 <= b < P.CF else .055 if b < P.CF else .04
         base *= 1 + k * math.exp(-d / .32) if b < P.C2 else 1
-        for q, a, l in ((3, .22, .25), (P.CUT, .8, .27), (51, .45, .32), (P.KEY, .85, .30), (P.GHOST[3], .5, .3)):
+        for q, a, l in ((4, .15, .25), (49, .16, .3), (P.MISTAKE, .34, .35), (P.KEY, .26, .30), (P.GHOST[3], .5, .3)):
             if 0 <= b - q < 3:
                 base *= 1 + a * math.exp(-(b - q) / l)
         return base
-
-    @staticmethod
-    def negative(b):
-        return P.CUT <= b < P.CUT + .27
 
 
 _s = None
@@ -577,7 +628,7 @@ def main():
     w, h = int(W * scale), int(H * scale)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "30", "-i", "-",
                            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast" if a.draft else "medium",
-                           "-crf", "24" if a.draft else "20", "-maxrate", "9600k", "-bufsize", "19M", "-x264-params", "keyint=150:scenecut=0", "-colorspace", "bt709", "-color_primaries", "bt709",
+                           "-crf", "24" if a.draft else "19", "-maxrate", "9500k", "-bufsize", "14M", "-x264-params", "keyint=150:scenecut=0", "-colorspace", "bt709", "-color_primaries", "bt709",
                            "-color_trc", "bt709", "-movflags", "+faststart", str(dst)], stdin=subprocess.PIPE)
     t = time.time()
     with mp.Pool(a.workers, _init, (kw,)) as pool:

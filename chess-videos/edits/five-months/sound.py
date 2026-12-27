@@ -41,7 +41,7 @@ def events():
     ev = []
     for m in game:
         t = P.t_of(m["land"])
-        if m["i"] == P.NK:
+        if m["land"] in (P.MISTAKE, P.KEY):
             ev += [(t, .75 * A.s_impact(rng, 1.0)), (t, .9 * A.s_tock(rng, True))]
         elif m["cap"] is not None:
             ev += [(t, .35 * A.s_impact(rng, 1.0)), (t, .8 * A.s_tock(rng, True))]
@@ -50,11 +50,10 @@ def events():
     import render as R
     for cut, before, after in R.DIVES:
         ev.append((P.t_of(cut) - .55 * .62, whoosh(rng)))
-    ev += [(P.t_of(P.CUT) - .30, whoosh(rng, .5, .6)), (P.t_of(3.25) - .28, .7 * whoosh(rng, .5, .5))]
+    ev.append((P.t_of(4.3) - .28, .7 * whoosh(rng, .5, .5)))
     for e in R.EVENTS:
         ev.append((P.t_of(e[1]) - .24, .7 * whoosh(rng, .5, .48)))
-    import shots as S
-    t = P.t_of(S.Fall.HIT)                              # the white king hits the floor and bounces
+    t = P.t_of(P.FELL)                                  # the white king hits the floor and bounces
     ev += [(t, 1.1 * A.s_tock(rng, True)), (t + .22, .45 * A.s_tock(rng)), (t + .37, .2 * A.s_tock(rng))]
     ev += [(P.t_of(b), .9 * A.s_tock(rng, k == 3)) for k, b in enumerate(P.GHOST)]
     ev.append((P.t_of(P.GHOST[3]) - .30, scratch(rng, .28)))                          # the line under the queen
