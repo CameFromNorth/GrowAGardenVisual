@@ -1,0 +1,192 @@
+{
+  "id": "10-yuzyilin-oyunu",
+  "title": "13 Yaşında Vezirini Verdi! Fischer'in Yüzyılın Oyunu",
+  "description": "New York 1956, Donald Byrne – Robert James Fischer. Vezirimiz saldırı altındayken Fischer onu kurtarmıyor, Fe6!! oynuyor. Veziri alan beyaz, at ve filin değirmen gibi dönen şahlarına yakalanıyor. Ders: vezirini vermek, karşılığında daha fazlasını alıyorsan bir kayıp değildir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#fischer",
+    "#yüzyılınoyunu",
+    "#vezirfedası",
+    "#satrançtarihi",
+    "#değirmen",
+    "#satrançdersi",
+    "#gameofthecentury"
+  ],
+  "orientation": "black",
+  "header": "Yüzyılın Oyunu",
+  "start_fen": "r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17",
+  "notes": "Stil 3, hand-written from scripts/10-yuzyilin-oyunu.json and content/plan.json (yuzyilin-oyunu). Be6 unique (+2.15 vs -0.89, verify). Byrne's 18.Bxb6 narrated as 'oyunda' (Qxc3 was better per plan). Side line 18.Bxe6 Qb5+ ... Ne2# from the plan (Ng3+ is a double check, checked with python-chess). Windmill = game moves 18...Bxc4+ to 24...axb6; material after axb6: two bishops + a pawn for the queen, Nc3 hits Rd1 (eval +6.33 for Black, verify). Age 13 from the plan title. Alt hooks: '13 yaşında bir çocuk vezirini bilerek verdi. Neden?' / 'Bu oyuna yüzyılın oyunu dediler.' / 'Vezirini kurtarmayan çocuk, karşılığında ne aldı?' Delivers: emotion + entertainment, education (windmill / discovered checks).",
+  "hook": {
+    "fen": "r3r1k1/pp3pbp/1qp1b1p1/2B5/2BP4/Q1n2N2/P4PPP/3R1K1R w - - 4 18",
+    "last_move": "g4e6",
+    "title": "13 yaşında vezir verdi",
+    "beats": [
+      {
+        "caption": "13 yaşındaki Fischer vezirini kurtarmadı.",
+        "highlight": ["kurtarmadı."],
+        "say": "On üç yaşındaki Fişer, vezirini kurtarmadı.",
+        "actions": [
+          {"type": "line", "from": "c5", "to": "b6", "color": "threat", "at": 0.3}
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Bu oyuna yüzyılın oyunu dendi.",
+        "highlight": ["yüzyılın oyunu"],
+        "say": "Ve bu oyuna, yüzyılın oyunu dendi.",
+        "actions": [
+          {"type": "burst", "square": "e6", "color": "target", "at": 0.2}
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "NEW YORK, 1956",
+      "caption": "Beyazda Donald Byrne, siyahta Fischer.",
+      "say": "Nev York, bin dokuz yüz elli altı. Beyazda Donald Bırn, siyahta ise Fişer, yani biz."
+    },
+    {
+      "tag": "ÇİFTE TEHDİT",
+      "caption": "Vezirimiz de c3'teki atımız da tehdit altında.",
+      "say": "Vezirimiz de, ce üçteki atımız da tehdit altında.",
+      "actions": [
+        {"type": "line", "from": "c5", "to": "b6", "color": "threat", "at": 0.1},
+        {"type": "line", "from": "a3", "to": "c3", "color": "threat", "at": 0.5}
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Veziri kaçırmak lazım. Değil mi?",
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "card", "text": "Veziri kaçıralım, değil mi?", "tag": "İlk akla gelen", "at": 0.0}
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Hayır! Fil e6'ya geliyor.",
+      "highlight": ["e6'ya geliyor."],
+      "say": "Hayır! Fil e altıya geliyor. Vezir ortada kalıyor!",
+      "verify": {"best": "Be6", "at": "start", "unique_margin": 2.0},
+      "actions": [
+        {"type": "move", "uci": "g4e6", "badge": "brilliant", "burst": true, "at": 0.15},
+        {"type": "line", "from": "e6", "to": "c4", "color": "threat", "at": 0.65}
+      ]
+    },
+    {
+      "tag": "YAN YOL",
+      "caption": "Beyaz veziri değil de fili alırsa...",
+      "say": "Beyaz veziri değil de bu fili alırsa,",
+      "actions": [
+        {"type": "move", "uci": "c4e6", "at": 0.25}
+      ],
+      "dim": true
+    },
+    {
+      "tag": "YAN YOL",
+      "caption": "...önce vezir, sonra at şah çeker.",
+      "say": "önce vezir be beşten, sonra at e ikiden şah çeker.",
+      "actions": [
+        {"type": "move", "uci": "b6b5", "at": 0.05},
+        {"type": "move", "uci": "f1g1"},
+        {"type": "move", "uci": "c3e2"},
+        {"type": "move", "uci": "g1f1"}
+      ]
+    },
+    {
+      "tag": "ÇİFTE ŞAH",
+      "caption": "At g3'e: çifte şah!",
+      "highlight": ["çifte şah!"],
+      "say": "At ge üçe gider. Çifte şah!",
+      "actions": [
+        {"type": "move", "uci": "e2g3", "at": 0.05},
+        {"type": "line", "from": "g3", "to": "f1", "color": "threat", "at": 0.35},
+        {"type": "line", "from": "b5", "to": "f1", "color": "threat", "at": 0.5}
+      ]
+    },
+    {
+      "tag": "BOĞMACA MAT",
+      "caption": "Vezir f1'de feda, at e2'ye: boğmaca mat!",
+      "highlight": ["boğmaca mat!"],
+      "say": "Şah geri döner. Vezir fe bire, şah! Kale alır. At e ikiye gelir ve boğmaca mat!",
+      "actions": [
+        {"type": "move", "uci": "f1g1", "at": 0.0},
+        {"type": "move", "uci": "b5f1"},
+        {"type": "move", "uci": "d1f1"},
+        {"type": "move", "uci": "g3e2", "badge": "mate", "burst": true}
+      ]
+    },
+    {
+      "tag": "OYUNDA",
+      "caption": "Oyunda Byrne veziri aldı.",
+      "say": "Oyunda ise Bırn, veziri aldı.",
+      "actions": [
+        {"type": "rewind", "fen": "r3r1k1/pp3pbp/1qp1b1p1/2B5/2BP4/Q1n2N2/P4PPP/3R1K1R w - - 4 18", "last_move": "g4e6", "at": 0.0},
+        {"type": "move", "uci": "c5b6", "at": 0.45}
+      ]
+    },
+    {
+      "tag": "DEĞİRMEN",
+      "caption": "Fil c4'ü alıyor, şah!",
+      "highlight": ["şah!"],
+      "say": "Fil ce dördü alır, şah! Ve değirmen dönmeye başlıyor.",
+      "actions": [
+        {"type": "move", "uci": "e6c4", "at": 0.05},
+        {"type": "move", "uci": "f1g1"}
+      ]
+    },
+    {
+      "tag": "DEĞİRMEN",
+      "caption": "At şah çekiyor, d4 piyonunu da alıyor.",
+      "say": "At e ikiden şah çeker. Sonra de dördü alır, açarak şah!",
+      "actions": [
+        {"type": "move", "uci": "c3e2", "at": 0.05},
+        {"type": "move", "uci": "g1f1"},
+        {"type": "move", "uci": "e2d4"},
+        {"type": "move", "uci": "f1g1"}
+      ]
+    },
+    {
+      "tag": "DEĞİRMEN",
+      "caption": "At geri dönüyor, yine açarak şah!",
+      "say": "At yine e ikiye, şah! Sonra ce üçe, bir açarak şah daha!",
+      "actions": [
+        {"type": "move", "uci": "d4e2", "at": 0.05},
+        {"type": "move", "uci": "g1f1"},
+        {"type": "move", "uci": "e2c3"},
+        {"type": "move", "uci": "f1g1"}
+      ]
+    },
+    {
+      "tag": "HESAP",
+      "caption": "Şimdi b6'daki fili de alıyoruz.",
+      "say": "Şimdi sakince be altıdaki fili de alıyoruz.",
+      "actions": [
+        {"type": "move", "uci": "a7b6", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "HESAP",
+      "caption": "Vezire karşılık iki fil, bir piyon; sırada kale var.",
+      "highlight": ["sırada kale var."],
+      "say": "Vezire karşılık iki fil ve bir piyon aldık. Ve sırada de birdeki kale var!",
+      "verify": {"eval_min": 5.0, "for": "black", "at": "end"},
+      "actions": [
+        {"type": "line", "from": "c3", "to": "d1", "color": "threat", "at": 0.55}
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Karşılığı daha büyükse, vezir bile verilir.",
+      "highlight": ["vezir bile verilir."],
+      "say": "Karşılığında daha fazlasını alıyorsan, vezir bile verilir."
+    }
+  ]
+}

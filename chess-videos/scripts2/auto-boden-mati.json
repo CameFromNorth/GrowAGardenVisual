@@ -1,0 +1,100 @@
+{
+ "id": "auto-boden-mati",
+ "title": "Boden Matı: İki Fil Çapraz Ateş",
+ "fen": "2k1rb1r/ppp3pp/2n2q2/3B1b2/5P2/2P1BQ2/PP1N1P1P/2KR3R b - - 0 14",
+ "orientation": "black",
+ "bpm": 100,
+ "seed": 7,
+ "shots": [
+  {"name": "hook", "dur": 4, "dim": 0.35, "transition": "red",
+   "cam": {"keys": [{"t": 0, "at": "c1", "span": 2.4, "rot": -30},
+                    {"t": 1, "at": ["c1", "f6"], "pad": 0.8, "rot": -16, "ease": "outCubic"}]},
+   "cues": [
+    {"at": 0, "do": "glow", "sq": "c1", "color": "red"},
+    {"at": 1.2, "do": "glow", "sq": "f6", "color": "blue"},
+    {"at": 1.4, "do": "badge", "sq": "f6", "kind": "great"}
+   ]
+  },
+  {"name": "establish", "dur": 4, "dim": 0.15, "transition": "flash",
+   "cam": {"preset": "wide", "rot": [-14, -6], "span": [10.4, 9.4], "ease": "outCubic"},
+   "cues": [
+    {"at": 0, "do": "clear"}
+   ]
+  },
+  {"name": "idea f6c3", "dur": 6, "dim": 0.55, "transition": "flash",
+   "cam": {"keys": [{"t": 0, "at": "f6", "span": 4.2, "rot": -24.3},
+                    {"t": 1, "at": ["f6", "c3", "c1"], "pad": 0.5, "rot": -14.3, "ease": "inOutSine"}]},
+   "cues": [
+    {"at": 0, "do": "clear"},
+    {"at": 0.3, "do": "glow", "sq": "f6", "color": "blue"},
+    {"at": 1.0, "do": "arrow", "from": "f6", "to": "c3", "draw": 1.6, "end": "edge"},
+    {"at": 2.0, "do": "riser", "dur": 4.6},
+    {"at": 2.6, "do": "label", "sq": "c3", "text": "M2"}
+   ]
+  },
+  {"name": "key move f6c3!!", "dur": 4, "dim": 0.45, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": ["f6", "c3"], "pad": 0.6, "rot": -14.3},
+                    {"t": 1, "at": "c3", "span": 2.8, "rot": -4.300000000000001, "ease": "inExpo"}], "follow": "f6", "follow_w": 0.35},
+   "cues": [
+    {"at": 0, "do": "clear", "what": ["labels", "glows"]},
+    {"at": 0, "do": "glow", "sq": "c3", "color": "teal"},
+    {"at": 0.05, "do": "shatter"},
+    {"at": 0, "do": "move", "uci": "f6c3", "dur": 3.4, "style": "fly", "ease": "slowmo", "kick": 1.0},
+    {"at": 3.4, "do": "flash", "color": "white", "strength": 0.95, "tau": 0.22}
+   ]
+  },
+  {"name": "brilliant hold", "dur": 4, "dim": 0.8, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": ["c3", "c1"], "pad": 0.25, "rot": -10},
+                    {"t": 1, "at": ["c3", "c1"], "pad": 0.55, "rot": -4, "ease": "outCubic"}]},
+   "cues": [
+    {"at": 0, "do": "glow", "sq": "c3", "color": "teal"},
+    {"at": 0.15, "do": "badge", "sq": "c3", "kind": "brilliant"},
+    {"at": 0.3, "do": "sweep", "angle": 30, "dur": 1.4, "intensity": 0.5},
+    {"at": 0, "do": "glow", "sq": "c1", "color": "red"}
+   ]
+  },
+  {"name": "reply b2c3", "dur": 2.4, "dim": 0.25, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": ["b2", "c3"], "pad": 0.9, "rot": 32.805},
+                    {"t": 1, "at": ["b2", "c3"], "pad": 0.55, "rot": 26.805, "ease": "outExpo"}]},
+   "cues": [
+    {"at": 0, "do": "clear"},
+    {"at": 0.9, "do": "move", "uci": "b2c3", "dur": 1.5, "ease": "inCubic", "knock": {"speed": 2.0, "grow": 2.4, "turn": -60, "life": 1.6, "spin": 240, "flip": 0.5}}
+   ]
+  },
+  {"name": "impact close-up", "dur": 3, "dim": 0.0, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": "c3", "span": 2.7, "rot": 32.805},
+                    {"t": 1, "at": "c3", "span": 3.6, "rot": 44.805, "ease": "outCubic"}]},
+   "cues": [
+    {"at": 0, "do": "isolate", "keep": ["c3", "captured"], "fade": 0.25, "for": 2.5, "level": 0.6},
+    {"at": 0, "do": "kick", "strength": 1.0}
+   ]
+  },
+  {"name": "mate f8a3", "dur": 5, "dim": 0.5, "transition": "flash",
+   "cam": {"keys": [{"t": 0, "at": ["f8", "a3", "c1"], "pad": 0.8, "rot": -29.5245},
+                    {"t": 1, "at": ["a3", "c1"], "pad": 0.45, "rot": -21.5245, "ease": "inOutSine"}]},
+   "cues": [
+    {"at": 0, "do": "clear"},
+    {"at": 0.5, "do": "arrow", "from": "f8", "to": "a3", "draw": 0.6},
+    {"at": 1.6, "do": "glow", "sq": "f8", "color": "blue"},
+    {"at": 3.5, "do": "clear"},
+    {"at": 3.5, "do": "shatter"},
+    {"at": 3.5, "do": "move", "uci": "f8a3", "dur": 1.2, "kick": 1.2}
+   ]
+  },
+  {"name": "mate lock-off", "dur": 9, "dim": 0.5, "transition": "flash",
+   "cam": {"keys": [{"t": 0, "at": ["a3", "c1"], "pad": 0.2, "rot": -9.5245},
+                    {"t": 0.35, "at": ["a3", "c1"], "pad": 0.45, "rot": -1.5244999999999997, "ease": "outCubic"},
+                    {"t": 1, "at": ["a3", "c1", "b1", "d1", "b2", "c2", "d2"], "pad": 0.6, "rot": 3.4755000000000003, "ease": "inOutSine"}], "drift": {"rot": 0.6, "zoom": 0}},
+   "cues": [
+    {"at": 0, "do": "glow", "sq": "c1", "color": "red", "pulse": 0.15},
+    {"at": 0, "do": "glow", "sq": "a3", "color": "green"},
+    {"at": 0.2, "do": "badge", "sq": "c1", "kind": "mate"},
+    {"at": 0.4, "do": "badge", "sq": "a3", "kind": "best"},
+    {"at": 1.6, "do": "mark", "sq": ["b1", "d1", "b2", "c2", "d2"], "stagger": 0.35},
+    {"at": 3.0, "do": "sweep", "angle": 40, "dur": 1.6, "intensity": 0.45},
+    {"at": 0, "do": "sfx", "name": "mate"},
+    {"at": 8.0, "do": "flash", "color": "black", "strength": 1.0, "tau": 0, "attack": 1.0}
+   ]
+  }
+ ]
+}

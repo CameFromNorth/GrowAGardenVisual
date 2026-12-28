@@ -1,0 +1,405 @@
+{
+  "id": "22-englund-tuzagi",
+  "title": "Englund Tuzağı: Beyaz Bu Hamleyi Yaparsa Mat!",
+  "description": "Englund Gambiti'nde vezirimiz b2'deki piyonu aldı ve beyaz filiyle saldırıyor. Fb4! ile o fili açmaza alıyoruz; beyaz fili d2'ye çekse de atla geri alsa da kalesini kaybediyor, doğal görünen Vd2 ve Vxc3 ise Vc1 matıyla bitiyor. Ders: koruyucuyu önce açmaza al, sonra ortadan kaldır.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#englundgambiti",
+    "#satrançtuzakları",
+    "#chesstraps",
+    "#açmaz",
+    "#mat",
+    "#satrançaçılışları",
+    "#satrançtaktikleri"
+  ],
+  "orientation": "black",
+  "header": "Englund Tuzağı",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Stil 3, hand-written from scripts/22-englund-tuzagi.json + content/plan.json (englund-tuzagi). Punchline depends on White's natural mistakes (7.Qd2, 8.Qxc3), narrated as 'alırsa'. Branches from plan: 8.Nxc3 Qxa1+ (+5.64), 7.Bd2 Qxa1 (+4.02) - verify blocks. Alt hooks: (1) 'Vezirimiz tehlikede ama mat bizim elimizde.' (2) '1.d4'e karşı tuzak: Englund Gambiti ile 9 hamlede mat.' (3) 'Beyaz veziri kovaladığını sanıyor.' Delivers: education + entertainment.",
+  "hook": {
+    "fen": "r1b1k1nr/pppp1ppp/2n5/4P3/8/2Q2N2/PqP1PPPP/RN2KB1R b KQkq - 0 8",
+    "last_move": "d2c3",
+    "title": "Tek hata, anında mat",
+    "beats": [
+      {
+        "caption": "Beyaz fili veziriyle geri aldı.",
+        "say": "Beyaz, fili veziriyle geri aldı.",
+        "actions": [
+          {
+            "type": "glow",
+            "square": "c3",
+            "color": "target",
+            "at": 0.3
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Büyük hata: vezir c1'e, mat!",
+        "highlight": [
+          "mat!"
+        ],
+        "say": "Büyük hata! Vezir ce bire, mat!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "b2c1",
+            "badge": "mate",
+            "burst": true,
+            "at": 0.35
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Englund Gambiti: d4'e karşı e5!",
+      "say": "Beyaz de dört oynuyor. Biz Englund gambitiyle e beşte bir piyon veriyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "d4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "e5"
+        },
+        {
+          "type": "move",
+          "san": "dxe5"
+        },
+        {
+          "type": "move",
+          "san": "Nc6"
+        }
+      ]
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Vezirimiz b4'ten şah çekiyor.",
+      "say": "Vezirimiz e yediden be dörde gelip şah çekiyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Nf3",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Qe7"
+        },
+        {
+          "type": "move",
+          "san": "Bf4"
+        },
+        {
+          "type": "move",
+          "san": "Qb4+"
+        }
+      ]
+    },
+    {
+      "caption": "Fil kapatıyor, vezir b2'yi alıyor.",
+      "say": "Beyaz filiyle kapatıyor. Vezirimiz be ikideki piyonu alıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bd2",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Qxb2",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "tag": "SALDIRI",
+      "caption": "Fil c3'e gelip vezirimize saldırıyor.",
+      "say": "Beyazın fili ce üçe gelip vezirimize saldırıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bc3",
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "c3",
+          "to": "b2",
+          "color": "threat",
+          "at": 0.5
+        },
+        {
+          "type": "line",
+          "from": "b2",
+          "to": "a1",
+          "color": "target",
+          "at": 0.75
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İlk akla gelen, a birdeki kaleyi almak. Değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "Kaleyi alalım, değil mi?",
+          "tag": "İlk akla gelen",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "KÖTÜ TAKAS",
+      "caption": "Alırsak fil de vezirimizi alır.",
+      "say": "Kaleyi alırsak, fil de vezirimizi alır. Kötü bir takas.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b2a1",
+          "badge": "mistake",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "c3a1",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Doğrusu: fil b4'e!",
+      "highlight": [
+        "fil b4'e!"
+      ],
+      "say": "Doğrusu şu: filimiz be dörde!",
+      "verify": {
+        "fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/2B2N2/PqP1PPPP/RN1QKB1R b KQkq - 1 6",
+        "best": "Bb4",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/2B2N2/PqP1PPPP/RN1QKB1R b KQkq - 1 6",
+          "last_move": "d2c3",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "f8b4",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "tag": "AÇMAZ",
+      "caption": "Beyazın c3'teki fili artık açmazda.",
+      "highlight": [
+        "açmazda."
+      ],
+      "say": "Beyazın ce üçteki fili artık açmazda. Ve a birdeki kale yine tehlikede.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "b4",
+          "to": "e1",
+          "color": "target",
+          "at": 0.15
+        },
+        {
+          "type": "glow",
+          "square": "c3",
+          "color": "threat",
+          "at": 0.35
+        },
+        {
+          "type": "line",
+          "from": "b2",
+          "to": "a1",
+          "color": "threat",
+          "at": 0.7
+        }
+      ]
+    },
+    {
+      "tag": "TUZAK",
+      "caption": "En doğal savunma: vezir d2'ye.",
+      "say": "Beyazın en doğal savunması, vezir de iki.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d1d2",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "tag": "KORUYUCU",
+      "caption": "Fil c3'ü alıyor: koruyucu gitti.",
+      "highlight": [
+        "koruyucu gitti."
+      ],
+      "say": "Filimiz ce üçü alıyor. Koruyucu ortadan kalktı.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b4c3",
+          "at": 0.15
+        },
+        {
+          "type": "glow",
+          "square": "c1",
+          "color": "target",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "TUZAK",
+      "caption": "Beyaz vezirle geri alırsa...",
+      "say": "Beyaz veziriyle geri alırsa,",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d2c3",
+          "badge": "blunder",
+          "at": 0.35
+        }
+      ],
+      "dim": true
+    },
+    {
+      "tag": "MAT",
+      "caption": "Vezir c1'e. Mat!",
+      "highlight": [
+        "Mat!"
+      ],
+      "say": "vezirimiz ce bire gelir, ve mat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b2c1",
+          "badge": "mate",
+          "burst": true,
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "tag": "İKİNCİ YOL",
+      "caption": "Atla alırsa, vezir a1'i alır: şah!",
+      "highlight": [
+        "a1'i alır:"
+      ],
+      "say": "Atla geri alırsa, vezirimiz a birdeki kaleyi şahla alır.",
+      "verify": {
+        "eval_min": 3.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r1b1k1nr/pppp1ppp/2n5/4P3/8/2b2N2/PqPQPPPP/RN2KB1R w KQkq - 0 8",
+          "last_move": "b4c3",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "b1c3",
+          "at": 0.3
+        },
+        {
+          "type": "move",
+          "uci": "b2a1",
+          "burst": true,
+          "at": 0.65
+        }
+      ]
+    },
+    {
+      "tag": "ÜÇÜNCÜ YOL",
+      "caption": "Fil d2'ye kaçsa da kale gider.",
+      "highlight": [
+        "kale gider."
+      ],
+      "say": "Beyaz fili de ikiye çekse bile, a birdeki kale yine gider.",
+      "verify": {
+        "eval_min": 2.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r1b1k1nr/pppp1ppp/2n5/4P3/1b6/2B2N2/PqP1PPPP/RN1QKB1R w KQkq - 2 7",
+          "last_move": "f8b4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "c3d2",
+          "at": 0.3
+        },
+        {
+          "type": "move",
+          "uci": "b2a1",
+          "at": 0.65
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Koruyucuyu önce bağla, sonra al.",
+      "highlight": [
+        "önce bağla, sonra al."
+      ],
+      "say": "Koruyucuyu önce açmaza al, sonra ortadan kaldır!",
+      "hold": 0.4,
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "r1b1k1nr/pppp1ppp/2n5/4P3/1b6/2B2N2/PqP1PPPP/RN1QKB1R w KQkq - 2 7",
+          "last_move": "f8b4",
+          "at": 0.0
+        },
+        {
+          "type": "burst",
+          "square": "b4",
+          "color": "target",
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "b4",
+          "to": "e1",
+          "color": "target",
+          "at": 0.35
+        },
+        {
+          "type": "glow",
+          "square": "c3",
+          "color": "threat",
+          "at": 0.5
+        }
+      ]
+    }
+  ]
+}

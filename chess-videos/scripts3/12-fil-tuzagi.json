@@ -1,0 +1,364 @@
+{
+  "id": "12-fil-tuzagi",
+  "title": "Bağlı At Tuzağı: Vezirini Ver, Bir Taş Kazan!",
+  "description": "Vezir Gambiti Reddi'nde beyaz, atımızın bağlı olduğunu sanıp d5'teki piyonu alıyor. Ama atla d5'i alıp vezirimizi bırakıyoruz, Fb4+ şahıyla geri alıyoruz ve bir at öndeyiz. Ders: vezire karşı açmaz mutlak değildir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#satrançtuzakları",
+    "#elephanttrap",
+    "#vezirgambiti",
+    "#açmaz",
+    "#satrançaçılışları",
+    "#chesstraps",
+    "#satrançtaktikleri"
+  ],
+  "orientation": "black",
+  "header": "Fil Tuzağı",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Stil 3, hand-written from scripts/12-fil-tuzagi.json + content/plan.json (fil-tuzagi-elephant). Alt hooks: (1) 'Rakip piyonu kaptı ve bir at kaybetmek üzere.' (2) 'Atımız bağlı mı? Vezirini verip bir taş kazanmanın yolu.' (3) 'Vezir gitti... ya sonra?' Delivers: education + entertainment. Verified: after 7...Bb4+ White's only legal move is Qd2 (python-chess); 7...Kxd8? is -4.77 per plan, Bb4+ is Stockfish's best by > 2 pawns (verify block); second branch 7.Bd2 = +4.08 per plan.",
+  "hook": {
+    "fen": "r1bBkb1r/pppn1ppp/8/3n4/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 7",
+    "last_move": "g5d8",
+    "title": "Vezirini ver, taş kazan",
+    "beats": [
+      {
+        "caption": "Beyaz vezirimizi aldı.",
+        "say": "Beyaz vezirimizi aldı.",
+        "actions": [
+          {
+            "type": "glow",
+            "square": "d8",
+            "color": "target",
+            "at": 0.3
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Ama tuzağa düşen beyaz oldu.",
+        "highlight": [
+          "tuzağa düşen beyaz"
+        ],
+        "say": "Ama tuzağa düşen, beyaz oldu!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "f8b4",
+            "burst": true,
+            "at": 0.25
+          },
+          {
+            "type": "line",
+            "from": "b4",
+            "to": "e1",
+            "color": "threat"
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Vezir Gambiti, biz e6 ile reddediyoruz.",
+      "say": "Beyaz vezir gambiti oynuyor. Biz e altı ile reddediyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "d4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "d5"
+        },
+        {
+          "type": "move",
+          "san": "c4"
+        },
+        {
+          "type": "move",
+          "san": "e6"
+        }
+      ]
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Atlar ve filler oyuna giriyor.",
+      "say": "Atlar ve filler oyuna giriyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Nc3",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Nf6"
+        },
+        {
+          "type": "move",
+          "san": "Bg5"
+        },
+        {
+          "type": "move",
+          "san": "Nbd7"
+        }
+      ]
+    },
+    {
+      "caption": "Piyonlar değişiyor, beyaz at d5'i kapıyor.",
+      "say": "Piyonlar değişiyor, ve beyaz atıyla de beşteki piyonu kapıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "cxd5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "exd5"
+        },
+        {
+          "type": "move",
+          "san": "Nxd5"
+        }
+      ]
+    },
+    {
+      "tag": "AÇMAZ",
+      "caption": "Atımız vezire bağlı görünüyor.",
+      "say": "Atımız vezire bağlı görünüyor.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "g5",
+          "to": "d8",
+          "color": "target",
+          "at": 0.2
+        },
+        {
+          "type": "glow",
+          "square": "f6",
+          "color": "threat",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "tag": "BEYAZIN HESABI",
+      "caption": "Atla d5'i alırsak, fil vezirimizi alır.",
+      "say": "Beyazın hesabı şu: atla de beşi alırsak, fil vezirimizi alır.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "f6",
+          "to": "d5",
+          "color": "threat",
+          "at": 0.3
+        },
+        {
+          "type": "glow",
+          "square": "d8",
+          "color": "target",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İlk akla gelen, atı yerinde bırakmak. Değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "Atı yerinde bırakalım, değil mi?",
+          "tag": "İlk akla gelen",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Hayır! Atla d5'i alıyoruz.",
+      "highlight": [
+        "d5'i alıyoruz."
+      ],
+      "say": "Hayır! Atımızla de beşi alıyoruz.",
+      "verify": {
+        "best": "Nxd5",
+        "at": "start",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f6d5",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.25
+        }
+      ]
+    },
+    {
+      "caption": "Fil vezirimizi alıyor. Ama bekle...",
+      "say": "Fil vezirimizi alıyor. Ama bekle.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g5d8",
+          "at": 0.15
+        }
+      ],
+      "dim": true
+    },
+    {
+      "tag": "DİKKAT",
+      "caption": "Fili hemen geri almak hata olur.",
+      "say": "Fili hemen şahla almak hata olur. Önce şah çekiyoruz!",
+      "verify": {
+        "best": "Bb4+",
+        "at": "start",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "glow",
+          "square": "d8",
+          "color": "threat",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Fil b4'e geliyor, şah!",
+      "highlight": [
+        "şah!"
+      ],
+      "say": "Filimiz be dörde geliyor, şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f8b4",
+          "badge": "great",
+          "burst": true,
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "b4",
+          "to": "e1",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "caption": "Beyazın tek yasal hamlesi: vezir d2'ye.",
+      "say": "Beyazın tek yasal hamlesi var: vezir de ikiye.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d1d2",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "caption": "Fil veziri alır, şah fili alır.",
+      "say": "Fil veziri alır, şah da fili alır.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b4d2",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "e1d2",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "KAZANÇ",
+      "caption": "Şimdi d8'deki fili alıyoruz: bir at öndeyiz!",
+      "highlight": [
+        "bir at öndeyiz!"
+      ],
+      "say": "Şimdi de şahımızla de sekizdeki fili alıyoruz. Vezirler gitti, ve biz bir at öndeyiz!",
+      "verify": {
+        "eval_min": 2.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e8d8",
+          "burst": true,
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "tag": "İKİNCİ YOL",
+      "caption": "Veziri almasa da beyaz bir at kaybetti.",
+      "say": "Beyaz veziri almayıp filini kaçırsa bile, bir atı zaten kaybetti.",
+      "verify": {
+        "eval_min": 2.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r1bqkb1r/pppn1ppp/8/3n2B1/3P4/8/PP2PPPP/R2QKBNR w KQkq - 0 7",
+          "last_move": "f6d5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "g5d2",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Veziri ver, şah çekerek geri al.",
+      "highlight": [
+        "şah çekerek geri al."
+      ],
+      "say": "Vezire karşı açmaz kesin değildir. Veziri ver, şah çekerek geri al!",
+      "hold": 0.4,
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "r1bBk2r/pppn1ppp/8/3n4/1b1P4/8/PP2PPPP/R2QKBNR w KQkq - 1 8",
+          "last_move": "f8b4",
+          "at": 0.0
+        },
+        {
+          "type": "burst",
+          "square": "b4",
+          "color": "target",
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "b4",
+          "to": "e1",
+          "color": "threat",
+          "at": 0.35
+        }
+      ]
+    }
+  ]
+}

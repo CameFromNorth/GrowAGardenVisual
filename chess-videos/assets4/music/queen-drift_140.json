@@ -1,0 +1,56 @@
+{
+ "file": "queen-drift_140.wav",
+ "bpm": 140,
+ "seed": 23,
+ "root_midi": 30,
+ "swing": 0.12,
+ "drive": 2.7,
+ "structure": [
+  [
+   "intro",
+   6
+  ],
+  [
+   "build",
+   4
+  ],
+  [
+   "dropA",
+   5
+  ],
+  [
+   "end",
+   1
+  ]
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bar": 0,
+   "t": 0.0,
+   "bars": 6
+  },
+  {
+   "name": "build",
+   "bar": 6,
+   "t": 10.285714285714285,
+   "bars": 4
+  },
+  {
+   "name": "dropA",
+   "bar": 10,
+   "t": 17.142857142857142,
+   "bars": 5
+  },
+  {
+   "name": "end",
+   "bar": 15,
+   "t": 25.71428571428571,
+   "bars": 1
+  }
+ ],
+ "duration": 29.929,
+ "lufs": -13.99,
+ "peak_dbfs": -6.36,
+ "note": "Original synthesized track (engine2/music.py). Ground-truth beat grid for QA only; the sync pipeline analyses the audio itself."
+}

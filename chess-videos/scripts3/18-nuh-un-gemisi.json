@@ -1,0 +1,426 @@
+{
+  "id": "18-nuh-un-gemisi",
+  "title": "Fil Hapse Düştü! Nuh'un Gemisi Tuzağı",
+  "description": "İspanyol açılışında beyaz d4'teki piyonu veziriyle alırsa, tempo kazanarak b3'teki file piyon kafesi kuruyoruz: c5, Fe6 ve c4! Fil nereye kaçarsa kaçsın piyon onu alıyor. Ders: a6-b5-c4 piyon zinciri b3'teki fili hapseder.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#nuhungemisi",
+    "#açılıştuzağı",
+    "#ispanyolaçılışı",
+    "#ruylopez",
+    "#satrançtuzakları",
+    "#satrançtaktikleri",
+    "#satrançöğreniyorum"
+  ],
+  "orientation": "black",
+  "header": "Nuh’un Gemisi",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Stil 3, hand-written from scripts/18-nuh-un-gemisi.json + content/plan.json (nuh-un-gemisi). Opening move order verified to reach the plan start FEN. Side line 9...c4? 10.Qxa8 is -3.96 per plan; final cage position +3.13 per plan (verify blocks). Alt hooks: (1) 'Bu fil 3 piyonla hapsedildi.' (2) 'Rakip piyon kaptı, biz fil kaptık.' (3) 'İspanyol açılışında 11 hamlede fil kazanmanın yolu.' Delivers: education (pawn cage) + entertainment.",
+  "hook": {
+    "fen": "r2qkbnr/3b1ppp/p2p4/1ppQ4/4P3/1B6/PPP2PPP/RNB1K2R b KQkq - 5 11",
+    "last_move": "c6d5",
+    "title": "Fil hapse düştü",
+    "beats": [
+      {
+        "caption": "Beyazın fili b3'te rahat görünüyor.",
+        "say": "Beyazın fili, be üçte rahat görünüyor.",
+        "actions": [
+          {
+            "type": "glow",
+            "square": "b3",
+            "color": "target",
+            "at": 0.3
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Bir piyon hamlesi ve fil hapiste!",
+        "highlight": [
+          "fil hapiste!"
+        ],
+        "say": "Bir piyon hamlesi, ve fil hapiste!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "c5c4",
+            "burst": true,
+            "at": 0.25
+          },
+          {
+            "type": "glow",
+            "squares": [
+              "a6",
+              "b5",
+              "c4"
+            ],
+            "color": "target",
+            "at": 0.6
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Beyaz İspanyol Açılışı oynuyor.",
+      "say": "e dört, e beş, atlar çıkıyor. Fil be beşe: İspanyol açılışı.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "e4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "e5"
+        },
+        {
+          "type": "move",
+          "san": "Nf3"
+        },
+        {
+          "type": "move",
+          "san": "Nc6"
+        },
+        {
+          "type": "move",
+          "san": "Bb5"
+        }
+      ]
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Fili kovalıyoruz, b3'e çekiliyor.",
+      "say": "Biz a altı ve be beşle fili kovalıyoruz. Fil be üçe çekiliyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "a6",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Ba4"
+        },
+        {
+          "type": "move",
+          "san": "d6"
+        },
+        {
+          "type": "move",
+          "san": "d4"
+        },
+        {
+          "type": "move",
+          "san": "b5"
+        },
+        {
+          "type": "move",
+          "san": "Bb3"
+        }
+      ]
+    },
+    {
+      "caption": "Atlar değişiyor, piyonla geri alıyoruz.",
+      "say": "Atlar değişiyor, ve piyonla geri alıyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Nxd4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Nxd4"
+        },
+        {
+          "type": "move",
+          "san": "exd4"
+        }
+      ]
+    },
+    {
+      "tag": "HATA",
+      "caption": "Beyaz piyonu veziriyle alıyor.",
+      "highlight": [
+        "veziriyle alıyor."
+      ],
+      "say": "Beyaz, piyonu veziriyle alıyor. İşte tuzağa düştüğü an bu!",
+      "verify": {
+        "eval_min": 2.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d1d4",
+          "badge": "mistake",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Önce c5 ile vezire saldırıyoruz.",
+      "highlight": [
+        "c5 ile"
+      ],
+      "say": "Önce piyon ce beşe! Vezire saldırıyoruz.",
+      "verify": {
+        "best": "c5",
+        "at": "start",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c7c5",
+          "badge": "great",
+          "burst": true,
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "c5",
+          "to": "d4",
+          "color": "threat",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "caption": "Vezir d5'e kaçıyor, kalemize bakıyor.",
+      "say": "Vezir de beşe kaçıyor, ve a sekizdeki kalemize bakıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d4d5",
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "d5",
+          "to": "a8",
+          "color": "threat",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İlk akla gelen, hemen ce dört oynamak. Değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "Hemen c4 oynayalım, değil mi?",
+          "tag": "İlk akla gelen",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "ACELE ETME",
+      "caption": "Hayır! Vezir a8'deki kalemizi alır.",
+      "highlight": [
+        "kalemizi alır."
+      ],
+      "say": "Hayır! O zaman vezir, a sekizdeki kalemizi alır.",
+      "verify": {
+        "eval_min": 2.0,
+        "for": "white",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c5c4",
+          "badge": "mistake",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "d5a8",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "TEMPO",
+      "caption": "Önce fil e6'ya: vezire yine saldırı!",
+      "highlight": [
+        "vezire yine saldırı!"
+      ],
+      "say": "Geri dönelim. Önce fil e altıya. Vezire yine saldırıyoruz!",
+      "verify": {
+        "fen": "r1bqkbnr/5ppp/p2p4/1ppQ4/4P3/1B6/PPP2PPP/RNB1K2R b KQkq - 1 9",
+        "best": "Be6",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r1bqkbnr/5ppp/p2p4/1ppQ4/4P3/1B6/PPP2PPP/RNB1K2R b KQkq - 1 9",
+          "last_move": "d4d5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "c8e6",
+          "at": 0.4
+        },
+        {
+          "type": "line",
+          "from": "e6",
+          "to": "d5",
+          "color": "threat",
+          "at": 0.75
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Vezir c6'dan şah çeker, filimizle kapatırız.",
+      "say": "Vezir ce altıdan şah çeker, filimizle kapatırız.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d5c6",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "e6d7",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "Vezir yine d5'e dönüyor.",
+      "say": "Vezir yine de beşe dönüyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c6d5",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "tag": "KAFES",
+      "caption": "Ve şimdi c4! Kapı kapandı.",
+      "highlight": [
+        "Kapı kapandı."
+      ],
+      "say": "Ve şimdi, piyon ce dörde! Kapı kapandı.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c5c4",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.2
+        },
+        {
+          "type": "glow",
+          "squares": [
+            "a6",
+            "b5",
+            "c4"
+          ],
+          "color": "target",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "HAPİS",
+      "caption": "Fil nereye kaçarsa kaçsın, b5 onu alır.",
+      "say": "Fil a dörde gitse de, ce dördü alsa da, be beşteki piyonumuz onu alır.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "b5",
+          "to": "a4",
+          "color": "threat",
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "b3",
+          "to": "c4",
+          "color": "threat",
+          "at": 0.45
+        },
+        {
+          "type": "line",
+          "from": "b5",
+          "to": "c4",
+          "color": "defend",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "KAZANÇ",
+      "caption": "Fil kurtulamıyor: bir taş bizim.",
+      "highlight": [
+        "bir taş bizim."
+      ],
+      "say": "Fil kurtulamıyor. Beyaz onu en fazla iki piyon karşılığında verebilir.",
+      "verify": {
+        "eval_min": 2.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "clear",
+          "what": "lines",
+          "at": 0.0
+        },
+        {
+          "type": "glow",
+          "square": "b3",
+          "color": "threat",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Bu piyon kafesinin adı: Nuh'un Gemisi.",
+      "highlight": [
+        "Nuh'un Gemisi"
+      ],
+      "say": "a altı, be beş, ce dört. Bu piyon kafesine Nuh'un Gemisi denir!",
+      "hold": 0.4,
+      "actions": [
+        {
+          "type": "glow",
+          "squares": [
+            "a6",
+            "b5",
+            "c4"
+          ],
+          "color": "target",
+          "at": 0.1
+        },
+        {
+          "type": "burst",
+          "square": "b3",
+          "color": "target",
+          "at": 0.5
+        }
+      ]
+    }
+  ]
+}

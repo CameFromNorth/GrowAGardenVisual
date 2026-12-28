@@ -1,0 +1,65 @@
+{
+ "file": "cowbell-rush_156.wav",
+ "name": "cowbell-rush_156",
+ "preset": "drift",
+ "drop_style": "drift",
+ "bpm": 156.0,
+ "seed": 8,
+ "root_midi": 32,
+ "scale": "phrygian",
+ "swing": 0.159,
+ "drive": 2.523,
+ "structure": [
+  [
+   "intro",
+   13
+  ],
+  [
+   "build",
+   3
+  ],
+  [
+   "drop",
+   6
+  ],
+  [
+   "end",
+   1
+  ]
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bar": 0,
+   "t": 0.0,
+   "bars": 13
+  },
+  {
+   "name": "build",
+   "bar": 13,
+   "t": 20.0,
+   "bars": 3
+  },
+  {
+   "name": "drop",
+   "bar": 16,
+   "t": 24.6154,
+   "bars": 6
+  },
+  {
+   "name": "end",
+   "bar": 22,
+   "t": 33.8462,
+   "bars": 1
+  }
+ ],
+ "drop_time": 24.6154,
+ "drop_beat": 64,
+ "build_time": 20.0,
+ "end_hit_time": 33.8462,
+ "duration": 37.885,
+ "lufs": -14.0,
+ "peak_dbfs": -5.86,
+ "true_peak_dbtp": -3.56,
+ "note": "Original synthesized track (engine4/music4.py). Ground-truth grid for QA only; the sync pipeline analyses the audio itself."
+}

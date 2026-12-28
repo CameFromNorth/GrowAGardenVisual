@@ -1,0 +1,192 @@
+{
+  "id": "23-olta-tuzagi",
+  "title": "Olta Tuzağı: Atını Yem Yap, Rakibi Mat Et!",
+  "description": "İspanyol Açılışı'nın Berlin savunmasında atımızı g4'te yem olarak bırakıyoruz. Beyaz oltaya takılıp atı alırsa, hxg4 ile h sütunu açılıyor ve vezirimiz h4'ten mat saldırısına geçiyor. Ders: h sütununu açmak, verilen bir atı mat saldırısına çevirebilir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#oltatuzağı",
+    "#fishingpoletrap",
+    "#satrançtuzakları",
+    "#ispanyolaçılışı",
+    "#chesstraps",
+    "#satrançaçılışları",
+    "#mat"
+  ],
+  "orientation": "black",
+  "header": "Olta Tuzağı",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Stil 3, written by hand from scripts/23-olta-tuzagi.json. Lines from content/plan.json (olta-tuzagi), claims checked by tools/validate3.py (Stockfish d20). Wording: after 7.Nh2 Qh4 the mate threat on h2 can only be delayed at a huge cost, so the script says 'ağır kayıplarla', not 'durdurulamaz'. Alt hooks: 'Atımızı verdik. Ya da öyle mi görünüyor?' / 'Bu yemi yutan birkaç hamlede mat olur.' / 'Olta tuzağı: açgözlülüğü cezalandır.' Delivers: entertainment + education.",
+  "hook": {
+    "fen": "r1bqkb1r/pppp1pp1/2n5/1B2p3/4P1p1/8/PPPP1PPN/RNBQ1RK1 b kq - 1 7",
+    "last_move": "f3h2",
+    "title": "Atı yem yap",
+    "beats": [
+      {
+        "caption": "Atımızı verdik, bir taş eksiğiz.",
+        "say": "Atımızı verdik, bir taş eksiğiz.",
+        "actions": [
+          {"type": "glow", "square": "g4", "color": "target", "at": 0.3}
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Ama bir hamlede h2'de mat tehdidi doğdu.",
+        "highlight": ["mat tehdidi"],
+        "say": "Ama bir hamlede, he ikide mat tehdidi doğdu!",
+        "verify": {"threat_mate": 1, "at": "end"},
+        "actions": [
+          {"type": "move", "uci": "d8h4", "burst": true, "at": 0.2},
+          {"type": "line", "from": "h4", "to": "h2", "color": "threat"},
+          {"type": "glow", "square": "h2", "color": "threat"}
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "İspanyol Açılışı, biz Berlin savunmasındayız.",
+      "say": "İspanyol açılışı. Biz de Berlin savunmasıyla karşılık veriyoruz.",
+      "actions": [
+        {"type": "move", "san": "e4", "at": 0.0},
+        {"type": "move", "san": "e5"},
+        {"type": "move", "san": "Nf3"},
+        {"type": "move", "san": "Nc6"},
+        {"type": "move", "san": "Bb5"},
+        {"type": "move", "san": "Nf6"}
+      ]
+    },
+    {
+      "caption": "Beyaz rok atıyor, atımız g4'e sıçrıyor.",
+      "say": "Beyaz kısa rok atıyor. Atımız da ge dörde sıçrıyor.",
+      "actions": [
+        {"type": "move", "san": "O-O", "at": 0.0},
+        {"type": "move", "san": "Ng4"}
+      ]
+    },
+    {
+      "tag": "SALDIRI",
+      "caption": "Beyaz h3 ile atımızı kovalıyor.",
+      "say": "Beyaz, he üç piyonuyla atımızı kovalıyor.",
+      "actions": [
+        {"type": "move", "san": "h3", "at": 0.05},
+        {"type": "line", "from": "h3", "to": "g4", "color": "threat"},
+        {"type": "glow", "square": "g4", "color": "threat"}
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İlk akla gelen, atı geri çekmek. Değil mi?",
+      "actions": [
+        {"type": "card", "text": "Atı geri çekelim, değil mi?", "tag": "İlk akla gelen", "at": 0.0}
+      ]
+    },
+    {
+      "tag": "OLTA",
+      "caption": "Hayır! Atı bırakıp h5 oynuyoruz.",
+      "highlight": ["h5 oynuyoruz."],
+      "say": "Hayır! Atı orada bırakıp, he beş oynuyoruz.",
+      "actions": [
+        {"type": "move", "san": "h5", "at": 0.35},
+        {"type": "glow", "square": "g4", "color": "target"}
+      ]
+    },
+    {
+      "tag": "YEM",
+      "caption": "Beyaz yemi yutup atı alıyor.",
+      "say": "Beyaz yemi yutuyor ve atı alıyor.",
+      "actions": [
+        {"type": "move", "san": "hxg4", "badge": "blunder", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Piyonla geri alıyoruz: h sütunu açıldı!",
+      "highlight": ["h sütunu açıldı!"],
+      "say": "Piyonla geri alıyoruz. Ve he sütunu açıldı!",
+      "verify": {"best": "hxg4", "at": "start", "unique_margin": 2.0},
+      "actions": [
+        {"type": "move", "uci": "h5g4", "badge": "brilliant", "burst": true, "at": 0.1},
+        {"type": "line", "from": "h8", "to": "h1", "color": "threat", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "İKİNCİ TEHDİT",
+      "caption": "Üstelik f3'teki at saldırı altında.",
+      "say": "Üstelik fe üçteki at da saldırı altında.",
+      "actions": [
+        {"type": "line", "from": "g4", "to": "f3", "color": "threat", "at": 0.3},
+        {"type": "glow", "square": "f3", "color": "threat"}
+      ]
+    },
+    {
+      "tag": "KAÇIŞ",
+      "caption": "En doğal kaçış: at h2'ye.",
+      "say": "En doğal kaçış, at he ikiye.",
+      "actions": [
+        {"type": "move", "uci": "f3h2", "at": 0.35}
+      ]
+    },
+    {
+      "tag": "MAT TEHDİDİ",
+      "caption": "Vezir h4'e: h2'de mat tehdidi!",
+      "highlight": ["mat tehdidi!"],
+      "say": "Vezirimiz he dörde geliyor. He ikide mat tehdidi!",
+      "verify": {"threat_mate": 1, "at": "end"},
+      "actions": [
+        {"type": "move", "uci": "d8h4", "badge": "great", "burst": true, "at": 0.1},
+        {"type": "line", "from": "h4", "to": "h2", "color": "threat", "at": 0.55},
+        {"type": "line", "from": "h8", "to": "h4", "color": "defend"},
+        {"type": "glow", "square": "h2", "color": "threat"}
+      ]
+    },
+    {
+      "tag": "SONUÇ",
+      "caption": "Beyaz matı ancak ağır kayıplarla önler.",
+      "highlight": ["ağır kayıplarla"],
+      "say": "Beyaz bu matı ancak çok ağır kayıplarla önleyebilir.",
+      "verify": {"eval_min": 5.0, "for": "black", "at": "end"}
+    },
+    {
+      "tag": "İKİNCİ YOL",
+      "caption": "Peki at e5'i alırsa?",
+      "say": "Peki beyaz at, e beşi alırsa?",
+      "actions": [
+        {"type": "rewind", "fen": "r1bqkb1r/pppp1pp1/2n5/1B2p3/4P1p1/5N2/PPPP1PP1/RNBQ1RK1 w kq - 0 7", "last_move": "h5g4", "at": 0.0},
+        {"type": "move", "uci": "f3e5", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "AYNI FİKİR",
+      "caption": "Vezir yine h4'e ve mat yolda.",
+      "highlight": ["mat yolda."],
+      "say": "Vezir yine he dörde gelir, ve mat yolda.",
+      "verify": {"mate_in": 5, "at": "start"},
+      "actions": [
+        {"type": "move", "uci": "d8h4", "burst": true, "at": 0.2},
+        {"type": "line", "from": "h4", "to": "h2", "color": "threat", "at": 0.6},
+        {"type": "line", "from": "h8", "to": "h4", "color": "defend"}
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Sütunu aç: verilen at, mat saldırısına döner.",
+      "highlight": ["mat saldırısına"],
+      "say": "Sütunu açarsan, verdiğin at bir mat saldırısına dönüşür.",
+      "verify": {"threat_mate": 1, "at": "end"},
+      "actions": [
+        {"type": "set_position", "style": "fade", "fen": "r1b1kb1r/pppp1pp1/2n5/1B2p3/4P1pq/8/PPPP1PPN/RNBQ1RK1 w kq - 2 8", "last_move": "d8h4", "at": 0.0},
+        {"type": "line", "from": "h4", "to": "h2", "color": "threat", "at": 0.3},
+        {"type": "line", "from": "h8", "to": "h4", "color": "defend", "at": 0.5},
+        {"type": "burst", "square": "h2", "color": "target", "at": 0.6}
+      ],
+      "hold": 0.4
+    }
+  ]
+}

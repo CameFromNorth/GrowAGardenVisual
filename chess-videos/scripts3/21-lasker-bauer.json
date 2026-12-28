@@ -1,0 +1,389 @@
+{
+  "id": "21-lasker-bauer",
+  "title": "İki Fil Birden Feda! Lasker–Bauer 1889",
+  "description": "Amsterdam 1889'da Lasker, Bauer'e karşı önce h7'de, sonra g7'de filini feda ediyor. Şahın önü açılınca vezir ve kale saldırıya katılıyor; siyah vezirini veriyor ve Vd7 çatalıyla bir fil daha düşüyor. Ders: şahın kalkanını kır, sonra kaleyi getir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#lasker",
+    "#laskerbauer",
+    "#filfedası",
+    "#satrançtarihi",
+    "#kombinezon",
+    "#chesstactics",
+    "#satrançdersi"
+  ],
+  "orientation": "white",
+  "header": "Lasker–Bauer 1889",
+  "start_fen": "r4rk1/1b2bppp/ppq1p3/2ppB2n/5P2/1P1BP3/P1PPQ1PP/R4RK1 w - - 0 15",
+  "notes": "Stil 3, written from content/plan.json (lasker-bauer; source: Emanuel Lasker vs. Johann Bauer, Amsterdam 1889). Game moves 15.Bxh7+ Kxh7 16.Qxh5+ Kg8 17.Bxg7! Kxg7 18.Qg4+ Kh7 19.Rf3 e5 20.Rh3+ Qh6 21.Rxh6+ Kxh6 22.Qd7 re-verified with python-chess + Stockfish 1 thread d20. Black's replies are narrated as what happened in the game, not as forced. Only historical facts from the plan (names, place, year). Alt hooks: 'İki fil birden feda edilir mi?' / 'Önce bir fil, sonra bir fil daha.' / '1889'dan bir başyapıt.' Delivers: education + emotion (famous game).",
+  "hook": {
+    "fen": "r4rk1/1b2bpp1/ppq1p3/2ppB2Q/5P2/1P2P3/P1PP2PP/R4RK1 w - - 1 17",
+    "last_move": "h7g8",
+    "title": "Çifte fil fedası",
+    "beats": [
+      {
+        "caption": "Lasker bir filini feda etti bile.",
+        "say": "Lasker bir filini feda etti bile.",
+        "actions": [
+          {
+            "type": "glow",
+            "square": "e5",
+            "color": "target",
+            "at": 0.4
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Şimdi ikincisi de gidiyor!",
+        "highlight": [
+          "ikincisi de gidiyor!"
+        ],
+        "say": "Şimdi ikincisi de gidiyor!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "e5g7",
+            "badge": "brilliant",
+            "burst": true,
+            "at": 0.25
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "Biraz geri saralım.",
+      "say": "Biraz geri saralım."
+    },
+    {
+      "tag": "AMSTERDAM 1889",
+      "caption": "Beyazda Lasker, siyahta Bauer.",
+      "say": "Amsterdam, bin sekiz yüz seksen dokuz. Beyazda Lasker, siyahta Bauer var.",
+      "actions": [
+        {
+          "type": "glow",
+          "square": "h5",
+          "color": "target",
+          "at": 0.7
+        }
+      ]
+    },
+    {
+      "caption": "Siyah az önce atımızı h5'te aldı.",
+      "say": "Siyah, az önce atımızı he beşte aldı.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "e2",
+          "to": "h5",
+          "color": "threat",
+          "at": 0.4
+        },
+        {
+          "type": "glow",
+          "square": "h5",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İlk akla gelen, atı vezirle geri almak. Değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "Atı geri alalım, değil mi?",
+          "tag": "İlk akla gelen",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "HEDEF",
+      "caption": "Ama iki filimiz de siyah şaha bakıyor.",
+      "highlight": [
+        "siyah şaha"
+      ],
+      "say": "Ama dikkat: iki filimiz de siyah şaha bakıyor.",
+      "actions": [
+        {
+          "type": "clear",
+          "what": "all",
+          "at": 0.0
+        },
+        {
+          "type": "line",
+          "from": "d3",
+          "to": "h7",
+          "color": "threat",
+          "at": 0.3
+        },
+        {
+          "type": "line",
+          "from": "e5",
+          "to": "g7",
+          "color": "threat",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "BİRİNCİ FEDA",
+      "caption": "Önce fil h7'yi alıyor, şah!",
+      "highlight": [
+        "h7'yi alıyor,"
+      ],
+      "say": "Önce fil he yediyi alıyor, şah!",
+      "verify": {
+        "best": "Bxh7+",
+        "at": "start",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bxh7+",
+          "badge": "great",
+          "burst": true,
+          "at": 0.25
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Şah fili alıyor, vezir h5'ten şah çekiyor.",
+      "say": "Şah fili alıyor. Vezir de atı alıp he beşten şah çekiyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Kxh7",
+          "at": 0.05
+        },
+        {
+          "type": "move",
+          "san": "Qxh5+"
+        }
+      ]
+    },
+    {
+      "caption": "Şah g8'e dönüyor.",
+      "say": "Şah, ge sekize dönüyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Kg8",
+          "at": 0.2
+        },
+        {
+          "type": "glow",
+          "square": "g7",
+          "color": "target"
+        }
+      ],
+      "dim": true
+    },
+    {
+      "tag": "İKİNCİ FEDA",
+      "caption": "Ve ikinci fil de g7'de feda!",
+      "highlight": [
+        "ikinci fil"
+      ],
+      "say": "Ve ikinci fil de ge yedide feda!",
+      "verify": {
+        "best": "Bxg7",
+        "at": "start",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bxg7",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Şah onu da alıyor, vezir g4'ten şah çekiyor.",
+      "say": "Şah onu da alıyor. Vezir ge dörtten şah çekiyor, şah he yediye kaçıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Kxg7",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Qg4+"
+        },
+        {
+          "type": "move",
+          "san": "Kh7"
+        }
+      ]
+    },
+    {
+      "tag": "KALE GELİYOR",
+      "caption": "Kale f3'e: h3'ten mat tehdidi!",
+      "highlight": [
+        "mat tehdidi!"
+      ],
+      "say": "Kale fe üçe geliyor. He üçten mat tehdidi!",
+      "verify": {
+        "threat_mate": 2,
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "san": "Rf3",
+          "burst": true,
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "f3",
+          "to": "h3",
+          "color": "target",
+          "at": 0.6
+        },
+        {
+          "type": "line",
+          "from": "g4",
+          "to": "g8",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "SAVUNMA",
+      "caption": "Siyah e5 ile vezirine yol açıyor.",
+      "say": "Siyah, e beş oynayıp vezirine yol açıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "e5",
+          "at": 0.2
+        },
+        {
+          "type": "line",
+          "from": "c6",
+          "to": "h6",
+          "color": "defend"
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Kale h3'ten şah, vezir araya giriyor.",
+      "say": "Kale he üçten şah çekiyor. Siyah vezirini araya koyuyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Rh3+",
+          "at": 0.05
+        },
+        {
+          "type": "move",
+          "san": "Qh6"
+        }
+      ]
+    },
+    {
+      "tag": "VEZİR GİDİYOR",
+      "caption": "Kale vezirini alıyor, şah!",
+      "say": "Kalemiz vezirini alıyor, şah! Şah da kaleyi geri alıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Rxh6+",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "san": "Kxh6"
+        }
+      ]
+    },
+    {
+      "tag": "ÇATAL",
+      "caption": "Vezir d7'ye: iki file birden saldırı!",
+      "highlight": [
+        "iki file birden"
+      ],
+      "say": "Ve vezir de yediye! İki file birden saldırıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Qd7",
+          "badge": "great",
+          "burst": true,
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "d7",
+          "to": "b7",
+          "color": "threat",
+          "at": 0.55
+        },
+        {
+          "type": "line",
+          "from": "d7",
+          "to": "e7",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "SONUÇ",
+      "caption": "Bir fil daha düşüyor, beyaz kazanıyor.",
+      "highlight": [
+        "beyaz kazanıyor."
+      ],
+      "say": "Fillerden biri düşüyor, ve beyaz kazanıyor.",
+      "verify": {
+        "eval_min": 3.0,
+        "for": "white",
+        "at": "end"
+      }
+    },
+    {
+      "tag": "DERS",
+      "caption": "Şahın kalkanını kır, sonra kaleyi getir.",
+      "highlight": [
+        "kaleyi getir."
+      ],
+      "say": "Önce şahın kalkanını kır. Sonra kaleyi saldırıya getir.",
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "r4r2/1b2bp1k/ppq1p3/2pp4/5PQ1/1P2PR2/P1PP2PP/R5K1 b - - 3 19",
+          "last_move": "f1f3",
+          "at": 0.0
+        },
+        {
+          "type": "line",
+          "from": "f3",
+          "to": "h3",
+          "color": "target",
+          "at": 0.35
+        },
+        {
+          "type": "burst",
+          "square": "f3",
+          "color": "target",
+          "at": 0.35
+        }
+      ],
+      "hold": 0.4
+    }
+  ]
+}

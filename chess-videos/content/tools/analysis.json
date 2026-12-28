@@ -1,0 +1,5597 @@
+{
+ "reti-etudu": {
+  "start_fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+  "main_line": [
+   {
+    "uci": "h8g7",
+    "san": "Kg7"
+   },
+   {
+    "uci": "h5h4",
+    "san": "h4"
+   },
+   {
+    "uci": "g7f6",
+    "san": "Kf6"
+   },
+   {
+    "uci": "a6b6",
+    "san": "Kb6"
+   },
+   {
+    "uci": "f6e5",
+    "san": "Ke5"
+   },
+   {
+    "uci": "b6c6",
+    "san": "Kxc6"
+   },
+   {
+    "uci": "e5f4",
+    "san": "Kf4"
+   }
+  ],
+  "start_eval": "+0.00",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Kg7",
+    "+0.00"
+   ],
+   [
+    "c7",
+    "#-22"
+   ],
+   [
+    "Kh7",
+    "#-21"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Kg7",
+    "rank": 0,
+    "top": [
+     [
+      "Kg7",
+      "+0.00"
+     ],
+     [
+      "c7",
+      "#-17"
+     ],
+     [
+      "Kh7",
+      "#-17"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "h4",
+    "rank": 1,
+    "top": [
+     [
+      "Kb6",
+      "+0.00"
+     ],
+     [
+      "h4",
+      "+0.00"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Kf6",
+    "rank": 0,
+    "top": [
+     [
+      "Kf6",
+      "+0.00"
+     ],
+     [
+      "c7",
+      "#-16"
+     ],
+     [
+      "Kg6",
+      "#-15"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Kb6",
+    "rank": 0,
+    "top": [
+     [
+      "Kb6",
+      "+0.00"
+     ],
+     [
+      "h3",
+      "+0.00"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Ke5",
+    "rank": 0,
+    "top": [
+     [
+      "Ke5",
+      "+0.00"
+     ],
+     [
+      "Kf5",
+      "#-14"
+     ],
+     [
+      "c7",
+      "#-13"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Kxc6",
+    "rank": 0,
+    "top": [
+     [
+      "Kxc6",
+      "+0.00"
+     ],
+     [
+      "Kc7",
+      "+0.00"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "Kf4",
+    "rank": 1,
+    "top": [
+     [
+      "Ke4",
+      "+0.00"
+     ],
+     [
+      "Kf4",
+      "+0.00"
+     ],
+     [
+      "Kd4",
+      "#-11"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "+0.00 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 0,
+    "label": "why not chase the pawn straight down the h-file",
+    "moves": [
+     {
+      "uci": "h8h7",
+      "san": "Kh7"
+     },
+     {
+      "uci": "h5h4",
+      "san": "h4"
+     },
+     {
+      "uci": "h7g6",
+      "san": "Kg6"
+     },
+     {
+      "uci": "h4h3",
+      "san": "h3"
+     },
+     {
+      "uci": "g6f5",
+      "san": "Kf5"
+     },
+     {
+      "uci": "h3h2",
+      "san": "h2"
+     }
+    ],
+    "eval": "#-13 (d22) pv 4. Ke6 Kb6 5. Kd6 h1=Q 6. c7 Kb7"
+   },
+   {
+    "after_ply": 0,
+    "label": "why not push our own pawn",
+    "moves": [
+     {
+      "uci": "c6c7",
+      "san": "c7"
+     },
+     {
+      "uci": "a6b7",
+      "san": "Kb7"
+     },
+     {
+      "uci": "h8g7",
+      "san": "Kg7"
+     },
+     {
+      "uci": "h5h4",
+      "san": "h4"
+     },
+     {
+      "uci": "g7f6",
+      "san": "Kf6"
+     },
+     {
+      "uci": "h4h3",
+      "san": "h3"
+     }
+    ],
+    "eval": "#-13 (d22) pv 4. c8=Q+ Kxc8 5. Kf5 h2 6. Ke4 h1=Q+"
+   },
+   {
+    "after_ply": 3,
+    "label": "Black runs with the pawn instead of Kb6",
+    "moves": [
+     {
+      "uci": "h4h3",
+      "san": "h3"
+     },
+     {
+      "uci": "f6e7",
+      "san": "Ke7"
+     },
+     {
+      "uci": "h3h2",
+      "san": "h2"
+     },
+     {
+      "uci": "c6c7",
+      "san": "c7"
+     },
+     {
+      "uci": "a6b7",
+      "san": "Kb7"
+     },
+     {
+      "uci": "e7d7",
+      "san": "Kd7"
+     },
+     {
+      "uci": "h2h1q",
+      "san": "h1=Q"
+     },
+     {
+      "uci": "c7c8q",
+      "san": "c8=Q+"
+     }
+    ],
+    "eval": "+0.00 (d22) pv 6... Kb6 7. Kd6 Kb5 8. Qc5+ Ka4 9. Qc4+"
+   },
+   {
+    "after_ply": 5,
+    "label": "Black races the pawn instead of taking c6",
+    "moves": [
+     {
+      "uci": "h4h3",
+      "san": "h3"
+     },
+     {
+      "uci": "e5d6",
+      "san": "Kd6"
+     },
+     {
+      "uci": "h3h2",
+      "san": "h2"
+     },
+     {
+      "uci": "c6c7",
+      "san": "c7"
+     },
+     {
+      "uci": "b6b7",
+      "san": "Kb7"
+     },
+     {
+      "uci": "d6d7",
+      "san": "Kd7"
+     },
+     {
+      "uci": "h2h1q",
+      "san": "h1=Q"
+     },
+     {
+      "uci": "c7c8q",
+      "san": "c8=Q+"
+     }
+    ],
+    "eval": "+0.00 (d22) pv 7... Kb6 8. Kd6 Kb5 9. Qc5+ Ka4 10. Qc4+"
+   }
+  ],
+  "secs": 1
+ },
+ "saavedra": {
+  "start_fen": "8/8/1KP5/3r4/8/8/8/k7 w - - 0 1",
+  "main_line": [
+   {
+    "uci": "c6c7",
+    "san": "c7"
+   },
+   {
+    "uci": "d5d6",
+    "san": "Rd6+"
+   },
+   {
+    "uci": "b6b5",
+    "san": "Kb5"
+   },
+   {
+    "uci": "d6d5",
+    "san": "Rd5+"
+   },
+   {
+    "uci": "b5b4",
+    "san": "Kb4"
+   },
+   {
+    "uci": "d5d4",
+    "san": "Rd4+"
+   },
+   {
+    "uci": "b4b3",
+    "san": "Kb3"
+   },
+   {
+    "uci": "d4d3",
+    "san": "Rd3+"
+   },
+   {
+    "uci": "b3c2",
+    "san": "Kc2"
+   },
+   {
+    "uci": "d3d4",
+    "san": "Rd4"
+   },
+   {
+    "uci": "c7c8r",
+    "san": "c8=R"
+   },
+   {
+    "uci": "d4a4",
+    "san": "Ra4"
+   },
+   {
+    "uci": "c2b3",
+    "san": "Kb3"
+   }
+  ],
+  "start_eval": "+2.48",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "c7",
+    "+2.48"
+   ],
+   [
+    "Kb7",
+    "+0.00"
+   ],
+   [
+    "Ka7",
+    "+0.00"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "c7",
+    "rank": 0,
+    "top": [
+     [
+      "c7",
+      "+2.53"
+     ],
+     [
+      "Kb7",
+      "+0.00"
+     ],
+     [
+      "Kc7",
+      "+0.00"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Rd6+",
+    "rank": null,
+    "top": [
+     [
+      "Kb2",
+      "+2.55"
+     ],
+     [
+      "Rd3",
+      "+2.57"
+     ]
+    ],
+    "played_eval": "+2.75"
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Kb5",
+    "rank": 0,
+    "top": [
+     [
+      "Kb5",
+      "+5.67"
+     ],
+     [
+      "Kc5",
+      "+0.00"
+     ],
+     [
+      "Kb7",
+      "+0.00"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Rd5+",
+    "rank": 1,
+    "top": [
+     [
+      "Kb2",
+      "+5.83"
+     ],
+     [
+      "Rd5+",
+      "+5.83"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Kb4",
+    "rank": 1,
+    "top": [
+     [
+      "Kb6",
+      "+8.30"
+     ],
+     [
+      "Kb4",
+      "+7.86"
+     ],
+     [
+      "Kc4",
+      "+0.00"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Rd4+",
+    "rank": null,
+    "top": [
+     [
+      "Rd2",
+      "+8.43"
+     ],
+     [
+      "Kb2",
+      "+8.43"
+     ]
+    ],
+    "played_eval": "+9.27"
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "Kb3",
+    "rank": 0,
+    "top": [
+     [
+      "Kb3",
+      "#31"
+     ],
+     [
+      "Kc3",
+      "+9.68"
+     ],
+     [
+      "Kb5",
+      "+9.68"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 7,
+    "side": "opponent",
+    "san": "Rd3+",
+    "rank": 0,
+    "top": [
+     [
+      "Rd3+",
+      "+9.68"
+     ],
+     [
+      "Kb1",
+      "#30"
+     ]
+    ]
+   },
+   {
+    "ply": 8,
+    "side": "narrator",
+    "san": "Kc2",
+    "rank": 0,
+    "top": [
+     [
+      "Kc2",
+      "#26"
+     ],
+     [
+      "Kb4",
+      "+0.00"
+     ],
+     [
+      "Kc4",
+      "+0.00"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 9,
+    "side": "opponent",
+    "san": "Rd4",
+    "rank": null,
+    "top": [
+     [
+      "Rf3",
+      "+80.53"
+     ],
+     [
+      "Rg3",
+      "#15"
+     ]
+    ],
+    "played_eval": "#10"
+   },
+   {
+    "ply": 10,
+    "side": "narrator",
+    "san": "c8=R",
+    "rank": 0,
+    "top": [
+     [
+      "c8=R",
+      "#9"
+     ],
+     [
+      "Kc3",
+      "#29"
+     ],
+     [
+      "Kb3",
+      "+8.84"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 11,
+    "side": "opponent",
+    "san": "Ra4",
+    "rank": 1,
+    "top": [
+     [
+      "Rd2+",
+      "#7"
+     ],
+     [
+      "Ra4",
+      "#7"
+     ]
+    ]
+   },
+   {
+    "ply": 12,
+    "side": "narrator",
+    "san": "Kb3",
+    "rank": 0,
+    "top": [
+     [
+      "Kb3",
+      "#6"
+     ],
+     [
+      "Rc7",
+      "-0.03"
+     ],
+     [
+      "Rg8",
+      "-0.03"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "#5 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 10,
+    "label": "natural promotion to a queen",
+    "moves": [
+     {
+      "uci": "c7c8q",
+      "san": "c8=Q"
+     },
+     {
+      "uci": "d4c4",
+      "san": "Rc4+"
+     },
+     {
+      "uci": "c8c4",
+      "san": "Qxc4"
+     }
+    ],
+    "eval": "stalemate"
+   },
+   {
+    "after_ply": 2,
+    "label": "approach the rook with Kc5",
+    "moves": [
+     {
+      "uci": "b6c5",
+      "san": "Kc5"
+     },
+     {
+      "uci": "d6d1",
+      "san": "Rd1"
+     }
+    ],
+    "eval": "+0.00 (d22) pv 3. Kc6 Rc1+ 4. Kd6 Kb1 5. Kd7 Rxc7+"
+   },
+   {
+    "after_ply": 11,
+    "label": "Black tries the same stalemate trick",
+    "moves": [
+     {
+      "uci": "d4c4",
+      "san": "Rc4+"
+     },
+     {
+      "uci": "c8c4",
+      "san": "Rxc4"
+     }
+    ],
+    "eval": "#1 (d22) pv 7... Ka2 8. Ra4#"
+   }
+  ],
+  "secs": 15
+ },
+ "lucena-kopru": {
+  "start_fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+  "main_line": [
+   {
+    "uci": "c1d1",
+    "san": "Rd1+"
+   },
+   {
+    "uci": "d7e7",
+    "san": "Ke7"
+   },
+   {
+    "uci": "d1d4",
+    "san": "Rd4"
+   },
+   {
+    "uci": "a2a1",
+    "san": "Ra1"
+   },
+   {
+    "uci": "b8c7",
+    "san": "Kc7"
+   },
+   {
+    "uci": "a1c1",
+    "san": "Rc1+"
+   },
+   {
+    "uci": "c7b6",
+    "san": "Kb6"
+   },
+   {
+    "uci": "c1b1",
+    "san": "Rb1+"
+   },
+   {
+    "uci": "b6c6",
+    "san": "Kc6"
+   },
+   {
+    "uci": "b1c1",
+    "san": "Rc1+"
+   },
+   {
+    "uci": "c6b5",
+    "san": "Kb5"
+   },
+   {
+    "uci": "c1b1",
+    "san": "Rb1+"
+   },
+   {
+    "uci": "d4b4",
+    "san": "Rb4"
+   }
+  ],
+  "start_eval": "+5.70",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Rb1",
+    "+5.70"
+   ],
+   [
+    "Rd1+",
+    "+5.59"
+   ],
+   [
+    "Rc7+",
+    "+4.92"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Rd1+",
+    "rank": 2,
+    "top": [
+     [
+      "Rb1",
+      "+67.95"
+     ],
+     [
+      "Rc7+",
+      "+26.16"
+     ],
+     [
+      "Rd1+",
+      "+12.19"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Ke7",
+    "rank": 0,
+    "top": [
+     [
+      "Ke7",
+      "+9.86"
+     ],
+     [
+      "Ke6",
+      "+9.86"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Rd4",
+    "rank": 2,
+    "top": [
+     [
+      "Rd5",
+      "#29"
+     ],
+     [
+      "Rb1",
+      "+80.53"
+     ],
+     [
+      "Rd4",
+      "+18.39"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Ra1",
+    "rank": 0,
+    "top": [
+     [
+      "Ra1",
+      "+10.81"
+     ],
+     [
+      "Rb2",
+      "+12.18"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Kc7",
+    "rank": 0,
+    "top": [
+     [
+      "Kc7",
+      "#25"
+     ],
+     [
+      "Rd5",
+      "#28"
+     ],
+     [
+      "Rb4",
+      "+38.49"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Rc1+",
+    "rank": 1,
+    "top": [
+     [
+      "Rb1",
+      "+12.23"
+     ],
+     [
+      "Rc1+",
+      "#24"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "Kb6",
+    "rank": 0,
+    "top": [
+     [
+      "Kb6",
+      "#23"
+     ],
+     [
+      "Kb8",
+      "#24"
+     ],
+     [
+      "Rc4",
+      "+0.00"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 7,
+    "side": "opponent",
+    "san": "Rb1+",
+    "rank": 0,
+    "top": [
+     [
+      "Rb1+",
+      "+38.09"
+     ],
+     [
+      "Rg1",
+      "#20"
+     ]
+    ]
+   },
+   {
+    "ply": 8,
+    "side": "narrator",
+    "san": "Kc6",
+    "rank": 0,
+    "top": [
+     [
+      "Kc6",
+      "#19"
+     ],
+     [
+      "Ka7",
+      "#30"
+     ],
+     [
+      "Kc7",
+      "+33.20"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 9,
+    "side": "opponent",
+    "san": "Rc1+",
+    "rank": null,
+    "top": [
+     [
+      "Kf6",
+      "#17"
+     ],
+     [
+      "Kf8",
+      "#17"
+     ]
+    ],
+    "played_eval": "#16"
+   },
+   {
+    "ply": 10,
+    "side": "narrator",
+    "san": "Kb5",
+    "rank": 0,
+    "top": [
+     [
+      "Kb5",
+      "#16"
+     ],
+     [
+      "Kd5",
+      "#19"
+     ],
+     [
+      "Kb6",
+      "#19"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 11,
+    "side": "opponent",
+    "san": "Rb1+",
+    "rank": 0,
+    "top": [
+     [
+      "Rb1+",
+      "#13"
+     ],
+     [
+      "Rh1",
+      "#13"
+     ]
+    ]
+   },
+   {
+    "ply": 12,
+    "side": "narrator",
+    "san": "Rb4",
+    "rank": 0,
+    "top": [
+     [
+      "Rb4",
+      "#14"
+     ],
+     [
+      "Kc6",
+      "#18"
+     ],
+     [
+      "Ka6",
+      "+65.00"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "#13 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "Black king stays near with Ke6",
+    "moves": [
+     {
+      "uci": "d7e6",
+      "san": "Ke6"
+     },
+     {
+      "uci": "b8c7",
+      "san": "Kc7"
+     }
+    ],
+    "eval": "+46.12 (d22) pv 2... Rc2+ 3. Kb8 Ke5 4. Rb1 Ke4 5. Rb4+"
+   },
+   {
+    "after_ply": 2,
+    "label": "walk out before building the bridge",
+    "moves": [
+     {
+      "uci": "b8c7",
+      "san": "Kc7"
+     },
+     {
+      "uci": "a2c2",
+      "san": "Rc2+"
+     },
+     {
+      "uci": "c7b6",
+      "san": "Kb6"
+     },
+     {
+      "uci": "c2b2",
+      "san": "Rb2+"
+     },
+     {
+      "uci": "b6c6",
+      "san": "Kc6"
+     },
+     {
+      "uci": "b2c2",
+      "san": "Rc2+"
+     },
+     {
+      "uci": "c6b5",
+      "san": "Kb5"
+     },
+     {
+      "uci": "c2b2",
+      "san": "Rb2+"
+     }
+    ],
+    "eval": "+6.41 (d22) pv 6. Kc6 Rc2+ 7. Kb6 Rb2+ 8. Kc7 Rc2+"
+   }
+  ],
+  "secs": 47
+ },
+ "piyon-yarmasi": {
+  "start_fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+  "main_line": [
+   {
+    "uci": "b5b6",
+    "san": "b6"
+   },
+   {
+    "uci": "a7b6",
+    "san": "axb6"
+   },
+   {
+    "uci": "c5c6",
+    "san": "c6"
+   },
+   {
+    "uci": "b7c6",
+    "san": "bxc6"
+   },
+   {
+    "uci": "a5a6",
+    "san": "a6"
+   },
+   {
+    "uci": "g8f7",
+    "san": "Kf7"
+   },
+   {
+    "uci": "a6a7",
+    "san": "a7"
+   },
+   {
+    "uci": "f7e7",
+    "san": "Ke7"
+   },
+   {
+    "uci": "a7a8q",
+    "san": "a8=Q"
+   }
+  ],
+  "start_eval": "+6.93",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "b6",
+    "+6.93"
+   ],
+   [
+    "Kg2",
+    "+0.00"
+   ],
+   [
+    "Kf2",
+    "+0.00"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "b6",
+    "rank": 0,
+    "top": [
+     [
+      "b6",
+      "+54.03"
+     ],
+     [
+      "Kf2",
+      "+0.00"
+     ],
+     [
+      "Kg2",
+      "+0.00"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "axb6",
+    "rank": 0,
+    "top": [
+     [
+      "axb6",
+      "+9.56"
+     ],
+     [
+      "cxb6",
+      "+80.53"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "c6",
+    "rank": 0,
+    "top": [
+     [
+      "c6",
+      "#21"
+     ],
+     [
+      "axb6",
+      "+0.00"
+     ],
+     [
+      "cxb6",
+      "+0.00"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "bxc6",
+    "rank": 0,
+    "top": [
+     [
+      "bxc6",
+      "+9.48"
+     ],
+     [
+      "bxa5",
+      "+13.71"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "a6",
+    "rank": 0,
+    "top": [
+     [
+      "a6",
+      "#22"
+     ],
+     [
+      "axb6",
+      "-7.71"
+     ],
+     [
+      "Kf2",
+      "-8.18"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Kf7",
+    "rank": null,
+    "top": [
+     [
+      "b5",
+      "+9.24"
+     ],
+     [
+      "c5",
+      "#19"
+     ]
+    ],
+    "played_eval": "#22"
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "a7",
+    "rank": 0,
+    "top": [
+     [
+      "a7",
+      "#20"
+     ],
+     [
+      "Kf2",
+      "#22"
+     ],
+     [
+      "Kg2",
+      "#24"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 7,
+    "side": "opponent",
+    "san": "Ke7",
+    "rank": null,
+    "top": [
+     [
+      "b5",
+      "#21"
+     ],
+     [
+      "c5",
+      "#20"
+     ]
+    ],
+    "played_eval": "#19"
+   },
+   {
+    "ply": 8,
+    "side": "narrator",
+    "san": "a8=Q",
+    "rank": 1,
+    "top": [
+     [
+      "Kf2",
+      "#18"
+     ],
+     [
+      "a8=Q",
+      "#18"
+     ],
+     [
+      "Kg2",
+      "#24"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "#16 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "other capture",
+    "moves": [
+     {
+      "uci": "c7b6",
+      "san": "cxb6"
+     },
+     {
+      "uci": "a5a6",
+      "san": "a6"
+     },
+     {
+      "uci": "b7a6",
+      "san": "bxa6"
+     },
+     {
+      "uci": "c5c6",
+      "san": "c6"
+     }
+    ],
+    "eval": "#20 (d22) pv 3... Kf8 4. c7 Ke7 5. c8=Q b5 6. Qxa6"
+   },
+   {
+    "after_ply": 0,
+    "label": "slow approach",
+    "moves": [
+     {
+      "uci": "a5a6",
+      "san": "a6"
+     },
+     {
+      "uci": "b7a6",
+      "san": "bxa6"
+     },
+     {
+      "uci": "c5c6",
+      "san": "c6"
+     },
+     {
+      "uci": "g8f7",
+      "san": "Kf7"
+     }
+    ],
+    "eval": "-7.47 (d22) pv 3. bxa6 Ke6 4. Kf2 Kd5 5. Ke3 Kxc6"
+   }
+  ],
+  "secs": 24
+ },
+ "philidor-mirasi": {
+  "start_fen": "r6k/6pp/1q6/6N1/2Q5/8/5PPP/6K1 w - - 0 1",
+  "main_line": [
+   {
+    "uci": "g5f7",
+    "san": "Nf7+"
+   },
+   {
+    "uci": "h8g8",
+    "san": "Kg8"
+   },
+   {
+    "uci": "f7h6",
+    "san": "Nh6+"
+   },
+   {
+    "uci": "g8h8",
+    "san": "Kh8"
+   },
+   {
+    "uci": "c4g8",
+    "san": "Qg8+"
+   },
+   {
+    "uci": "a8g8",
+    "san": "Rxg8"
+   },
+   {
+    "uci": "h6f7",
+    "san": "Nf7#"
+   }
+  ],
+  "start_eval": "#4",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Nf7+",
+    "#4"
+   ],
+   [
+    "h4",
+    "-0.02"
+   ],
+   [
+    "g3",
+    "-0.04"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Nf7+",
+    "rank": 0,
+    "top": [
+     [
+      "Nf7+",
+      "#4"
+     ],
+     [
+      "h4",
+      "-0.06"
+     ],
+     [
+      "g4",
+      "-0.09"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Kg8",
+    "rank": 0,
+    "top": [
+     [
+      "Kg8",
+      "#3"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Nh6+",
+    "rank": 0,
+    "top": [
+     [
+      "Nh6+",
+      "#3"
+     ],
+     [
+      "Ng5+",
+      "#5"
+     ],
+     [
+      "Ne5+",
+      "#5"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Kh8",
+    "rank": 0,
+    "top": [
+     [
+      "Kh8",
+      "#2"
+     ],
+     [
+      "Kf8",
+      "#1"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Qg8+",
+    "rank": 0,
+    "top": [
+     [
+      "Qg8+",
+      "#2"
+     ],
+     [
+      "Nf7+",
+      "#4"
+     ],
+     [
+      "g3",
+      "-5.29"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Rxg8",
+    "rank": 0,
+    "top": [
+     [
+      "Rxg8",
+      "#1"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "Nf7#",
+    "rank": 0,
+    "top": [
+     [
+      "Nf7#",
+      "#1"
+     ],
+     [
+      "g4",
+      "#-8"
+     ],
+     [
+      "g3",
+      "#-8"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [
+   {
+    "after_ply": 3,
+    "label": "king goes to f8",
+    "moves": [
+     {
+      "uci": "g8f8",
+      "san": "Kf8"
+     },
+     {
+      "uci": "c4f7",
+      "san": "Qf7#"
+     }
+    ],
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 0,
+    "label": "queen check first",
+    "moves": [
+     {
+      "uci": "c4g8",
+      "san": "Qg8+"
+     },
+     {
+      "uci": "h8g8",
+      "san": "Kxg8"
+     }
+    ],
+    "eval": "#-17 (d22) pv 2. g3 Qc6 3. Kf1 Qc1+ 4. Ke2 Qxg5"
+   }
+  ],
+  "secs": 5
+ },
+ "anastasia-mati": {
+  "start_fen": "q4rk1/5ppp/8/3N3Q/8/4R3/5PPP/6K1 w - - 0 1",
+  "main_line": [
+   {
+    "uci": "d5e7",
+    "san": "Ne7+"
+   },
+   {
+    "uci": "g8h8",
+    "san": "Kh8"
+   },
+   {
+    "uci": "h5h7",
+    "san": "Qxh7+"
+   },
+   {
+    "uci": "h8h7",
+    "san": "Kxh7"
+   },
+   {
+    "uci": "e3h3",
+    "san": "Rh3#"
+   }
+  ],
+  "start_eval": "#3",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Ne7+",
+    "#3"
+   ],
+   [
+    "Re1",
+    "+5.00"
+   ],
+   [
+    "Qe5",
+    "+4.96"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Ne7+",
+    "rank": 0,
+    "top": [
+     [
+      "Ne7+",
+      "#3"
+     ],
+     [
+      "h4",
+      "+5.15"
+     ],
+     [
+      "Qe5",
+      "+5.13"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Kh8",
+    "rank": 0,
+    "top": [
+     [
+      "Kh8",
+      "#2"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Qxh7+",
+    "rank": 0,
+    "top": [
+     [
+      "Qxh7+",
+      "#2"
+     ],
+     [
+      "h4",
+      "+5.07"
+     ],
+     [
+      "Re1",
+      "+5.04"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Kxh7",
+    "rank": 0,
+    "top": [
+     [
+      "Kxh7",
+      "#1"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Rh3#",
+    "rank": 0,
+    "top": [
+     [
+      "Rh3#",
+      "#1"
+     ],
+     [
+      "h3",
+      "-4.16"
+     ],
+     [
+      "h4",
+      "-4.65"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [
+   {
+    "after_ply": 0,
+    "label": "queen sacrifice first",
+    "moves": [
+     {
+      "uci": "h5h7",
+      "san": "Qxh7+"
+     },
+     {
+      "uci": "g8h7",
+      "san": "Kxh7"
+     },
+     {
+      "uci": "e3h3",
+      "san": "Rh3+"
+     },
+     {
+      "uci": "h7g6",
+      "san": "Kg6"
+     }
+    ],
+    "eval": "-4.71 (d22) pv 3. Rg3+ Kf5 4. Ne3+ Ke6 5. Nf1 Rb8"
+   }
+  ],
+  "secs": 16
+ },
+ "pat-kurtulusu": {
+  "start_fen": "7k/1q5p/4Q2P/8/8/8/6PP/5R1K b - - 0 1",
+  "main_line": [
+   {
+    "uci": "b7g2",
+    "san": "Qxg2+"
+   },
+   {
+    "uci": "h1g2",
+    "san": "Kxg2"
+   }
+  ],
+  "start_eval": "+0.00",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Qxg2+",
+    "+0.00"
+   ],
+   [
+    "Qg7",
+    "#-3"
+   ],
+   [
+    "Qf7",
+    "#-2"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Qxg2+",
+    "rank": 0,
+    "top": [
+     [
+      "Qxg2+",
+      "+0.00"
+     ],
+     [
+      "Qg7",
+      "#-3"
+     ],
+     [
+      "Qf3",
+      "#-2"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Kxg2",
+    "rank": 0,
+    "top": [
+     [
+      "Kxg2",
+      "+0.00"
+     ]
+    ]
+   }
+  ],
+  "end": "stalemate",
+  "side_lines": [
+   {
+    "after_ply": 0,
+    "label": "defend f7/g8 with the queen",
+    "moves": [
+     {
+      "uci": "b7f7",
+      "san": "Qf7"
+     },
+     {
+      "uci": "f1f7",
+      "san": "Rxf7"
+     },
+     {
+      "uci": "h8g8",
+      "san": "Kg8"
+     },
+     {
+      "uci": "e6e8",
+      "san": "Qe8#"
+     }
+    ],
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 0,
+    "label": "block on g7",
+    "moves": [
+     {
+      "uci": "b7g7",
+      "san": "Qg7"
+     },
+     {
+      "uci": "e6c8",
+      "san": "Qc8+"
+     },
+     {
+      "uci": "g7g8",
+      "san": "Qg8"
+     },
+     {
+      "uci": "c8c3",
+      "san": "Qc3+"
+     },
+     {
+      "uci": "g8g7",
+      "san": "Qg7"
+     },
+     {
+      "uci": "c3g7",
+      "san": "Qxg7#"
+     }
+    ],
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 0,
+    "label": "guard the back rank",
+    "moves": [
+     {
+      "uci": "b7b8",
+      "san": "Qb8"
+     },
+     {
+      "uci": "e6f6",
+      "san": "Qf6+"
+     },
+     {
+      "uci": "h8g8",
+      "san": "Kg8"
+     },
+     {
+      "uci": "f6g7",
+      "san": "Qg7#"
+     }
+    ],
+    "eval": "checkmate"
+   }
+  ],
+  "secs": 0
+ },
+ "opera-oyunu": {
+  "start_fen": "3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13",
+  "main_line": [
+   {
+    "uci": "d1d7",
+    "san": "Rxd7"
+   },
+   {
+    "uci": "d8d7",
+    "san": "Rxd7"
+   },
+   {
+    "uci": "h1d1",
+    "san": "Rd1"
+   },
+   {
+    "uci": "e7e6",
+    "san": "Qe6"
+   },
+   {
+    "uci": "b5d7",
+    "san": "Bxd7+"
+   },
+   {
+    "uci": "f6d7",
+    "san": "Nxd7"
+   },
+   {
+    "uci": "b3b8",
+    "san": "Qb8+"
+   },
+   {
+    "uci": "d7b8",
+    "san": "Nxb8"
+   },
+   {
+    "uci": "d1d8",
+    "san": "Rd8#"
+   }
+  ],
+  "start_eval": "+5.95",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Rxd7",
+    "+5.95"
+   ],
+   [
+    "Rd5",
+    "+4.40"
+   ],
+   [
+    "Rd3",
+    "+4.22"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Rxd7",
+    "rank": 0,
+    "top": [
+     [
+      "Rxd7",
+      "+5.64"
+     ],
+     [
+      "Rd5",
+      "+4.42"
+     ],
+     [
+      "Rd3",
+      "+4.03"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Rxd7",
+    "rank": 1,
+    "top": [
+     [
+      "Nxd7",
+      "+5.84"
+     ],
+     [
+      "Rxd7",
+      "+6.87"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Rd1",
+    "rank": 0,
+    "top": [
+     [
+      "Rd1",
+      "+7.49"
+     ],
+     [
+      "Qc3",
+      "+2.74"
+     ],
+     [
+      "Qc4",
+      "+2.64"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Qe6",
+    "rank": null,
+    "top": [
+     [
+      "Kd8",
+      "+7.51"
+     ],
+     [
+      "g6",
+      "+7.57"
+     ]
+    ],
+    "played_eval": "+9.55"
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Bxd7+",
+    "rank": 0,
+    "top": [
+     [
+      "Bxd7+",
+      "+9.90"
+     ],
+     [
+      "Bxf6",
+      "+7.03"
+     ],
+     [
+      "Qc3",
+      "+5.78"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Nxd7",
+    "rank": null,
+    "top": [
+     [
+      "Qxd7",
+      "+9.87"
+     ],
+     [
+      "Ke7",
+      "#4"
+     ]
+    ],
+    "played_eval": "#2"
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "Qb8+",
+    "rank": 0,
+    "top": [
+     [
+      "Qb8+",
+      "#2"
+     ],
+     [
+      "Qc3",
+      "+4.09"
+     ],
+     [
+      "Qb7",
+      "+4.08"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 7,
+    "side": "opponent",
+    "san": "Nxb8",
+    "rank": 0,
+    "top": [
+     [
+      "Nxb8",
+      "#1"
+     ]
+    ]
+   },
+   {
+    "ply": 8,
+    "side": "narrator",
+    "san": "Rd8#",
+    "rank": 0,
+    "top": [
+     [
+      "Rd8#",
+      "#1"
+     ],
+     [
+      "a3",
+      "-7.10"
+     ],
+     [
+      "Kb1",
+      "-7.10"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "other recapture",
+    "moves": [
+     {
+      "uci": "f6d7",
+      "san": "Nxd7"
+     },
+     {
+      "uci": "g5e7",
+      "san": "Bxe7"
+     },
+     {
+      "uci": "f8e7",
+      "san": "Bxe7"
+     }
+    ],
+    "eval": "+6.08 (d22) pv 15. Qa4 O-O 16. Bxd7 Bc5 17. Rd1 Bxf2"
+   }
+  ],
+  "secs": 24
+ },
+ "lasker-thomas": {
+  "start_fen": "rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 6 11",
+  "main_line": [
+   {
+    "uci": "h5h7",
+    "san": "Qxh7+"
+   },
+   {
+    "uci": "g8h7",
+    "san": "Kxh7"
+   },
+   {
+    "uci": "e4f6",
+    "san": "Nxf6+"
+   },
+   {
+    "uci": "h7h6",
+    "san": "Kh6"
+   },
+   {
+    "uci": "e5g4",
+    "san": "Neg4+"
+   },
+   {
+    "uci": "h6g5",
+    "san": "Kg5"
+   },
+   {
+    "uci": "h2h4",
+    "san": "h4+"
+   },
+   {
+    "uci": "g5f4",
+    "san": "Kf4"
+   },
+   {
+    "uci": "g2g3",
+    "san": "g3+"
+   },
+   {
+    "uci": "f4f3",
+    "san": "Kf3"
+   },
+   {
+    "uci": "d3e2",
+    "san": "Be2+"
+   },
+   {
+    "uci": "f3g2",
+    "san": "Kg2"
+   },
+   {
+    "uci": "h1h2",
+    "san": "Rh2+"
+   },
+   {
+    "uci": "g2g1",
+    "san": "Kg1"
+   },
+   {
+    "uci": "e1d2",
+    "san": "Kd2#"
+   }
+  ],
+  "start_eval": "#8",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Qxh7+",
+    "#8"
+   ],
+   [
+    "Nxf6+",
+    "+0.59"
+   ],
+   [
+    "O-O",
+    "+0.34"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Qxh7+",
+    "rank": 0,
+    "top": [
+     [
+      "Qxh7+",
+      "#8"
+     ],
+     [
+      "Nxf6+",
+      "+0.59"
+     ],
+     [
+      "O-O",
+      "+0.47"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Kxh7",
+    "rank": 0,
+    "top": [
+     [
+      "Kxh7",
+      "#7"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Nxf6+",
+    "rank": 0,
+    "top": [
+     [
+      "Nxf6+",
+      "#7"
+     ],
+     [
+      "Ng5+",
+      "-3.70"
+     ],
+     [
+      "Nd2+",
+      "-5.67"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Kh6",
+    "rank": 0,
+    "top": [
+     [
+      "Kh6",
+      "#6"
+     ],
+     [
+      "Kh8",
+      "#1"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Neg4+",
+    "rank": 0,
+    "top": [
+     [
+      "Neg4+",
+      "#5"
+     ],
+     [
+      "Nfg4+",
+      "+1.64"
+     ],
+     [
+      "Nh7",
+      "-4.39"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Kg5",
+    "rank": 0,
+    "top": [
+     [
+      "Kg5",
+      "#4"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "h4+",
+    "rank": 1,
+    "top": [
+     [
+      "f4+",
+      "#4"
+     ],
+     [
+      "h4+",
+      "#4"
+     ],
+     [
+      "Nh7+",
+      "-1.70"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 7,
+    "side": "opponent",
+    "san": "Kf4",
+    "rank": 0,
+    "top": [
+     [
+      "Kf4",
+      "#3"
+     ]
+    ]
+   },
+   {
+    "ply": 8,
+    "side": "narrator",
+    "san": "g3+",
+    "rank": 0,
+    "top": [
+     [
+      "g3+",
+      "#3"
+     ],
+     [
+      "Ne5",
+      "#5"
+     ],
+     [
+      "Nh2",
+      "+4.44"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 9,
+    "side": "opponent",
+    "san": "Kf3",
+    "rank": 0,
+    "top": [
+     [
+      "Kf3",
+      "#2"
+     ]
+    ]
+   },
+   {
+    "ply": 10,
+    "side": "narrator",
+    "san": "Be2+",
+    "rank": 2,
+    "top": [
+     [
+      "O-O",
+      "#2"
+     ],
+     [
+      "Kf1",
+      "#2"
+     ],
+     [
+      "Be2+",
+      "#3"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 11,
+    "side": "opponent",
+    "san": "Kg2",
+    "rank": 0,
+    "top": [
+     [
+      "Kg2",
+      "#2"
+     ]
+    ]
+   },
+   {
+    "ply": 12,
+    "side": "narrator",
+    "san": "Rh2+",
+    "rank": 0,
+    "top": [
+     [
+      "Rh2+",
+      "#2"
+     ],
+     [
+      "O-O-O",
+      "#2"
+     ],
+     [
+      "Bf1+",
+      "#4"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 13,
+    "side": "opponent",
+    "san": "Kg1",
+    "rank": 0,
+    "top": [
+     [
+      "Kg1",
+      "#1"
+     ]
+    ]
+   },
+   {
+    "ply": 14,
+    "side": "narrator",
+    "san": "Kd2#",
+    "rank": 0,
+    "top": [
+     [
+      "Kd2#",
+      "#1"
+     ],
+     [
+      "O-O-O#",
+      "#1"
+     ],
+     [
+      "c3",
+      "#3"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [
+   {
+    "after_ply": 3,
+    "label": "king goes back to h8",
+    "moves": [
+     {
+      "uci": "h7h8",
+      "san": "Kh8"
+     },
+     {
+      "uci": "e5g6",
+      "san": "Ng6#"
+     }
+    ],
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 2,
+    "label": "wrong knight check Ng5+",
+    "moves": [
+     {
+      "uci": "e4g5",
+      "san": "Ng5+"
+     }
+    ],
+    "eval": "-5.86 (d22) pv 12... Kh6 13. Ngf3 Bxe5 14. Nxe5 Qh4 15. O-O-O"
+   },
+   {
+    "after_ply": 14,
+    "label": "castling also mates",
+    "moves": [
+     {
+      "uci": "e1c1",
+      "san": "O-O-O#"
+     }
+    ],
+    "eval": "checkmate"
+   }
+  ],
+  "secs": 10
+ },
+ "lasker-bauer": {
+  "start_fen": "r4rk1/1b2bppp/ppq1p3/2ppB2n/5P2/1P1BP3/P1PPQ1PP/R4RK1 w - - 0 15",
+  "main_line": [
+   {
+    "uci": "d3h7",
+    "san": "Bxh7+"
+   },
+   {
+    "uci": "g8h7",
+    "san": "Kxh7"
+   },
+   {
+    "uci": "e2h5",
+    "san": "Qxh5+"
+   },
+   {
+    "uci": "h7g8",
+    "san": "Kg8"
+   },
+   {
+    "uci": "e5g7",
+    "san": "Bxg7"
+   },
+   {
+    "uci": "g8g7",
+    "san": "Kxg7"
+   },
+   {
+    "uci": "h5g4",
+    "san": "Qg4+"
+   },
+   {
+    "uci": "g7h7",
+    "san": "Kh7"
+   },
+   {
+    "uci": "f1f3",
+    "san": "Rf3"
+   },
+   {
+    "uci": "e6e5",
+    "san": "e5"
+   },
+   {
+    "uci": "f3h3",
+    "san": "Rh3+"
+   },
+   {
+    "uci": "c6h6",
+    "san": "Qh6"
+   },
+   {
+    "uci": "h3h6",
+    "san": "Rxh6+"
+   },
+   {
+    "uci": "h7h6",
+    "san": "Kxh6"
+   },
+   {
+    "uci": "g4d7",
+    "san": "Qd7"
+   }
+  ],
+  "start_eval": "+4.44",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Bxh7+",
+    "+4.44"
+   ],
+   [
+    "Qxh5",
+    "+0.20"
+   ],
+   [
+    "f5",
+    "-4.05"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Bxh7+",
+    "rank": 0,
+    "top": [
+     [
+      "Bxh7+",
+      "+5.10"
+     ],
+     [
+      "Qxh5",
+      "+0.16"
+     ],
+     [
+      "f5",
+      "-4.12"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Kxh7",
+    "rank": 0,
+    "top": [
+     [
+      "Kxh7",
+      "+5.17"
+     ],
+     [
+      "Kh8",
+      "#4"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Qxh5+",
+    "rank": 0,
+    "top": [
+     [
+      "Qxh5+",
+      "+5.34"
+     ],
+     [
+      "d4",
+      "-3.54"
+     ],
+     [
+      "Qg4",
+      "-4.15"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Kg8",
+    "rank": 0,
+    "top": [
+     [
+      "Kg8",
+      "+5.29"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Bxg7",
+    "rank": 0,
+    "top": [
+     [
+      "Bxg7",
+      "+5.35"
+     ],
+     [
+      "Rf3",
+      "-2.22"
+     ],
+     [
+      "Rae1",
+      "-3.60"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Kxg7",
+    "rank": 0,
+    "top": [
+     [
+      "Kxg7",
+      "+5.42"
+     ],
+     [
+      "f6",
+      "#9"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "Qg4+",
+    "rank": 0,
+    "top": [
+     [
+      "Qg4+",
+      "+5.37"
+     ],
+     [
+      "Rf3",
+      "-0.29"
+     ],
+     [
+      "Rf2",
+      "-4.82"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 7,
+    "side": "opponent",
+    "san": "Kh7",
+    "rank": 0,
+    "top": [
+     [
+      "Kh7",
+      "+5.30"
+     ],
+     [
+      "Bg5",
+      "#4"
+     ]
+    ]
+   },
+   {
+    "ply": 8,
+    "side": "narrator",
+    "san": "Rf3",
+    "rank": 0,
+    "top": [
+     [
+      "Rf3",
+      "+5.42"
+     ],
+     [
+      "Qh5+",
+      "+5.39"
+     ],
+     [
+      "Qh3+",
+      "+5.38"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 9,
+    "side": "opponent",
+    "san": "e5",
+    "rank": 0,
+    "top": [
+     [
+      "e5",
+      "+5.45"
+     ],
+     [
+      "Bh4",
+      "#3"
+     ]
+    ]
+   },
+   {
+    "ply": 10,
+    "side": "narrator",
+    "san": "Rh3+",
+    "rank": 0,
+    "top": [
+     [
+      "Rh3+",
+      "+5.36"
+     ],
+     [
+      "f5",
+      "+0.00"
+     ],
+     [
+      "Raf1",
+      "+0.00"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 11,
+    "side": "opponent",
+    "san": "Qh6",
+    "rank": 0,
+    "top": [
+     [
+      "Qh6",
+      "+5.32"
+     ],
+     [
+      "Bh4",
+      "+9.51"
+     ]
+    ]
+   },
+   {
+    "ply": 12,
+    "side": "narrator",
+    "san": "Rxh6+",
+    "rank": 1,
+    "top": [
+     [
+      "Qf5+",
+      "+5.47"
+     ],
+     [
+      "Rxh6+",
+      "+4.67"
+     ],
+     [
+      "Rf1",
+      "+4.08"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 13,
+    "side": "opponent",
+    "san": "Kxh6",
+    "rank": 0,
+    "top": [
+     [
+      "Kxh6",
+      "+4.71"
+     ]
+    ]
+   },
+   {
+    "ply": 14,
+    "side": "narrator",
+    "san": "Qd7",
+    "rank": 0,
+    "top": [
+     [
+      "Qd7",
+      "+4.83"
+     ],
+     [
+      "Qh3+",
+      "+4.78"
+     ],
+     [
+      "Rf1",
+      "+4.17"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "+4.94 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 5,
+    "label": "decline the second bishop",
+    "moves": [
+     {
+      "uci": "f7f5",
+      "san": "f5"
+     },
+     {
+      "uci": "f1f3",
+      "san": "Rf3"
+     }
+    ],
+    "eval": "+3.64 (d22) pv 18... Kxg7 19. Rg3+ Bg5 20. Rxg5+ Kf6 21. Qh4"
+   }
+  ],
+  "secs": 31
+ },
+ "torre-degirmen": {
+  "start_fen": "r3rnk1/pb3pp1/3pp2p/1q4BQ/1P1P4/4N1R1/P4PPP/4R1K1 w - - 4 25",
+  "main_line": [
+   {
+    "uci": "g5f6",
+    "san": "Bf6"
+   },
+   {
+    "uci": "b5h5",
+    "san": "Qxh5"
+   },
+   {
+    "uci": "g3g7",
+    "san": "Rxg7+"
+   },
+   {
+    "uci": "g8h8",
+    "san": "Kh8"
+   },
+   {
+    "uci": "g7f7",
+    "san": "Rxf7+"
+   },
+   {
+    "uci": "h8g8",
+    "san": "Kg8"
+   },
+   {
+    "uci": "f7g7",
+    "san": "Rg7+"
+   },
+   {
+    "uci": "g8h8",
+    "san": "Kh8"
+   },
+   {
+    "uci": "g7b7",
+    "san": "Rxb7+"
+   },
+   {
+    "uci": "h8g8",
+    "san": "Kg8"
+   },
+   {
+    "uci": "b7g7",
+    "san": "Rg7+"
+   },
+   {
+    "uci": "g8h8",
+    "san": "Kh8"
+   },
+   {
+    "uci": "g7g5",
+    "san": "Rg5+"
+   },
+   {
+    "uci": "h8h7",
+    "san": "Kh7"
+   },
+   {
+    "uci": "g5h5",
+    "san": "Rxh5"
+   },
+   {
+    "uci": "h7g6",
+    "san": "Kg6"
+   },
+   {
+    "uci": "h5h3",
+    "san": "Rh3"
+   },
+   {
+    "uci": "g6f6",
+    "san": "Kxf6"
+   },
+   {
+    "uci": "h3h6",
+    "san": "Rxh6+"
+   }
+  ],
+  "start_eval": "+4.75",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Bf6",
+    "+4.75"
+   ],
+   [
+    "a4",
+    "+0.03"
+   ],
+   [
+    "Rc1",
+    "-0.51"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Bf6",
+    "rank": 0,
+    "top": [
+     [
+      "Bf6",
+      "+4.76"
+     ],
+     [
+      "a4",
+      "+0.00"
+     ],
+     [
+      "Rc1",
+      "-0.52"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Qxh5",
+    "rank": 0,
+    "top": [
+     [
+      "Qxh5",
+      "+4.80"
+     ],
+     [
+      "Ng6",
+      "+7.24"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Rxg7+",
+    "rank": 0,
+    "top": [
+     [
+      "Rxg7+",
+      "+4.76"
+     ],
+     [
+      "Bxg7",
+      "-4.72"
+     ],
+     [
+      "Nc4",
+      "-6.39"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Kh8",
+    "rank": 0,
+    "top": [
+     [
+      "Kh8",
+      "+4.81"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Rxf7+",
+    "rank": null,
+    "top": [
+     [
+      "Rg6+",
+      "+4.83"
+     ],
+     [
+      "Rg4+",
+      "+4.82"
+     ],
+     [
+      "Rg5+",
+      "+4.82"
+     ]
+    ],
+    "depth": 24,
+    "played_eval": "+4.84"
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Kg8",
+    "rank": 0,
+    "top": [
+     [
+      "Kg8",
+      "+4.83"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "Rg7+",
+    "rank": 0,
+    "top": [
+     [
+      "Rg7+",
+      "+4.80"
+     ],
+     [
+      "Rxb7",
+      "-3.77"
+     ],
+     [
+      "Rc7",
+      "-5.01"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 7,
+    "side": "opponent",
+    "san": "Kh8",
+    "rank": 0,
+    "top": [
+     [
+      "Kh8",
+      "+4.82"
+     ]
+    ]
+   },
+   {
+    "ply": 8,
+    "side": "narrator",
+    "san": "Rxb7+",
+    "rank": 2,
+    "top": [
+     [
+      "Rg4+",
+      "+4.77"
+     ],
+     [
+      "Rg5+",
+      "+4.77"
+     ],
+     [
+      "Rxb7+",
+      "+4.75"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 9,
+    "side": "opponent",
+    "san": "Kg8",
+    "rank": 0,
+    "top": [
+     [
+      "Kg8",
+      "+4.79"
+     ]
+    ]
+   },
+   {
+    "ply": 10,
+    "side": "narrator",
+    "san": "Rg7+",
+    "rank": 0,
+    "top": [
+     [
+      "Rg7+",
+      "+4.75"
+     ],
+     [
+      "g4",
+      "-2.78"
+     ],
+     [
+      "Rc7",
+      "-3.35"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 11,
+    "side": "opponent",
+    "san": "Kh8",
+    "rank": 0,
+    "top": [
+     [
+      "Kh8",
+      "+4.77"
+     ]
+    ]
+   },
+   {
+    "ply": 12,
+    "side": "narrator",
+    "san": "Rg5+",
+    "rank": 2,
+    "top": [
+     [
+      "Re7+",
+      "+4.78"
+     ],
+     [
+      "Rg3+",
+      "+4.77"
+     ],
+     [
+      "Rg5+",
+      "+4.77"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 13,
+    "side": "opponent",
+    "san": "Kh7",
+    "rank": 0,
+    "top": [
+     [
+      "Kh7",
+      "+4.78"
+     ]
+    ]
+   },
+   {
+    "ply": 14,
+    "side": "narrator",
+    "san": "Rxh5",
+    "rank": 1,
+    "top": [
+     [
+      "Rg7+",
+      "+4.78"
+     ],
+     [
+      "Rxh5",
+      "+4.73"
+     ],
+     [
+      "Rg3",
+      "-3.05"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 15,
+    "side": "opponent",
+    "san": "Kg6",
+    "rank": 0,
+    "top": [
+     [
+      "Kg6",
+      "+4.78"
+     ],
+     [
+      "a5",
+      "+6.58"
+     ]
+    ]
+   },
+   {
+    "ply": 16,
+    "side": "narrator",
+    "san": "Rh3",
+    "rank": 1,
+    "top": [
+     [
+      "Ra5",
+      "+4.76"
+     ],
+     [
+      "Rh3",
+      "+4.51"
+     ],
+     [
+      "Rh4",
+      "+4.48"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 17,
+    "side": "opponent",
+    "san": "Kxf6",
+    "rank": 0,
+    "top": [
+     [
+      "Kxf6",
+      "+4.53"
+     ],
+     [
+      "a5",
+      "+4.82"
+     ]
+    ]
+   },
+   {
+    "ply": 18,
+    "side": "narrator",
+    "san": "Rxh6+",
+    "rank": 0,
+    "top": [
+     [
+      "Rxh6+",
+      "+4.52"
+     ],
+     [
+      "Nc4",
+      "+4.40"
+     ],
+     [
+      "d5",
+      "+4.32"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "+4.53 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "Black declines the queen trade",
+    "moves": [
+     {
+      "uci": "b5d7",
+      "san": "Qd7"
+     },
+     {
+      "uci": "h5h6",
+      "san": "Qxh6"
+     }
+    ],
+    "eval": "#1 (d22) pv 26... g6 27. Qh8#"
+   }
+  ],
+  "secs": 59
+ },
+ "marshall-qg3": {
+  "start_fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - - 1 23",
+  "main_line": [
+   {
+    "uci": "c3g3",
+    "san": "Qg3"
+   }
+  ],
+  "start_eval": "+5.32",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Qg3",
+    "+5.32"
+   ],
+   [
+    "Qa3",
+    "+4.79"
+   ],
+   [
+    "Qb2",
+    "+4.61"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Qg3",
+    "rank": 0,
+    "top": [
+     [
+      "Qg3",
+      "+5.25"
+     ],
+     [
+      "Qa3",
+      "+4.86"
+     ],
+     [
+      "Qb2",
+      "+4.56"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "+5.34 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "take with h-pawn",
+    "moves": [
+     {
+      "uci": "h2g3",
+      "san": "hxg3"
+     },
+     {
+      "uci": "d4e2",
+      "san": "Ne2#"
+     }
+    ],
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 1,
+    "label": "take with f-pawn",
+    "moves": [
+     {
+      "uci": "f2g3",
+      "san": "fxg3"
+     },
+     {
+      "uci": "d4e2",
+      "san": "Ne2+"
+     },
+     {
+      "uci": "g1h1",
+      "san": "Kh1"
+     },
+     {
+      "uci": "f8f1",
+      "san": "Rxf1#"
+     }
+    ],
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 1,
+    "label": "take with queen",
+    "moves": [
+     {
+      "uci": "g5g3",
+      "san": "Qxg3"
+     },
+     {
+      "uci": "d4e2",
+      "san": "Ne2+"
+     },
+     {
+      "uci": "g1h1",
+      "san": "Kh1"
+     },
+     {
+      "uci": "e2g3",
+      "san": "Nxg3+"
+     }
+    ],
+    "eval": "+5.25 (d22) pv 26. Kg1 Rh5 27. Rxh5 Nxh5 28. Rb1 Rf7"
+   }
+  ],
+  "secs": 14
+ },
+ "yuzyilin-oyunu": {
+  "start_fen": "r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17",
+  "main_line": [
+   {
+    "uci": "g4e6",
+    "san": "Be6"
+   },
+   {
+    "uci": "c5b6",
+    "san": "Bxb6"
+   },
+   {
+    "uci": "e6c4",
+    "san": "Bxc4+"
+   },
+   {
+    "uci": "f1g1",
+    "san": "Kg1"
+   },
+   {
+    "uci": "c3e2",
+    "san": "Ne2+"
+   },
+   {
+    "uci": "g1f1",
+    "san": "Kf1"
+   },
+   {
+    "uci": "e2d4",
+    "san": "Nxd4+"
+   },
+   {
+    "uci": "f1g1",
+    "san": "Kg1"
+   },
+   {
+    "uci": "d4e2",
+    "san": "Ne2+"
+   },
+   {
+    "uci": "g1f1",
+    "san": "Kf1"
+   },
+   {
+    "uci": "e2c3",
+    "san": "Nc3+"
+   },
+   {
+    "uci": "f1g1",
+    "san": "Kg1"
+   },
+   {
+    "uci": "a7b6",
+    "san": "axb6"
+   }
+  ],
+  "start_eval": "+2.14",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Be6",
+    "+2.14"
+   ],
+   [
+    "Nb5",
+    "-0.75"
+   ],
+   [
+    "Nb1",
+    "-1.44"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Be6",
+    "rank": 0,
+    "top": [
+     [
+      "Be6",
+      "+2.15"
+     ],
+     [
+      "Nb5",
+      "-0.89"
+     ],
+     [
+      "Nb1",
+      "-1.29"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Bxb6",
+    "rank": null,
+    "top": [
+     [
+      "Qxc3",
+      "+2.19"
+     ],
+     [
+      "Be2",
+      "+3.49"
+     ]
+    ],
+    "played_eval": "+5.60"
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Bxc4+",
+    "rank": 0,
+    "top": [
+     [
+      "Bxc4+",
+      "+5.90"
+     ],
+     [
+      "Nxd1",
+      "-3.66"
+     ],
+     [
+      "Nb5",
+      "-4.81"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Kg1",
+    "rank": 0,
+    "top": [
+     [
+      "Kg1",
+      "+5.84"
+     ],
+     [
+      "Rd3",
+      "+7.82"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Ne2+",
+    "rank": 0,
+    "top": [
+     [
+      "Ne2+",
+      "+6.00"
+     ],
+     [
+      "Nxd1",
+      "+1.09"
+     ],
+     [
+      "Bxd4",
+      "-1.84"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Kf1",
+    "rank": 0,
+    "top": [
+     [
+      "Kf1",
+      "+6.11"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "Nxd4+",
+    "rank": 1,
+    "top": [
+     [
+      "Ng3+",
+      "+6.25"
+     ],
+     [
+      "Nxd4+",
+      "+6.24"
+     ],
+     [
+      "Nf4+",
+      "+6.24"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 7,
+    "side": "opponent",
+    "san": "Kg1",
+    "rank": 0,
+    "top": [
+     [
+      "Kg1",
+      "+6.29"
+     ],
+     [
+      "Qd3",
+      "+6.79"
+     ]
+    ]
+   },
+   {
+    "ply": 8,
+    "side": "narrator",
+    "san": "Ne2+",
+    "rank": 0,
+    "top": [
+     [
+      "Ne2+",
+      "+6.20"
+     ],
+     [
+      "axb6",
+      "+5.67"
+     ],
+     [
+      "Nxf3+",
+      "+0.95"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 9,
+    "side": "opponent",
+    "san": "Kf1",
+    "rank": 0,
+    "top": [
+     [
+      "Kf1",
+      "+6.23"
+     ]
+    ]
+   },
+   {
+    "ply": 10,
+    "side": "narrator",
+    "san": "Nc3+",
+    "rank": 0,
+    "top": [
+     [
+      "Nc3+",
+      "+6.37"
+     ],
+     [
+      "Nd4+",
+      "+6.33"
+     ],
+     [
+      "Nf4+",
+      "+6.24"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 11,
+    "side": "opponent",
+    "san": "Kg1",
+    "rank": 0,
+    "top": [
+     [
+      "Kg1",
+      "+6.35"
+     ],
+     [
+      "Rd3",
+      "+9.49"
+     ]
+    ]
+   },
+   {
+    "ply": 12,
+    "side": "narrator",
+    "san": "axb6",
+    "rank": 0,
+    "top": [
+     [
+      "axb6",
+      "+6.33"
+     ],
+     [
+      "Ne2+",
+      "+6.33"
+     ],
+     [
+      "Nxd1",
+      "+2.88"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "+6.21 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "decline the queen",
+    "moves": [
+     {
+      "uci": "c4e6",
+      "san": "Bxe6"
+     },
+     {
+      "uci": "b6b5",
+      "san": "Qb5+"
+     },
+     {
+      "uci": "f1g1",
+      "san": "Kg1"
+     },
+     {
+      "uci": "c3e2",
+      "san": "Ne2+"
+     },
+     {
+      "uci": "g1f1",
+      "san": "Kf1"
+     },
+     {
+      "uci": "e2g3",
+      "san": "Ng3+"
+     },
+     {
+      "uci": "f1g1",
+      "san": "Kg1"
+     },
+     {
+      "uci": "b5f1",
+      "san": "Qf1+"
+     },
+     {
+      "uci": "d1f1",
+      "san": "Rxf1"
+     },
+     {
+      "uci": "g3e2",
+      "san": "Ne2#"
+     }
+    ],
+    "eval": "checkmate"
+   }
+  ],
+  "secs": 25
+ },
+ "boden-mati": {
+  "start_fen": "2k1rb1r/ppp3pp/2n2q2/3B1b2/5P2/2P1BQ2/PP1N1P1P/2KR3R b - - 0 14",
+  "main_line": [
+   {
+    "uci": "f6c3",
+    "san": "Qxc3+"
+   },
+   {
+    "uci": "b2c3",
+    "san": "bxc3"
+   },
+   {
+    "uci": "f8a3",
+    "san": "Ba3#"
+   }
+  ],
+  "start_eval": "#2",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Qxc3+",
+    "#2"
+   ],
+   [
+    "Ba3",
+    "-0.93"
+   ],
+   [
+    "Bg6",
+    "-1.04"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Qxc3+",
+    "rank": 0,
+    "top": [
+     [
+      "Qxc3+",
+      "#2"
+     ],
+     [
+      "Ba3",
+      "-0.76"
+     ],
+     [
+      "Bg6",
+      "-1.28"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "bxc3",
+    "rank": 0,
+    "top": [
+     [
+      "bxc3",
+      "#1"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Ba3#",
+    "rank": 0,
+    "top": [
+     [
+      "Ba3#",
+      "#1"
+     ],
+     [
+      "Rxe3",
+      "-2.25"
+     ],
+     [
+      "Ne5",
+      "-4.81"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [],
+  "secs": 12
+ },
+ "legal-tuzagi": {
+  "start_fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+  "main_line": [
+   {
+    "uci": "f3e5",
+    "san": "Nxe5"
+   },
+   {
+    "uci": "g4d1",
+    "san": "Bxd1"
+   },
+   {
+    "uci": "c4f7",
+    "san": "Bxf7+"
+   },
+   {
+    "uci": "e8e7",
+    "san": "Ke7"
+   },
+   {
+    "uci": "c3d5",
+    "san": "Nd5#"
+   }
+  ],
+  "start_eval": "+2.13",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Nxe5",
+    "+2.13"
+   ],
+   [
+    "d4",
+    "+1.19"
+   ],
+   [
+    "h3",
+    "+0.98"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Nxe5",
+    "rank": 0,
+    "top": [
+     [
+      "Nxe5",
+      "+2.13"
+     ],
+     [
+      "d4",
+      "+1.23"
+     ],
+     [
+      "h3",
+      "+0.91"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Bxd1",
+    "rank": null,
+    "top": [
+     [
+      "dxe5",
+      "+2.06"
+     ],
+     [
+      "Be6",
+      "+2.24"
+     ]
+    ],
+    "played_eval": "#2"
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Bxf7+",
+    "rank": 0,
+    "top": [
+     [
+      "Bxf7+",
+      "#2"
+     ],
+     [
+      "Nxf7",
+      "-2.97"
+     ],
+     [
+      "Bd5",
+      "-6.60"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Ke7",
+    "rank": 0,
+    "top": [
+     [
+      "Ke7",
+      "#1"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Nd5#",
+    "rank": 0,
+    "top": [
+     [
+      "Nd5#",
+      "#1"
+     ],
+     [
+      "d4",
+      "-3.74"
+     ],
+     [
+      "Bxg8",
+      "-3.81"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "correct reply",
+    "moves": [
+     {
+      "uci": "d6e5",
+      "san": "dxe5"
+     },
+     {
+      "uci": "d1g4",
+      "san": "Qxg4"
+     }
+    ],
+    "eval": "+2.13 (d22) pv 6... Nc6 7. d3 Na5 8. Qg3 Qd6 9. O-O"
+   }
+  ],
+  "secs": 14
+ },
+ "fil-tuzagi-elephant": {
+  "start_fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+  "main_line": [
+   {
+    "uci": "f6d5",
+    "san": "Nxd5"
+   },
+   {
+    "uci": "g5d8",
+    "san": "Bxd8"
+   },
+   {
+    "uci": "f8b4",
+    "san": "Bb4+"
+   },
+   {
+    "uci": "d1d2",
+    "san": "Qd2"
+   },
+   {
+    "uci": "b4d2",
+    "san": "Bxd2+"
+   },
+   {
+    "uci": "e1d2",
+    "san": "Kxd2"
+   },
+   {
+    "uci": "e8d8",
+    "san": "Kxd8"
+   }
+  ],
+  "start_eval": "+4.08",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Nxd5",
+    "+4.08"
+   ],
+   [
+    "h6",
+    "-1.03"
+   ],
+   [
+    "c6",
+    "-1.20"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Nxd5",
+    "rank": 0,
+    "top": [
+     [
+      "Nxd5",
+      "+4.11"
+     ],
+     [
+      "h6",
+      "-1.02"
+     ],
+     [
+      "c6",
+      "-1.15"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Bxd8",
+    "rank": 0,
+    "top": [
+     [
+      "Bxd8",
+      "+4.15"
+     ],
+     [
+      "Bd2",
+      "+4.17"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Bb4+",
+    "rank": 0,
+    "top": [
+     [
+      "Bb4+",
+      "+4.11"
+     ],
+     [
+      "Kxd8",
+      "-4.74"
+     ],
+     [
+      "N7f6",
+      "-4.74"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Qd2",
+    "rank": 0,
+    "top": [
+     [
+      "Qd2",
+      "+4.09"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Bxd2+",
+    "rank": 1,
+    "top": [
+     [
+      "Kxd8",
+      "+4.04"
+     ],
+     [
+      "Bxd2+",
+      "+3.62"
+     ],
+     [
+      "f6",
+      "-0.70"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Kxd2",
+    "rank": 0,
+    "top": [
+     [
+      "Kxd2",
+      "+3.63"
+     ],
+     [
+      "Kd1",
+      "+5.12"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "Kxd8",
+    "rank": 0,
+    "top": [
+     [
+      "Kxd8",
+      "+3.52"
+     ],
+     [
+      "f6",
+      "-0.19"
+     ],
+     [
+      "c5",
+      "-1.24"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "+3.47 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "White retreats the bishop instead",
+    "moves": [
+     {
+      "uci": "g5d2",
+      "san": "Bd2"
+     }
+    ],
+    "eval": "+4.08 (d22) pv 7... N7f6 8. f3 Nb6 9. e4 Qxd4 10. Ne2"
+   },
+   {
+    "after_ply": 2,
+    "label": "why not take the bishop at once",
+    "moves": [
+     {
+      "uci": "e8d8",
+      "san": "Kxd8"
+     }
+    ],
+    "eval": "-4.77 (d22) pv 8. a3 Bd6 9. Nf3 Re8 10. g3 f5"
+   }
+  ],
+  "secs": 21
+ },
+ "lasker-tuzagi-albin": {
+  "start_fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/4P3/PP3PPP/RNBQKBNR b KQkq - 0 4",
+  "main_line": [
+   {
+    "uci": "f8b4",
+    "san": "Bb4+"
+   },
+   {
+    "uci": "c1d2",
+    "san": "Bd2"
+   },
+   {
+    "uci": "d4e3",
+    "san": "dxe3"
+   },
+   {
+    "uci": "d2b4",
+    "san": "Bxb4"
+   },
+   {
+    "uci": "e3f2",
+    "san": "exf2+"
+   },
+   {
+    "uci": "e1e2",
+    "san": "Ke2"
+   },
+   {
+    "uci": "f2g1n",
+    "san": "fxg1=N+"
+   }
+  ],
+  "start_eval": "+0.07",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Bb4+",
+    "+0.07"
+   ],
+   [
+    "Nc6",
+    "-0.17"
+   ],
+   [
+    "Bc5",
+    "-1.02"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Bb4+",
+    "rank": 0,
+    "top": [
+     [
+      "Bb4+",
+      "+0.00"
+     ],
+     [
+      "Nc6",
+      "-0.14"
+     ],
+     [
+      "Bc5",
+      "-0.98"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Bd2",
+    "rank": 0,
+    "top": [
+     [
+      "Bd2",
+      "+0.00"
+     ],
+     [
+      "Nd2",
+      "+0.65"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "dxe3",
+    "rank": 0,
+    "top": [
+     [
+      "dxe3",
+      "-0.03"
+     ],
+     [
+      "Nc6",
+      "-0.83"
+     ],
+     [
+      "Bc5",
+      "-1.00"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Bxb4",
+    "rank": null,
+    "top": [
+     [
+      "fxe3",
+      "-0.04"
+     ],
+     [
+      "Qa4+",
+      "+1.43"
+     ]
+    ],
+    "played_eval": "+5.70"
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "exf2+",
+    "rank": 0,
+    "top": [
+     [
+      "exf2+",
+      "+6.11"
+     ],
+     [
+      "Qh4",
+      "-3.59"
+     ],
+     [
+      "Qxd1+",
+      "-4.12"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Ke2",
+    "rank": 0,
+    "top": [
+     [
+      "Ke2",
+      "+5.81"
+     ],
+     [
+      "Kxf2",
+      "+6.13"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "fxg1=N+",
+    "rank": 0,
+    "top": [
+     [
+      "fxg1=N+",
+      "+6.28"
+     ],
+     [
+      "Qh4",
+      "+0.90"
+     ],
+     [
+      "Qxd1+",
+      "+0.64"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "+6.34 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 5,
+    "label": "king takes the pawn",
+    "moves": [
+     {
+      "uci": "e1f2",
+      "san": "Kxf2"
+     },
+     {
+      "uci": "d8d1",
+      "san": "Qxd1"
+     }
+    ],
+    "eval": "+6.17 (d22) pv 8. Nf3 Nh6 9. h3 Nc6 10. Bc3 Be6"
+   },
+   {
+    "after_ply": 3,
+    "label": "White's correct recapture",
+    "moves": [
+     {
+      "uci": "f2e3",
+      "san": "fxe3"
+     }
+    ],
+    "eval": "-0.05 (d22) pv 6... Qh4+ 7. g3 Qe4 8. Nf3 Bg4 9. Be2"
+   },
+   {
+    "after_ply": 6,
+    "label": "promote to queen",
+    "moves": [
+     {
+      "uci": "f2g1q",
+      "san": "fxg1=Q"
+     },
+     {
+      "uci": "d1d8",
+      "san": "Qxd8+"
+     }
+    ],
+    "eval": "-0.11 (d22) pv 8... Kxd8 9. Rxg1 Nh6 10. Nd2 Nc6 11. Bc3"
+   },
+   {
+    "after_ply": 7,
+    "label": "take the knight",
+    "moves": [
+     {
+      "uci": "h1g1",
+      "san": "Rxg1"
+     },
+     {
+      "uci": "c8g4",
+      "san": "Bg4+"
+     }
+    ],
+    "eval": "+8.42 (d22) pv 9. Kf2 Qxd1 10. Bc3 Nc6 11. Kg3 Nh6"
+   }
+  ],
+  "secs": 22
+ },
+ "nuh-un-gemisi": {
+  "start_fen": "r1bqkbnr/2p2ppp/p2p4/1p6/3QP3/1B6/PPP2PPP/RNB1K2R b KQkq - 0 8",
+  "main_line": [
+   {
+    "uci": "c7c5",
+    "san": "c5"
+   },
+   {
+    "uci": "d4d5",
+    "san": "Qd5"
+   },
+   {
+    "uci": "c8e6",
+    "san": "Be6"
+   },
+   {
+    "uci": "d5c6",
+    "san": "Qc6+"
+   },
+   {
+    "uci": "e6d7",
+    "san": "Bd7"
+   },
+   {
+    "uci": "c6d5",
+    "san": "Qd5"
+   },
+   {
+    "uci": "c5c4",
+    "san": "c4"
+   }
+  ],
+  "start_eval": "+2.85",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "c5",
+    "+2.85"
+   ],
+   [
+    "Nf6",
+    "+0.11"
+   ],
+   [
+    "Bb7",
+    "-0.24"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "c5",
+    "rank": 0,
+    "top": [
+     [
+      "c5",
+      "+2.99"
+     ],
+     [
+      "Nf6",
+      "+0.06"
+     ],
+     [
+      "Bd7",
+      "-0.15"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Qd5",
+    "rank": 1,
+    "top": [
+     [
+      "Qc3",
+      "+3.12"
+     ],
+     [
+      "Qd5",
+      "+3.17"
+     ]
+    ]
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Be6",
+    "rank": 0,
+    "top": [
+     [
+      "Be6",
+      "+3.20"
+     ],
+     [
+      "Ra7",
+      "+0.14"
+     ],
+     [
+      "c4",
+      "-3.78"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Qc6+",
+    "rank": 1,
+    "top": [
+     [
+      "Qb7",
+      "+3.28"
+     ],
+     [
+      "Qc6+",
+      "+3.36"
+     ]
+    ]
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Bd7",
+    "rank": 0,
+    "top": [
+     [
+      "Bd7",
+      "+3.32"
+     ],
+     [
+      "Ke7",
+      "-2.06"
+     ],
+     [
+      "Qd7",
+      "-6.29"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Qd5",
+    "rank": 1,
+    "top": [
+     [
+      "Qb7",
+      "+3.29"
+     ],
+     [
+      "Qd5",
+      "+3.34"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "c4",
+    "rank": 1,
+    "top": [
+     [
+      "Be6",
+      "+3.24"
+     ],
+     [
+      "c4",
+      "+3.18"
+     ],
+     [
+      "Nh6",
+      "-0.89"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "+3.13 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 2,
+    "label": "why not c4 at once",
+    "moves": [
+     {
+      "uci": "c5c4",
+      "san": "c4"
+     },
+     {
+      "uci": "d5a8",
+      "san": "Qxa8"
+     }
+    ],
+    "eval": "-3.96 (d22) pv 10... Nf6 11. Bxc4 bxc4 12. Nc3 Be7 13. Be3"
+   },
+   {
+    "after_ply": 1,
+    "label": "queen retreats to c3",
+    "moves": [
+     {
+      "uci": "d4c3",
+      "san": "Qc3"
+     },
+     {
+      "uci": "c5c4",
+      "san": "c4"
+     }
+    ],
+    "eval": "+3.14 (d22) pv 10. a4 cxb3 11. axb5 Nf6 12. O-O Be7"
+   }
+  ],
+  "secs": 22
+ },
+ "blackburne-silin": {
+  "start_fen": "r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+  "main_line": [
+   {
+    "uci": "d8g5",
+    "san": "Qg5"
+   },
+   {
+    "uci": "e5f7",
+    "san": "Nxf7"
+   },
+   {
+    "uci": "g5g2",
+    "san": "Qxg2"
+   },
+   {
+    "uci": "h1f1",
+    "san": "Rf1"
+   },
+   {
+    "uci": "g2e4",
+    "san": "Qxe4+"
+   },
+   {
+    "uci": "c4e2",
+    "san": "Be2"
+   },
+   {
+    "uci": "d4f3",
+    "san": "Nf3#"
+   }
+  ],
+  "start_eval": "+0.58",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Qg5",
+    "+0.58"
+   ],
+   [
+    "Qe7",
+    "-0.50"
+   ],
+   [
+    "d5",
+    "-0.55"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Qg5",
+    "rank": 0,
+    "top": [
+     [
+      "Qg5",
+      "+0.62"
+     ],
+     [
+      "Qe7",
+      "-0.54"
+     ],
+     [
+      "d5",
+      "-0.60"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Nxf7",
+    "rank": null,
+    "top": [
+     [
+      "O-O",
+      "+0.59"
+     ],
+     [
+      "Bxf7+",
+      "+0.69"
+     ]
+    ],
+    "played_eval": "+5.18"
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Qxg2",
+    "rank": 0,
+    "top": [
+     [
+      "Qxg2",
+      "+5.49"
+     ],
+     [
+      "Qh4",
+      "-3.16"
+     ],
+     [
+      "Qc5",
+      "-3.60"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Rf1",
+    "rank": null,
+    "top": [
+     [
+      "d3",
+      "+5.62"
+     ],
+     [
+      "Nc3",
+      "+6.46"
+     ]
+    ],
+    "played_eval": "+6.70"
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Qxe4+",
+    "rank": 0,
+    "top": [
+     [
+      "Qxe4+",
+      "+6.81"
+     ],
+     [
+      "d5",
+      "+5.81"
+     ],
+     [
+      "Nf6",
+      "+4.07"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 5,
+    "side": "opponent",
+    "san": "Be2",
+    "rank": 1,
+    "top": [
+     [
+      "Qe2",
+      "+6.73"
+     ],
+     [
+      "Be2",
+      "#1"
+     ]
+    ]
+   },
+   {
+    "ply": 6,
+    "side": "narrator",
+    "san": "Nf3#",
+    "rank": 0,
+    "top": [
+     [
+      "Nf3#",
+      "#1"
+     ],
+     [
+      "Nxc2+",
+      "+6.76"
+     ],
+     [
+      "Kxf7",
+      "+6.23"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "White ignores the bait and castles",
+    "moves": [
+     {
+      "uci": "e1g1",
+      "san": "O-O"
+     }
+    ],
+    "eval": "+0.56 (d22) pv 5... Qxe5 6. c3 Ne6 7. d4 Qxe4 8. Re1"
+   },
+   {
+    "after_ply": 5,
+    "label": "White blocks with the queen",
+    "moves": [
+     {
+      "uci": "d1e2",
+      "san": "Qe2"
+     },
+     {
+      "uci": "d4e2",
+      "san": "Nxe2"
+     }
+    ],
+    "eval": "+6.81 (d22) pv 8. d3 Qe7 9. Be3 d5 10. Bxd5 Nf4"
+   }
+  ],
+  "secs": 21
+ },
+ "englund-tuzagi": {
+  "start_fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/2B2N2/PqP1PPPP/RN1QKB1R b KQkq - 1 6",
+  "main_line": [
+   {
+    "uci": "f8b4",
+    "san": "Bb4"
+   },
+   {
+    "uci": "d1d2",
+    "san": "Qd2"
+   },
+   {
+    "uci": "b4c3",
+    "san": "Bxc3"
+   },
+   {
+    "uci": "d2c3",
+    "san": "Qxc3"
+   },
+   {
+    "uci": "b2c1",
+    "san": "Qc1#"
+   }
+  ],
+  "start_eval": "+3.96",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Bb4",
+    "+3.96"
+   ],
+   [
+    "Qb6",
+    "-0.09"
+   ],
+   [
+    "Qb5",
+    "-0.89"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Bb4",
+    "rank": 0,
+    "top": [
+     [
+      "Bb4",
+      "+3.91"
+     ],
+     [
+      "Qb6",
+      "-0.14"
+     ],
+     [
+      "Qb5",
+      "-0.70"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Qd2",
+    "rank": null,
+    "top": [
+     [
+      "Bd2",
+      "+4.02"
+     ],
+     [
+      "Kd2",
+      "+5.05"
+     ]
+    ],
+    "played_eval": "+5.47"
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Bxc3",
+    "rank": 0,
+    "top": [
+     [
+      "Bxc3",
+      "+5.51"
+     ],
+     [
+      "Qxa1",
+      "+1.66"
+     ],
+     [
+      "Nd4",
+      "-4.61"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 3,
+    "side": "opponent",
+    "san": "Qxc3",
+    "rank": null,
+    "top": [
+     [
+      "Nxc3",
+      "+5.56"
+     ],
+     [
+      "Kd1",
+      "+8.77"
+     ]
+    ],
+    "played_eval": "#1"
+   },
+   {
+    "ply": 4,
+    "side": "narrator",
+    "san": "Qc1#",
+    "rank": 0,
+    "top": [
+     [
+      "Qc1#",
+      "#1"
+     ],
+     [
+      "Qxc3+",
+      "+0.11"
+     ],
+     [
+      "Qb4",
+      "+0.01"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "White's best: Bd2",
+    "moves": [
+     {
+      "uci": "c3d2",
+      "san": "Bd2"
+     },
+     {
+      "uci": "b2a1",
+      "san": "Qxa1"
+     }
+    ],
+    "eval": "+4.02 (d22) pv 8. c3 Be7 9. Qb3 Na5 10. Qc2 Nc4"
+   },
+   {
+    "after_ply": 3,
+    "label": "recapture with the knight",
+    "moves": [
+     {
+      "uci": "b1c3",
+      "san": "Nxc3"
+     },
+     {
+      "uci": "b2a1",
+      "san": "Qxa1+"
+     }
+    ],
+    "eval": "+5.64 (d22) pv 9. Nd1 Qxa2 10. e4 Qa5 11. Nc3 Nxe5"
+   }
+  ],
+  "secs": 22
+ },
+ "sibirya-tuzagi": {
+  "start_fen": "r1b1kb1r/ppqp1ppp/2n1p3/8/2B1P1n1/2N2N1P/PP2QPP1/R1B2RK1 b kq - 0 9",
+  "main_line": [
+   {
+    "uci": "c6d4",
+    "san": "Nd4"
+   },
+   {
+    "uci": "f3d4",
+    "san": "Nxd4"
+   },
+   {
+    "uci": "c7h2",
+    "san": "Qh2#"
+   }
+  ],
+  "start_eval": "+3.07",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Nd4",
+    "+3.07"
+   ],
+   [
+    "Nge5",
+    "-0.11"
+   ],
+   [
+    "h5",
+    "-0.23"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Nd4",
+    "rank": 0,
+    "top": [
+     [
+      "Nd4",
+      "+3.11"
+     ],
+     [
+      "h5",
+      "-0.10"
+     ],
+     [
+      "Nge5",
+      "-0.54"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Nxd4",
+    "rank": null,
+    "top": [
+     [
+      "hxg4",
+      "+3.15"
+     ],
+     [
+      "g3",
+      "+4.49"
+     ]
+    ],
+    "played_eval": "#1"
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Qh2#",
+    "rank": 0,
+    "top": [
+     [
+      "Qh2#",
+      "#1"
+     ],
+     [
+      "h5",
+      "-4.39"
+     ],
+     [
+      "Ne5",
+      "-4.70"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "save the queen",
+    "moves": [
+     {
+      "uci": "e2d1",
+      "san": "Qd1"
+     },
+     {
+      "uci": "d4f3",
+      "san": "Nxf3+"
+     },
+     {
+      "uci": "d1f3",
+      "san": "Qxf3"
+     },
+     {
+      "uci": "c7h2",
+      "san": "Qh2#"
+     }
+    ],
+    "eval": "checkmate"
+   }
+  ],
+  "secs": 13
+ },
+ "halosar-tuzagi": {
+  "start_fen": "rn2kb1r/ppp1pppp/5n2/8/1q4b1/2N1BQ2/PPP3PP/2KR1BNR w kq - 4 8",
+  "main_line": [
+   {
+    "uci": "c3b5",
+    "san": "Nb5"
+   },
+   {
+    "uci": "g4f3",
+    "san": "Bxf3"
+   },
+   {
+    "uci": "b5c7",
+    "san": "Nxc7#"
+   }
+  ],
+  "start_eval": "+3.55",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Nb5",
+    "+3.55"
+   ],
+   [
+    "Qg3",
+    "-2.21"
+   ],
+   [
+    "Bb5+",
+    "-3.56"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Nb5",
+    "rank": 0,
+    "top": [
+     [
+      "Nb5",
+      "+3.59"
+     ],
+     [
+      "Qg3",
+      "-2.14"
+     ],
+     [
+      "Bb5+",
+      "-3.63"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Bxf3",
+    "rank": null,
+    "top": [
+     [
+      "Na6",
+      "+3.58"
+     ],
+     [
+      "Qxb5",
+      "+3.86"
+     ]
+    ],
+    "played_eval": "#1"
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Nxc7#",
+    "rank": 0,
+    "top": [
+     [
+      "Nxc7#",
+      "#1"
+     ],
+     [
+      "Nxf3",
+      "-3.22"
+     ],
+     [
+      "gxf3",
+      "-4.10"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "Black takes the knight",
+    "moves": [
+     {
+      "uci": "b4b5",
+      "san": "Qxb5"
+     },
+     {
+      "uci": "f1b5",
+      "san": "Bxb5+"
+     }
+    ],
+    "eval": "+4.25 (d22) pv 9... c6 10. Qg3 cxb5 11. Qc7 Nbd7 12. Nf3"
+   },
+   {
+    "after_ply": 1,
+    "label": "Black saves the c7-pawn with Na6",
+    "moves": [
+     {
+      "uci": "b8a6",
+      "san": "Na6"
+     },
+     {
+      "uci": "f3b7",
+      "san": "Qxb7"
+     }
+    ],
+    "eval": "+3.59 (d22) pv 9... Qe4 10. Qxa6 Qxe3+ 11. Kb1 Qc5 12. Qb7"
+   }
+  ],
+  "secs": 12
+ },
+ "kieninger-tuzagi": {
+  "start_fen": "r1b1k2r/ppppqppp/2n5/4P3/1bP2Bn1/P4N2/1P1NPPPP/R2QKB1R b KQkq - 0 7",
+  "main_line": [
+   {
+    "uci": "g4e5",
+    "san": "Ngxe5"
+   },
+   {
+    "uci": "a3b4",
+    "san": "axb4"
+   },
+   {
+    "uci": "e5d3",
+    "san": "Nd3#"
+   }
+  ],
+  "start_eval": "-0.37",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "Ngxe5",
+    "-0.37"
+   ],
+   [
+    "Ncxe5",
+    "-0.48"
+   ],
+   [
+    "Bxd2+",
+    "-0.63"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "Ngxe5",
+    "rank": 0,
+    "top": [
+     [
+      "Ngxe5",
+      "-0.37"
+     ],
+     [
+      "Ncxe5",
+      "-0.49"
+     ],
+     [
+      "Bc5",
+      "-0.56"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "axb4",
+    "rank": null,
+    "top": [
+     [
+      "Nxe5",
+      "-0.39"
+     ],
+     [
+      "e3",
+      "-0.26"
+     ]
+    ],
+    "played_eval": "#1"
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Nd3#",
+    "rank": 0,
+    "top": [
+     [
+      "Nd3#",
+      "#1"
+     ],
+     [
+      "d6",
+      "-3.54"
+     ],
+     [
+      "Ng6",
+      "-4.21"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "checkmate",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "White's correct reply",
+    "moves": [
+     {
+      "uci": "f3e5",
+      "san": "Nxe5"
+     },
+     {
+      "uci": "c6e5",
+      "san": "Nxe5"
+     }
+    ],
+    "eval": "-0.39 (d22) pv 9. e3 Bxd2+ 10. Qxd2 d6 11. Be2 O-O"
+   }
+  ],
+  "secs": 12
+ },
+ "olta-tuzagi": {
+  "start_fen": "r1bqkb1r/pppp1pp1/2n5/1B2p2p/4P1P1/5N2/PPPP1PP1/RNBQ1RK1 b kq - 0 6",
+  "main_line": [
+   {
+    "uci": "h5g4",
+    "san": "hxg4"
+   },
+   {
+    "uci": "f3h2",
+    "san": "Nh2"
+   },
+   {
+    "uci": "d8h4",
+    "san": "Qh4"
+   }
+  ],
+  "start_eval": "+3.13",
+  "start_depth": 24,
+  "start_top": [
+   [
+    "hxg4",
+    "+3.13"
+   ],
+   [
+    "a6",
+    "-1.03"
+   ],
+   [
+    "g5",
+    "-2.41"
+   ]
+  ],
+  "per_move": [
+   {
+    "ply": 0,
+    "side": "narrator",
+    "san": "hxg4",
+    "rank": 0,
+    "top": [
+     [
+      "hxg4",
+      "+3.22"
+     ],
+     [
+      "a6",
+      "-1.49"
+     ],
+     [
+      "g5",
+      "-2.38"
+     ]
+    ],
+    "depth": 24
+   },
+   {
+    "ply": 1,
+    "side": "opponent",
+    "san": "Nh2",
+    "rank": null,
+    "top": [
+     [
+      "c3",
+      "+3.23"
+     ],
+     [
+      "Bxc6",
+      "+4.09"
+     ]
+    ],
+    "played_eval": "+11.08"
+   },
+   {
+    "ply": 2,
+    "side": "narrator",
+    "san": "Qh4",
+    "rank": 0,
+    "top": [
+     [
+      "Qh4",
+      "+12.17"
+     ],
+     [
+      "f5",
+      "+2.97"
+     ],
+     [
+      "a6",
+      "+2.50"
+     ]
+    ],
+    "depth": 24
+   }
+  ],
+  "end": "+12.31 (d24)",
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "knight takes e5 instead",
+    "moves": [
+     {
+      "uci": "f3e5",
+      "san": "Nxe5"
+     },
+     {
+      "uci": "d8h4",
+      "san": "Qh4"
+     }
+    ],
+    "eval": "#4 (d22) pv 8. f4 Bc5+ 9. d4 g3 10. Qh5 Qxh5"
+   },
+   {
+    "after_ply": 1,
+    "label": "knight retreats to e1",
+    "moves": [
+     {
+      "uci": "f3e1",
+      "san": "Ne1"
+     },
+     {
+      "uci": "d8h4",
+      "san": "Qh4"
+     },
+     {
+      "uci": "f2f3",
+      "san": "f3"
+     },
+     {
+      "uci": "g4g3",
+      "san": "g3"
+     }
+    ],
+    "eval": "#1 (d22) pv 9. d4 Qh1#"
+   }
+  ],
+  "secs": 17
+ }
+}

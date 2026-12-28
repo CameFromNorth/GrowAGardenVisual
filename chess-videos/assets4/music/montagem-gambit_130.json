@@ -1,0 +1,65 @@
+{
+ "file": "montagem-gambit_130.wav",
+ "name": "montagem-gambit_130",
+ "preset": "funk",
+ "drop_style": "funk",
+ "bpm": 130.0,
+ "seed": 5,
+ "root_midi": 33,
+ "scale": "dorian_b2",
+ "swing": 0.048,
+ "drive": 2.909,
+ "structure": [
+  [
+   "intro",
+   11
+  ],
+  [
+   "build",
+   3
+  ],
+  [
+   "drop",
+   6
+  ],
+  [
+   "end",
+   1
+  ]
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bar": 0,
+   "t": 0.0,
+   "bars": 11
+  },
+  {
+   "name": "build",
+   "bar": 11,
+   "t": 20.3077,
+   "bars": 3
+  },
+  {
+   "name": "drop",
+   "bar": 14,
+   "t": 25.8462,
+   "bars": 6
+  },
+  {
+   "name": "end",
+   "bar": 20,
+   "t": 36.9231,
+   "bars": 1
+  }
+ ],
+ "drop_time": 25.8462,
+ "drop_beat": 56,
+ "build_time": 20.3077,
+ "end_hit_time": 36.9231,
+ "duration": 41.269,
+ "lufs": -14.0,
+ "peak_dbfs": -6.17,
+ "true_peak_dbtp": -3.78,
+ "note": "Original synthesized track (engine4/music4.py). Ground-truth grid for QA only; the sync pipeline analyses the audio itself."
+}

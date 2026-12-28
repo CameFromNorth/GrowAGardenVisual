@@ -1,0 +1,193 @@
+{
+  "id": "05-opera-oyunu",
+  "title": "Morphy'nin Opera Oyunu: Veziri Ver, Kaleyle Mat Et",
+  "description": "Paris Operası, 1858: Paul Morphy bir dük ve bir kontla oynuyor. Açmazları canlı tutmak için önce kaleyi, sonra veziri feda ediyor ve oyunu kaleyle mat ederek bitiriyor. Ders: malzemeden önce açmazlar ve tempo gelir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#morphy",
+    "#operaoyunu",
+    "#satrançtarihi",
+    "#vezirfedası",
+    "#açmaz",
+    "#satrançdersi",
+    "#chesstactics"
+  ],
+  "orientation": "white",
+  "header": "Morphy'nin Opera Oyunu",
+  "start_fen": "3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13",
+  "notes": "Stil 3, hand-written from scripts/05-opera-oyunu.json and content/plan.json (opera-oyunu). Black's replies narrated as 'oyunda' (not forced; plan: Qd6/Kd8 more stubborn). Qb8+ is the only mating move (plan); Nxb8 is the only legal reply. 13...Nxd7 14.Bxe7 side line from the plan. Not called 'mate in N' from the start. Alt hooks: 'Bu oyun bir operada oynandı ve 160 yıldır anlatılıyor.' / 'Kale ver, vezir ver... ve yine de kazan!' / 'Siyahın bütün taşları kilitli. Bu kilidi nasıl açarız?' Delivers: entertainment + education (famous story, double sacrifice).",
+  "hook": {
+    "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+    "last_move": "f6d7",
+    "title": "Veziri ver, mat et",
+    "beats": [
+      {
+        "caption": "Morphy vezirini b8'e bırakıyor.",
+        "say": "Morfi, vezirini be sekize bırakıyor.",
+        "actions": [
+          {"type": "move", "uci": "b3b8", "burst": true, "at": 0.25}
+        ],
+        "dim": true
+      },
+      {
+        "tag": "MAT",
+        "caption": "Siyah alıyor, kale d8'e: mat!",
+        "highlight": ["mat!"],
+        "say": "Siyah alıyor. Kale de sekize, mat!",
+        "actions": [
+          {"type": "move", "uci": "d7b8", "at": 0.05},
+          {"type": "move", "uci": "d1d8", "badge": "mate", "burst": true}
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "PARİS, 1858",
+      "caption": "Paris Operası: beyazda Paul Morphy.",
+      "say": "Paris operası, bin sekiz yüz elli sekiz. Beyazda efsane oyuncu Pol Morfi var."
+    },
+    {
+      "tag": "AÇMAZ",
+      "caption": "d7'deki at, şaha karşı açmazda.",
+      "say": "De yedideki at, şaha karşı açmazda.",
+      "actions": [
+        {"type": "line", "from": "b5", "to": "e8", "color": "target", "at": 0.15},
+        {"type": "glow", "square": "d7", "color": "threat", "at": 0.45}
+      ]
+    },
+    {
+      "tag": "AÇMAZ",
+      "caption": "f6'daki at da vezire bağlı.",
+      "say": "Fe altıdaki at da vezire bağlı.",
+      "actions": [
+        {"type": "line", "from": "g5", "to": "e7", "color": "target", "at": 0.15},
+        {"type": "glow", "square": "f6", "color": "threat", "at": 0.45}
+      ]
+    },
+    {
+      "tag": "KALE FEDASI",
+      "caption": "Kale d7'yi alıyor: kalemizi veriyoruz!",
+      "highlight": ["kalemizi veriyoruz!"],
+      "say": "Kale de yediyi alır! Kalemizi veriyoruz.",
+      "actions": [
+        {"type": "move", "uci": "d1d7", "badge": "great", "at": 0.05}
+      ]
+    },
+    {
+      "tag": "YAN YOL",
+      "caption": "Siyah atla alırsa...",
+      "say": "Siyah atla geri alırsa,",
+      "actions": [
+        {"type": "move", "uci": "f6d7", "badge": "mistake", "at": 0.15}
+      ],
+      "dim": true
+    },
+    {
+      "tag": "YAN YOL",
+      "caption": "...filin önü açılır ve fil veziri alır.",
+      "highlight": ["veziri alır."],
+      "say": "filin önü açılır ve fil veziri alır!",
+      "actions": [
+        {"type": "line", "from": "g5", "to": "e7", "color": "threat", "at": 0.05},
+        {"type": "move", "uci": "g5e7", "at": 0.55}
+      ]
+    },
+    {
+      "tag": "OYUNDA",
+      "caption": "Oyunda siyah kaleyle geri aldı.",
+      "say": "Oyunda siyah, kaleyle geri aldı.",
+      "actions": [
+        {"type": "rewind", "fen": "3rkb1r/p2Rqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2K4R b k - 0 13", "last_move": "d1d7", "at": 0.0},
+        {"type": "move", "uci": "d8d7", "at": 0.45}
+      ]
+    },
+    {
+      "tag": "BASKI",
+      "caption": "İkinci kale de açmaza yükleniyor.",
+      "say": "Kale de bire! İkinci kalemiz de açmaza yükleniyor.",
+      "actions": [
+        {"type": "move", "uci": "h1d1", "at": 0.05},
+        {"type": "line", "from": "d1", "to": "d7", "color": "threat", "at": 0.5},
+        {"type": "line", "from": "b5", "to": "d7", "color": "threat", "at": 0.7}
+      ]
+    },
+    {
+      "tag": "OYUNDA",
+      "caption": "Siyah, veziriyle d7'yi korudu.",
+      "say": "Oyunda siyah, veziri e altıya getirip de yediyi korudu.",
+      "actions": [
+        {"type": "move", "uci": "e7e6", "at": 0.15},
+        {"type": "line", "from": "e6", "to": "d7", "color": "defend", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Fil kaleyi şahla alıyor, at geri alıyor.",
+      "say": "Fil de yediyi alır, şah! Siyah atla geri alır.",
+      "actions": [
+        {"type": "move", "uci": "b5d7", "at": 0.05},
+        {"type": "move", "uci": "f6d7"}
+      ]
+    },
+    {
+      "tag": "KAPALI YOL",
+      "caption": "d8'i filimiz tutuyor, ama yolda at var.",
+      "say": "De sekiz karesini filimiz tutuyor. Ama kalemizin önünde at duruyor.",
+      "actions": [
+        {"type": "line", "from": "g5", "to": "d8", "color": "defend", "at": 0.1},
+        {"type": "glow", "square": "d7", "color": "target", "at": 0.55}
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Kalenin yolunu nasıl açarız?",
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "card", "text": "Kalenin yolunu nasıl açarız?", "tag": "Düşün", "at": 0.0}
+      ]
+    },
+    {
+      "tag": "VEZİR FEDASI",
+      "caption": "Vezirimizi b8'e veriyoruz, şah!",
+      "highlight": ["b8'e veriyoruz,"],
+      "say": "Vezir be sekize, şah! Vezirimizi veriyoruz!",
+      "verify": {"best": "Qb8+", "at": "start", "unique_margin": 2.0},
+      "actions": [
+        {"type": "move", "uci": "b3b8", "badge": "brilliant", "burst": true, "at": 0.1}
+      ]
+    },
+    {
+      "tag": "ZORUNLU",
+      "caption": "At almak zorunda ve yol açılıyor.",
+      "say": "At almak zorunda. Ve kalemizin önü açılıyor.",
+      "verify": {"mate_in": 1, "at": "end"},
+      "actions": [
+        {"type": "move", "uci": "d7b8", "at": 0.15},
+        {"type": "line", "from": "d1", "to": "d8", "color": "threat", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "MAT",
+      "caption": "Kale d8'e: mat!",
+      "highlight": ["mat!"],
+      "say": "Kalemiz de sekize gider. Ve mat!",
+      "actions": [
+        {"type": "move", "uci": "d1d8", "badge": "mate", "burst": true, "at": 0.1},
+        {"type": "line", "from": "g5", "to": "d8", "color": "defend", "at": 0.55}
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Kale verdik, vezir verdik: açmazlar kazandı.",
+      "highlight": ["açmazlar kazandı."],
+      "say": "Kale verdik, vezir verdik. Ama açmazlar oyunu kazandı!"
+    }
+  ]
+}

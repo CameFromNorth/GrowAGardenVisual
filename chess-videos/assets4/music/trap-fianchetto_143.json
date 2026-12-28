@@ -1,0 +1,65 @@
+{
+ "file": "trap-fianchetto_143.wav",
+ "name": "trap-fianchetto_143",
+ "preset": "trap",
+ "drop_style": "trap",
+ "bpm": 143.0,
+ "seed": 9,
+ "root_midi": 28,
+ "scale": "phrygian",
+ "swing": 0.011,
+ "drive": 3.283,
+ "structure": [
+  [
+   "intro",
+   11
+  ],
+  [
+   "build",
+   3
+  ],
+  [
+   "drop",
+   6
+  ],
+  [
+   "end",
+   1
+  ]
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bar": 0,
+   "t": 0.0,
+   "bars": 11
+  },
+  {
+   "name": "build",
+   "bar": 11,
+   "t": 18.4615,
+   "bars": 3
+  },
+  {
+   "name": "drop",
+   "bar": 14,
+   "t": 23.4965,
+   "bars": 6
+  },
+  {
+   "name": "end",
+   "bar": 20,
+   "t": 33.5664,
+   "bars": 1
+  }
+ ],
+ "drop_time": 23.4965,
+ "drop_beat": 56,
+ "build_time": 18.4615,
+ "end_hit_time": 33.5664,
+ "duration": 37.745,
+ "lufs": -14.0,
+ "peak_dbfs": -5.45,
+ "true_peak_dbtp": -1.98,
+ "note": "Original synthesized track (engine4/music4.py). Ground-truth grid for QA only; the sync pipeline analyses the audio itself."
+}

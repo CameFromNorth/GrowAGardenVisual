@@ -1,0 +1,39 @@
+{
+ "id": "mini-smothered",
+ "title": "Smothered mate in 1",
+ "fen": "6rk/6pp/7N/8/8/8/5PPP/6K1 w - - 0 1",
+ "orientation": "white",
+ "bpm": 100,
+ "seed": 3,
+ "shots": [
+  {"name": "hook", "dur": 4, "dim": 0.35, "transition": "red",
+   "cam": {"keys": [{"t": 0, "at": "h8", "span": 2.4, "rot": -30},
+                    {"t": 1, "at": ["h6", "h8"], "pad": 0.8, "rot": -18, "ease": "outCubic"}]},
+   "cues": [
+    {"at": 0, "do": "glow", "sq": "h8", "color": "red"},
+    {"at": 1.2, "do": "label", "sq": "f7", "text": "M1"},
+    {"at": 2.0, "do": "arrow", "from": "h6", "to": "f7", "draw": 0.6, "end": "edge"},
+    {"at": 2.0, "do": "glow", "sq": "h6", "color": "blue"}
+   ]},
+  {"name": "the move", "dur": 3, "dim": 0.5, "transition": "cut",
+   "cam": {"preset": "impact", "at": ["f7", "h8"], "span": [4.2, 3.0], "rot": [-18, -26]},
+   "cues": [
+    {"at": 0, "do": "clear", "what": ["labels", "glows"]},
+    {"at": 0.1, "do": "shatter"},
+    {"at": 0.1, "do": "move", "uci": "h6f7", "dur": 1.0, "kick": 1.2}
+   ]},
+  {"name": "mate", "dur": 8, "dim": 0.5, "transition": "flash",
+   "cam": {"keys": [{"t": 0, "at": ["f7", "h8"], "pad": 0.2, "rot": 30},
+                    {"t": 1, "at": ["f7", "h8", "g7"], "pad": 0.7, "rot": 45, "ease": "inOutSine"}],
+           "drift": {"rot": 0.6, "zoom": 0}},
+   "cues": [
+    {"at": 0, "do": "sfx", "name": "mate"},
+    {"at": 0, "do": "glow", "sq": "h8", "color": "red", "pulse": 0.15},
+    {"at": 0, "do": "glow", "sq": "f7", "color": "green"},
+    {"at": 0.2, "do": "badge", "sq": "h8", "kind": "mate"},
+    {"at": 1.4, "do": "mark", "sq": ["g8", "g7", "h7"], "stagger": 0.35},
+    {"at": 2.6, "do": "sweep", "angle": 40, "dur": 1.6, "intensity": 0.45},
+    {"at": 7.0, "do": "flash", "color": "black", "strength": 1.0, "tau": 0, "attack": 1.0}
+   ]}
+ ]
+}

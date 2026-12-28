@@ -1,0 +1,3015 @@
+[
+ {
+  "slug": "reti-etudu",
+  "category": "endgame-study",
+  "title_tr": "İmkânsız Görünen Beraberlik: Réti Etüdü",
+  "hook_tr": "Şahımız iki piyonun da çok uzağında. Bu oyunu nasıl kurtarırız?",
+  "source": "Richard Réti, 1921 (published in Kagans Neueste Schachnachrichten)",
+  "orientation": "white",
+  "start_fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+  "side_to_move": "w",
+  "claim": "White draws",
+  "main_line": [
+   {
+    "uci": "h8g7",
+    "san": "Kg7",
+    "comment": "Diagonal step: towards the h-pawn AND towards c6 at the same time."
+   },
+   {
+    "uci": "h5h4",
+    "san": "h4",
+    "comment": "Black pushes; the pawn looks unstoppable."
+   },
+   {
+    "uci": "g7f6",
+    "san": "Kf6",
+    "comment": "Still diagonal, still two threats: catching h-pawn or supporting c6."
+   },
+   {
+    "uci": "a6b6",
+    "san": "Kb6",
+    "comment": "Black eliminates the c-pawn threat first."
+   },
+   {
+    "uci": "f6e5",
+    "san": "Ke5",
+    "comment": "The key point: now we threaten c7 Kb7 Kd7, queening with Black."
+   },
+   {
+    "uci": "b6c6",
+    "san": "Kxc6",
+    "comment": "Black must spend a tempo taking our pawn."
+   },
+   {
+    "uci": "e5f4",
+    "san": "Kf4",
+    "comment": "And now we are inside the h-pawn's square: it falls, draw."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 0,
+    "label": "why not chase the pawn straight down the h-file",
+    "moves": [
+     {
+      "uci": "h8h7",
+      "san": "Kh7"
+     },
+     {
+      "uci": "h5h4",
+      "san": "h4"
+     },
+     {
+      "uci": "h7g6",
+      "san": "Kg6"
+     },
+     {
+      "uci": "h4h3",
+      "san": "h3"
+     },
+     {
+      "uci": "g6f5",
+      "san": "Kf5"
+     },
+     {
+      "uci": "h3h2",
+      "san": "h2"
+     }
+    ],
+    "verdict": "Straight chase on the h-file is one tempo too slow: Black queens and wins.",
+    "eval": "#-13 (d22) pv 4. Ke6 Kb6 5. Kd6 h1=Q 6. c7 Kb7"
+   },
+   {
+    "after_ply": 0,
+    "label": "why not push our own pawn",
+    "moves": [
+     {
+      "uci": "c6c7",
+      "san": "c7"
+     },
+     {
+      "uci": "a6b7",
+      "san": "Kb7"
+     },
+     {
+      "uci": "h8g7",
+      "san": "Kg7"
+     },
+     {
+      "uci": "h5h4",
+      "san": "h4"
+     },
+     {
+      "uci": "g7f6",
+      "san": "Kf6"
+     },
+     {
+      "uci": "h4h3",
+      "san": "h3"
+     }
+    ],
+    "verdict": "Pushing our pawn alone fails: Black's king eats it and the h-pawn queens.",
+    "eval": "#-13 (d22) pv 4. c8=Q+ Kxc8 5. Kf5 h2 6. Ke4 h1=Q+"
+   },
+   {
+    "after_ply": 3,
+    "label": "Black runs with the pawn instead of Kb6",
+    "moves": [
+     {
+      "uci": "h4h3",
+      "san": "h3"
+     },
+     {
+      "uci": "f6e7",
+      "san": "Ke7"
+     },
+     {
+      "uci": "h3h2",
+      "san": "h2"
+     },
+     {
+      "uci": "c6c7",
+      "san": "c7"
+     },
+     {
+      "uci": "a6b7",
+      "san": "Kb7"
+     },
+     {
+      "uci": "e7d7",
+      "san": "Kd7"
+     },
+     {
+      "uci": "h2h1q",
+      "san": "h1=Q"
+     },
+     {
+      "uci": "c7c8q",
+      "san": "c8=Q+"
+     }
+    ],
+    "verdict": "If Black runs with the pawn, we promote too (with check): queen vs queen, draw.",
+    "eval": "+0.00 (d22) pv 6... Kb6 7. Kd6 Kb5 8. Qc5+ Ka4 9. Qc4+"
+   },
+   {
+    "after_ply": 5,
+    "label": "Black races the pawn instead of taking c6",
+    "moves": [
+     {
+      "uci": "h4h3",
+      "san": "h3"
+     },
+     {
+      "uci": "e5d6",
+      "san": "Kd6"
+     },
+     {
+      "uci": "h3h2",
+      "san": "h2"
+     },
+     {
+      "uci": "c6c7",
+      "san": "c7"
+     },
+     {
+      "uci": "b6b7",
+      "san": "Kb7"
+     },
+     {
+      "uci": "d6d7",
+      "san": "Kd7"
+     },
+     {
+      "uci": "h2h1q",
+      "san": "h1=Q"
+     },
+     {
+      "uci": "c7c8q",
+      "san": "c8=Q+"
+     }
+    ],
+    "verdict": "Same story: both sides queen, draw.",
+    "eval": "+0.00 (d22) pv 7... Kb6 8. Kd6 Kb5 9. Qc5+ Ka4 10. Qc4+"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "A king walking diagonally chases two goals at once: it runs after the h-pawn while drifting toward its own pawn.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+0.00 (narrator's view)",
+   "start_top3": [
+    [
+     "Kg7",
+     "+0.00"
+    ],
+    [
+     "c7",
+     "#-22"
+    ],
+    [
+     "Kh7",
+     "#-21"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Kg7: +0.00; 2nd best c7 #-17",
+   "end_of_main_line": "+0.00 (d24)",
+   "per_move": [
+    "ply 0 Kg7 [+0.00] best; 2nd best c7 #-17; unique",
+    "ply 1 h4 (opp): engine prefers Kb6 +0.00; played +0.00",
+    "ply 2 Kf6 [+0.00] best; 2nd best c7 #-16; unique",
+    "ply 3 Kb6 (opp): engine's top defence",
+    "ply 4 Ke5 [+0.00] best; 2nd best Kf5 #-14; unique",
+    "ply 5 Kxc6 (opp): engine's top defence",
+    "ply 6 Kf4 [+0.00] engine rank 2 (equal-result alternative); 2nd best Kf4 +0.00; not unique"
+   ]
+  }
+ },
+ {
+  "slug": "saavedra",
+  "category": "endgame-study",
+  "title_tr": "Vezir Değil, Kale! Saavedra Pozisyonu",
+  "hook_tr": "Piyonumuz vezir olmak üzere. Ama vezir çıkarırsak neden kazanamıyoruz?",
+  "source": "Fernando Saavedra, 1895 (correction of a Barbier study, Glasgow Weekly Citizen)",
+  "orientation": "white",
+  "start_fen": "8/8/1KP5/3r4/8/8/8/k7 w - - 0 1",
+  "side_to_move": "w",
+  "claim": "White wins",
+  "main_line": [
+   {
+    "uci": "c6c7",
+    "san": "c7",
+    "comment": "Push: the pawn is one step from queening."
+   },
+   {
+    "uci": "d5d6",
+    "san": "Rd6+",
+    "comment": "Rook checks from the side."
+   },
+   {
+    "uci": "b6b5",
+    "san": "Kb5",
+    "comment": "King walks up toward the rook to escape the checks."
+   },
+   {
+    "uci": "d6d5",
+    "san": "Rd5+",
+    "comment": "Check."
+   },
+   {
+    "uci": "b5b4",
+    "san": "Kb4",
+    "comment": "Keep approaching."
+   },
+   {
+    "uci": "d5d4",
+    "san": "Rd4+",
+    "comment": "Check."
+   },
+   {
+    "uci": "b4b3",
+    "san": "Kb3",
+    "comment": "Again approach."
+   },
+   {
+    "uci": "d4d3",
+    "san": "Rd3+",
+    "comment": "Last check."
+   },
+   {
+    "uci": "b3c2",
+    "san": "Kc2",
+    "comment": "Now the checks are over and c8 is ready."
+   },
+   {
+    "uci": "d3d4",
+    "san": "Rd4",
+    "comment": "The famous trick: Rd4 prepares ...Rc4+ and a stalemate."
+   },
+   {
+    "uci": "c7c8r",
+    "san": "c8=R",
+    "comment": "Underpromotion to a ROOK: no stalemate, and we threaten Ra8 mate."
+   },
+   {
+    "uci": "d4a4",
+    "san": "Ra4",
+    "comment": "Black stops the mate, but the rook is now loose on a4."
+   },
+   {
+    "uci": "c2b3",
+    "san": "Kb3",
+    "comment": "Double threat: Rc1 mate and Kxa4. White wins."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 10,
+    "label": "natural promotion to a queen",
+    "moves": [
+     {
+      "uci": "c7c8q",
+      "san": "c8=Q"
+     },
+     {
+      "uci": "d4c4",
+      "san": "Rc4+"
+     },
+     {
+      "uci": "c8c4",
+      "san": "Qxc4"
+     }
+    ],
+    "verdict": "8.c8=Q? Rc4+! 9.Qxc4 is stalemate - the queen takes all the black king's squares.",
+    "eval": "stalemate"
+   },
+   {
+    "after_ply": 2,
+    "label": "approach the rook with Kc5",
+    "moves": [
+     {
+      "uci": "b6c5",
+      "san": "Kc5"
+     },
+     {
+      "uci": "d6d1",
+      "san": "Rd1"
+     }
+    ],
+    "verdict": "2.Kc5? Rd1 and the rook gets behind the pawn: draw.",
+    "eval": "+0.00 (d22) pv 3. Kc6 Rc1+ 4. Kd6 Kb1 5. Kd7 Rxc7+"
+   },
+   {
+    "after_ply": 11,
+    "label": "Black tries the same stalemate trick",
+    "moves": [
+     {
+      "uci": "d4c4",
+      "san": "Rc4+"
+     },
+     {
+      "uci": "c8c4",
+      "san": "Rxc4"
+     }
+    ],
+    "verdict": "The same trick against the rook fails: after Rxc4 Black is NOT stalemated (a2 free) and soon Ra4 mates.",
+    "eval": "#1 (d22) pv 7... Ka2 8. Ra4#"
+   }
+  ],
+  "think_moment_ply": 10,
+  "aha": "Promoting to a queen allows stalemate; promoting to a rook avoids stalemate and creates a double threat.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+2.48 (narrator's view)",
+   "start_top3": [
+    [
+     "c7",
+     "+2.48"
+    ],
+    [
+     "Kb7",
+     "+0.00"
+    ],
+    [
+     "Ka7",
+     "+0.00"
+    ]
+   ],
+   "key_move_unique": false,
+   "key_move_note": "c8=R: #9; 2nd best Kc3 #29 is also decisive",
+   "end_of_main_line": "#5 (d24)",
+   "per_move": [
+    "ply 0 c7 [+2.53] best; 2nd best Kb7 +0.00; unique",
+    "ply 1 Rd6+ (opp): engine prefers Kb2 +2.55; played +2.75",
+    "ply 2 Kb5 [+5.67] best; 2nd best Kc5 +0.00; unique",
+    "ply 3 Rd5+ (opp): engine prefers Kb2 +5.83; played +5.83",
+    "ply 4 Kb4 [+8.30] engine rank 2 (equal-result alternative); 2nd best Kb4 +7.86; not unique",
+    "ply 5 Rd4+ (opp): engine prefers Rd2 +8.43; played +9.27",
+    "ply 6 Kb3 [#31] best; 2nd best Kc3 +9.68 is also decisive; not unique",
+    "ply 7 Rd3+ (opp): engine's top defence",
+    "ply 8 Kc2 [#26] best; only mating move; 2nd best Kb4 +0.00; unique",
+    "ply 9 Rd4 (opp): engine prefers Rf3 +80.53; played #10",
+    "ply 10 c8=R [#9] best; 2nd best Kc3 #29 is also decisive; not unique",
+    "ply 11 Ra4 (opp): engine prefers Rd2+ #7; played #7",
+    "ply 12 Kb3 [#6] best; only mating move; 2nd best Rc7 -0.03; unique"
+   ]
+  }
+ },
+ {
+  "slug": "piyon-yarmasi",
+  "category": "endgame-study",
+  "title_tr": "Üç Piyona Karşı Üç Piyon: Yarma Taktiği",
+  "hook_tr": "Şahlar çok uzakta, piyonlar kilitli. Bir piyonu nasıl vezir yaparız?",
+  "source": "well-known pattern (classic pawn breakthrough)",
+  "orientation": "white",
+  "start_fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+  "side_to_move": "w",
+  "claim": "White wins",
+  "main_line": [
+   {
+    "uci": "b5b6",
+    "san": "b6",
+    "comment": "Breakthrough: threatens to capture and queen."
+   },
+   {
+    "uci": "a7b6",
+    "san": "axb6",
+    "comment": "Natural capture."
+   },
+   {
+    "uci": "c5c6",
+    "san": "c6",
+    "comment": "Second sacrifice: the b-pawn must take."
+   },
+   {
+    "uci": "b7c6",
+    "san": "bxc6",
+    "comment": "Forced, otherwise c7 or cxb7 queens."
+   },
+   {
+    "uci": "a5a6",
+    "san": "a6",
+    "comment": "The a-pawn is free and Black's king is too far."
+   },
+   {
+    "uci": "g8f7",
+    "san": "Kf7",
+    "comment": "King races back."
+   },
+   {
+    "uci": "a6a7",
+    "san": "a7",
+    "comment": "One step to go."
+   },
+   {
+    "uci": "f7e7",
+    "san": "Ke7",
+    "comment": "Too late."
+   },
+   {
+    "uci": "a7a8q",
+    "san": "a8=Q",
+    "comment": "Queen! White wins."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "other capture",
+    "moves": [
+     {
+      "uci": "c7b6",
+      "san": "cxb6"
+     },
+     {
+      "uci": "a5a6",
+      "san": "a6"
+     },
+     {
+      "uci": "b7a6",
+      "san": "bxa6"
+     },
+     {
+      "uci": "c5c6",
+      "san": "c6"
+     }
+    ],
+    "verdict": "1...cxb6 2.a6! bxa6 3.c6 - mirror image, same result.",
+    "eval": "#20 (d22) pv 3... Kf8 4. c7 Ke7 5. c8=Q b5 6. Qxa6"
+   },
+   {
+    "after_ply": 0,
+    "label": "slow approach",
+    "moves": [
+     {
+      "uci": "a5a6",
+      "san": "a6"
+     },
+     {
+      "uci": "b7a6",
+      "san": "bxa6"
+     },
+     {
+      "uci": "c5c6",
+      "san": "c6"
+     },
+     {
+      "uci": "g8f7",
+      "san": "Kf7"
+     }
+    ],
+    "verdict": "1.a6? bxa6 and there's no breakthrough left; Black wins the race instead.",
+    "eval": "-7.47 (d22) pv 3. bxa6 Ke6 4. Kf2 Kd5 5. Ke3 Kxc6"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "Sacrifice two pawns in the middle to clear a path for the third: b6! and c6/a6.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+6.93 (narrator's view)",
+   "start_top3": [
+    [
+     "b6",
+     "+6.93"
+    ],
+    [
+     "Kg2",
+     "+0.00"
+    ],
+    [
+     "Kf2",
+     "+0.00"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "b6: +54.03; 2nd best Kf2 +0.00",
+   "end_of_main_line": "#16 (d24)",
+   "per_move": [
+    "ply 0 b6 [+54.03] best; 2nd best Kf2 +0.00; unique",
+    "ply 1 axb6 (opp): engine's top defence",
+    "ply 2 c6 [#21] best; only mating move; 2nd best axb6 +0.00; unique",
+    "ply 3 bxc6 (opp): engine's top defence",
+    "ply 4 a6 [#22] best; only mating move; 2nd best axb6 -7.71; unique",
+    "ply 5 Kf7 (opp): engine prefers b5 +9.24; played #22",
+    "ply 6 a7 [#20] best; 2nd best Kf2 #22 is also decisive; not unique",
+    "ply 7 Ke7 (opp): engine prefers b5 #21; played #19",
+    "ply 8 a8=Q [#18] engine rank 2 (equal-result alternative); 2nd best a8=Q #18 is also decisive; not unique"
+   ]
+  }
+ },
+ {
+  "slug": "pat-kurtulusu",
+  "category": "defensive-miracle",
+  "title_tr": "Kaybedilmiş Oyundan Pat Kurtuluşu",
+  "hook_tr": "Mat tehdidi var ve savunma yok gibi. Bu oyunu nasıl kurtarırız?",
+  "source": "composed for this series",
+  "orientation": "black",
+  "start_fen": "7k/1q5p/4Q2P/8/8/8/6PP/5R1K b - - 0 1",
+  "side_to_move": "b",
+  "claim": "Black draws",
+  "main_line": [
+   {
+    "uci": "b7g2",
+    "san": "Qxg2+",
+    "comment": "Queen sacrifice with check: the king must take."
+   },
+   {
+    "uci": "h1g2",
+    "san": "Kxg2",
+    "comment": "Only legal move: Kxg2 - and Black has no legal move left. Stalemate, draw."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 0,
+    "label": "defend f7/g8 with the queen",
+    "moves": [
+     {
+      "uci": "b7f7",
+      "san": "Qf7"
+     },
+     {
+      "uci": "f1f7",
+      "san": "Rxf7"
+     },
+     {
+      "uci": "h8g8",
+      "san": "Kg8"
+     },
+     {
+      "uci": "e6e8",
+      "san": "Qe8#"
+     }
+    ],
+    "verdict": "1...Qf7? 2.Rxf7 and Qe8 mate.",
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 0,
+    "label": "block on g7",
+    "moves": [
+     {
+      "uci": "b7g7",
+      "san": "Qg7"
+     },
+     {
+      "uci": "e6c8",
+      "san": "Qc8+"
+     },
+     {
+      "uci": "g7g8",
+      "san": "Qg8"
+     },
+     {
+      "uci": "c8c3",
+      "san": "Qc3+"
+     },
+     {
+      "uci": "g8g7",
+      "san": "Qg7"
+     },
+     {
+      "uci": "c3g7",
+      "san": "Qxg7#"
+     }
+    ],
+    "verdict": "1...Qg7 blocks, but Qc8+ and Qc3 mates soon.",
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 0,
+    "label": "guard the back rank",
+    "moves": [
+     {
+      "uci": "b7b8",
+      "san": "Qb8"
+     },
+     {
+      "uci": "e6f6",
+      "san": "Qf6+"
+     },
+     {
+      "uci": "h8g8",
+      "san": "Kg8"
+     },
+     {
+      "uci": "f6g7",
+      "san": "Qg7#"
+     }
+    ],
+    "verdict": "1...Qb8 2.Qf6+ Kg8 3.Qg7 mate.",
+    "eval": "checkmate"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "If our king has no legal moves, giving away our last active piece can force a stalemate.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+0.00 (narrator's view)",
+   "start_top3": [
+    [
+     "Qxg2+",
+     "+0.00"
+    ],
+    [
+     "Qg7",
+     "#-3"
+    ],
+    [
+     "Qf7",
+     "#-2"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Qxg2+: +0.00; 2nd best Qg7 #-3",
+   "end_of_main_line": "stalemate",
+   "per_move": [
+    "ply 0 Qxg2+ [+0.00] best; 2nd best Qg7 #-3; unique",
+    "ply 1 Kxg2 (opp): engine's top defence"
+   ]
+  }
+ },
+ {
+  "slug": "opera-oyunu",
+  "category": "famous-game-combination",
+  "title_tr": "Morphy'nin Opera Oyunu: Son Darbe",
+  "hook_tr": "Gelişimde çok öndeyiz ama siyah kale kapatıyor. Hücumu nasıl bitiririz?",
+  "source": "Paul Morphy vs. Duke Karl of Brunswick & Count Isouard, Paris (opera house) 1858",
+  "orientation": "white",
+  "start_fen": "3rkb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R w k - 3 13",
+  "side_to_move": "w",
+  "claim": "White wins (game ended in mate)",
+  "main_line": [
+   {
+    "uci": "d1d7",
+    "san": "Rxd7",
+    "comment": "Exchange sacrifice: remove the defender of the pin."
+   },
+   {
+    "uci": "d8d7",
+    "san": "Rxd7",
+    "comment": "Black recaptures with the rook (historical choice)."
+   },
+   {
+    "uci": "h1d1",
+    "san": "Rd1",
+    "comment": "Bring the second rook onto the pinned piece."
+   },
+   {
+    "uci": "e7e6",
+    "san": "Qe6",
+    "comment": "Black defends d7 once more with the queen (Qd6/Kd8 were a bit more stubborn)."
+   },
+   {
+    "uci": "b5d7",
+    "san": "Bxd7+",
+    "comment": "Take the rook with check."
+   },
+   {
+    "uci": "f6d7",
+    "san": "Nxd7",
+    "comment": "Forced recapture with the knight."
+   },
+   {
+    "uci": "b3b8",
+    "san": "Qb8+",
+    "comment": "Queen sacrifice! Deflects the last defender of d8."
+   },
+   {
+    "uci": "d7b8",
+    "san": "Nxb8",
+    "comment": "Forced."
+   },
+   {
+    "uci": "d1d8",
+    "san": "Rd8#",
+    "comment": "Rook mates on d8."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "other recapture",
+    "moves": [
+     {
+      "uci": "f6d7",
+      "san": "Nxd7"
+     },
+     {
+      "uci": "g5e7",
+      "san": "Bxe7"
+     },
+     {
+      "uci": "f8e7",
+      "san": "Bxe7"
+     }
+    ],
+    "verdict": "13...Nxd7 opens the bishop's diagonal: 14.Bxe7 wins the queen.",
+    "eval": "+6.08 (d22) pv 15. Qa4 O-O 16. Bxd7 Bc5 17. Rd1 Bxf2"
+   }
+  ],
+  "think_moment_ply": 6,
+  "aha": "Sacrifice material to keep the pins alive; finish with a queen sacrifice and a rook mate.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+5.95 (narrator's view)",
+   "start_top3": [
+    [
+     "Rxd7",
+     "+5.95"
+    ],
+    [
+     "Rd5",
+     "+4.40"
+    ],
+    [
+     "Rd3",
+     "+4.22"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Qb8+: #2; only mating move; 2nd best Qc3 +4.09",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Rxd7 [+5.64] best; 2nd best Rd5 +4.42; not unique",
+    "ply 1 Rxd7 (opp): engine prefers Nxd7 +5.84; played +6.87",
+    "ply 2 Rd1 [+7.49] best; 2nd best Qc3 +2.74; unique",
+    "ply 3 Qe6 (opp): engine prefers Kd8 +7.51; played +9.55",
+    "ply 4 Bxd7+ [+9.90] best; 2nd best Bxf6 +7.03; not unique",
+    "ply 5 Nxd7 (opp): engine prefers Qxd7 +9.87; played #2",
+    "ply 6 Qb8+ [#2] best; only mating move; 2nd best Qc3 +4.09; unique",
+    "ply 7 Nxb8 (opp): engine's top defence",
+    "ply 8 Rd8# [#1] best; only mating move; 2nd best a3 -7.10; unique"
+   ]
+  }
+ },
+ {
+  "slug": "lasker-thomas",
+  "category": "famous-game-combination",
+  "title_tr": "Şah Avı: Lasker–Thomas 1912",
+  "hook_tr": "Siyah şah güvende görünüyor. Onu g1'e kadar sürükleyebilir miyiz?",
+  "source": "Edward Lasker vs. George Alan Thomas, London 1912",
+  "orientation": "white",
+  "start_fen": "rn3rk1/pbppq1pp/1p2pb2/4N2Q/3PN3/3B4/PPP2PPP/R3K2R w KQ - 6 11",
+  "side_to_move": "w",
+  "claim": "forced mate (game: mate in 8; engine shows a mate in 7 exists)",
+  "main_line": [
+   {
+    "uci": "h5h7",
+    "san": "Qxh7+",
+    "comment": "Queen sacrifice!"
+   },
+   {
+    "uci": "g8h7",
+    "san": "Kxh7",
+    "comment": "Forced."
+   },
+   {
+    "uci": "e4f6",
+    "san": "Nxf6+",
+    "comment": "Double check: knight and the d3-bishop."
+   },
+   {
+    "uci": "h7h6",
+    "san": "Kh6",
+    "comment": "King forward (Kh8 allows Ng6 mate)."
+   },
+   {
+    "uci": "e5g4",
+    "san": "Neg4+",
+    "comment": "Knight check drives the king on."
+   },
+   {
+    "uci": "h6g5",
+    "san": "Kg5",
+    "comment": "Forced."
+   },
+   {
+    "uci": "h2h4",
+    "san": "h4+",
+    "comment": "Pawn check pushes the king further."
+   },
+   {
+    "uci": "g5f4",
+    "san": "Kf4",
+    "comment": "Forced."
+   },
+   {
+    "uci": "g2g3",
+    "san": "g3+",
+    "comment": "Another pawn check."
+   },
+   {
+    "uci": "f4f3",
+    "san": "Kf3",
+    "comment": "Forced."
+   },
+   {
+    "uci": "d3e2",
+    "san": "Be2+",
+    "comment": "Bishop check (O-O or Kf1 mates one move faster)."
+   },
+   {
+    "uci": "f3g2",
+    "san": "Kg2",
+    "comment": "Forced."
+   },
+   {
+    "uci": "h1h2",
+    "san": "Rh2+",
+    "comment": "Rook check."
+   },
+   {
+    "uci": "g2g1",
+    "san": "Kg1",
+    "comment": "Forced."
+   },
+   {
+    "uci": "e1d2",
+    "san": "Kd2#",
+    "comment": "King move mates - castling O-O-O would also mate."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 3,
+    "label": "king goes back to h8",
+    "moves": [
+     {
+      "uci": "h7h8",
+      "san": "Kh8"
+     },
+     {
+      "uci": "e5g6",
+      "san": "Ng6#"
+     }
+    ],
+    "verdict": "12...Kh8 13.Ng6 is mate at once.",
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 2,
+    "label": "wrong knight check Ng5+",
+    "moves": [
+     {
+      "uci": "e4g5",
+      "san": "Ng5+"
+     }
+    ],
+    "verdict": "12.Ng5+? lets the king escape; Black is winning.",
+    "eval": "-5.86 (d22) pv 12... Kh6 13. Ngf3 Bxe5 14. Nxe5 Qh4 15. O-O-O"
+   },
+   {
+    "after_ply": 14,
+    "label": "castling also mates",
+    "moves": [
+     {
+      "uci": "e1c1",
+      "san": "O-O-O#"
+     }
+    ],
+    "verdict": "18.O-O-O is also mate.",
+    "eval": "checkmate"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "A queen sacrifice drags the king out; consecutive checks walk it all the way across the board to be mated.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "#8 (narrator's view)",
+   "start_top3": [
+    [
+     "Qxh7+",
+     "#8"
+    ],
+    [
+     "Nxf6+",
+     "+0.59"
+    ],
+    [
+     "O-O",
+     "+0.34"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Qxh7+: #8; only mating move; 2nd best Nxf6+ +0.59",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Qxh7+ [#8] best; only mating move; 2nd best Nxf6+ +0.59; unique",
+    "ply 1 Kxh7 (opp): engine's top defence",
+    "ply 2 Nxf6+ [#7] best; only mating move; 2nd best Ng5+ -3.70; unique",
+    "ply 3 Kh6 (opp): engine's top defence",
+    "ply 4 Neg4+ [#5] best; only mating move; 2nd best Nfg4+ +1.64; unique",
+    "ply 5 Kg5 (opp): engine's top defence",
+    "ply 6 h4+ [#4] engine rank 2 (equal-result alternative); 2nd best h4+ #4 is also decisive; not unique",
+    "ply 7 Kf4 (opp): engine's top defence",
+    "ply 8 g3+ [#3] best; 2nd best Ne5 #5 is also decisive; not unique",
+    "ply 9 Kf3 (opp): engine's top defence",
+    "ply 10 Be2+ [#2] engine rank 3 (equal-result alternative); 2nd best Kf1 #2 is also decisive; not unique",
+    "ply 11 Kg2 (opp): engine's top defence",
+    "ply 12 Rh2+ [#2] best; 2nd best O-O-O #2 is also decisive; not unique",
+    "ply 13 Kg1 (opp): engine's top defence",
+    "ply 14 Kd2# [#1] best; 2nd best O-O-O# #1 is also decisive; not unique"
+   ]
+  }
+ },
+ {
+  "slug": "philidor-mirasi",
+  "category": "mating-pattern",
+  "title_tr": "Philidor'un Mirası: Boğmaca Mat",
+  "hook_tr": "Siyahın veziri tehdit ediyor. Tek bir atla şahı boğabilir miyiz?",
+  "source": "well-known pattern (Philidor's legacy / smothered mate)",
+  "orientation": "white",
+  "start_fen": "r6k/6pp/1q6/6N1/2Q5/8/5PPP/6K1 w - - 0 1",
+  "side_to_move": "w",
+  "claim": "mate in 4",
+  "main_line": [
+   {
+    "uci": "g5f7",
+    "san": "Nf7+",
+    "comment": "Fork-check: king must move."
+   },
+   {
+    "uci": "h8g8",
+    "san": "Kg8",
+    "comment": "Forced."
+   },
+   {
+    "uci": "f7h6",
+    "san": "Nh6+",
+    "comment": "Double check (knight + queen): the king must move."
+   },
+   {
+    "uci": "g8h8",
+    "san": "Kh8",
+    "comment": "Kf8 allows Qf7 mate."
+   },
+   {
+    "uci": "c4g8",
+    "san": "Qg8+",
+    "comment": "Queen sacrifice! The rook must take."
+   },
+   {
+    "uci": "a8g8",
+    "san": "Rxg8",
+    "comment": "Forced - the king is now surrounded by its own pieces."
+   },
+   {
+    "uci": "h6f7",
+    "san": "Nf7#",
+    "comment": "Smothered mate."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 3,
+    "label": "king goes to f8",
+    "moves": [
+     {
+      "uci": "g8f8",
+      "san": "Kf8"
+     },
+     {
+      "uci": "c4f7",
+      "san": "Qf7#"
+     }
+    ],
+    "verdict": "2...Kf8 3.Qf7 mate.",
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 0,
+    "label": "queen check first",
+    "moves": [
+     {
+      "uci": "c4g8",
+      "san": "Qg8+"
+     },
+     {
+      "uci": "h8g8",
+      "san": "Kxg8"
+     }
+    ],
+    "verdict": "1.Qg8+? Kxg8 just loses the queen.",
+    "eval": "#-17 (d22) pv 2. g3 Qc6 3. Kf1 Qc1+ 4. Ke2 Qxg5"
+   }
+  ],
+  "think_moment_ply": 4,
+  "aha": "Double check forces the king into the corner, a queen sacrifice blocks it in with its own rook: smothered mate.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "#4 (narrator's view)",
+   "start_top3": [
+    [
+     "Nf7+",
+     "#4"
+    ],
+    [
+     "h4",
+     "-0.02"
+    ],
+    [
+     "g3",
+     "-0.04"
+    ]
+   ],
+   "key_move_unique": false,
+   "key_move_note": "Qg8+: #2; 2nd best Nf7+ #4 is also decisive",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Nf7+ [#4] best; only mating move; 2nd best h4 -0.06; unique",
+    "ply 1 Kg8 (opp): engine's top defence",
+    "ply 2 Nh6+ [#3] best; 2nd best Ng5+ #5 is also decisive; not unique",
+    "ply 3 Kh8 (opp): engine's top defence",
+    "ply 4 Qg8+ [#2] best; 2nd best Nf7+ #4 is also decisive; not unique",
+    "ply 5 Rxg8 (opp): engine's top defence",
+    "ply 6 Nf7# [#1] best; only mating move; 2nd best g4 #-8; unique"
+   ]
+  }
+ },
+ {
+  "slug": "marshall-qg3",
+  "category": "famous-game-combination",
+  "title_tr": "Altın Yağmuru: Marshall'ın Vezir Hamlesi",
+  "hook_tr": "Vezirimiz alınacak gibi. Onu kurtarmak yerine en zehirli kareye koyalım mı?",
+  "source": "Stepan Levitsky vs. Frank Marshall, Breslau 1912",
+  "orientation": "black",
+  "start_fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - - 1 23",
+  "side_to_move": "b",
+  "claim": "Black wins",
+  "main_line": [
+   {
+    "uci": "c3g3",
+    "san": "Qg3",
+    "comment": "The queen goes to g3, attacked three times - and White resigned."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "take with h-pawn",
+    "moves": [
+     {
+      "uci": "h2g3",
+      "san": "hxg3"
+     },
+     {
+      "uci": "d4e2",
+      "san": "Ne2#"
+     }
+    ],
+    "verdict": "24.hxg3 Ne2 mate.",
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 1,
+    "label": "take with f-pawn",
+    "moves": [
+     {
+      "uci": "f2g3",
+      "san": "fxg3"
+     },
+     {
+      "uci": "d4e2",
+      "san": "Ne2+"
+     },
+     {
+      "uci": "g1h1",
+      "san": "Kh1"
+     },
+     {
+      "uci": "f8f1",
+      "san": "Rxf1#"
+     }
+    ],
+    "verdict": "24.fxg3 Ne2+ 25.Kh1 Rxf1 mate.",
+    "eval": "checkmate"
+   },
+   {
+    "after_ply": 1,
+    "label": "take with queen",
+    "moves": [
+     {
+      "uci": "g5g3",
+      "san": "Qxg3"
+     },
+     {
+      "uci": "d4e2",
+      "san": "Ne2+"
+     },
+     {
+      "uci": "g1h1",
+      "san": "Kh1"
+     },
+     {
+      "uci": "e2g3",
+      "san": "Nxg3+"
+     }
+    ],
+    "verdict": "24.Qxg3 Ne2+ 25.Kh1 Nxg3+ and Black stays a piece up.",
+    "eval": "+5.25 (d22) pv 26. Kg1 Rh5 27. Rxh5 Nxh5 28. Rb1 Rf7"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "A queen can be offered on a square where every capture loses: each recapture opens a different mate or fork.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+5.32 (narrator's view)",
+   "start_top3": [
+    [
+     "Qg3",
+     "+5.32"
+    ],
+    [
+     "Qa3",
+     "+4.79"
+    ],
+    [
+     "Qb2",
+     "+4.61"
+    ]
+   ],
+   "key_move_unique": false,
+   "key_move_note": "Qg3: +5.25; 2nd best Qa3 +4.86",
+   "end_of_main_line": "+5.34 (d24)",
+   "per_move": [
+    "ply 0 Qg3 [+5.25] best; 2nd best Qa3 +4.86; not unique"
+   ]
+  }
+ },
+ {
+  "slug": "legal-tuzagi",
+  "category": "opening-trap",
+  "title_tr": "Vezirini Ver, Mat Et: Légal Tuzağı",
+  "hook_tr": "Fil vezirimize bağlı. Ama veziri feda edebilirsek ne olur?",
+  "source": "Légal de Kermeur vs. Saint Brie, Paris 1750 (traditional attribution)",
+  "orientation": "white",
+  "start_fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+  "side_to_move": "w",
+  "claim": "White wins material (mate if Black takes the queen)",
+  "main_line": [
+   {
+    "uci": "f3e5",
+    "san": "Nxe5",
+    "comment": "Ignore the pin and grab e5!"
+   },
+   {
+    "uci": "g4d1",
+    "san": "Bxd1",
+    "comment": "Greedy - Black takes the queen."
+   },
+   {
+    "uci": "c4f7",
+    "san": "Bxf7+",
+    "comment": "Check: the king must step forward."
+   },
+   {
+    "uci": "e8e7",
+    "san": "Ke7",
+    "comment": "Forced."
+   },
+   {
+    "uci": "c3d5",
+    "san": "Nd5#",
+    "comment": "Mate by three minor pieces."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "correct reply",
+    "moves": [
+     {
+      "uci": "d6e5",
+      "san": "dxe5"
+     },
+     {
+      "uci": "d1g4",
+      "san": "Qxg4"
+     }
+    ],
+    "verdict": "5...dxe5 is correct; 6.Qxg4 and we are a clean pawn up.",
+    "eval": "+2.13 (d22) pv 6... Nc6 7. d3 Na5 8. Qg3 Qd6 9. O-O"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "A pin on the queen is only a 'relative' pin: ignore it and the minor pieces mate.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+2.13 (narrator's view)",
+   "start_top3": [
+    [
+     "Nxe5",
+     "+2.13"
+    ],
+    [
+     "d4",
+     "+1.19"
+    ],
+    [
+     "h3",
+     "+0.98"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Nxe5: +2.13; 2nd best d4 +1.23",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Nxe5 [+2.13] best; 2nd best d4 +1.23; unique",
+    "ply 1 Bxd1 (opp): engine prefers dxe5 +2.06; played #2",
+    "ply 2 Bxf7+ [#2] best; only mating move; 2nd best Nxf7 -2.97; unique",
+    "ply 3 Ke7 (opp): engine's top defence",
+    "ply 4 Nd5# [#1] best; only mating move; 2nd best d4 -3.74; unique"
+   ]
+  }
+ },
+ {
+  "slug": "yuzyilin-oyunu",
+  "category": "famous-game-combination",
+  "title_tr": "Yüzyılın Oyunu: 13 Yaşındaki Fischer'in Vezir Fedası",
+  "hook_tr": "Vezirimiz saldırı altında. Fischer neden onu bilerek verdi?",
+  "source": "Donald Byrne vs. Robert James Fischer, Rosenwald Memorial, New York 1956",
+  "orientation": "black",
+  "start_fen": "r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17",
+  "side_to_move": "b",
+  "claim": "Black wins",
+  "main_line": [
+   {
+    "uci": "g4e6",
+    "san": "Be6",
+    "comment": "Bishop offers itself and leaves the queen hanging!"
+   },
+   {
+    "uci": "c5b6",
+    "san": "Bxb6",
+    "comment": "Byrne takes the queen (Qxc3 was a better try)."
+   },
+   {
+    "uci": "e6c4",
+    "san": "Bxc4+",
+    "comment": "Check with gain of material starts."
+   },
+   {
+    "uci": "f1g1",
+    "san": "Kg1",
+    "comment": "Forced."
+   },
+   {
+    "uci": "c3e2",
+    "san": "Ne2+",
+    "comment": "Knight check - windmill begins."
+   },
+   {
+    "uci": "g1f1",
+    "san": "Kf1",
+    "comment": "Forced."
+   },
+   {
+    "uci": "e2d4",
+    "san": "Nxd4+",
+    "comment": "Pick up the d4-pawn with check."
+   },
+   {
+    "uci": "f1g1",
+    "san": "Kg1",
+    "comment": "Forced."
+   },
+   {
+    "uci": "d4e2",
+    "san": "Ne2+",
+    "comment": "Back with check."
+   },
+   {
+    "uci": "g1f1",
+    "san": "Kf1",
+    "comment": "Forced."
+   },
+   {
+    "uci": "e2c3",
+    "san": "Nc3+",
+    "comment": "Knight check again; the rook will fall too."
+   },
+   {
+    "uci": "f1g1",
+    "san": "Kg1",
+    "comment": "Forced."
+   },
+   {
+    "uci": "a7b6",
+    "san": "axb6",
+    "comment": "Now take the bishop: Black has far too much material."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "decline the queen",
+    "moves": [
+     {
+      "uci": "c4e6",
+      "san": "Bxe6"
+     },
+     {
+      "uci": "b6b5",
+      "san": "Qb5+"
+     },
+     {
+      "uci": "f1g1",
+      "san": "Kg1"
+     },
+     {
+      "uci": "c3e2",
+      "san": "Ne2+"
+     },
+     {
+      "uci": "g1f1",
+      "san": "Kf1"
+     },
+     {
+      "uci": "e2g3",
+      "san": "Ng3+"
+     },
+     {
+      "uci": "f1g1",
+      "san": "Kg1"
+     },
+     {
+      "uci": "b5f1",
+      "san": "Qf1+"
+     },
+     {
+      "uci": "d1f1",
+      "san": "Rxf1"
+     },
+     {
+      "uci": "g3e2",
+      "san": "Ne2#"
+     }
+    ],
+    "verdict": "18.Bxe6 Qb5+ 19.Kg1 Ne2+ 20.Kf1 Ng3+ 21.Kg1 Qf1+ 22.Rxf1 Ne2 mate.",
+    "eval": "checkmate"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "Giving up the queen for a windmill of discovered and knight checks wins far more material.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+2.14 (narrator's view)",
+   "start_top3": [
+    [
+     "Be6",
+     "+2.14"
+    ],
+    [
+     "Nb5",
+     "-0.75"
+    ],
+    [
+     "Nb1",
+     "-1.44"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Be6: +2.15; 2nd best Nb5 -0.89",
+   "end_of_main_line": "+6.21 (d24)",
+   "per_move": [
+    "ply 0 Be6 [+2.15] best; 2nd best Nb5 -0.89; unique",
+    "ply 1 Bxb6 (opp): engine prefers Qxc3 +2.19; played +5.60",
+    "ply 2 Bxc4+ [+5.90] best; 2nd best Nxd1 -3.66; unique",
+    "ply 3 Kg1 (opp): engine's top defence",
+    "ply 4 Ne2+ [+6.00] best; 2nd best Nxd1 +1.09; unique",
+    "ply 5 Kf1 (opp): engine's top defence",
+    "ply 6 Nxd4+ [+6.25] engine rank 2 (equal-result alternative); 2nd best Nxd4+ +6.24; not unique",
+    "ply 7 Kg1 (opp): engine's top defence",
+    "ply 8 Ne2+ [+6.20] best; 2nd best axb6 +5.67; not unique",
+    "ply 9 Kf1 (opp): engine's top defence",
+    "ply 10 Nc3+ [+6.37] best; 2nd best Nd4+ +6.33; not unique",
+    "ply 11 Kg1 (opp): engine's top defence",
+    "ply 12 axb6 [+6.33] best; 2nd best Ne2+ +6.33; not unique"
+   ]
+  }
+ },
+ {
+  "slug": "lucena-kopru",
+  "category": "theoretical-endgame",
+  "title_tr": "Kale Oyunsonunun Sırrı: Lucena Köprüsü",
+  "hook_tr": "Şahımız piyonun önünde hapis. Kale şahlarından nasıl kaçarız?",
+  "source": "Lucena position (named after Luis Ramírez de Lucena, c. 1497); standard theoretical method",
+  "orientation": "white",
+  "start_fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+  "side_to_move": "w",
+  "claim": "White wins",
+  "main_line": [
+   {
+    "uci": "c1d1",
+    "san": "Rd1+",
+    "comment": "Push the black king one file further away."
+   },
+   {
+    "uci": "d7e7",
+    "san": "Ke7",
+    "comment": "King steps aside."
+   },
+   {
+    "uci": "d1d4",
+    "san": "Rd4",
+    "comment": "The bridge rook to the 4th rank (Rd5/Kc7 also win)."
+   },
+   {
+    "uci": "a2a1",
+    "san": "Ra1",
+    "comment": "Black waits."
+   },
+   {
+    "uci": "b8c7",
+    "san": "Kc7",
+    "comment": "Now the king walks out."
+   },
+   {
+    "uci": "a1c1",
+    "san": "Rc1+",
+    "comment": "Checks begin."
+   },
+   {
+    "uci": "c7b6",
+    "san": "Kb6",
+    "comment": "Approach the rook."
+   },
+   {
+    "uci": "c1b1",
+    "san": "Rb1+",
+    "comment": "Check."
+   },
+   {
+    "uci": "b6c6",
+    "san": "Kc6",
+    "comment": "Keep coming."
+   },
+   {
+    "uci": "b1c1",
+    "san": "Rc1+",
+    "comment": "Check."
+   },
+   {
+    "uci": "c6b5",
+    "san": "Kb5",
+    "comment": "Last step."
+   },
+   {
+    "uci": "c1b1",
+    "san": "Rb1+",
+    "comment": "Check."
+   },
+   {
+    "uci": "d4b4",
+    "san": "Rb4",
+    "comment": "Block with the bridge - no more checks, b8 queens."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "Black king stays near with Ke6",
+    "moves": [
+     {
+      "uci": "d7e6",
+      "san": "Ke6"
+     },
+     {
+      "uci": "b8c7",
+      "san": "Kc7"
+     }
+    ],
+    "verdict": "1...Ke6 is more stubborn, but then the king simply walks out with Kc7.",
+    "eval": "+46.12 (d22) pv 2... Rc2+ 3. Kb8 Ke5 4. Rb1 Ke4 5. Rb4+"
+   },
+   {
+    "after_ply": 2,
+    "label": "walk out before building the bridge",
+    "moves": [
+     {
+      "uci": "b8c7",
+      "san": "Kc7"
+     },
+     {
+      "uci": "a2c2",
+      "san": "Rc2+"
+     },
+     {
+      "uci": "c7b6",
+      "san": "Kb6"
+     },
+     {
+      "uci": "c2b2",
+      "san": "Rb2+"
+     },
+     {
+      "uci": "b6c6",
+      "san": "Kc6"
+     },
+     {
+      "uci": "b2c2",
+      "san": "Rc2+"
+     },
+     {
+      "uci": "c6b5",
+      "san": "Kb5"
+     },
+     {
+      "uci": "c2b2",
+      "san": "Rb2+"
+     }
+    ],
+    "verdict": "Leaving early: endless checks, our king must come back - the bridge is the clean way.",
+    "eval": "+6.41 (d22) pv 6. Kc6 Rc2+ 7. Kb6 Rb2+ 8. Kc7 Rc2+"
+   }
+  ],
+  "think_moment_ply": 2,
+  "aha": "Build a bridge: put the rook on the 4th rank so it can block the checks.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+5.70 (narrator's view)",
+   "start_top3": [
+    [
+     "Rb1",
+     "+5.70"
+    ],
+    [
+     "Rd1+",
+     "+5.59"
+    ],
+    [
+     "Rc7+",
+     "+4.92"
+    ]
+   ],
+   "key_move_unique": false,
+   "key_move_note": "Rd4: #29; 2nd best Rb1 +80.53 is also decisive",
+   "end_of_main_line": "#13 (d24)",
+   "per_move": [
+    "ply 0 Rd1+ [+67.95] engine rank 3 (equal-result alternative); 2nd best Rc7+ +26.16; not unique",
+    "ply 1 Ke7 (opp): engine's top defence",
+    "ply 2 Rd4 [#29] engine rank 3 (equal-result alternative); 2nd best Rb1 +80.53 is also decisive; not unique",
+    "ply 3 Ra1 (opp): engine's top defence",
+    "ply 4 Kc7 [#25] best; 2nd best Rd5 #28 is also decisive; not unique",
+    "ply 5 Rc1+ (opp): engine prefers Rb1 +12.23; played #24",
+    "ply 6 Kb6 [#23] best; 2nd best Kb8 #24 is also decisive; not unique",
+    "ply 7 Rb1+ (opp): engine's top defence",
+    "ply 8 Kc6 [#19] best; 2nd best Ka7 #30 is also decisive; not unique",
+    "ply 9 Rc1+ (opp): engine prefers Kf6 #17; played #16",
+    "ply 10 Kb5 [#16] best; 2nd best Kd5 #19 is also decisive; not unique",
+    "ply 11 Rb1+ (opp): engine's top defence",
+    "ply 12 Rb4 [#14] best; 2nd best Kc6 #18 is also decisive; not unique"
+   ]
+  }
+ },
+ {
+  "slug": "fil-tuzagi-elephant",
+  "category": "opening-trap",
+  "title_tr": "Fil Tuzağı: Piyon Kapan Atı Yakalamak",
+  "hook_tr": "Rakip piyonu aldı, atımız bağlı görünüyor. Gerçekten bağlı mı?",
+  "source": "well-known opening trap (Elephant trap, Queen's Gambit Declined)",
+  "orientation": "black",
+  "start_fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+  "side_to_move": "b",
+  "claim": "Black wins a piece",
+  "main_line": [
+   {
+    "uci": "f6d5",
+    "san": "Nxd5",
+    "comment": "Take the knight - the queen is left 'hanging'."
+   },
+   {
+    "uci": "g5d8",
+    "san": "Bxd8",
+    "comment": "White grabs the queen."
+   },
+   {
+    "uci": "f8b4",
+    "san": "Bb4+",
+    "comment": "Check! Win the queen back."
+   },
+   {
+    "uci": "d1d2",
+    "san": "Qd2",
+    "comment": "Forced (Ke2? Kxd8)."
+   },
+   {
+    "uci": "b4d2",
+    "san": "Bxd2+",
+    "comment": "Take the queen."
+   },
+   {
+    "uci": "e1d2",
+    "san": "Kxd2",
+    "comment": "Forced."
+   },
+   {
+    "uci": "e8d8",
+    "san": "Kxd8",
+    "comment": "Take the bishop: we are a whole knight up."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "White retreats the bishop instead",
+    "moves": [
+     {
+      "uci": "g5d2",
+      "san": "Bd2"
+     }
+    ],
+    "verdict": "7.Bd2 and we are simply a piece up.",
+    "eval": "+4.08 (d22) pv 7... N7f6 8. f3 Nb6 9. e4 Qxd4 10. Ne2"
+   },
+   {
+    "after_ply": 2,
+    "label": "why not take the bishop at once",
+    "moves": [
+     {
+      "uci": "e8d8",
+      "san": "Kxd8"
+     }
+    ],
+    "verdict": "7...Kxd8? We lose the queen for two minor pieces.",
+    "eval": "-4.77 (d22) pv 8. a3 Bd6 9. Nf3 Re8 10. g3 f5"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "A pin against the queen is not absolute: give the queen, check, and win it back with interest.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+4.08 (narrator's view)",
+   "start_top3": [
+    [
+     "Nxd5",
+     "+4.08"
+    ],
+    [
+     "h6",
+     "-1.03"
+    ],
+    [
+     "c6",
+     "-1.20"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Nxd5: +4.11; 2nd best h6 -1.02",
+   "end_of_main_line": "+3.47 (d24)",
+   "per_move": [
+    "ply 0 Nxd5 [+4.11] best; 2nd best h6 -1.02; unique",
+    "ply 1 Bxd8 (opp): engine's top defence",
+    "ply 2 Bb4+ [+4.11] best; 2nd best Kxd8 -4.74; unique",
+    "ply 3 Qd2 (opp): engine's top defence",
+    "ply 4 Bxd2+ [+4.04] engine rank 2 (equal-result alternative); 2nd best Bxd2+ +3.62; not unique",
+    "ply 5 Kxd2 (opp): engine's top defence",
+    "ply 6 Kxd8 [+3.52] best; 2nd best f6 -0.19; unique"
+   ]
+  }
+ },
+ {
+  "slug": "anastasia-mati",
+  "category": "mating-pattern",
+  "title_tr": "Anastasya Matı: Atla Kalenin Ortaklığı",
+  "hook_tr": "Vezirimiz h7'ye bakıyor ama şah kaçıyor. Nasıl kilitleriz?",
+  "source": "well-known pattern (Anastasia's mate)",
+  "orientation": "white",
+  "start_fen": "q4rk1/5ppp/8/3N3Q/8/4R3/5PPP/6K1 w - - 0 1",
+  "side_to_move": "w",
+  "claim": "mate in 3",
+  "main_line": [
+   {
+    "uci": "d5e7",
+    "san": "Ne7+",
+    "comment": "Knight check: the king must go to h8."
+   },
+   {
+    "uci": "g8h8",
+    "san": "Kh8",
+    "comment": "Forced."
+   },
+   {
+    "uci": "h5h7",
+    "san": "Qxh7+",
+    "comment": "Queen sacrifice opens the h-file."
+   },
+   {
+    "uci": "h8h7",
+    "san": "Kxh7",
+    "comment": "Forced."
+   },
+   {
+    "uci": "e3h3",
+    "san": "Rh3#",
+    "comment": "Rook mate on the h-file."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 0,
+    "label": "queen sacrifice first",
+    "moves": [
+     {
+      "uci": "h5h7",
+      "san": "Qxh7+"
+     },
+     {
+      "uci": "g8h7",
+      "san": "Kxh7"
+     },
+     {
+      "uci": "e3h3",
+      "san": "Rh3+"
+     },
+     {
+      "uci": "h7g6",
+      "san": "Kg6"
+     }
+    ],
+    "verdict": "1.Qxh7+? first: the king escapes via g6 and we're just down a queen.",
+    "eval": "-4.71 (d22) pv 3. Rg3+ Kf5 4. Ne3+ Ke6 5. Nf1 Rb8"
+   }
+  ],
+  "think_moment_ply": 2,
+  "aha": "Knight on e7 locks g6/g8; queen sacrifice drags the king to h7 for a rook mate on the h-file.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "#3 (narrator's view)",
+   "start_top3": [
+    [
+     "Ne7+",
+     "#3"
+    ],
+    [
+     "Re1",
+     "+5.00"
+    ],
+    [
+     "Qe5",
+     "+4.96"
+    ]
+   ],
+   "key_move_unique": false,
+   "key_move_note": "Qxh7+: #2; 2nd best h4 +5.07 is also decisive",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Ne7+ [#3] best; 2nd best h4 +5.15 is also decisive; not unique",
+    "ply 1 Kh8 (opp): engine's top defence",
+    "ply 2 Qxh7+ [#2] best; 2nd best h4 +5.07 is also decisive; not unique",
+    "ply 3 Kxh7 (opp): engine's top defence",
+    "ply 4 Rh3# [#1] best; only mating move; 2nd best h3 -4.16; unique"
+   ]
+  }
+ },
+ {
+  "slug": "boden-mati",
+  "category": "famous-game-combination",
+  "title_tr": "Boden Matı: İki Fil Çapraz Ateş",
+  "hook_tr": "Beyaz uzun rok attı. İki filimizle mat var mı?",
+  "source": "Schulder vs. Samuel Boden, London 1853 (line verified; attribution from memory)",
+  "orientation": "black",
+  "start_fen": "2k1rb1r/ppp3pp/2n2q2/3B1b2/5P2/2P1BQ2/PP1N1P1P/2KR3R b - - 0 14",
+  "side_to_move": "b",
+  "claim": "mate in 2",
+  "main_line": [
+   {
+    "uci": "f6c3",
+    "san": "Qxc3+",
+    "comment": "Queen sacrifice on c3!"
+   },
+   {
+    "uci": "b2c3",
+    "san": "bxc3",
+    "comment": "Forced."
+   },
+   {
+    "uci": "f8a3",
+    "san": "Ba3#",
+    "comment": "Criss-cross bishop mate."
+   }
+  ],
+  "side_lines": [],
+  "think_moment_ply": 0,
+  "aha": "Two bishops on crossing diagonals mate a castled-long king once a sacrifice opens b2.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "#2 (narrator's view)",
+   "start_top3": [
+    [
+     "Qxc3+",
+     "#2"
+    ],
+    [
+     "Ba3",
+     "-0.93"
+    ],
+    [
+     "Bg6",
+     "-1.04"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Qxc3+: #2; only mating move; 2nd best Ba3 -0.76",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Qxc3+ [#2] best; only mating move; 2nd best Ba3 -0.76; unique",
+    "ply 1 bxc3 (opp): engine's top defence",
+    "ply 2 Ba3# [#1] best; only mating move; 2nd best Rxe3 -2.25; unique"
+   ]
+  }
+ },
+ {
+  "slug": "torre-degirmen",
+  "category": "famous-game-combination",
+  "title_tr": "Değirmen: Torre–Lasker 1925",
+  "hook_tr": "Vezirimiz alınıyor. Bırakırsak ne kazanırız?",
+  "source": "Carlos Torre vs. Emanuel Lasker, Moscow 1925",
+  "orientation": "white",
+  "start_fen": "r3rnk1/pb3pp1/3pp2p/1q4BQ/1P1P4/4N1R1/P4PPP/4R1K1 w - - 4 25",
+  "side_to_move": "w",
+  "claim": "White wins material (winning ending)",
+  "main_line": [
+   {
+    "uci": "g5f6",
+    "san": "Bf6",
+    "comment": "Bf6!! - the g7-pawn is pinned, so it cannot take."
+   },
+   {
+    "uci": "b5h5",
+    "san": "Qxh5",
+    "comment": "Black takes the queen."
+   },
+   {
+    "uci": "g3g7",
+    "san": "Rxg7+",
+    "comment": "Windmill starts."
+   },
+   {
+    "uci": "g8h8",
+    "san": "Kh8",
+    "comment": "Forced."
+   },
+   {
+    "uci": "g7f7",
+    "san": "Rxf7+",
+    "comment": "Discovered check, taking f7."
+   },
+   {
+    "uci": "h8g8",
+    "san": "Kg8",
+    "comment": "Forced."
+   },
+   {
+    "uci": "f7g7",
+    "san": "Rg7+",
+    "comment": "Back with check."
+   },
+   {
+    "uci": "g8h8",
+    "san": "Kh8",
+    "comment": "Forced."
+   },
+   {
+    "uci": "g7b7",
+    "san": "Rxb7+",
+    "comment": "Grab the b7-bishop."
+   },
+   {
+    "uci": "h8g8",
+    "san": "Kg8",
+    "comment": "Forced."
+   },
+   {
+    "uci": "b7g7",
+    "san": "Rg7+",
+    "comment": "Back again."
+   },
+   {
+    "uci": "g8h8",
+    "san": "Kh8",
+    "comment": "Forced."
+   },
+   {
+    "uci": "g7g5",
+    "san": "Rg5+",
+    "comment": "Now head for the queen."
+   },
+   {
+    "uci": "h8h7",
+    "san": "Kh7",
+    "comment": "Forced."
+   },
+   {
+    "uci": "g5h5",
+    "san": "Rxh5",
+    "comment": "Take the queen back."
+   },
+   {
+    "uci": "h7g6",
+    "san": "Kg6",
+    "comment": "King attacks the bishop."
+   },
+   {
+    "uci": "h5h3",
+    "san": "Rh3",
+    "comment": "Save the rook."
+   },
+   {
+    "uci": "g6f6",
+    "san": "Kxf6",
+    "comment": "Takes bishop."
+   },
+   {
+    "uci": "h3h6",
+    "san": "Rxh6+",
+    "comment": "Take h6: White ends up a pawn up in a winning ending."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "Black declines the queen trade",
+    "moves": [
+     {
+      "uci": "b5d7",
+      "san": "Qd7"
+     },
+     {
+      "uci": "h5h6",
+      "san": "Qxh6"
+     }
+    ],
+    "verdict": "25...Qd7 26.Qxh6 and Qh8 mate is coming.",
+    "eval": "#1 (d22) pv 26... g6 27. Qh8#"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "Discovered checks with a rook and bishop act like a windmill: every swing grabs a piece.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+4.75 (narrator's view)",
+   "start_top3": [
+    [
+     "Bf6",
+     "+4.75"
+    ],
+    [
+     "a4",
+     "+0.03"
+    ],
+    [
+     "Rc1",
+     "-0.51"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Bf6: +4.76; 2nd best a4 +0.00",
+   "end_of_main_line": "+4.53 (d24)",
+   "per_move": [
+    "ply 0 Bf6 [+4.76] best; 2nd best a4 +0.00; unique",
+    "ply 1 Qxh5 (opp): engine's top defence",
+    "ply 2 Rxg7+ [+4.76] best; 2nd best Bxg7 -4.72; unique",
+    "ply 3 Kh8 (opp): engine's top defence",
+    "ply 4 Rxf7+ [+4.83] not in top3, eval +4.84; 2nd best Rg4+ +4.82; not unique",
+    "ply 5 Kg8 (opp): engine's top defence",
+    "ply 6 Rg7+ [+4.80] best; 2nd best Rxb7 -3.77; unique",
+    "ply 7 Kh8 (opp): engine's top defence",
+    "ply 8 Rxb7+ [+4.77] engine rank 3 (equal-result alternative); 2nd best Rg5+ +4.77; not unique",
+    "ply 9 Kg8 (opp): engine's top defence",
+    "ply 10 Rg7+ [+4.75] best; 2nd best g4 -2.78; unique",
+    "ply 11 Kh8 (opp): engine's top defence",
+    "ply 12 Rg5+ [+4.78] engine rank 3 (equal-result alternative); 2nd best Rg3+ +4.77; not unique",
+    "ply 13 Kh7 (opp): engine's top defence",
+    "ply 14 Rxh5 [+4.78] engine rank 2 (equal-result alternative); 2nd best Rxh5 +4.73; not unique",
+    "ply 15 Kg6 (opp): engine's top defence",
+    "ply 16 Rh3 [+4.76] engine rank 2 (equal-result alternative); 2nd best Rh3 +4.51; not unique",
+    "ply 17 Kxf6 (opp): engine's top defence",
+    "ply 18 Rxh6+ [+4.52] best; 2nd best Nc4 +4.40; not unique"
+   ]
+  }
+ },
+ {
+  "slug": "lasker-tuzagi-albin",
+  "category": "opening-trap",
+  "title_tr": "Ata Terfi! Albin'de Lasker Tuzağı",
+  "hook_tr": "Piyonumuz terfi ediyor ama vezir değil. Neden at?",
+  "source": "well-known opening trap (Lasker trap, Albin Countergambit)",
+  "orientation": "black",
+  "start_fen": "rnbqkbnr/ppp2ppp/8/4P3/2Pp4/4P3/PP3PPP/RNBQKBNR b KQkq - 0 4",
+  "side_to_move": "b",
+  "claim": "trap: Black wins material if White plays 6.Bxb4? (objectively equal)",
+  "main_line": [
+   {
+    "uci": "f8b4",
+    "san": "Bb4+",
+    "comment": "Check."
+   },
+   {
+    "uci": "c1d2",
+    "san": "Bd2",
+    "comment": "Natural block."
+   },
+   {
+    "uci": "d4e3",
+    "san": "dxe3",
+    "comment": "Counter-attack on e3."
+   },
+   {
+    "uci": "d2b4",
+    "san": "Bxb4",
+    "comment": "The mistake: White takes the bishop (fxe3 was correct)."
+   },
+   {
+    "uci": "e3f2",
+    "san": "exf2+",
+    "comment": "Check!"
+   },
+   {
+    "uci": "e1e2",
+    "san": "Ke2",
+    "comment": "King must move (Kd2 is illegal, queen on d-file)."
+   },
+   {
+    "uci": "f2g1n",
+    "san": "fxg1=N+",
+    "comment": "Knight promotion with check!"
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 5,
+    "label": "king takes the pawn",
+    "moves": [
+     {
+      "uci": "e1f2",
+      "san": "Kxf2"
+     },
+     {
+      "uci": "d8d1",
+      "san": "Qxd1"
+     }
+    ],
+    "verdict": "7.Kxf2 Qxd1 - Black wins the queen.",
+    "eval": "+6.17 (d22) pv 8. Nf3 Nh6 9. h3 Nc6 10. Bc3 Be6"
+   },
+   {
+    "after_ply": 3,
+    "label": "White's correct recapture",
+    "moves": [
+     {
+      "uci": "f2e3",
+      "san": "fxe3"
+     }
+    ],
+    "verdict": "6.fxe3 is correct; the position is level.",
+    "eval": "-0.05 (d22) pv 6... Qh4+ 7. g3 Qe4 8. Nf3 Bg4 9. Be2"
+   },
+   {
+    "after_ply": 6,
+    "label": "promote to queen",
+    "moves": [
+     {
+      "uci": "f2g1q",
+      "san": "fxg1=Q"
+     },
+     {
+      "uci": "d1d8",
+      "san": "Qxd8+"
+     }
+    ],
+    "verdict": "7...fxg1=Q? 8.Qxd8+ - our own queen falls first.",
+    "eval": "-0.11 (d22) pv 8... Kxd8 9. Rxg1 Nh6 10. Nd2 Nc6 11. Bc3"
+   },
+   {
+    "after_ply": 7,
+    "label": "take the knight",
+    "moves": [
+     {
+      "uci": "h1g1",
+      "san": "Rxg1"
+     },
+     {
+      "uci": "c8g4",
+      "san": "Bg4+"
+     }
+    ],
+    "verdict": "8.Rxg1 Bg4+ wins the white queen.",
+    "eval": "+8.42 (d22) pv 9. Kf2 Qxd1 10. Bc3 Nc6 11. Kg3 Nh6"
+   }
+  ],
+  "think_moment_ply": 6,
+  "aha": "Promoting to a knight with check keeps the initiative; a queen promotion would let White win our queen.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+0.07 (narrator's view)",
+   "start_top3": [
+    [
+     "Bb4+",
+     "+0.07"
+    ],
+    [
+     "Nc6",
+     "-0.17"
+    ],
+    [
+     "Bc5",
+     "-1.02"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "fxg1=N+: +6.28; 2nd best Qh4 +0.90",
+   "end_of_main_line": "+6.34 (d24)",
+   "per_move": [
+    "ply 0 Bb4+ [+0.00] best; trap position: 2nd best Nc6 -0.14 keeps a similar eval; the move only sets the trap; not unique",
+    "ply 1 Bd2 (opp): engine's top defence",
+    "ply 2 dxe3 [-0.03] best; trap position: 2nd best Nc6 -0.83 keeps a similar eval; the move only sets the trap; not unique",
+    "ply 3 Bxb4 (opp): engine prefers fxe3 -0.04; played +5.70",
+    "ply 4 exf2+ [+6.11] best; 2nd best Qh4 -3.59; unique",
+    "ply 5 Ke2 (opp): engine's top defence",
+    "ply 6 fxg1=N+ [+6.28] best; 2nd best Qh4 +0.90; unique"
+   ]
+  }
+ },
+ {
+  "slug": "sibirya-tuzagi",
+  "category": "opening-trap",
+  "title_tr": "Sibirya Tuzağı: Tek Atla Mat",
+  "hook_tr": "Beyaz h3 ile atımızı kovaladı. Ata hiç dokunmasak?",
+  "source": "well-known opening trap (Siberian trap, Smith-Morra Gambit)",
+  "orientation": "black",
+  "start_fen": "r1b1kb1r/ppqp1ppp/2n1p3/8/2B1P1n1/2N2N1P/PP2QPP1/R1B2RK1 b kq - 0 9",
+  "side_to_move": "b",
+  "claim": "Black mates or wins the queen",
+  "main_line": [
+   {
+    "uci": "c6d4",
+    "san": "Nd4",
+    "comment": "Attack the queen and open h2 for our queen."
+   },
+   {
+    "uci": "f3d4",
+    "san": "Nxd4",
+    "comment": "White grabs the knight."
+   },
+   {
+    "uci": "c7h2",
+    "san": "Qh2#",
+    "comment": "Qh2 mate."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "save the queen",
+    "moves": [
+     {
+      "uci": "e2d1",
+      "san": "Qd1"
+     },
+     {
+      "uci": "d4f3",
+      "san": "Nxf3+"
+     },
+     {
+      "uci": "d1f3",
+      "san": "Qxf3"
+     },
+     {
+      "uci": "c7h2",
+      "san": "Qh2#"
+     }
+    ],
+    "verdict": "10.Qd1 Nxf3+ 11.Qxf3 Qh2 mate.",
+    "eval": "checkmate"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "Two threats at once: the queen is attacked and h2 is mate.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+3.07 (narrator's view)",
+   "start_top3": [
+    [
+     "Nd4",
+     "+3.07"
+    ],
+    [
+     "Nge5",
+     "-0.11"
+    ],
+    [
+     "h5",
+     "-0.23"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Nd4: +3.11; 2nd best h5 -0.10",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Nd4 [+3.11] best; 2nd best h5 -0.10; unique",
+    "ply 1 Nxd4 (opp): engine prefers hxg4 +3.15; played #1",
+    "ply 2 Qh2# [#1] best; only mating move; 2nd best h5 -4.39; unique"
+   ]
+  }
+ },
+ {
+  "slug": "nuh-un-gemisi",
+  "category": "opening-trap",
+  "title_tr": "Nuh'un Gemisi: Hapsolan Fil",
+  "hook_tr": "Beyaz vezirle piyon aldı. Ama b3'teki fil kaçamıyor olabilir mi?",
+  "source": "well-known opening trap (Noah's Ark trap, Ruy Lopez)",
+  "orientation": "black",
+  "start_fen": "r1bqkbnr/2p2ppp/p2p4/1p6/3QP3/1B6/PPP2PPP/RNB1K2R b KQkq - 0 8",
+  "side_to_move": "b",
+  "claim": "Black wins a piece",
+  "main_line": [
+   {
+    "uci": "c7c5",
+    "san": "c5",
+    "comment": "Kick the queen with tempo."
+   },
+   {
+    "uci": "d4d5",
+    "san": "Qd5",
+    "comment": "Queen goes to d5 (attacks a8)."
+   },
+   {
+    "uci": "c8e6",
+    "san": "Be6",
+    "comment": "Kick again."
+   },
+   {
+    "uci": "d5c6",
+    "san": "Qc6+",
+    "comment": "Check."
+   },
+   {
+    "uci": "e6d7",
+    "san": "Bd7",
+    "comment": "Block."
+   },
+   {
+    "uci": "c6d5",
+    "san": "Qd5",
+    "comment": "Back to d5."
+   },
+   {
+    "uci": "c5c4",
+    "san": "c4",
+    "comment": "Trap: the b3-bishop is lost."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 2,
+    "label": "why not c4 at once",
+    "moves": [
+     {
+      "uci": "c5c4",
+      "san": "c4"
+     },
+     {
+      "uci": "d5a8",
+      "san": "Qxa8"
+     }
+    ],
+    "verdict": "9...c4? 10.Qxa8 - first chase the queen away.",
+    "eval": "-3.96 (d22) pv 10... Nf6 11. Bxc4 bxc4 12. Nc3 Be7 13. Be3"
+   },
+   {
+    "after_ply": 1,
+    "label": "queen retreats to c3",
+    "moves": [
+     {
+      "uci": "d4c3",
+      "san": "Qc3"
+     },
+     {
+      "uci": "c5c4",
+      "san": "c4"
+     }
+    ],
+    "verdict": "9.Qc3 c4 also wins the bishop.",
+    "eval": "+3.14 (d22) pv 10. a4 cxb3 11. axb5 Nf6 12. O-O Be7"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "Pawns on a6-b5-c4 build a cage around the bishop on b3.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+2.85 (narrator's view)",
+   "start_top3": [
+    [
+     "c5",
+     "+2.85"
+    ],
+    [
+     "Nf6",
+     "+0.11"
+    ],
+    [
+     "Bb7",
+     "-0.24"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "c5: +2.99; 2nd best Nf6 +0.06",
+   "end_of_main_line": "+3.13 (d24)",
+   "per_move": [
+    "ply 0 c5 [+2.99] best; 2nd best Nf6 +0.06; unique",
+    "ply 1 Qd5 (opp): engine prefers Qc3 +3.12; played +3.17",
+    "ply 2 Be6 [+3.20] best; 2nd best Ra7 +0.14; unique",
+    "ply 3 Qc6+ (opp): engine prefers Qb7 +3.28; played +3.36",
+    "ply 4 Bd7 [+3.32] best; 2nd best Ke7 -2.06; unique",
+    "ply 5 Qd5 (opp): engine prefers Qb7 +3.29; played +3.34",
+    "ply 6 c4 [+3.24] engine rank 2 (equal-result alternative); 2nd best c4 +3.18; not unique"
+   ]
+  }
+ },
+ {
+  "slug": "blackburne-silin",
+  "category": "opening-trap",
+  "title_tr": "Blackburne Şilin Tuzağı",
+  "hook_tr": "Beyaz e5'i aldı. Vezirimiz g2'ye uçarsa ne olur?",
+  "source": "well-known opening trap (Blackburne Shilling Gambit)",
+  "orientation": "black",
+  "start_fen": "r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+  "side_to_move": "b",
+  "claim": "trap: Black wins if White grabs f7 (objectively ~equal)",
+  "main_line": [
+   {
+    "uci": "d8g5",
+    "san": "Qg5",
+    "comment": "Double attack on e5 and g2."
+   },
+   {
+    "uci": "e5f7",
+    "san": "Nxf7",
+    "comment": "Greedy fork of queen and rook."
+   },
+   {
+    "uci": "g5g2",
+    "san": "Qxg2",
+    "comment": "Rook is attacked."
+   },
+   {
+    "uci": "h1f1",
+    "san": "Rf1",
+    "comment": "Natural."
+   },
+   {
+    "uci": "g2e4",
+    "san": "Qxe4+",
+    "comment": "Check!"
+   },
+   {
+    "uci": "c4e2",
+    "san": "Be2",
+    "comment": "Block."
+   },
+   {
+    "uci": "d4f3",
+    "san": "Nf3#",
+    "comment": "Smothered-style mate on f3."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "White ignores the bait and castles",
+    "moves": [
+     {
+      "uci": "e1g1",
+      "san": "O-O"
+     }
+    ],
+    "verdict": "5.O-O and Black is roughly level - the trap needs White's greed.",
+    "eval": "+0.56 (d22) pv 5... Qxe5 6. c3 Ne6 7. d4 Qxe4 8. Re1"
+   },
+   {
+    "after_ply": 5,
+    "label": "White blocks with the queen",
+    "moves": [
+     {
+      "uci": "d1e2",
+      "san": "Qe2"
+     },
+     {
+      "uci": "d4e2",
+      "san": "Nxe2"
+     }
+    ],
+    "verdict": "7.Qe2 avoids mate but loses the queen.",
+    "eval": "+6.81 (d22) pv 8. d3 Qe7 9. Be3 d5 10. Bxd5 Nf4"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "Greed punished: g2 and e4 fall and the knight mates on f3.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+0.58 (narrator's view)",
+   "start_top3": [
+    [
+     "Qg5",
+     "+0.58"
+    ],
+    [
+     "Qe7",
+     "-0.50"
+    ],
+    [
+     "d5",
+     "-0.55"
+    ]
+   ],
+   "key_move_unique": false,
+   "key_move_note": "Qg5: +0.62; trap position: 2nd best Qe7 -0.54 keeps a similar eval; the move only sets the trap",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Qg5 [+0.62] best; trap position: 2nd best Qe7 -0.54 keeps a similar eval; the move only sets the trap; not unique",
+    "ply 1 Nxf7 (opp): engine prefers O-O +0.59; played +5.18",
+    "ply 2 Qxg2 [+5.49] best; 2nd best Qh4 -3.16; unique",
+    "ply 3 Rf1 (opp): engine prefers d3 +5.62; played +6.70",
+    "ply 4 Qxe4+ [+6.81] best; 2nd best d5 +5.81; not unique",
+    "ply 5 Be2 (opp): engine prefers Qe2 +6.73; played #1",
+    "ply 6 Nf3# [#1] best; 2nd best Nxc2+ +6.76 is also decisive; not unique"
+   ]
+  }
+ },
+ {
+  "slug": "halosar-tuzagi",
+  "category": "opening-trap",
+  "title_tr": "Halosar Tuzağı: c7'de Mat",
+  "hook_tr": "Fil vezirimize saldırıyor. Vezirden önce at hamlesi?",
+  "source": "well-known opening trap (Halosar trap, Blackmar-Diemer Gambit)",
+  "orientation": "white",
+  "start_fen": "rn2kb1r/ppp1pppp/5n2/8/1q4b1/2N1BQ2/PPP3PP/2KR1BNR w kq - 4 8",
+  "side_to_move": "w",
+  "claim": "White wins (mate if Black takes the queen)",
+  "main_line": [
+   {
+    "uci": "c3b5",
+    "san": "Nb5",
+    "comment": "Ignore the attacked queen - threat Nxc7 mate."
+   },
+   {
+    "uci": "g4f3",
+    "san": "Bxf3",
+    "comment": "Black takes the queen."
+   },
+   {
+    "uci": "b5c7",
+    "san": "Nxc7#",
+    "comment": "Mate."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "Black takes the knight",
+    "moves": [
+     {
+      "uci": "b4b5",
+      "san": "Qxb5"
+     },
+     {
+      "uci": "f1b5",
+      "san": "Bxb5+"
+     }
+    ],
+    "verdict": "8...Qxb5 9.Bxb5+ and we are a queen-for-bishop up.",
+    "eval": "+4.25 (d22) pv 9... c6 10. Qg3 cxb5 11. Qc7 Nbd7 12. Nf3"
+   },
+   {
+    "after_ply": 1,
+    "label": "Black saves the c7-pawn with Na6",
+    "moves": [
+     {
+      "uci": "b8a6",
+      "san": "Na6"
+     },
+     {
+      "uci": "f3b7",
+      "san": "Qxb7"
+     }
+    ],
+    "verdict": "8...Na6 9.Qxb7 and our attack crashes through.",
+    "eval": "+3.59 (d22) pv 9... Qe4 10. Qxa6 Qxe3+ 11. Kb1 Qc5 12. Qb7"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "Ignore the attacked queen when a knight check mates: the d-file rook covers d7/d8.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+3.55 (narrator's view)",
+   "start_top3": [
+    [
+     "Nb5",
+     "+3.55"
+    ],
+    [
+     "Qg3",
+     "-2.21"
+    ],
+    [
+     "Bb5+",
+     "-3.56"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Nb5: +3.59; 2nd best Qg3 -2.14",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Nb5 [+3.59] best; 2nd best Qg3 -2.14; unique",
+    "ply 1 Bxf3 (opp): engine prefers Na6 +3.58; played #1",
+    "ply 2 Nxc7# [#1] best; only mating move; 2nd best Nxf3 -3.22; unique"
+   ]
+  }
+ },
+ {
+  "slug": "lasker-bauer",
+  "category": "famous-game-combination",
+  "title_tr": "Çifte Fil Fedası: Lasker–Bauer 1889",
+  "hook_tr": "İki filimizi de feda edebilir miyiz? Şah açılırsa ne olur?",
+  "source": "Emanuel Lasker vs. Johann Bauer, Amsterdam 1889",
+  "orientation": "white",
+  "start_fen": "r4rk1/1b2bppp/ppq1p3/2ppB2n/5P2/1P1BP3/P1PPQ1PP/R4RK1 w - - 0 15",
+  "side_to_move": "w",
+  "claim": "wins material",
+  "main_line": [
+   {
+    "uci": "d3h7",
+    "san": "Bxh7+",
+    "comment": "First bishop sacrifice."
+   },
+   {
+    "uci": "g8h7",
+    "san": "Kxh7",
+    "comment": "Forced."
+   },
+   {
+    "uci": "e2h5",
+    "san": "Qxh5+",
+    "comment": "Queen recaptures with check."
+   },
+   {
+    "uci": "h7g8",
+    "san": "Kg8",
+    "comment": "Forced."
+   },
+   {
+    "uci": "e5g7",
+    "san": "Bxg7",
+    "comment": "Second bishop sacrifice!"
+   },
+   {
+    "uci": "g8g7",
+    "san": "Kxg7",
+    "comment": "Accepted."
+   },
+   {
+    "uci": "h5g4",
+    "san": "Qg4+",
+    "comment": "Check."
+   },
+   {
+    "uci": "g7h7",
+    "san": "Kh7",
+    "comment": "Forced."
+   },
+   {
+    "uci": "f1f3",
+    "san": "Rf3",
+    "comment": "Rook lift threatens Rh3."
+   },
+   {
+    "uci": "e6e5",
+    "san": "e5",
+    "comment": "Black makes room so the queen can block on h6."
+   },
+   {
+    "uci": "f3h3",
+    "san": "Rh3+",
+    "comment": "Check."
+   },
+   {
+    "uci": "c6h6",
+    "san": "Qh6",
+    "comment": "Block with the queen."
+   },
+   {
+    "uci": "h3h6",
+    "san": "Rxh6+",
+    "comment": "Win the queen."
+   },
+   {
+    "uci": "h7h6",
+    "san": "Kxh6",
+    "comment": "Forced."
+   },
+   {
+    "uci": "g4d7",
+    "san": "Qd7",
+    "comment": "Fork: the bishops on b7 and e7 - White wins."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 5,
+    "label": "decline the second bishop",
+    "moves": [
+     {
+      "uci": "f7f5",
+      "san": "f5"
+     },
+     {
+      "uci": "f1f3",
+      "san": "Rf3"
+     }
+    ],
+    "verdict": "17...f5 18.Rf3 and the attack goes on.",
+    "eval": "+3.64 (d22) pv 18... Kxg7 19. Rg3+ Bg5 20. Rxg5+ Kf6 21. Qh4"
+   }
+  ],
+  "think_moment_ply": 4,
+  "aha": "Two bishop sacrifices strip the king; the queen and rook lift finish the job.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+4.44 (narrator's view)",
+   "start_top3": [
+    [
+     "Bxh7+",
+     "+4.44"
+    ],
+    [
+     "Qxh5",
+     "+0.20"
+    ],
+    [
+     "f5",
+     "-4.05"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Bxg7: +5.35; 2nd best Rf3 -2.22",
+   "end_of_main_line": "+4.94 (d24)",
+   "per_move": [
+    "ply 0 Bxh7+ [+5.10] best; 2nd best Qxh5 +0.16; unique",
+    "ply 1 Kxh7 (opp): engine's top defence",
+    "ply 2 Qxh5+ [+5.34] best; 2nd best d4 -3.54; unique",
+    "ply 3 Kg8 (opp): engine's top defence",
+    "ply 4 Bxg7 [+5.35] best; 2nd best Rf3 -2.22; unique",
+    "ply 5 Kxg7 (opp): engine's top defence",
+    "ply 6 Qg4+ [+5.37] best; 2nd best Rf3 -0.29; unique",
+    "ply 7 Kh7 (opp): engine's top defence",
+    "ply 8 Rf3 [+5.42] best; 2nd best Qh5+ +5.39; not unique",
+    "ply 9 e5 (opp): engine's top defence",
+    "ply 10 Rh3+ [+5.36] best; 2nd best f5 +0.00; unique",
+    "ply 11 Qh6 (opp): engine's top defence",
+    "ply 12 Rxh6+ [+5.47] engine rank 2 (equal-result alternative); 2nd best Rxh6+ +4.67; not unique",
+    "ply 13 Kxh6 (opp): engine's top defence",
+    "ply 14 Qd7 [+4.83] best; 2nd best Qh3+ +4.78; not unique"
+   ]
+  }
+ },
+ {
+  "slug": "englund-tuzagi",
+  "category": "opening-trap",
+  "title_tr": "Englund Gambiti Tuzağı",
+  "hook_tr": "Beyaz filini c3'e getirdi. Kaleyi nasıl alırız, hatta mat?",
+  "source": "well-known opening trap (Englund Gambit)",
+  "orientation": "black",
+  "start_fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/2B2N2/PqP1PPPP/RN1QKB1R b KQkq - 1 6",
+  "side_to_move": "b",
+  "claim": "Black wins a rook or mates",
+  "main_line": [
+   {
+    "uci": "f8b4",
+    "san": "Bb4",
+    "comment": "Pin the bishop."
+   },
+   {
+    "uci": "d1d2",
+    "san": "Qd2",
+    "comment": "Natural defence."
+   },
+   {
+    "uci": "b4c3",
+    "san": "Bxc3",
+    "comment": "Take the defender."
+   },
+   {
+    "uci": "d2c3",
+    "san": "Qxc3",
+    "comment": "Recapture with the queen?"
+   },
+   {
+    "uci": "b2c1",
+    "san": "Qc1#",
+    "comment": "Qc1 mate!"
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "White's best: Bd2",
+    "moves": [
+     {
+      "uci": "c3d2",
+      "san": "Bd2"
+     },
+     {
+      "uci": "b2a1",
+      "san": "Qxa1"
+     }
+    ],
+    "verdict": "7.Bd2 Qxa1 - we win a rook.",
+    "eval": "+4.02 (d22) pv 8. c3 Be7 9. Qb3 Na5 10. Qc2 Nc4"
+   },
+   {
+    "after_ply": 3,
+    "label": "recapture with the knight",
+    "moves": [
+     {
+      "uci": "b1c3",
+      "san": "Nxc3"
+     },
+     {
+      "uci": "b2a1",
+      "san": "Qxa1+"
+     }
+    ],
+    "verdict": "8.Nxc3 Qxa1+ - we win a rook.",
+    "eval": "+5.64 (d22) pv 9. Nd1 Qxa2 10. e4 Qa5 11. Nc3 Nxe5"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "Pin and deflect the defender of c1, then mate on the back rank.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+3.96 (narrator's view)",
+   "start_top3": [
+    [
+     "Bb4",
+     "+3.96"
+    ],
+    [
+     "Qb6",
+     "-0.09"
+    ],
+    [
+     "Qb5",
+     "-0.89"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "Bb4: +3.91; 2nd best Qb6 -0.14",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Bb4 [+3.91] best; 2nd best Qb6 -0.14; unique",
+    "ply 1 Qd2 (opp): engine prefers Bd2 +4.02; played +5.47",
+    "ply 2 Bxc3 [+5.51] best; 2nd best Qxa1 +1.66; not unique",
+    "ply 3 Qxc3 (opp): engine prefers Nxc3 +5.56; played #1",
+    "ply 4 Qc1# [#1] best; only mating move; 2nd best Qxc3+ +0.11; unique"
+   ]
+  }
+ },
+ {
+  "slug": "olta-tuzagi",
+  "category": "opening-trap",
+  "title_tr": "Olta Tuzağı: Atımızı Yem Olarak Bırakmak",
+  "hook_tr": "Atımız alındı. Bu bir hata mı, yoksa yem mi?",
+  "source": "well-known opening trap (Fishing Pole trap, Ruy Lopez Berlin)",
+  "orientation": "black",
+  "start_fen": "r1bqkb1r/pppp1pp1/2n5/1B2p2p/4P1P1/5N2/PPPP1PP1/RNBQ1RK1 b kq - 0 6",
+  "side_to_move": "b",
+  "claim": "Black wins (mating attack)",
+  "main_line": [
+   {
+    "uci": "h5g4",
+    "san": "hxg4",
+    "comment": "Recapture opens the h-file."
+   },
+   {
+    "uci": "f3h2",
+    "san": "Nh2",
+    "comment": "White's knight runs away."
+   },
+   {
+    "uci": "d8h4",
+    "san": "Qh4",
+    "comment": "Qh4 - mate on h2 can't be stopped."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "knight takes e5 instead",
+    "moves": [
+     {
+      "uci": "f3e5",
+      "san": "Nxe5"
+     },
+     {
+      "uci": "d8h4",
+      "san": "Qh4"
+     }
+    ],
+    "verdict": "7.Nxe5 Qh4 and mate follows.",
+    "eval": "#4 (d22) pv 8. f4 Bc5+ 9. d4 g3 10. Qh5 Qxh5"
+   },
+   {
+    "after_ply": 1,
+    "label": "knight retreats to e1",
+    "moves": [
+     {
+      "uci": "f3e1",
+      "san": "Ne1"
+     },
+     {
+      "uci": "d8h4",
+      "san": "Qh4"
+     },
+     {
+      "uci": "f2f3",
+      "san": "f3"
+     },
+     {
+      "uci": "g4g3",
+      "san": "g3"
+     }
+    ],
+    "verdict": "7.Ne1 Qh4 8.f3 g3 and mate on h1.",
+    "eval": "#1 (d22) pv 9. d4 Qh1#"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "Opening the h-file with ...h5 turns a lost knight into a mating attack.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "+3.13 (narrator's view)",
+   "start_top3": [
+    [
+     "hxg4",
+     "+3.13"
+    ],
+    [
+     "a6",
+     "-1.03"
+    ],
+    [
+     "g5",
+     "-2.41"
+    ]
+   ],
+   "key_move_unique": true,
+   "key_move_note": "hxg4: +3.22; 2nd best a6 -1.49",
+   "end_of_main_line": "+12.31 (d24)",
+   "per_move": [
+    "ply 0 hxg4 [+3.22] best; 2nd best a6 -1.49; unique",
+    "ply 1 Nh2 (opp): engine prefers c3 +3.23; played +11.08",
+    "ply 2 Qh4 [+12.17] best; 2nd best f5 +2.97; unique"
+   ]
+  }
+ },
+ {
+  "slug": "kieninger-tuzagi",
+  "category": "opening-trap",
+  "title_tr": "Kieninger Tuzağı: Budapeşte'de At Matı",
+  "hook_tr": "Fil tehdit altında. Kaçmak yerine piyon alırsak?",
+  "source": "well-known opening trap (Kieninger trap, Budapest Gambit)",
+  "orientation": "black",
+  "start_fen": "r1b1k2r/ppppqppp/2n5/4P3/1bP2Bn1/P4N2/1P1NPPPP/R2QKB1R b KQkq - 0 7",
+  "side_to_move": "b",
+  "claim": "trap: mate if White takes the bishop (objectively equal)",
+  "main_line": [
+   {
+    "uci": "g4e5",
+    "san": "Ngxe5",
+    "comment": "Recover the pawn and ignore the bishop."
+   },
+   {
+    "uci": "a3b4",
+    "san": "axb4",
+    "comment": "White takes the bishop."
+   },
+   {
+    "uci": "e5d3",
+    "san": "Nd3#",
+    "comment": "Nd3 smothered mate."
+   }
+  ],
+  "side_lines": [
+   {
+    "after_ply": 1,
+    "label": "White's correct reply",
+    "moves": [
+     {
+      "uci": "f3e5",
+      "san": "Nxe5"
+     },
+     {
+      "uci": "c6e5",
+      "san": "Nxe5"
+     }
+    ],
+    "verdict": "9.Nxe5 is correct: equal.",
+    "eval": "-0.39 (d22) pv 9. e3 Bxd2+ 10. Qxd2 d6 11. Be2 O-O"
+   }
+  ],
+  "think_moment_ply": 0,
+  "aha": "The bishop is 'hanging', but Nd3 mate punishes axb4.",
+  "verification": {
+   "engine": "Stockfish 17",
+   "depth": 24,
+   "start_eval": "-0.37 (narrator's view)",
+   "start_top3": [
+    [
+     "Ngxe5",
+     "-0.37"
+    ],
+    [
+     "Ncxe5",
+     "-0.48"
+    ],
+    [
+     "Bxd2+",
+     "-0.63"
+    ]
+   ],
+   "key_move_unique": false,
+   "key_move_note": "Ngxe5: -0.37; trap position: 2nd best Ncxe5 -0.49 keeps a similar eval; the move only sets the trap",
+   "end_of_main_line": "checkmate",
+   "per_move": [
+    "ply 0 Ngxe5 [-0.37] best; trap position: 2nd best Ncxe5 -0.49 keeps a similar eval; the move only sets the trap; not unique",
+    "ply 1 axb4 (opp): engine prefers Nxe5 -0.39; played #1",
+    "ply 2 Nd3# [#1] best; only mating move; 2nd best d6 -3.54; unique"
+   ]
+  }
+ }
+]

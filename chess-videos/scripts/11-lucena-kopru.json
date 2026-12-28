@@ -1,0 +1,311 @@
+{
+  "id": "11-lucena-kopru",
+  "title": "Kale Oyunsonunun Sırrı: Köprü Kurmak",
+  "description": "Şahımız piyonun önünde hapis, siyah kale arkadan durmadan şah çekiyor. Lucena pozisyonunda kazanmanın klasik yolu: köprü kurmak. Ders: kaleyi dördüncü yataya getir, şahlar bittiğinde kaleyle araya gir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#lucena",
+    "#kaleoyunsonu",
+    "#oyunsonu",
+    "#satrançdersi",
+    "#rookendgame",
+    "#endgame",
+    "#köprükurmak"
+  ],
+  "orientation": "white",
+  "start_fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+  "notes": "Alternative hooks: (1) 'Her kale oyunsonunda bilmen gereken tek teknik.' (2) 'Bir piyon fazlamız var ama kale şahları bitmiyor. Çözüm?' (3) 'Satrançta köprü nasıl kurulur?' Delivers: education (core endgame technique). Plan: teach the method; other moves also win, so no 'tek hamle' wording; Rd4 badged as the star idea.",
+  "beats": [
+    {
+      "caption": "ŞAHIMIZ PİYONUN ÖNÜNDE HAPİS.",
+      "say": "Şahımız, piyonun önünde hapis kaldı.",
+      "actions": [
+        {
+          "type": "highlight",
+          "squares": [
+            "b8"
+          ],
+          "color": "yellow"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "c7",
+            "c8"
+          ],
+          "color": "red",
+          "at": 0.5
+        },
+        {
+          "type": "arrow",
+          "from": "a2",
+          "to": "a8",
+          "color": "red"
+        }
+      ],
+      "expression": "surprised"
+    },
+    {
+      "caption": "KALE ŞAHLARINDAN NASIL KAÇARIZ?",
+      "say": "Yol açılsa bile siyah kale arkadan şah çekip duracak. Bu şahlardan nasıl kaçarız?"
+    },
+    {
+      "caption": "ÖNCE Kd1+! ŞAHI UZAKLAŞTIRALIM.",
+      "say": "Önce kale de bire, şah! Siyah şahı bir sütun uzaklaştırıyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c1d1",
+          "badge": "good"
+        }
+      ]
+    },
+    {
+      "caption": "Şe7.",
+      "say": "Siyah şah e yediye çekiliyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d7e7",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "caption": "HEMEN Şc7 İLE ÇIKARSAK?",
+      "say": "Peki şimdi hemen şahla dışarı çıksak?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b8c7",
+          "badge": "inaccuracy",
+          "at": 0.4
+        }
+      ]
+    },
+    {
+      "caption": "Kc2+ Şb6 Kb2+...",
+      "say": "Siyah kale şah çeker. Biz kaçarız, o yine şah çeker.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a2c2"
+        },
+        {
+          "type": "move",
+          "uci": "c7b6"
+        },
+        {
+          "type": "move",
+          "uci": "c2b2"
+        }
+      ]
+    },
+    {
+      "caption": "Şc6 Kc2+ Şb5 Kb2+... BİTMİYOR!",
+      "say": "Nereye gidersek gidelim, şahlar bitmiyor!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b6c6"
+        },
+        {
+          "type": "move",
+          "uci": "b2c2"
+        },
+        {
+          "type": "move",
+          "uci": "c6b5"
+        },
+        {
+          "type": "move",
+          "uci": "c2b2"
+        }
+      ]
+    },
+    {
+      "caption": "GERİ DÖNELİM. BİZE BİR KALKAN LAZIM.",
+      "say": "Hadi geri dönelim. Bize bir kalkan lazım.",
+      "actions": [
+        {
+          "type": "set_position",
+          "fen": "1K6/1P2k3/8/8/8/8/r7/3R4 w - - 2 2",
+          "last_move": "d7e7",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "PEKİ ŞİMDİ NE YAPARDIN?",
+      "say": "Peki, sen olsan şimdi ne yapardın?",
+      "expression": "thinking"
+    },
+    {
+      "caption": "",
+      "say": "",
+      "actions": [
+        {
+          "type": "countdown",
+          "seconds": 3
+        }
+      ],
+      "expression": "thinking"
+    },
+    {
+      "caption": "Kd4!! KÖPRÜ KURUYORUZ.",
+      "say": "Kale de dörde! Köprü kuruyoruz.",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d1d4",
+          "badge": "brilliant"
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "a4",
+            "b4",
+            "c4",
+            "d4",
+            "e4",
+            "f4",
+            "g4",
+            "h4"
+          ],
+          "color": "green",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "SİYAH BEKLER: Ka1.",
+      "say": "Siyah, kalesiyle bekliyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a2a1",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "ŞİMDİ ŞAHIMIZ DIŞARI: Şc7!",
+      "say": "Şimdi şahımız dışarı çıkıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b8c7",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "caption": "Kc1+ Şb6, Kb1+ Şc6.",
+      "say": "Kale şah çeker, biz de kalemize doğru yürürüz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a1c1"
+        },
+        {
+          "type": "move",
+          "uci": "c7b6"
+        },
+        {
+          "type": "move",
+          "uci": "c1b1"
+        },
+        {
+          "type": "move",
+          "uci": "b6c6"
+        }
+      ]
+    },
+    {
+      "caption": "Kc1+ Şb5. VE SON ŞAH: Kb1+.",
+      "say": "Bir şah daha, bir adım daha. Ve son şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b1c1"
+        },
+        {
+          "type": "move",
+          "uci": "c6b5"
+        },
+        {
+          "type": "move",
+          "uci": "c1b1"
+        }
+      ]
+    },
+    {
+      "caption": "Kb4! KÖPRÜ TAMAM, ŞAHLAR BİTTİ.",
+      "say": "Kale be dörde! Köprü tamam, şahlar bitti.",
+      "expression": "happy",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d4b4",
+          "badge": "great"
+        },
+        {
+          "type": "arrow",
+          "from": "b7",
+          "to": "b8",
+          "color": "green",
+          "at": 0.6
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "b8"
+          ],
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "caption": "PİYONUMUZ VEZİR OLUYOR.",
+      "say": "Kale alsa bile şahla geri alırız. Piyonumuz vezir oluyor.",
+      "actions": [
+        {
+          "type": "arrow",
+          "from": "b1",
+          "to": "b4",
+          "color": "red",
+          "at": 0.1
+        },
+        {
+          "type": "highlight",
+          "squares": [
+            "b4"
+          ],
+          "color": "green",
+          "at": 0.35
+        }
+      ]
+    },
+    {
+      "caption": "LUCENA'NIN SIRRI: KALE 4. YATAYA, KÖPRÜYÜ KUR!",
+      "say": "İşte Lusena pozisyonunun sırrı. Kaleyi dördüncü yataya getir, köprüyü kur!",
+      "expression": "wink",
+      "hold": 0.6,
+      "actions": [
+        {
+          "type": "clear",
+          "what": "arrows"
+        },
+        {
+          "type": "arrow",
+          "from": "b7",
+          "to": "b8",
+          "color": "green"
+        }
+      ]
+    }
+  ]
+}

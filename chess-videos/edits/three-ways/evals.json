@@ -1,0 +1,104 @@
+{
+ "5rk1/pp4pp/4p3/2R3Q1/3n4/6qr/P1P2PPP/5RK1 w - -": [
+  "cp",
+  -541,
+  26,
+  "24. Qxg3 Ne2+ 25. Kh1 Nxg3+ 26. Kg1 Ne2+ 27. Kh1 Rc3"
+ ],
+ "5rk1/pp4pp/4pr2/4R2Q/3n4/2q4B/P1P2PPP/5RK1 b - -": [
+  "cp",
+  -423,
+  26,
+  "21... Rh6 22. Qg5 Rg6 23. Qe3 Nf3+ 24. Kh1 Qxe5 25. gxf3"
+ ],
+ "5rk1/pp4pp/4p2r/4R2Q/3n4/2q4B/P1P2PPP/5RK1 w - -": [
+  "cp",
+  -441,
+  26,
+  "22. Bxe6+ Nxe6 23. Qe2 Nf4 24. Qe4 Rhf6 25. Re8 Rxe8"
+ ],
+ "5rk1/pp4pp/4p2r/4R1Q1/3n4/2q4B/P1P2PPP/5RK1 b - -": [
+  "cp",
+  -494,
+  26,
+  "22... Rxh3 23. Re4 Qc7 24. Qe5 Qxe5 25. Rxe5 Rc3 26. Rc1"
+ ],
+ "5rk1/pp4pp/4p3/4R1Q1/3n4/2q4r/P1P2PPP/5RK1 w - -": [
+  "cp",
+  -509,
+  26,
+  "23. Re4 Qc7 24. Qe5 Qxe5 25. Rxe5 Rc3 26. h3 Rxc2"
+ ],
+ "5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - -": [
+  "cp",
+  -533,
+  26,
+  "23... Qg3 24. Qxg3 Ne2+ 25. Kh1 Nxg3+ 26. Kg1 Rh5 27. Rxh5"
+ ],
+ "5rk1/pp4pp/4p3/2R3Q1/3n4/6Pr/P1P2PP1/5RK1 b - -": [
+  "mate",
+  -1,
+  26,
+  "24... Ne2#"
+ ],
+ "5rk1/pp4pp/4p3/2R3Q1/8/6Pr/P1P1nPP1/5RK1 w - -": [
+  "mate",
+  0,
+  0,
+  ""
+ ],
+ "5rk1/pp4pp/4p3/2R3Q1/3n4/6Pr/P1P3PP/5RK1 b - -": [
+  "mate",
+  -2,
+  26,
+  "24... Ne2+ 25. Kh1 Rxf1#"
+ ],
+ "5rk1/pp4pp/4p3/2R3Q1/8/6Pr/P1P1n1PP/5RK1 w - -": [
+  "mate",
+  -1,
+  26,
+  "25. Kh1 Rxf1#"
+ ],
+ "5rk1/pp4pp/4p3/2R3Q1/8/6Pr/P1P1n1PP/5R1K b - -": [
+  "mate",
+  -1,
+  26,
+  "25... Rxf1#"
+ ],
+ "6k1/pp4pp/4p3/2R3Q1/8/6Pr/P1P1n1PP/5r1K w - -": [
+  "mate",
+  0,
+  0,
+  ""
+ ],
+ "5rk1/pp4pp/4p3/2R5/3n4/6Qr/P1P2PPP/5RK1 b - -": [
+  "cp",
+  -529,
+  26,
+  "24... Ne2+ 25. Kh1 Nxg3+ 26. Kg1 Rh5 27. Rxh5 Nxh5 28. Rb1"
+ ],
+ "5rk1/pp4pp/4p3/2R5/8/6Qr/P1P1nPPP/5RK1 w - -": [
+  "cp",
+  -513,
+  26,
+  "25. Kh1 Nxg3+ 26. Kg1 Rh5 27. Rxh5 Nxh5 28. a4 Nf6"
+ ],
+ "5rk1/pp4pp/4p3/2R5/8/6Qr/P1P1nPPP/5R1K b - -": [
+  "cp",
+  -529,
+  26,
+  "25... Nxg3+ 26. Kg1 Rh5 27. Rxh5 Nxh5 28. a4 Rc8 29. Rb1"
+ ],
+ "5rk1/pp4pp/4p3/2R5/8/6nr/P1P2PPP/5R1K w - -": [
+  "cp",
+  -522,
+  26,
+  "26. Kg1 Rh5 27. Rxh5 Nxh5 28. a4 Rf7 29. a5 Rc7"
+ ],
+ "5rk1/pp4pp/4p3/2R5/8/6nr/P1P2PPP/5RK1 b - -": [
+  "cp",
+  -522,
+  26,
+  "26... Ne2+ 27. Kh1 Ng3+ 28. Kg1 Rh5 29. Rxh5 Nxh5 30. Rb1"
+ ]
+}

@@ -1,0 +1,371 @@
+{
+  "id": "20-halosar-tuzagi",
+  "title": "Vezirini Kaçırma, Atını Oyna: Halosar Tuzağı",
+  "description": "Blackmar-Diemer Gambiti'nde rakip fille vezirimize saldırıyor. Vezir yerine atı oynuyoruz ve rakip veziri alırsa c7'de mat geliyor; atı alırsa da vezirini kaybediyor. Ders: mat tehdidi varsa saldırı altındaki vezir bile bekleyebilir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#satrançtuzakları",
+    "#halosartuzağı",
+    "#blackmardiemer",
+    "#gambit",
+    "#açılıştuzağı",
+    "#chesstraps",
+    "#satrançtaktikleri"
+  ],
+  "orientation": "white",
+  "header": "Halosar Tuzağı",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Stil 3, hand-written from scripts/20-halosar-tuzagi.json + content/plan.json (halosar-tuzagi). Punchline depends on Black's natural mistake 8...Bxf3 (narrated as 'alırsa'). Branches from plan: 8...Qxb5 9.Bxb5+ (+4.25), 8...Na6 9.Qxb7 (+3.59) - verify blocks. Alt hooks: (1) 'Vezirin saldırı altında. Kaçırmazsan ne olur?' (2) 'Rakip vezirini alırsa anında mat!' (3) 'Gambit oynayanların en sevdiği tuzak.' Delivers: entertainment (trap + mate) + education.",
+  "hook": {
+    "fen": "rn2kb1r/ppp1pppp/5n2/1N6/1q6/4Bb2/PPP3PP/2KR1BNR w kq - 0 9",
+    "last_move": "g4f3",
+    "title": "Veziri unut, mat et",
+    "beats": [
+      {
+        "caption": "Siyah vezirimizi aldı.",
+        "say": "Siyah vezirimizi aldı.",
+        "actions": [
+          {
+            "type": "glow",
+            "square": "f3",
+            "color": "target",
+            "at": 0.3
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Ama sıradaki hamle mat!",
+        "highlight": [
+          "mat!"
+        ],
+        "say": "Ama sıradaki hamle, mat!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "b5c7",
+            "badge": "mate",
+            "burst": true,
+            "at": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Blackmar-Diemer Gambiti: e4 piyonunu veriyoruz.",
+      "say": "de dört, de beş, e dört! Siyah alıyor. İşte Blekmar Dimer gambiti.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "d4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "d5"
+        },
+        {
+          "type": "move",
+          "san": "e4"
+        },
+        {
+          "type": "move",
+          "san": "dxe4"
+        }
+      ]
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Bir piyon daha veriyoruz, vezir geri alıyor.",
+      "say": "Atlar çıkıyor. Fe üçü de veriyoruz, ve vezirle geri alıyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Nc3",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Nf6"
+        },
+        {
+          "type": "move",
+          "san": "f3"
+        },
+        {
+          "type": "move",
+          "san": "exf3"
+        },
+        {
+          "type": "move",
+          "san": "Qxf3"
+        }
+      ]
+    },
+    {
+      "caption": "Siyah d4'ü kapıyor, biz uzun rok atıyoruz.",
+      "say": "Siyah de dörtteki piyonu da kapıyor. Biz gelişip uzun rok atıyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Qxd4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Be3"
+        },
+        {
+          "type": "move",
+          "san": "Qb4"
+        },
+        {
+          "type": "move",
+          "san": "O-O-O"
+        }
+      ]
+    },
+    {
+      "tag": "SALDIRI",
+      "caption": "Fil g4'e: vezirimize saldırıyor.",
+      "say": "Ve siyahın fili ge dörde gelip vezirimize saldırıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c8g4",
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "g4",
+          "to": "f3",
+          "color": "threat",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İlk akla gelen, veziri kaçırmak. Değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "Veziri kaçıralım, değil mi?",
+          "tag": "İlk akla gelen",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Hayır! At b5'e sıçrıyor.",
+      "highlight": [
+        "At b5'e sıçrıyor."
+      ],
+      "say": "Hayır! Atımız be beşe sıçrıyor.",
+      "verify": {
+        "best": "Nb5",
+        "at": "start",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c3b5",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.25
+        }
+      ]
+    },
+    {
+      "tag": "MAT TEHDİDİ",
+      "caption": "Tehdit: at c7'yi alırsa mat.",
+      "highlight": [
+        "mat."
+      ],
+      "say": "Tehdit şu: at ce yediyi alırsa mat. Kalemiz de kaçış karelerini kapatıyor.",
+      "verify": {
+        "threat_mate": 1,
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "line",
+          "from": "b5",
+          "to": "c7",
+          "color": "threat",
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "d1",
+          "to": "d8",
+          "color": "target",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "tag": "TUZAK",
+      "caption": "Siyah açgözlülük edip veziri alırsa...",
+      "say": "Siyah açgözlülük edip vezirimizi alırsa,",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "g4f3",
+          "badge": "blunder",
+          "at": 0.4
+        }
+      ],
+      "dim": true
+    },
+    {
+      "tag": "MAT",
+      "caption": "At c7'yi alır. Mat!",
+      "highlight": [
+        "Mat!"
+      ],
+      "say": "atımız ce yediyi alır, ve mat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b5c7",
+          "badge": "mate",
+          "burst": true,
+          "at": 0.25
+        },
+        {
+          "type": "line",
+          "from": "d1",
+          "to": "d8",
+          "color": "target"
+        }
+      ]
+    },
+    {
+      "tag": "İKİNCİ YOL",
+      "caption": "Peki siyah atı alırsa?",
+      "say": "Peki siyah, veziriyle atı alırsa?",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "rn2kb1r/ppp1pppp/5n2/1N6/1q4b1/4BQ2/PPP3PP/2KR1BNR b kq - 5 8",
+          "last_move": "c3b5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "b4b5",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Fil veziri alır, üstelik şah!",
+      "highlight": [
+        "veziri alır,"
+      ],
+      "say": "Filimiz veziri alır, üstelik şah!",
+      "verify": {
+        "eval_min": 2.0,
+        "for": "white",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f1b5",
+          "burst": true,
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "b5",
+          "to": "e8",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "ÜÇÜNCÜ YOL",
+      "caption": "Atla c7'yi korursa, vezir b7'yi alır.",
+      "say": "Atla ce yediyi korursa, vezirimiz be yediyi alır ve saldırı sürer.",
+      "verify": {
+        "eval_min": 2.0,
+        "for": "white",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "rn2kb1r/ppp1pppp/5n2/1N6/1q4b1/4BQ2/PPP3PP/2KR1BNR b kq - 5 8",
+          "last_move": "c3b5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "b8a6",
+          "at": 0.3
+        },
+        {
+          "type": "move",
+          "uci": "f3b7",
+          "at": 0.65
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Mat tehdidi varsa, vezir bekleyebilir.",
+      "highlight": [
+        "vezir bekleyebilir."
+      ],
+      "say": "Unutma: mat tehdidi varsa, vezir bile bekleyebilir!",
+      "hold": 0.4,
+      "verify": {
+        "fen": "rn2kb1r/ppp1pppp/5n2/1N6/1q4b1/4BQ2/PPP3PP/2KR1BNR b kq - 5 8",
+        "threat_mate": 1
+      },
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "rn2kb1r/ppp1pppp/5n2/1N6/1q4b1/4BQ2/PPP3PP/2KR1BNR b kq - 5 8",
+          "last_move": "c3b5",
+          "at": 0.0
+        },
+        {
+          "type": "burst",
+          "square": "b5",
+          "color": "target",
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "b5",
+          "to": "c7",
+          "color": "threat",
+          "at": 0.35
+        },
+        {
+          "type": "line",
+          "from": "d1",
+          "to": "d8",
+          "color": "target",
+          "at": 0.5
+        }
+      ]
+    }
+  ]
+}

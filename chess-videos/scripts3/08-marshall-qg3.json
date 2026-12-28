@@ -1,0 +1,189 @@
+{
+  "id": "08-marshall-qg3",
+  "title": "Vezirini Üç Taşın Ağzına Koydu, Rakip Terk Etti!",
+  "description": "Levitsky – Marshall, Breslau 1912. Vezirimiz saldırı altında; Marshall onu kaçırmak yerine üç taşın birden alabileceği g3 karesine koyuyor ve beyaz terk ediyor. Ders: bir taşı öyle bir kareye koyabilirsin ki onu almanın her yolu mat ya da taş kaybıyla biter.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#marshall",
+    "#vezirfedası",
+    "#ünlüoyunlar",
+    "#satrançtarihi",
+    "#satrançtaktikleri",
+    "#satrançdersi",
+    "#chesstactics"
+  ],
+  "orientation": "black",
+  "header": "Levitsky – Marshall, 1912",
+  "start_fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1 b - - 1 23",
+  "notes": "Stil 3, hand-written from scripts/08-marshall-qg3.json and content/plan.json (marshall-qg3). Qg3 is the engine's best but not unique (Qa3 also wins) - no 'tek hamle'. Capture lines from the plan: hxg3 Ne2#, fxg3 Ne2+ Kh1 Rxf1#, Qxg3 Ne2+ Kh1 Nxg3+ (a piece up; hxg3 is then illegal because the h2 pawn is pinned by Rh3). After Qg3 the threat Qxh2# is checked with threat_mate; g2 is pinned (gxh3 illegal). The 'gold coins' legend is not stated. Alt hooks: 'Veziri üç taşın ağzına koymak.' / 'Rakip bu hamleyi görünce terk etti. Sen bulabilir misin?' / 'Vezir saldırı altında: kaçırmak mı, daha tehlikeli kareye koymak mı?' Delivers: entertainment + education.",
+  "hook": {
+    "fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/6qr/P1P2PPP/5RK1 w - - 2 24",
+    "last_move": "c3g3",
+    "title": "Neden terk etti?",
+    "beats": [
+      {
+        "caption": "Vezirimiz üç taşın ağzında.",
+        "say": "Vezirimiz, üç taşın ağzında.",
+        "actions": [
+          {"type": "line", "from": "h2", "to": "g3", "color": "threat", "at": 0.1},
+          {"type": "line", "from": "f2", "to": "g3", "color": "threat", "at": 0.3},
+          {"type": "line", "from": "g5", "to": "g3", "color": "threat", "at": 0.5}
+        ],
+        "dim": true
+      },
+      {
+        "tag": "TERK",
+        "caption": "Ama rakip, oyunu terk etti!",
+        "highlight": ["terk etti!"],
+        "say": "Ama rakip, oyunu terk etti!",
+        "actions": [
+          {"type": "burst", "square": "g3", "color": "target", "at": 0.3}
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "BRESLAU, 1912",
+      "caption": "Levitsky beyazda, siyahta Marshall var.",
+      "say": "Breslau, bin dokuz yüz on iki. Levitski beyazda, siyahta ise Marşıl, yani biz.",
+      "actions": [
+        {"type": "glow", "square": "g8", "color": "defend", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "TEHDİT",
+      "caption": "Vezirimiz c3'te saldırı altında.",
+      "say": "Vezirimiz, ce üçte saldırı altında.",
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "line", "from": "c5", "to": "c3", "color": "threat", "at": 0.2}
+      ]
+    },
+    {
+      "tag": "TEHDİT",
+      "caption": "Kalemize de g2 piyonu saldırıyor.",
+      "say": "Üstelik ge ikideki piyon da kalemize saldırıyor.",
+      "actions": [
+        {"type": "line", "from": "g2", "to": "h3", "color": "threat", "at": 0.3}
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Veziri kaçırmak lazım. Değil mi?",
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "card", "text": "Veziri kaçıralım, değil mi?", "tag": "İlk akla gelen", "at": 0.0}
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Hayır! Vezir g3'e gidiyor.",
+      "highlight": ["g3'e gidiyor."],
+      "say": "Hayır! Marşıl, vezirini ge üç karesine koyuyor!",
+      "verify": {"best": "Qg3", "at": "start"},
+      "actions": [
+        {"type": "move", "uci": "c3g3", "badge": "brilliant", "burst": true, "at": 0.15}
+      ]
+    },
+    {
+      "tag": "ÜÇ TAŞ",
+      "caption": "Şimdi üç taş birden vezirimizi alabilir.",
+      "say": "Şimdi üç taş birden, vezirimizi alabilir.",
+      "actions": [
+        {"type": "line", "from": "h2", "to": "g3", "color": "threat", "at": 0.1},
+        {"type": "line", "from": "f2", "to": "g3", "color": "threat", "at": 0.3},
+        {"type": "line", "from": "g5", "to": "g3", "color": "threat", "at": 0.5}
+      ]
+    },
+    {
+      "tag": "MAT TEHDİDİ",
+      "caption": "Ama h2'de mat tehdidi var.",
+      "highlight": ["mat tehdidi"],
+      "say": "Ama vezirimiz, he ikide mat tehdit ediyor.",
+      "verify": {"threat_mate": 1},
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "line", "from": "g3", "to": "h2", "color": "threat", "at": 0.25}
+      ]
+    },
+    {
+      "tag": "AÇMAZ",
+      "caption": "g2 piyonu açmazda, kalemizi alamaz.",
+      "say": "Ge piyonu da açmazda. Kalemizi alamaz.",
+      "actions": [
+        {"type": "line", "from": "g3", "to": "g1", "color": "target", "at": 0.15},
+        {"type": "glow", "square": "g2", "color": "target", "at": 0.45}
+      ]
+    },
+    {
+      "tag": "1. YOL",
+      "caption": "h piyonu alırsa, at e2'den mat eder.",
+      "highlight": ["mat eder."],
+      "say": "He piyonu alırsa, at e ikiye gelir ve mat!",
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "move", "uci": "h2g3", "at": 0.1},
+        {"type": "move", "uci": "d4e2", "badge": "mate"}
+      ]
+    },
+    {
+      "tag": "2. YOL",
+      "caption": "f piyonu alırsa, kale f1'de mat eder.",
+      "highlight": ["mat eder."],
+      "say": "Fe piyonu alırsa, at e ikiden şah çeker. Şah kaçar, kale fe biri alır ve mat!",
+      "actions": [
+        {"type": "rewind", "fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/6qr/P1P2PPP/5RK1 w - - 2 24", "last_move": "c3g3", "at": 0.0},
+        {"type": "move", "uci": "f2g3", "at": 0.1},
+        {"type": "move", "uci": "d4e2"},
+        {"type": "move", "uci": "g1h1"},
+        {"type": "move", "uci": "f8f1", "badge": "mate"}
+      ]
+    },
+    {
+      "tag": "3. YOL",
+      "caption": "Vezir alırsa, at e2'den çatal atar.",
+      "highlight": ["çatal atar."],
+      "say": "Vezir alırsa, at e ikiden şah çeker ve vezire çatal atar!",
+      "actions": [
+        {"type": "rewind", "fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/6qr/P1P2PPP/5RK1 w - - 2 24", "last_move": "c3g3", "at": 0.0},
+        {"type": "move", "uci": "g5g3", "at": 0.15},
+        {"type": "move", "uci": "d4e2"},
+        {"type": "line", "from": "e2", "to": "g1", "color": "threat", "at": 0.75},
+        {"type": "line", "from": "e2", "to": "g3", "color": "threat", "at": 0.85}
+      ]
+    },
+    {
+      "tag": "3. YOL",
+      "caption": "At veziri alır, bir taş öndeyiz.",
+      "say": "Şah kaçar, at veziri alır ve bir taş öndeyiz.",
+      "verify": {"eval_min": 3.0, "for": "black", "at": "end"},
+      "actions": [
+        {"type": "move", "uci": "g1h1", "at": 0.1},
+        {"type": "move", "uci": "e2g3"}
+      ]
+    },
+    {
+      "tag": "TERK",
+      "caption": "Oyunda Levitsky burada terk etti.",
+      "highlight": ["terk etti."],
+      "say": "Oyunda Levitski, bu hamleyi görünce terk etti!",
+      "actions": [
+        {"type": "set_position", "style": "fade", "fen": "5rk1/pp4pp/4p3/2R3Q1/3n4/6qr/P1P2PPP/5RK1 w - - 2 24", "last_move": "c3g3", "at": 0.0},
+        {"type": "burst", "square": "g3", "color": "target", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Almanın her yolu kaybettiriyorsa, kare zehirlidir.",
+      "highlight": ["kare zehirlidir."],
+      "say": "Almanın her yolu kaybettiriyorsa, o kare zehirlidir."
+    }
+  ]
+}

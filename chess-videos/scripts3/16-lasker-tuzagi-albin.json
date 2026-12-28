@@ -1,0 +1,409 @@
+{
+  "id": "16-lasker-tuzagi-albin",
+  "title": "Vezir Değil, At! Albin'de Lasker Tuzağı",
+  "description": "Albin Karşı Gambiti'nde beyaz filimizi alırsa exf2+ ile şah çekiyoruz ve piyonumuz g1'de terfi ediyor. Ama vezir değil, at: vezir çıkarsaydık beyaz önce bizim vezirimizi şahla alırdı. Ders: en iyi terfi her zaman vezir değildir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#laskertuzağı",
+    "#albinkarşıgambiti",
+    "#vezirgambiti",
+    "#satrançtuzakları",
+    "#terfi",
+    "#chesstraps",
+    "#satrançdersi"
+  ],
+  "orientation": "black",
+  "header": "Lasker Tuzağı",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Stil 3, written from content/plan.json (lasker-tuzagi-albin); line re-verified with python-chess + Stockfish 1 thread d20: 1.d4 d5 2.c4 e5 3.dxe5 d4 4.e3 Bb4+ 5.Bd2 dxe3 6.Bxb4? (fxe3 = equal) exf2+ 7.Ke2 fxg1=N+! (unique, ~-5.9) ; 7...fxg1=Q? 8.Qxd8+ = equal ; 7.Kxf2 Qxd1 -5.6 ; 8.Rxg1 Bg4+ 9.Kf2 Qxd1 -8.3 ; best defence 8.Ke1 -6.3. 4.e3 is not called a mistake (engine ~equal). Alt hooks: 'Piyonumuz terfi ediyor ama vezir değil. Neden at?' / 'Vezir çıkarsan kaybedersin.' / 'Bu terfi herkesi şaşırtır.' Delivers: education + surprise.",
+  "hook": {
+    "fen": "rnbqk1nr/ppp2ppp/8/4P3/1BP5/8/PP2KpPP/RN1Q1BNR b kq - 1 7",
+    "last_move": "e1e2",
+    "title": "Vezir değil, at!",
+    "beats": [
+      {
+        "caption": "Piyonumuz terfi etmek üzere.",
+        "say": "Piyonumuz terfi etmek üzere.",
+        "actions": [
+          {
+            "type": "glow",
+            "square": "f2",
+            "color": "target",
+            "at": 0.2
+          },
+          {
+            "type": "line",
+            "from": "f2",
+            "to": "g1",
+            "color": "threat",
+            "at": 0.5
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Ama vezir değil, at çıkarıyoruz!",
+        "highlight": [
+          "at çıkarıyoruz!"
+        ],
+        "say": "Ama vezir değil, at çıkarıyoruz!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "f2g1n",
+            "burst": true,
+            "at": 0.35
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Vezir Gambiti'ne karşı Albin Karşı Gambiti.",
+      "say": "Beyaz vezir gambiti oynuyor. Biz de Albin karşı gambitiyle cevap veriyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "d4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "d5"
+        },
+        {
+          "type": "move",
+          "san": "c4"
+        },
+        {
+          "type": "move",
+          "san": "e5"
+        }
+      ]
+    },
+    {
+      "caption": "Beyaz piyonu alıyor, biz d4'e ilerliyoruz.",
+      "say": "Beyaz piyonu alıyor. Biz de de dörde ilerliyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "dxe5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "d4"
+        }
+      ]
+    },
+    {
+      "caption": "Beyaz e3 ile piyonumuza saldırıyor.",
+      "say": "Beyaz, e üç ile piyonumuza saldırıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "e3",
+          "at": 0.1
+        },
+        {
+          "type": "line",
+          "from": "e3",
+          "to": "d4",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Fil b4'ten şah çekiyor, beyaz araya fil koyuyor.",
+      "say": "Filimiz be dörtten şah çekiyor. Beyaz da araya filini koyuyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bb4+",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Bd2"
+        }
+      ]
+    },
+    {
+      "caption": "Biz de e3'ü alıyoruz.",
+      "say": "Biz de e üçü alıyoruz.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "dxe3",
+          "at": 0.15
+        },
+        {
+          "type": "line",
+          "from": "e3",
+          "to": "f2",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "TUZAK",
+      "caption": "Beyaz filimizi alırsa d sütunu açılır.",
+      "highlight": [
+        "d sütunu"
+      ],
+      "say": "Beyaz filimizi alırsa, de sütunu açılır.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "Bxb4",
+          "badge": "mistake",
+          "at": 0.2
+        },
+        {
+          "type": "line",
+          "from": "d8",
+          "to": "d1",
+          "color": "threat",
+          "at": 0.7
+        },
+        {
+          "type": "line",
+          "from": "e3",
+          "to": "f2",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Piyon f2'yi alıyor, şah!",
+      "say": "Piyonumuz fe ikiyi alıyor, şah!",
+      "actions": [
+        {
+          "type": "move",
+          "san": "exf2+",
+          "at": 0.25
+        }
+      ]
+    },
+    {
+      "tag": "D SÜTUNU",
+      "caption": "Şah piyonu alırsa vezirini kaybeder.",
+      "highlight": [
+        "vezirini kaybeder."
+      ],
+      "say": "Şah piyonu alırsa, vezirini kaybeder.",
+      "verify": {
+        "eval_min": 4.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e1f2",
+          "at": 0.25
+        },
+        {
+          "type": "move",
+          "uci": "d8d1"
+        }
+      ]
+    },
+    {
+      "caption": "Şah e2'ye kaçarsa?",
+      "say": "Peki şah e ikiye kaçarsa?",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "rnbqk1nr/ppp2ppp/8/4P3/1BP5/8/PP3pPP/RN1QKBNR w KQkq - 0 7",
+          "last_move": "e3f2",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "e1e2",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Piyon terfi ediyor. Vezir çıkaralım, değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "Vezir çıkaralım, değil mi?",
+          "tag": "İlk akla gelen",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "İÇTEKİ TUZAK",
+      "caption": "Vezir çıkarırsak, beyaz vezirimizi şahla alır.",
+      "highlight": [
+        "vezirimizi şahla alır."
+      ],
+      "say": "Vezir çıkarırsak, beyaz de sekizdeki vezirimizi şahla alır. Avantaj uçar gider.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f2g1q",
+          "badge": "mistake",
+          "at": 0.1
+        },
+        {
+          "type": "move",
+          "uci": "d1d8",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Doğrusu at çıkarmak, üstelik şah!",
+      "highlight": [
+        "at çıkarmak,"
+      ],
+      "say": "Doğrusu at çıkarmak. Üstelik şah!",
+      "verify": {
+        "fen": "rnbqk1nr/ppp2ppp/8/4P3/1BP5/8/PP2KpPP/RN1Q1BNR b kq - 1 7",
+        "best": "fxg1=N+",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "rnbqk1nr/ppp2ppp/8/4P3/1BP5/8/PP2KpPP/RN1Q1BNR b kq - 1 7",
+          "last_move": "e1e2",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "f2g1n",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.35
+        },
+        {
+          "type": "line",
+          "from": "g1",
+          "to": "e2",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Atı alırsa fil g4'ten şah!",
+      "say": "Beyaz atı alırsa, filimiz ge dörtten şah çeker!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "h1g1",
+          "at": 0.15
+        },
+        {
+          "type": "move",
+          "uci": "c8g4"
+        },
+        {
+          "type": "line",
+          "from": "g4",
+          "to": "e2",
+          "color": "threat"
+        },
+        {
+          "type": "line",
+          "from": "d8",
+          "to": "d1",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "KAZANÇ",
+      "caption": "Şah kaçar, d1'deki vezir bizim.",
+      "highlight": [
+        "vezir bizim."
+      ],
+      "say": "Şah kaçar, ve de birdeki vezir bizim.",
+      "verify": {
+        "eval_min": 6.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "e2f2",
+          "at": 0.15
+        },
+        {
+          "type": "move",
+          "uci": "d8d1"
+        }
+      ]
+    },
+    {
+      "tag": "EN İYİ SAVUNMA",
+      "caption": "Şah e1'e dönse bile bir taş öndeyiz.",
+      "highlight": [
+        "bir taş öndeyiz."
+      ],
+      "say": "Şah e bire dönse bile, bir taş öndeyiz ve saldırı sürüyor.",
+      "verify": {
+        "eval_min": 4.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "rnbqk1nr/ppp2ppp/8/4P3/1BP5/8/PP2K1PP/RN1Q1BnR w kq - 0 8",
+          "last_move": "f2g1",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "e2e1",
+          "at": 0.45
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "En iyi terfi her zaman vezir değildir.",
+      "highlight": [
+        "her zaman vezir değildir."
+      ],
+      "say": "En iyi terfi, her zaman vezir değildir.",
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "rnbqk1nr/ppp2ppp/8/4P3/1BP5/8/PP2K1PP/RN1Q1BnR w kq - 0 8",
+          "last_move": "f2g1",
+          "at": 0.0
+        },
+        {
+          "type": "burst",
+          "square": "g1",
+          "color": "target",
+          "at": 0.3
+        }
+      ],
+      "hold": 0.4
+    }
+  ]
+}

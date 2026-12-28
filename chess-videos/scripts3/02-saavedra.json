@@ -1,0 +1,432 @@
+{
+  "id": "02-saavedra",
+  "title": "Vezir Çıkarırsan Berabere! Saavedra'nın Kale Hilesi",
+  "description": "Piyonumuz vezir olmak üzere ama siyahın kalesi son bir hile hazırlıyor: vezir çıkarırsak kale kendini feda eder ve oyun pat ile biter. Fernando Saavedra'nın 1895 tarihli ünlü çözümü: vezir değil, kale çıkar! Ders: bazen küçük terfi kazandırır.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#saavedra",
+    "#oyunsonu",
+    "#küçükterfi",
+    "#pat",
+    "#satrançetüdü",
+    "#satrançdersi",
+    "#endgame"
+  ],
+  "orientation": "white",
+  "header": "Saavedra Pozisyonu",
+  "start_fen": "8/8/1KP5/3r4/8/8/8/k7 w - - 0 1",
+  "notes": "Stil 3, hand-written from scripts/02-saavedra.json and content/plan.json (saavedra). Wording per brief: c8=V only draws (pat); c8=K wins but is NOT called the only win; ...Kd4 is narrated as a trick. Hook = the underpromotion itself. Alt hooks: 'Vezir çıkarırsan berabere!' / 'Bu piyon neden kale oldu?' / '130 yıllık bir hile'. Delivers: surprise + education.",
+  "hook": {
+    "fen": "8/2P5/8/8/3r4/8/2K5/k7 w - - 9 6",
+    "last_move": "d3d4",
+    "title": "Vezir değil, kale!",
+    "beats": [
+      {
+        "caption": "Piyonumuz terfi etmek üzere.",
+        "say": "Piyonumuz terfi etmek üzere.",
+        "actions": [
+          {
+            "type": "line",
+            "from": "c7",
+            "to": "c8",
+            "color": "target",
+            "at": 0.2
+          },
+          {
+            "type": "glow",
+            "square": "c8",
+            "color": "target",
+            "at": 0.3
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Ama vezir değil, kale çıkarıyoruz!",
+        "highlight": [
+          "kale çıkarıyoruz!"
+        ],
+        "say": "Ama vezir değil, kale çıkarıyoruz! Neden?",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "c7c8r",
+            "burst": true,
+            "at": 0.15
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "ETÜT",
+      "caption": "Saavedra, 1895. Hamle sırası bizde.",
+      "say": "Savedra'nın ünlü etüdü. Hamle sırası bizde."
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Piyon c7'ye, kale yandan şah çeker.",
+      "say": "Piyon ce yediye ilerler. Siyahın kalesi yandan şah çeker.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c6c7",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "d5d6",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "tag": "YANLIŞ YOL",
+      "caption": "Şahımız c5'e gitse?",
+      "say": "Şahımız ce beşe gitse?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "b6c5",
+          "badge": "mistake",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "caption": "Kale d1'den piyonun arkasına geçer: berabere.",
+      "highlight": [
+        "berabere."
+      ],
+      "say": "Kale de bire iner, piyonun arkasına geçer. Berabere.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d6d1",
+          "at": 0.05
+        },
+        {
+          "type": "line",
+          "from": "d1",
+          "to": "c1",
+          "color": "target",
+          "at": 0.4
+        },
+        {
+          "type": "line",
+          "from": "c1",
+          "to": "c7",
+          "color": "target",
+          "at": 0.55
+        }
+      ]
+    },
+    {
+      "tag": "DOĞRU YOL",
+      "caption": "Doğrusu: şah kaleye doğru yürür.",
+      "say": "Doğrusu, şahımız kaleye doğru yürür.",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "8/2P5/1K1r4/8/8/8/8/k7 w - - 1 2",
+          "last_move": "d5d6",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "b6b5",
+          "badge": "great",
+          "at": 0.45
+        }
+      ]
+    },
+    {
+      "caption": "Kale şah çektikçe merdiven iner gibi ineriz.",
+      "say": "Kale şah çektikçe, merdiven iner gibi ineriz.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d6d5",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "b5b4"
+        },
+        {
+          "type": "move",
+          "uci": "d5d4"
+        },
+        {
+          "type": "move",
+          "uci": "b4b3"
+        }
+      ]
+    },
+    {
+      "caption": "Son şaha c2 ile cevap: şahlar bitti.",
+      "highlight": [
+        "şahlar bitti."
+      ],
+      "say": "Son şaha da ce ikiyle cevap veririz. Şahlar bitti.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d4d3",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "b3c2"
+        }
+      ]
+    },
+    {
+      "tag": "HİLE",
+      "caption": "Ama siyahın son bir hilesi var: d4!",
+      "highlight": [
+        "son bir hilesi"
+      ],
+      "say": "Ama siyahın son bir hilesi var. Kale de dörde!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d3d4",
+          "at": 0.55
+        },
+        {
+          "type": "line",
+          "from": "d4",
+          "to": "c4",
+          "color": "target",
+          "at": 0.9
+        }
+      ]
+    },
+    {
+      "tag": "TUZAK",
+      "caption": "Hemen vezir çıkarırsak?",
+      "say": "Hemen vezir çıkarırsak?",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c7c8q",
+          "badge": "mistake",
+          "at": 0.15
+        }
+      ]
+    },
+    {
+      "tag": "FEDA",
+      "caption": "Kale c4'e gelip şah çeker.",
+      "say": "Kale ce dörde gelip şah çeker. Kendini feda ediyor!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d4c4",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "tag": "PAT",
+      "caption": "Kaleyi alırsak siyahın hamlesi kalmaz: pat!",
+      "highlight": [
+        "pat!"
+      ],
+      "say": "Kaleyi alırsak, siyahın hiç hamlesi kalmaz. Pat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c8c4",
+          "at": 0.1
+        },
+        {
+          "type": "glow",
+          "squares": [
+            "a2",
+            "b1",
+            "b2"
+          ],
+          "color": "threat",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Geri dönelim. Peki sen ne çıkarırdın?",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "8/2P5/8/8/3r4/8/2K5/k7 w - - 9 6",
+          "last_move": "d3d4",
+          "at": 0.0
+        },
+        {
+          "type": "card",
+          "text": "Sen ne çıkarırdın?",
+          "tag": "Düşün",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Vezir değil, kale çıkarıyoruz!",
+      "highlight": [
+        "kale"
+      ],
+      "say": "Vezir değil, kale çıkarıyoruz!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c7c8r",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "tag": "MAT TEHDİDİ",
+      "caption": "Tehdit: kale a8'e gelip mat eder.",
+      "say": "Tehdidimiz, kaleyi a sekize getirip mat etmek.",
+      "verify": {
+        "threat_mate": 2
+      },
+      "actions": [
+        {
+          "type": "line",
+          "from": "c8",
+          "to": "a8",
+          "color": "target",
+          "at": 0.3
+        },
+        {
+          "type": "line",
+          "from": "a8",
+          "to": "a1",
+          "color": "target",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "AYNI HİLE",
+      "caption": "Aynı hileyi denerse? Bu kez pat yok.",
+      "highlight": [
+        "pat yok."
+      ],
+      "say": "Aynı hileyi denerse? Kaleyi alırız ve bu kez pat yok.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d4c4",
+          "at": 0.2
+        },
+        {
+          "type": "move",
+          "uci": "c8c4"
+        },
+        {
+          "type": "glow",
+          "square": "a2",
+          "color": "defend",
+          "at": 0.95
+        }
+      ]
+    },
+    {
+      "tag": "MAT",
+      "caption": "Şah a2'ye kaçar, kale a4: mat!",
+      "highlight": [
+        "mat!"
+      ],
+      "say": "Şah a ikiye kaçar, kale a dörde, mat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "a1a2",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "c4a4",
+          "badge": "mate",
+          "burst": true
+        }
+      ]
+    },
+    {
+      "caption": "Bu yüzden siyah kalesini a4'e getirir.",
+      "say": "Bu yüzden siyah, kalesini a dörde getirir.",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "2R5/8/8/8/3r4/8/2K5/k7 b - - 0 6",
+          "last_move": "c7c8r",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "d4a4",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "ÇİFTE TEHDİT",
+      "caption": "Şah b3: hem kaleye saldırı hem c1'de mat.",
+      "highlight": [
+        "hem c1'de mat."
+      ],
+      "say": "Şah be üçe! Hem kaleye saldırı, hem de ce birde mat tehdidi.",
+      "verify": {
+        "threat_mate": 1
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c2b3",
+          "burst": true,
+          "at": 0.05
+        },
+        {
+          "type": "line",
+          "from": "b3",
+          "to": "a4",
+          "color": "threat",
+          "at": 0.4
+        },
+        {
+          "type": "line",
+          "from": "c8",
+          "to": "c1",
+          "color": "threat",
+          "at": 0.65
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Bazen vezir değil, kale kazandırır!",
+      "highlight": [
+        "kale kazandırır!"
+      ],
+      "say": "Siyah ikisini birden durduramaz. Bazen vezir değil, kale kazandırır!",
+      "verify": {
+        "eval_min": 10.0,
+        "for": "white"
+      },
+      "hold": 0.4
+    }
+  ]
+}

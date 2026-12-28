@@ -1,0 +1,65 @@
+{
+ "file": "reverb-rush_150.wav",
+ "name": "reverb-rush_150",
+ "preset": "slowed",
+ "drop_style": "funk",
+ "bpm": 150.0,
+ "seed": 7,
+ "root_midi": 32,
+ "scale": "harm",
+ "swing": 0.114,
+ "drive": 2.865,
+ "structure": [
+  [
+   "intro",
+   13
+  ],
+  [
+   "build",
+   3
+  ],
+  [
+   "drop",
+   6
+  ],
+  [
+   "end",
+   1
+  ]
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bar": 0,
+   "t": 0.0,
+   "bars": 13
+  },
+  {
+   "name": "build",
+   "bar": 13,
+   "t": 20.8,
+   "bars": 3
+  },
+  {
+   "name": "drop",
+   "bar": 16,
+   "t": 25.6,
+   "bars": 6
+  },
+  {
+   "name": "end",
+   "bar": 22,
+   "t": 35.2,
+   "bars": 1
+  }
+ ],
+ "drop_time": 25.6,
+ "drop_beat": 64,
+ "build_time": 20.8,
+ "end_hit_time": 35.2,
+ "duration": 39.3,
+ "lufs": -14.0,
+ "peak_dbfs": -7.07,
+ "true_peak_dbtp": -4.69,
+ "note": "Original synthesized track (engine4/music4.py). Ground-truth grid for QA only; the sync pipeline analyses the audio itself."
+}

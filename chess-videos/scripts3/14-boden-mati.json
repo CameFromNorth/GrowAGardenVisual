@@ -1,0 +1,155 @@
+{
+  "id": "14-boden-mati",
+  "title": "İki Fil, Çapraz Ateş: Boden Matı",
+  "description": "Beyaz uzun rok atmış ve şahı c1'de güvende sanıyor. Ama iki filimiz çapraz çizgilerden şaha nişan almış: vezir fedası b2 piyonunu yerinden söküyor ve Fa3 mat! Ders: uzun rok atmış bir şahın önü açılırsa, çapraz duran iki fil tek başına mat edebilir.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#bodenmatı",
+    "#vezirfedası",
+    "#matkalıpları",
+    "#satrançtaktikleri",
+    "#mat",
+    "#satrançdersi",
+    "#chesstactics"
+  ],
+  "orientation": "black",
+  "header": "Boden Matı",
+  "start_fen": "2k1rb1r/ppp3pp/2n2q2/3B1b2/5P2/2P1BQ2/PP1N1P1P/2KR3R b - - 0 14",
+  "notes": "Stil 3, hand-written from scripts/14-boden-mati.json and content/plan.json (boden-mati). bxc3 is White's only legal reply (python-chess). Attribution kept at 'geleneksel olarak atfedilir' level. Alt hooks: 'Vezirini ver, iki fille mat et!' / 'Uzun rok attın, güvendesin sanıyorsun.' / 'İki fil çarpı işareti gibi: bu mata ne denir?' Delivers: education (named mating pattern) + entertainment (queen sac).",
+  "hook": {
+    "fen": "2k1r2r/ppp3pp/2n5/3B1b2/5P2/b1P1BQ2/P2N1P1P/2KR3R w - - 1 16",
+    "last_move": "f8a3",
+    "title": "Vezir yok, yine mat",
+    "beats": [
+      {
+        "caption": "Vezirimiz yok, sadece iki fil.",
+        "say": "Vezirimiz yok. Sadece iki fil.",
+        "actions": [
+          {"type": "glow", "squares": ["a3", "f5"], "color": "target", "at": 0.3}
+        ],
+        "dim": true
+      },
+      {
+        "tag": "MAT",
+        "caption": "Ve beyaz şah mat!",
+        "highlight": ["mat!"],
+        "say": "Ve beyaz şah, mat!",
+        "actions": [
+          {"type": "line", "from": "a3", "to": "c1", "color": "threat", "at": 0.1},
+          {"type": "line", "from": "f5", "to": "b1", "color": "threat", "at": 0.4},
+          {"type": "burst", "square": "c1", "color": "threat", "at": 0.5}
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "LONDRA, 1853",
+      "caption": "Bu oyun geleneksel olarak Boden'e atfedilir.",
+      "say": "Londra, bin sekiz yüz elli üç. Bu oyun, geleneksel olarak Samuel Boden'e atfedilir."
+    },
+    {
+      "tag": "UZUN ROK",
+      "caption": "Beyaz uzun rok atmış, şahı c1'de.",
+      "say": "Beyaz uzun rok atmış. Şahı ce birde, güvende görünüyor.",
+      "actions": [
+        {"type": "glow", "square": "c1", "color": "target", "at": 0.4}
+      ]
+    },
+    {
+      "tag": "BİRİNCİ FİL",
+      "caption": "f5'teki filimiz b1 ve c2'yi tutuyor.",
+      "say": "Fe beşteki filimiz, şimdiden be bir ve ce iki karelerini tutuyor.",
+      "actions": [
+        {"type": "line", "from": "f5", "to": "b1", "color": "threat", "at": 0.2},
+        {"type": "glow", "squares": ["b1", "c2"], "color": "threat", "at": 0.55}
+      ]
+    },
+    {
+      "tag": "İKİNCİ FİL",
+      "caption": "Öbür filimiz a3'e bakıyor.",
+      "say": "Öbür filimiz de a üç karesine bakıyor.",
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "line", "from": "f8", "to": "a3", "color": "target", "at": 0.25}
+      ]
+    },
+    {
+      "tag": "BEKÇİ",
+      "caption": "Ama b2 piyonu a3'ü koruyor.",
+      "say": "Ama be ikideki piyon, orayı koruyor.",
+      "actions": [
+        {"type": "line", "from": "b2", "to": "a3", "color": "defend", "at": 0.3}
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Bu bekçiyi oradan nasıl söküp atarız?",
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "card", "text": "Bekçiyi nasıl kaldırırız?", "tag": "Düşün", "at": 0.0},
+        {"type": "glow", "square": "b2", "color": "target", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "VEZİR FEDASI",
+      "caption": "Vezirimiz c3'ü alıyor, şah!",
+      "highlight": ["c3'ü alıyor,"],
+      "say": "Vezirimiz ce üçü alıyor, şah! Vezirimizi feda ediyoruz.",
+      "verify": {"best": "Qxc3+", "at": "start", "unique_margin": 2.0},
+      "actions": [
+        {"type": "move", "uci": "f6c3", "badge": "brilliant", "burst": true, "at": 0.15}
+      ]
+    },
+    {
+      "tag": "ZORUNLU",
+      "caption": "Beyazın tek hamlesi var: piyonla almak.",
+      "say": "Beyazın tek hamlesi var: piyonla almak.",
+      "verify": {"mate_in": 1, "at": "end"},
+      "actions": [
+        {"type": "move", "uci": "b2c3", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "BEKÇİ GİTTİ",
+      "caption": "Bekçi gitti, a3 artık korumasız.",
+      "highlight": ["korumasız."],
+      "say": "Bekçi gitti. A üç karesi artık korumasız.",
+      "actions": [
+        {"type": "glow", "square": "b2", "color": "target", "at": 0.1},
+        {"type": "line", "from": "f8", "to": "a3", "color": "threat", "at": 0.45}
+      ]
+    },
+    {
+      "tag": "MAT",
+      "caption": "Fil a3'e: Boden matı!",
+      "highlight": ["Boden matı!"],
+      "say": "Fil a üçe gelir. İşte Boden matı!",
+      "actions": [
+        {"type": "move", "uci": "f8a3", "badge": "mate", "burst": true, "at": 0.15}
+      ]
+    },
+    {
+      "tag": "ÇAPRAZ ATEŞ",
+      "caption": "Bir fil şah çekiyor, öbürü kaçışı kesiyor.",
+      "say": "Bir fil şah çekiyor, öbürü de kaçış karelerini kesiyor.",
+      "actions": [
+        {"type": "line", "from": "a3", "to": "c1", "color": "threat", "at": 0.05},
+        {"type": "line", "from": "f5", "to": "b1", "color": "threat", "at": 0.45},
+        {"type": "glow", "squares": ["b1", "b2", "c2"], "color": "threat", "at": 0.7}
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Rokun önü açılırsa, iki fil yeter.",
+      "highlight": ["iki fil yeter."],
+      "say": "Uzun rok atan şahın önü açılırsa, iki fil mat için yeter."
+    }
+  ]
+}

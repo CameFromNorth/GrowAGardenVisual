@@ -1,0 +1,4664 @@
+{
+ "id": "wittyalien-hikaru-game10",
+ "title": "Witty_Alien vs Hikaru, game 10 (chess.com blitz, 22 Dec 2026)",
+ "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+ "orientation": "white",
+ "bpm": 116.40766,
+ "first_beat": 0.028,
+ "seed": 10,
+ "length_s": 66.0,
+ "eval_start": {
+  "cp": 37.0,
+  "label": "+0.4"
+ },
+ "song": {
+  "file": "music_in/queen-st-sped-up.mp3",
+  "start": 0.0,
+  "gain_db": 6.0
+ },
+ "duel": {
+  "start_clock": 180.0,
+  "top": "black",
+  "players": {
+   "white": {
+    "name": "WITTY ALIEN",
+    "rating": 2503
+   },
+   "black": {
+    "name": "HIKARU",
+    "rating": 3416,
+    "gold": true
+   }
+  },
+  "clocks": [
+   [
+    180.0,
+    180.0
+   ],
+   [
+    180.0,
+    180.0
+   ],
+   [
+    179.0,
+    180.0
+   ],
+   [
+    179.0,
+    179.9
+   ],
+   [
+    178.6,
+    179.9
+   ],
+   [
+    178.6,
+    179.6
+   ],
+   [
+    178.5,
+    179.6
+   ],
+   [
+    178.5,
+    179.0
+   ],
+   [
+    178.2,
+    179.0
+   ],
+   [
+    178.2,
+    178.8
+   ],
+   [
+    177.8,
+    178.8
+   ],
+   [
+    177.8,
+    178.7
+   ],
+   [
+    177.3,
+    178.7
+   ],
+   [
+    177.3,
+    178.4
+   ],
+   [
+    174.9,
+    178.4
+   ],
+   [
+    174.9,
+    177.9
+   ],
+   [
+    172.8,
+    177.9
+   ],
+   [
+    172.8,
+    177.0
+   ],
+   [
+    171.9,
+    177.0
+   ],
+   [
+    171.9,
+    173.0
+   ],
+   [
+    170.5,
+    173.0
+   ],
+   [
+    170.5,
+    154.9
+   ],
+   [
+    169.2,
+    154.9
+   ],
+   [
+    169.2,
+    153.5
+   ],
+   [
+    168.4,
+    153.5
+   ],
+   [
+    168.4,
+    152.8
+   ],
+   [
+    168.3,
+    152.8
+   ],
+   [
+    168.3,
+    143.1
+   ],
+   [
+    161.4,
+    143.1
+   ],
+   [
+    161.4,
+    143.0
+   ],
+   [
+    161.0,
+    143.0
+   ],
+   [
+    161.0,
+    137.2
+   ],
+   [
+    160.3,
+    137.2
+   ],
+   [
+    160.3,
+    122.9
+   ],
+   [
+    158.3,
+    122.9
+   ],
+   [
+    158.3,
+    122.1
+   ],
+   [
+    158.2,
+    122.1
+   ],
+   [
+    158.2,
+    120.1
+   ],
+   [
+    144.5,
+    120.1
+   ],
+   [
+    144.5,
+    119.1
+   ],
+   [
+    141.4,
+    119.1
+   ],
+   [
+    141.4,
+    117.9
+   ],
+   [
+    140.1,
+    117.9
+   ],
+   [
+    140.1,
+    107.0
+   ],
+   [
+    137.8,
+    107.0
+   ],
+   [
+    137.8,
+    106.9
+   ],
+   [
+    134.8,
+    106.9
+   ],
+   [
+    134.8,
+    106.2
+   ],
+   [
+    131.1,
+    106.2
+   ],
+   [
+    131.1,
+    105.2
+   ],
+   [
+    131.0,
+    105.2
+   ],
+   [
+    131.0,
+    104.7
+   ],
+   [
+    128.4,
+    104.7
+   ],
+   [
+    128.4,
+    103.3
+   ],
+   [
+    127.4,
+    103.3
+   ],
+   [
+    127.4,
+    101.2
+   ],
+   [
+    126.7,
+    101.2
+   ],
+   [
+    126.7,
+    89.7
+   ],
+   [
+    125.6,
+    89.7
+   ],
+   [
+    125.6,
+    89.4
+   ],
+   [
+    123.7,
+    89.4
+   ],
+   [
+    123.7,
+    87.1
+   ],
+   [
+    109.8,
+    87.1
+   ],
+   [
+    109.8,
+    78.8
+   ],
+   [
+    105.3,
+    78.8
+   ],
+   [
+    105.3,
+    72.1
+   ],
+   [
+    101.8,
+    72.1
+   ],
+   [
+    101.8,
+    62.5
+   ],
+   [
+    92.1,
+    62.5
+   ],
+   [
+    92.1,
+    61.7
+   ],
+   [
+    85.7,
+    61.7
+   ],
+   [
+    85.7,
+    59.2
+   ],
+   [
+    82.0,
+    59.2
+   ],
+   [
+    82.0,
+    59.1
+   ],
+   [
+    76.7,
+    59.1
+   ],
+   [
+    76.7,
+    57.4
+   ],
+   [
+    70.2,
+    57.4
+   ],
+   [
+    70.2,
+    56.4
+   ],
+   [
+    68.2,
+    56.4
+   ],
+   [
+    68.2,
+    56.1
+   ],
+   [
+    65.3,
+    56.1
+   ],
+   [
+    65.3,
+    31.4
+   ],
+   [
+    43.7,
+    31.4
+   ],
+   [
+    43.7,
+    29.6
+   ],
+   [
+    38.4,
+    29.6
+   ],
+   [
+    38.4,
+    28.6
+   ],
+   [
+    28.2,
+    28.6
+   ],
+   [
+    28.2,
+    28.5
+   ],
+   [
+    27.6,
+    28.5
+   ],
+   [
+    27.6,
+    26.0
+   ],
+   [
+    24.8,
+    26.0
+   ],
+   [
+    24.8,
+    25.9
+   ],
+   [
+    17.1,
+    25.9
+   ],
+   [
+    17.1,
+    25.1
+   ],
+   [
+    13.5,
+    25.1
+   ],
+   [
+    13.5,
+    23.7
+   ],
+   [
+    11.9,
+    23.7
+   ],
+   [
+    11.9,
+    21.4
+   ],
+   [
+    8.2,
+    21.4
+   ],
+   [
+    8.2,
+    19.4
+   ],
+   [
+    6.5,
+    19.4
+   ],
+   [
+    6.5,
+    18.5
+   ],
+   [
+    5.7,
+    18.5
+   ],
+   [
+    5.7,
+    17.7
+   ],
+   [
+    5.2,
+    17.7
+   ],
+   [
+    5.2,
+    16.9
+   ],
+   [
+    4.7,
+    16.9
+   ],
+   [
+    4.7,
+    16.3
+   ]
+  ],
+  "board": {
+   "in": [
+    5.3,
+    6.0
+   ],
+   "scramble": [
+    98.7,
+    100.0
+   ],
+   "out": [
+    116.9,
+    117.9
+   ]
+  },
+  "gambit": {
+   "ply": 10,
+   "sq": "f7",
+   "leave": 17.75,
+   "hover_y": 655
+  },
+  "pops": [
+   {
+    "at": 16,
+    "for": 2.2,
+    "text": "ALIEN GAMBIT",
+    "y": 275,
+    "size": 104,
+    "color": [
+     0.52,
+     1.0,
+     0.36
+    ]
+   },
+   {
+    "at": 92,
+    "for": 3.6,
+    "text": "HE'S WINNING",
+    "y": 278,
+    "size": 104,
+    "color": [
+     0.52,
+     1.0,
+     0.36
+    ]
+   },
+   {
+    "at": 96,
+    "for": 2.2,
+    "text": "BLUNDER",
+    "sub": "THE WIN IS GONE",
+    "y": 258,
+    "size": 100,
+    "sub_size": 32,
+    "color": [
+     0.95,
+     0.24,
+     0.26
+    ]
+   },
+   {
+    "at": 112,
+    "for": 4.7,
+    "text": "DRAW",
+    "sub": "ONLY THE KINGS AND A BISHOP LEFT",
+    "y": 1075,
+    "x": 484,
+    "size": 190,
+    "sub_size": 34,
+    "color": [
+     0.52,
+     1.0,
+     0.36
+    ]
+   }
+  ],
+  "score": {
+   "hook": {
+    "kind": "hook",
+    "stamps": [
+     0.0,
+     0.5,
+     1.0,
+     1.5,
+     2.0,
+     2.5,
+     3.0,
+     3.5,
+     4.0
+    ],
+    "line1": [
+     "Hikaru beat him",
+     "9 times in a row."
+    ],
+    "line2": "GAME 10.",
+    "game10": 4.5,
+    "out": [
+     5.0,
+     5.7
+    ],
+    "left": [
+     "HIKARU",
+     "3416"
+    ],
+    "right": [
+     "WITTY ALIEN",
+     "2503"
+    ],
+    "footer": "CamefromXegave  ·  3 min blitz  ·  Dec 22, 2026"
+   },
+   "final": {
+    "kind": "final",
+    "in": [
+     117.0,
+     118.2
+    ],
+    "stamp10": 120,
+    "line1": "9 losses. 1 draw.",
+    "line2": "He'll take it.",
+    "line1_at": 120,
+    "line2_at": 122,
+    "reset": [
+     126.7,
+     127.9
+    ],
+    "loop1": [
+     "Hikaru beat him",
+     "9 times in a row."
+    ],
+    "left": [
+     "HIKARU",
+     "3416"
+    ],
+    "right": [
+     "WITTY ALIEN",
+     "2503"
+    ],
+    "footer": "CamefromXegave  ·  3 min blitz  ·  Dec 22, 2026"
+   }
+  }
+ },
+ "source": "https://www.chess.com/game/live/bbfd651d-fe3a-11f1-9286-3155bb01000f",
+ "game": {
+  "white": "Witty_Alien",
+  "black": "Hikaru",
+  "white_short": "WITTY ALIEN",
+  "black_short": "HIKARU",
+  "event": "chess.com 3-minute blitz, 22 Dec 2026",
+  "result": "1/2-1/2",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "moves": [
+   "e4",
+   "c6",
+   "d4",
+   "d5",
+   "Nd2",
+   "dxe4",
+   "Nxe4",
+   "Nf6",
+   "Ng5",
+   "h6",
+   "Nxf7",
+   "Kxf7",
+   "Nf3",
+   "e6",
+   "Bc4",
+   "c5",
+   "Ne5+",
+   "Kg8",
+   "O-O",
+   "Nc6",
+   "Ng6",
+   "Qxd4",
+   "Qe2",
+   "Qe4",
+   "Qxe4",
+   "Nxe4",
+   "Bf4",
+   "Kh7",
+   "Nxh8",
+   "Kxh8",
+   "Rfe1",
+   "Nf6",
+   "c3",
+   "Bd7",
+   "Bxe6",
+   "Bxe6",
+   "Rxe6",
+   "Rd8",
+   "h3",
+   "Kg8",
+   "g4",
+   "Kf7",
+   "Rae1",
+   "Re8",
+   "Rxe8",
+   "Nxe8",
+   "Rd1",
+   "Nf6",
+   "g5",
+   "hxg5",
+   "Bxg5",
+   "Ke6",
+   "Bxf6",
+   "gxf6",
+   "Re1+",
+   "Kf7",
+   "Rd1",
+   "Ke6",
+   "Re1+",
+   "Kf5",
+   "Re8",
+   "Bd6",
+   "Rg8",
+   "Bf4",
+   "Rg7",
+   "b6",
+   "h4",
+   "b5",
+   "Rb7",
+   "b4",
+   "Rb5",
+   "Bd6",
+   "cxb4",
+   "Nxb4",
+   "Ra5",
+   "Nd3",
+   "b3",
+   "Be5",
+   "Rxa7",
+   "Bd4",
+   "a4",
+   "Kg4",
+   "Rg7+",
+   "Kf3",
+   "Rg3+",
+   "Ke2",
+   "Rxd3",
+   "Kxd3",
+   "a5",
+   "c4",
+   "bxc4",
+   "Kxc4",
+   "h5",
+   "Kb5",
+   "Kg2",
+   "Kxa5",
+   "Kf3",
+   "Kb5",
+   "Ke4",
+   "Bxf2",
+   "Kf5",
+   "Be3",
+   "Kxf6",
+   "Kc5",
+   "Kg6",
+   "Kd5",
+   "h6",
+   "Bxh6"
+  ],
+  "classes": [
+   {
+    "ply": 0,
+    "move_no": 1,
+    "color": "white",
+    "san": "e4",
+    "uci": "e2e4",
+    "best_san": "e4",
+    "eval_before": "+0.4",
+    "eval_after": "+0.4",
+    "cp_before": 37.0,
+    "cp_after": 37.0,
+    "ep_best": 0.534,
+    "ep_played": 0.534,
+    "loss": 0.0,
+    "second_ep": 0.523,
+    "legal": 20,
+    "sacrifice": false,
+    "class": "book",
+    "reasons": [
+     "position on a lichess opening line"
+    ],
+    "pv": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4"
+   },
+   {
+    "ply": 1,
+    "move_no": 1,
+    "color": "black",
+    "san": "c6",
+    "uci": "c7c6",
+    "best_san": "e5",
+    "eval_before": "+0.3",
+    "eval_after": "+0.4",
+    "cp_before": 26.0,
+    "cp_after": 39.0,
+    "ep_best": 0.4761,
+    "ep_played": 0.4642,
+    "loss": 0.0119,
+    "second_ep": 0.4761,
+    "legal": 20,
+    "sacrifice": false,
+    "class": "book",
+    "reasons": [
+     "position on a lichess opening line"
+    ],
+    "pv": "1... c6 2. d4 d5 3. e5 c5 4. dxc5"
+   },
+   {
+    "ply": 2,
+    "move_no": 2,
+    "color": "white",
+    "san": "d4",
+    "uci": "d2d4",
+    "best_san": "d4",
+    "eval_before": "+0.4",
+    "eval_after": "+0.4",
+    "cp_before": 40.0,
+    "cp_after": 40.0,
+    "ep_best": 0.5368,
+    "ep_played": 0.5368,
+    "loss": 0.0,
+    "second_ep": 0.5221,
+    "legal": 30,
+    "sacrifice": false,
+    "class": "book",
+    "reasons": [
+     "position on a lichess opening line"
+    ],
+    "pv": "2. d4 d5 3. e5 Bf5 4. Be2 e6"
+   },
+   {
+    "ply": 3,
+    "move_no": 2,
+    "color": "black",
+    "san": "d5",
+    "uci": "d7d5",
+    "best_san": "d5",
+    "eval_before": "+0.4",
+    "eval_after": "+0.4",
+    "cp_before": 36.0,
+    "cp_after": 36.0,
+    "ep_best": 0.4669,
+    "ep_played": 0.4669,
+    "loss": 0.0,
+    "second_ep": 0.4441,
+    "legal": 21,
+    "sacrifice": false,
+    "class": "book",
+    "reasons": [
+     "position on a lichess opening line"
+    ],
+    "pv": "2... d5 3. e5 Bf5 4. Nf3 e6 5. Be2"
+   },
+   {
+    "ply": 4,
+    "move_no": 3,
+    "color": "white",
+    "san": "Nd2",
+    "uci": "b1d2",
+    "best_san": "e5",
+    "eval_before": "+0.4",
+    "eval_after": "+0.3",
+    "cp_before": 39.0,
+    "cp_after": 26.0,
+    "ep_best": 0.5358,
+    "ep_played": 0.5239,
+    "loss": 0.0119,
+    "second_ep": 0.5358,
+    "legal": 38,
+    "sacrifice": false,
+    "class": "book",
+    "reasons": [
+     "position on a lichess opening line"
+    ],
+    "pv": "3. Nd2 dxe4 4. Nxe4 Nf6 5. Nxf6+ exf6"
+   },
+   {
+    "ply": 5,
+    "move_no": 3,
+    "color": "black",
+    "san": "dxe4",
+    "uci": "d5e4",
+    "best_san": "dxe4",
+    "eval_before": "+0.1",
+    "eval_after": "+0.1",
+    "cp_before": 12.0,
+    "cp_after": 12.0,
+    "ep_best": 0.489,
+    "ep_played": 0.489,
+    "loss": 0.0,
+    "second_ep": 0.4614,
+    "legal": 29,
+    "sacrifice": false,
+    "class": "book",
+    "reasons": [
+     "position on a lichess opening line"
+    ],
+    "pv": "3... dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. Nf3"
+   },
+   {
+    "ply": 6,
+    "move_no": 4,
+    "color": "white",
+    "san": "Nxe4",
+    "uci": "d2e4",
+    "best_san": "Nxe4",
+    "eval_before": "+0.3",
+    "eval_after": "+0.3",
+    "cp_before": 27.0,
+    "cp_after": 27.0,
+    "ep_best": 0.5248,
+    "ep_played": 0.5248,
+    "loss": 0.0,
+    "second_ep": 0.4642,
+    "legal": 32,
+    "sacrifice": false,
+    "class": "book",
+    "reasons": [
+     "position on a lichess opening line"
+    ],
+    "pv": "4. Nxe4 Bf5 5. Ng3 Bg6 6. Nf3 Nd7"
+   },
+   {
+    "ply": 7,
+    "move_no": 4,
+    "color": "black",
+    "san": "Nf6",
+    "uci": "g8f6",
+    "best_san": "Nd7",
+    "eval_before": "+0.3",
+    "eval_after": "+0.3",
+    "cp_before": 27.0,
+    "cp_after": 30.0,
+    "ep_best": 0.4752,
+    "ep_played": 0.4724,
+    "loss": 0.0028,
+    "second_ep": 0.4752,
+    "legal": 30,
+    "sacrifice": false,
+    "class": "book",
+    "reasons": [
+     "position on a lichess opening line"
+    ],
+    "pv": "4... Nf6 5. Nxf6+ exf6 6. c3 Bd6 7. Bd3"
+   },
+   {
+    "ply": 8,
+    "move_no": 5,
+    "color": "white",
+    "san": "Ng5",
+    "uci": "e4g5",
+    "best_san": "Nxf6+",
+    "eval_before": "+0.4",
+    "eval_after": "-0.2",
+    "cp_before": 36.0,
+    "cp_after": -23.0,
+    "ep_best": 0.5331,
+    "ep_played": 0.4788,
+    "loss": 0.0542,
+    "second_ep": 0.5331,
+    "legal": 42,
+    "sacrifice": false,
+    "class": "book",
+    "reasons": [
+     "position on a lichess opening line"
+    ],
+    "pv": "5. Ng5 c5 6. Bc4 e6 7. Ne2 Nc6"
+   },
+   {
+    "ply": 9,
+    "move_no": 5,
+    "color": "black",
+    "san": "h6",
+    "uci": "h7h6",
+    "best_san": "c5",
+    "eval_before": "-0.3",
+    "eval_after": "-0.1",
+    "cp_before": -28.0,
+    "cp_after": -10.0,
+    "ep_best": 0.5258,
+    "ep_played": 0.5092,
+    "loss": 0.0165,
+    "second_ep": 0.5258,
+    "legal": 32,
+    "sacrifice": false,
+    "class": "book",
+    "reasons": [
+     "position on a lichess opening line"
+    ],
+    "pv": "5... h6 6. N5f3 Bf5 7. Bd3 Bxd3 8. Qxd3"
+   },
+   {
+    "ply": 10,
+    "move_no": 6,
+    "color": "white",
+    "san": "Nxf7",
+    "uci": "g5f7",
+    "best_san": "N5f3",
+    "eval_before": "-0.1",
+    "eval_after": "-2.1",
+    "cp_before": -15.0,
+    "cp_after": -207.0,
+    "ep_best": 0.4862,
+    "ep_played": 0.3182,
+    "loss": 0.168,
+    "second_ep": 0.4862,
+    "legal": 39,
+    "sacrifice": true,
+    "class": "mistake",
+    "reasons": [
+     "book line (Alien Gambit); class shown = engine loss 0.168"
+    ],
+    "pv": "6. Nxf7 Kxf7 7. Nf3 c5 8. Bc4+ e6"
+   },
+   {
+    "ply": 11,
+    "move_no": 6,
+    "color": "black",
+    "san": "Kxf7",
+    "uci": "e8f7",
+    "best_san": "Kxf7",
+    "eval_before": "-2.0",
+    "eval_after": "-2.0",
+    "cp_before": -205.0,
+    "cp_after": -205.0,
+    "ep_best": 0.6802,
+    "ep_played": 0.6802,
+    "loss": 0.0,
+    "second_ep": 0.2321,
+    "legal": 35,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "6... Kxf7 7. Nf3 e6 8. Bf4 Bd6 9. Bxd6"
+   },
+   {
+    "ply": 12,
+    "move_no": 7,
+    "color": "white",
+    "san": "Nf3",
+    "uci": "g1f3",
+    "best_san": "Nf3",
+    "eval_before": "-1.9",
+    "eval_after": "-1.9",
+    "cp_before": -194.0,
+    "cp_after": -194.0,
+    "ep_best": 0.3286,
+    "ep_played": 0.3286,
+    "loss": 0.0,
+    "second_ep": 0.2955,
+    "legal": 35,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "7. Nf3 c5 8. Bc4+ e6 9. Qe2 Nc6"
+   },
+   {
+    "ply": 13,
+    "move_no": 7,
+    "color": "black",
+    "san": "e6",
+    "uci": "e7e6",
+    "best_san": "e6",
+    "eval_before": "-2.1",
+    "eval_after": "-2.1",
+    "cp_before": -207.0,
+    "cp_after": -207.0,
+    "ep_best": 0.6818,
+    "ep_played": 0.6818,
+    "loss": 0.0,
+    "second_ep": 0.6762,
+    "legal": 39,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "7... e6 8. Ne5+ Kg8 9. Ng6 c5 10. Be3"
+   },
+   {
+    "ply": 14,
+    "move_no": 8,
+    "color": "white",
+    "san": "Bc4",
+    "uci": "f1c4",
+    "best_san": "Ne5+",
+    "eval_before": "-1.9",
+    "eval_after": "-2.1",
+    "cp_before": -192.0,
+    "cp_after": -212.0,
+    "ep_best": 0.3303,
+    "ep_played": 0.3142,
+    "loss": 0.0161,
+    "second_ep": 0.3303,
+    "legal": 33,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "8. Bc4 c5 9. Qe2 cxd4 10. Bd2 Nc6"
+   },
+   {
+    "ply": 15,
+    "move_no": 8,
+    "color": "black",
+    "san": "c5",
+    "uci": "c6c5",
+    "best_san": "c5",
+    "eval_before": "-2.1",
+    "eval_after": "-2.1",
+    "cp_before": -206.0,
+    "cp_after": -206.0,
+    "ep_best": 0.681,
+    "ep_played": 0.681,
+    "loss": 0.0,
+    "second_ep": 0.6738,
+    "legal": 39,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "8... c5 9. Qe2 cxd4 10. Bd2 Nc6 11. O-O-O"
+   },
+   {
+    "ply": 16,
+    "move_no": 9,
+    "color": "white",
+    "san": "Ne5+",
+    "uci": "f3e5",
+    "best_san": "Qe2",
+    "eval_before": "-2.0",
+    "eval_after": "-2.3",
+    "cp_before": -204.0,
+    "cp_after": -229.0,
+    "ep_best": 0.3206,
+    "ep_played": 0.3009,
+    "loss": 0.0197,
+    "second_ep": 0.3206,
+    "legal": 39,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "9. Ne5+ Kg8 10. Be3 cxd4 11. Bxd4 Nc6"
+   },
+   {
+    "ply": 17,
+    "move_no": 9,
+    "color": "black",
+    "san": "Kg8",
+    "uci": "f7g8",
+    "best_san": "Kg8",
+    "eval_before": "-2.4",
+    "eval_after": "-2.4",
+    "cp_before": -239.0,
+    "cp_after": -239.0,
+    "ep_best": 0.7068,
+    "ep_played": 0.7068,
+    "loss": 0.0,
+    "second_ep": 0.5749,
+    "legal": 3,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "9... Kg8 10. Qe2 cxd4 11. Bf4 Nd5 12. g3"
+   },
+   {
+    "ply": 18,
+    "move_no": 10,
+    "color": "white",
+    "san": "O-O",
+    "uci": "e1g1",
+    "best_san": "Qe2",
+    "eval_before": "-2.2",
+    "eval_after": "-2.5",
+    "cp_before": -223.0,
+    "cp_after": -250.0,
+    "ep_best": 0.3055,
+    "ep_played": 0.2849,
+    "loss": 0.0207,
+    "second_ep": 0.3055,
+    "legal": 46,
+    "sacrifice": false,
+    "class": "good",
+    "reasons": [],
+    "pv": "10. O-O Nc6 11. Nxc6 bxc6 12. Be3 cxd4"
+   },
+   {
+    "ply": 19,
+    "move_no": 10,
+    "color": "black",
+    "san": "Nc6",
+    "uci": "b8c6",
+    "best_san": "Nc6",
+    "eval_before": "-2.5",
+    "eval_after": "-2.5",
+    "cp_before": -255.0,
+    "cp_after": -255.0,
+    "ep_best": 0.7189,
+    "ep_played": 0.7189,
+    "loss": 0.0,
+    "second_ep": 0.7114,
+    "legal": 32,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "10... Nc6 11. Nxc6 bxc6 12. Be3 cxd4 13. Bxd4"
+   },
+   {
+    "ply": 20,
+    "move_no": 11,
+    "color": "white",
+    "san": "Ng6",
+    "uci": "e5g6",
+    "best_san": "Ng6",
+    "eval_before": "-2.6",
+    "eval_after": "-2.6",
+    "cp_before": -257.0,
+    "cp_after": -257.0,
+    "ep_best": 0.2796,
+    "ep_played": 0.2796,
+    "loss": 0.0,
+    "second_ep": 0.2759,
+    "legal": 42,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "11. Ng6 Qe8 12. Nxf8 Qxf8 13. dxc5 Qxc5"
+   },
+   {
+    "ply": 21,
+    "move_no": 11,
+    "color": "black",
+    "san": "Qxd4",
+    "uci": "d8d4",
+    "best_san": "Qe8",
+    "eval_before": "-2.5",
+    "eval_after": "-2.4",
+    "cp_before": -255.0,
+    "cp_after": -244.0,
+    "ep_best": 0.7189,
+    "ep_played": 0.7106,
+    "loss": 0.0083,
+    "second_ep": 0.7189,
+    "legal": 35,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "11... Qxd4 12. Qe2 Qd7 13. a4 Qf7 14. Qd3"
+   },
+   {
+    "ply": 22,
+    "move_no": 12,
+    "color": "white",
+    "san": "Qe2",
+    "uci": "d1e2",
+    "best_san": "Qxd4",
+    "eval_before": "-2.7",
+    "eval_after": "-2.7",
+    "cp_before": -267.0,
+    "cp_after": -269.0,
+    "ep_best": 0.2723,
+    "ep_played": 0.2708,
+    "loss": 0.0015,
+    "second_ep": 0.2723,
+    "legal": 38,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "12. Qe2 Qd7 13. c3 Qe8 14. Nxh8 Kxh8"
+   },
+   {
+    "ply": 23,
+    "move_no": 12,
+    "color": "black",
+    "san": "Qe4",
+    "uci": "d4e4",
+    "best_san": "Qd7",
+    "eval_before": "-2.3",
+    "eval_after": "-1.7",
+    "cp_before": -231.0,
+    "cp_after": -169.0,
+    "ep_best": 0.7007,
+    "ep_played": 0.6507,
+    "loss": 0.0499,
+    "second_ep": 0.7007,
+    "legal": 42,
+    "sacrifice": false,
+    "class": "good",
+    "reasons": [],
+    "pv": "12... Qe4 13. Qxe4 Nxe4 14. Bf4 Nf6 15. Rfe1"
+   },
+   {
+    "ply": 24,
+    "move_no": 13,
+    "color": "white",
+    "san": "Qxe4",
+    "uci": "e2e4",
+    "best_san": "Qxe4",
+    "eval_before": "-1.6",
+    "eval_after": "-1.6",
+    "cp_before": -159.0,
+    "cp_after": -159.0,
+    "ep_best": 0.3577,
+    "ep_played": 0.3577,
+    "loss": 0.0,
+    "second_ep": 0.2579,
+    "legal": 41,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "13. Qxe4 Nxe4 14. Bf4 Na5 15. Bb5 a6"
+   },
+   {
+    "ply": 25,
+    "move_no": 13,
+    "color": "black",
+    "san": "Nxe4",
+    "uci": "f6e4",
+    "best_san": "Nxe4",
+    "eval_before": "-1.6",
+    "eval_after": "-1.6",
+    "cp_before": -159.0,
+    "cp_after": -159.0,
+    "ep_best": 0.6423,
+    "ep_played": 0.6423,
+    "loss": 0.0,
+    "second_ep": 0.0823,
+    "legal": 26,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "13... Nxe4 14. Bf4 Nf6 15. Rfe1 Nb4 16. Rad1"
+   },
+   {
+    "ply": 26,
+    "move_no": 14,
+    "color": "white",
+    "san": "Bf4",
+    "uci": "c1f4",
+    "best_san": "Bf4",
+    "eval_before": "-1.6",
+    "eval_after": "-1.6",
+    "cp_before": -160.0,
+    "cp_after": -160.0,
+    "ep_best": 0.3568,
+    "ep_played": 0.3568,
+    "loss": 0.0,
+    "second_ep": 0.3254,
+    "legal": 33,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "14. Bf4 Nf6 15. Rfe1 Nd5 16. Rad1 Nxf4"
+   },
+   {
+    "ply": 27,
+    "move_no": 14,
+    "color": "black",
+    "san": "Kh7",
+    "uci": "g8h7",
+    "best_san": "Nf6",
+    "eval_before": "-1.7",
+    "eval_after": "-1.0",
+    "cp_before": -171.0,
+    "cp_after": -98.0,
+    "ep_best": 0.6524,
+    "ep_played": 0.5892,
+    "loss": 0.0632,
+    "second_ep": 0.6524,
+    "legal": 26,
+    "sacrifice": true,
+    "class": "inaccuracy",
+    "reasons": [],
+    "pv": "14... Kh7 15. Nxh8 Kxh8 16. Rfe1 Nf6 17. c3"
+   },
+   {
+    "ply": 28,
+    "move_no": 15,
+    "color": "white",
+    "san": "Nxh8",
+    "uci": "g6h8",
+    "best_san": "Nxh8",
+    "eval_before": "-0.9",
+    "eval_after": "-0.9",
+    "cp_before": -91.0,
+    "cp_after": -91.0,
+    "ep_best": 0.417,
+    "ep_played": 0.417,
+    "loss": 0.0,
+    "second_ep": 0.234,
+    "legal": 41,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "15. Nxh8 Kxh8 16. Rfe1 Nf6 17. c3 Nd8"
+   },
+   {
+    "ply": 29,
+    "move_no": 15,
+    "color": "black",
+    "san": "Kxh8",
+    "uci": "h7h8",
+    "best_san": "Kxh8",
+    "eval_before": "-0.9",
+    "eval_after": "-0.9",
+    "cp_before": -89.0,
+    "cp_after": -89.0,
+    "ep_best": 0.5812,
+    "ep_played": 0.5812,
+    "loss": 0.0,
+    "second_ep": 0.5541,
+    "legal": 28,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "15... Kxh8 16. Rfe1 Nf6 17. c3 Nd8 18. Rad1"
+   },
+   {
+    "ply": 30,
+    "move_no": 16,
+    "color": "white",
+    "san": "Rfe1",
+    "uci": "f1e1",
+    "best_san": "Rfe1",
+    "eval_before": "-0.9",
+    "eval_after": "-0.9",
+    "cp_before": -92.0,
+    "cp_after": -92.0,
+    "ep_best": 0.4161,
+    "ep_played": 0.4161,
+    "loss": 0.0,
+    "second_ep": 0.3739,
+    "legal": 36,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "16. Rfe1 Nf6 17. c3 e5 18. Bxe5 Nxe5"
+   },
+   {
+    "ply": 31,
+    "move_no": 16,
+    "color": "black",
+    "san": "Nf6",
+    "uci": "e4f6",
+    "best_san": "Nf6",
+    "eval_before": "-0.9",
+    "eval_after": "-0.9",
+    "cp_before": -92.0,
+    "cp_after": -92.0,
+    "ep_best": 0.5839,
+    "ep_played": 0.5839,
+    "loss": 0.0,
+    "second_ep": 0.555,
+    "legal": 28,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "16... Nf6 17. c3 Nd8 18. Bc7 Bd7 19. Rad1"
+   },
+   {
+    "ply": 32,
+    "move_no": 17,
+    "color": "white",
+    "san": "c3",
+    "uci": "c2c3",
+    "best_san": "c3",
+    "eval_before": "-0.9",
+    "eval_after": "-0.9",
+    "cp_before": -92.0,
+    "cp_after": -92.0,
+    "ep_best": 0.4161,
+    "ep_played": 0.4161,
+    "loss": 0.0,
+    "second_ep": 0.3645,
+    "legal": 42,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "17. c3 e5 18. Bxe5 Nxe5 19. Rxe5 Bd7"
+   },
+   {
+    "ply": 33,
+    "move_no": 17,
+    "color": "black",
+    "san": "Bd7",
+    "uci": "c8d7",
+    "best_san": "Nd8",
+    "eval_before": "-0.9",
+    "eval_after": "-0.4",
+    "cp_before": -93.0,
+    "cp_after": -38.0,
+    "ep_best": 0.5848,
+    "ep_played": 0.5349,
+    "loss": 0.0499,
+    "second_ep": 0.5848,
+    "legal": 29,
+    "sacrifice": false,
+    "class": "good",
+    "reasons": [],
+    "pv": "17... Bd7 18. Bxe6 Bxe6 19. Rxe6 Kg8 20. Rd1"
+   },
+   {
+    "ply": 34,
+    "move_no": 18,
+    "color": "white",
+    "san": "Bxe6",
+    "uci": "c4e6",
+    "best_san": "Bxe6",
+    "eval_before": "-0.5",
+    "eval_after": "-0.5",
+    "cp_before": -45.0,
+    "cp_after": -45.0,
+    "ep_best": 0.4587,
+    "ep_played": 0.4587,
+    "loss": 0.0,
+    "second_ep": 0.336,
+    "legal": 41,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "18. Bxe6 Bxe6 19. Rxe6 Kg8 20. Rd1 Ne7"
+   },
+   {
+    "ply": 35,
+    "move_no": 18,
+    "color": "black",
+    "san": "Bxe6",
+    "uci": "d7e6",
+    "best_san": "Bxe6",
+    "eval_before": "-0.3",
+    "eval_after": "-0.3",
+    "cp_before": -31.0,
+    "cp_after": -31.0,
+    "ep_best": 0.5285,
+    "ep_played": 0.5285,
+    "loss": 0.0,
+    "second_ep": 0.5064,
+    "legal": 32,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "18... Bxe6 19. Rxe6 Kg8 20. Rd1 Kf7 21. Ree1"
+   },
+   {
+    "ply": 36,
+    "move_no": 19,
+    "color": "white",
+    "san": "Rxe6",
+    "uci": "e1e6",
+    "best_san": "Rxe6",
+    "eval_before": "-0.3",
+    "eval_after": "-0.3",
+    "cp_before": -26.0,
+    "cp_after": -26.0,
+    "ep_best": 0.4761,
+    "ep_played": 0.4761,
+    "loss": 0.0,
+    "second_ep": 0.1582,
+    "legal": 34,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "19. Rxe6 Kg8 20. Rd1 Ne7 21. Bd6 Kf7"
+   },
+   {
+    "ply": 37,
+    "move_no": 19,
+    "color": "black",
+    "san": "Rd8",
+    "uci": "a8d8",
+    "best_san": "Kg8",
+    "eval_before": "-0.4",
+    "eval_after": "+0.9",
+    "cp_before": -43.0,
+    "cp_after": 92.0,
+    "ep_best": 0.5395,
+    "ep_played": 0.4161,
+    "loss": 0.1234,
+    "second_ep": 0.5395,
+    "legal": 31,
+    "sacrifice": false,
+    "class": "mistake",
+    "reasons": [],
+    "pv": "19... Rd8 20. Bxh6 gxh6 21. Rxf6 Kg7 22. Re6"
+   },
+   {
+    "ply": 38,
+    "move_no": 20,
+    "color": "white",
+    "san": "h3",
+    "uci": "h2h3",
+    "best_san": "Bxh6",
+    "eval_before": "+0.8",
+    "eval_after": "-0.7",
+    "cp_before": 85.0,
+    "cp_after": -66.0,
+    "ep_best": 0.5776,
+    "ep_played": 0.4395,
+    "loss": 0.1381,
+    "second_ep": 0.5776,
+    "legal": 37,
+    "sacrifice": false,
+    "class": "miss",
+    "reasons": [
+     "opponent's last move lost 0.12; this gives 0.14 back"
+    ],
+    "pv": "20. h3 Kg8 21. Ree1 Nd5 22. Bh2 Be7"
+   },
+   {
+    "ply": 39,
+    "move_no": 20,
+    "color": "black",
+    "san": "Kg8",
+    "uci": "h8g8",
+    "best_san": "Kg8",
+    "eval_before": "-0.7",
+    "eval_after": "-0.7",
+    "cp_before": -68.0,
+    "cp_after": -68.0,
+    "ep_best": 0.5623,
+    "ep_played": 0.5623,
+    "loss": 0.0,
+    "second_ep": 0.5541,
+    "legal": 37,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "20... Kg8 21. Ree1 Nd5 22. Bh2 Kf7 23. Red1"
+   },
+   {
+    "ply": 40,
+    "move_no": 21,
+    "color": "white",
+    "san": "g4",
+    "uci": "g2g4",
+    "best_san": "Re2",
+    "eval_before": "-0.6",
+    "eval_after": "-0.8",
+    "cp_before": -59.0,
+    "cp_after": -76.0,
+    "ep_best": 0.4459,
+    "ep_played": 0.4305,
+    "loss": 0.0154,
+    "second_ep": 0.4459,
+    "legal": 38,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "21. g4 Rd3 22. Bg3 Na5 23. Rae1 Nc4"
+   },
+   {
+    "ply": 41,
+    "move_no": 21,
+    "color": "black",
+    "san": "Kf7",
+    "uci": "g8f7",
+    "best_san": "Kf7",
+    "eval_before": "-0.8",
+    "eval_after": "-0.8",
+    "cp_before": -83.0,
+    "cp_after": -83.0,
+    "ep_best": 0.5758,
+    "ep_played": 0.5758,
+    "loss": 0.0,
+    "second_ep": 0.5749,
+    "legal": 37,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "21... Kf7 22. Ree1 g5 23. Bg3 Rd2 24. Rab1"
+   },
+   {
+    "ply": 42,
+    "move_no": 22,
+    "color": "white",
+    "san": "Rae1",
+    "uci": "a1e1",
+    "best_san": "Ree1",
+    "eval_before": "-0.7",
+    "eval_after": "-1.0",
+    "cp_before": -72.0,
+    "cp_after": -100.0,
+    "ep_best": 0.4341,
+    "ep_played": 0.409,
+    "loss": 0.0251,
+    "second_ep": 0.4341,
+    "legal": 38,
+    "sacrifice": false,
+    "class": "good",
+    "reasons": [],
+    "pv": "22. Rae1 c4 23. R6e3 Bc5 24. Rf3 g5"
+   },
+   {
+    "ply": 43,
+    "move_no": 22,
+    "color": "black",
+    "san": "Re8",
+    "uci": "d8e8",
+    "best_san": "c4",
+    "eval_before": "-1.0",
+    "eval_after": "+0.1",
+    "cp_before": -104.0,
+    "cp_after": 13.0,
+    "ep_best": 0.5946,
+    "ep_played": 0.488,
+    "loss": 0.1065,
+    "second_ep": 0.5946,
+    "legal": 37,
+    "sacrifice": false,
+    "class": "mistake",
+    "reasons": [],
+    "pv": "22... Re8 23. Rxe8 Nxe8 24. Bg3 h5 25. Rd1"
+   },
+   {
+    "ply": 44,
+    "move_no": 23,
+    "color": "white",
+    "san": "Rxe8",
+    "uci": "e6e8",
+    "best_san": "Rxe8",
+    "eval_before": "+0.1",
+    "eval_after": "+0.1",
+    "cp_before": 10.0,
+    "cp_after": 10.0,
+    "ep_best": 0.5092,
+    "ep_played": 0.5092,
+    "loss": 0.0,
+    "second_ep": 0.4706,
+    "legal": 41,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "23. Rxe8 Nxe8 24. Bg3 h5 25. Rd1 b6"
+   },
+   {
+    "ply": 45,
+    "move_no": 23,
+    "color": "black",
+    "san": "Nxe8",
+    "uci": "f6e8",
+    "best_san": "Nxe8",
+    "eval_before": "+0.1",
+    "eval_after": "+0.1",
+    "cp_before": 12.0,
+    "cp_after": 12.0,
+    "ep_best": 0.489,
+    "ep_played": 0.489,
+    "loss": 0.0,
+    "second_ep": 0.1173,
+    "legal": 27,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "23... Nxe8 24. Rd1 Be7 25. Kg2 Ke6 26. Re1+"
+   },
+   {
+    "ply": 46,
+    "move_no": 24,
+    "color": "white",
+    "san": "Rd1",
+    "uci": "e1d1",
+    "best_san": "Rd1",
+    "eval_before": "+0.1",
+    "eval_after": "+0.1",
+    "cp_before": 13.0,
+    "cp_after": 13.0,
+    "ep_best": 0.512,
+    "ep_played": 0.512,
+    "loss": 0.0,
+    "second_ep": 0.5083,
+    "legal": 35,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "24. Rd1 b5 25. Kg2 a5 26. Bg3 Be7"
+   },
+   {
+    "ply": 47,
+    "move_no": 24,
+    "color": "black",
+    "san": "Nf6",
+    "uci": "e8f6",
+    "best_san": "Ke6",
+    "eval_before": "+0.1",
+    "eval_after": "+0.2",
+    "cp_before": 7.0,
+    "cp_after": 19.0,
+    "ep_best": 0.4936,
+    "ep_played": 0.4825,
+    "loss": 0.011,
+    "second_ep": 0.4936,
+    "legal": 25,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "24... Nf6 25. Bh2 Be7 26. f4 Na5 27. Kg2"
+   },
+   {
+    "ply": 48,
+    "move_no": 25,
+    "color": "white",
+    "san": "g5",
+    "uci": "g4g5",
+    "best_san": "Bh2",
+    "eval_before": "+0.1",
+    "eval_after": "-0.2",
+    "cp_before": 8.0,
+    "cp_after": -19.0,
+    "ep_best": 0.5074,
+    "ep_played": 0.4825,
+    "loss": 0.0248,
+    "second_ep": 0.5074,
+    "legal": 35,
+    "sacrifice": false,
+    "class": "good",
+    "reasons": [],
+    "pv": "25. g5 hxg5 26. Bxg5 Ne4 27. h4 Ke6"
+   },
+   {
+    "ply": 49,
+    "move_no": 25,
+    "color": "black",
+    "san": "hxg5",
+    "uci": "h6g5",
+    "best_san": "hxg5",
+    "eval_before": "-0.1",
+    "eval_after": "-0.1",
+    "cp_before": -8.0,
+    "cp_after": -8.0,
+    "ep_best": 0.5074,
+    "ep_played": 0.5074,
+    "loss": 0.0,
+    "second_ep": 0.4834,
+    "legal": 30,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "25... hxg5 26. Bxg5 Ne4 27. f4 Ke6 28. Kg2"
+   },
+   {
+    "ply": 50,
+    "move_no": 26,
+    "color": "white",
+    "san": "Bxg5",
+    "uci": "f4g5",
+    "best_san": "Bxg5",
+    "eval_before": "-0.1",
+    "eval_after": "-0.1",
+    "cp_before": -10.0,
+    "cp_after": -10.0,
+    "ep_best": 0.4908,
+    "ep_played": 0.4908,
+    "loss": 0.0,
+    "second_ep": 0.3826,
+    "legal": 33,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "26. Bxg5 Ne4 27. h4 Nxg5 28. hxg5 Ke6"
+   },
+   {
+    "ply": 51,
+    "move_no": 26,
+    "color": "black",
+    "san": "Ke6",
+    "uci": "f7e6",
+    "best_san": "Ne4",
+    "eval_before": "-0.1",
+    "eval_after": "-0.1",
+    "cp_before": -13.0,
+    "cp_after": -6.0,
+    "ep_best": 0.512,
+    "ep_played": 0.5055,
+    "loss": 0.0064,
+    "second_ep": 0.512,
+    "legal": 28,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "26... Ke6 27. Bxf6 Kxf6 28. f4 Na5 29. Kg2"
+   },
+   {
+    "ply": 52,
+    "move_no": 27,
+    "color": "white",
+    "san": "Bxf6",
+    "uci": "g5f6",
+    "best_san": "Bxf6",
+    "eval_before": "-0.1",
+    "eval_after": "-0.1",
+    "cp_before": -5.0,
+    "cp_after": -5.0,
+    "ep_best": 0.4954,
+    "ep_played": 0.4954,
+    "loss": 0.0,
+    "second_ep": 0.488,
+    "legal": 31,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "27. Bxf6 Kxf6 28. h4 Ke6 29. h5 Ne5"
+   },
+   {
+    "ply": 53,
+    "move_no": 27,
+    "color": "black",
+    "san": "gxf6",
+    "uci": "g7f6",
+    "best_san": "Kxf6",
+    "eval_before": "-0.1",
+    "eval_after": "+0.2",
+    "cp_before": -5.0,
+    "cp_after": 24.0,
+    "ep_best": 0.5046,
+    "ep_played": 0.4779,
+    "loss": 0.0267,
+    "second_ep": 0.5046,
+    "legal": 20,
+    "sacrifice": false,
+    "class": "good",
+    "reasons": [],
+    "pv": "27... gxf6 28. Kf1 Bh6 29. h4 b5 30. Ke2"
+   },
+   {
+    "ply": 54,
+    "move_no": 28,
+    "color": "white",
+    "san": "Re1+",
+    "uci": "d1e1",
+    "best_san": "h4",
+    "eval_before": "+0.1",
+    "eval_after": "+0.1",
+    "cp_before": 11.0,
+    "cp_after": 10.0,
+    "ep_best": 0.5101,
+    "ep_played": 0.5092,
+    "loss": 0.0009,
+    "second_ep": 0.5101,
+    "legal": 24,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "28. Re1+ Kf7 29. Rd1 Ke6 30. h4 b5"
+   },
+   {
+    "ply": 55,
+    "move_no": 28,
+    "color": "black",
+    "san": "Kf7",
+    "uci": "e6f7",
+    "best_san": "Kf5",
+    "eval_before": "+0.1",
+    "eval_after": "+0.1",
+    "cp_before": 6.0,
+    "cp_after": 15.0,
+    "ep_best": 0.4945,
+    "ep_played": 0.4862,
+    "loss": 0.0083,
+    "second_ep": 0.4945,
+    "legal": 6,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "28... Kf7 29. Rd1 Ke6 30. Kf1 b5 31. Ke2"
+   },
+   {
+    "ply": 56,
+    "move_no": 29,
+    "color": "white",
+    "san": "Rd1",
+    "uci": "e1d1",
+    "best_san": "Rd1",
+    "eval_before": "+0.1",
+    "eval_after": "+0.1",
+    "cp_before": 14.0,
+    "cp_after": 14.0,
+    "ep_best": 0.5129,
+    "ep_played": 0.5129,
+    "loss": 0.0,
+    "second_ep": 0.4982,
+    "legal": 24,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "29. Rd1 Ke6 30. Kf1 c4 31. h4 b5"
+   },
+   {
+    "ply": 57,
+    "move_no": 29,
+    "color": "black",
+    "san": "Ke6",
+    "uci": "f7e6",
+    "best_san": "Ke6",
+    "eval_before": "+0.1",
+    "eval_after": "+0.1",
+    "cp_before": 9.0,
+    "cp_after": 9.0,
+    "ep_best": 0.4917,
+    "ep_played": 0.4917,
+    "loss": 0.0,
+    "second_ep": 0.488,
+    "legal": 23,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "29... Ke6 30. h4 b5 31. Kf1 c4 32. Ke2"
+   },
+   {
+    "ply": 58,
+    "move_no": 30,
+    "color": "white",
+    "san": "Re1+",
+    "uci": "d1e1",
+    "best_san": "h4",
+    "eval_before": "+0.1",
+    "eval_after": "+0.0",
+    "cp_before": 9.0,
+    "cp_after": 0.0,
+    "ep_best": 0.5083,
+    "ep_played": 0.5,
+    "loss": 0.0083,
+    "second_ep": 0.5083,
+    "legal": 24,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "30. Re1+ Kf7 31. Rd1"
+   },
+   {
+    "ply": 59,
+    "move_no": 30,
+    "color": "black",
+    "san": "Kf5",
+    "uci": "e6f5",
+    "best_san": "Kf7",
+    "eval_before": "+0.0",
+    "eval_after": "+0.0",
+    "cp_before": 0.0,
+    "cp_after": 3.0,
+    "ep_best": 0.5,
+    "ep_played": 0.4972,
+    "loss": 0.0028,
+    "second_ep": 0.5,
+    "legal": 6,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "30... Kf5 31. Re8 Bh6 32. Rh8 Bc1 33. b3"
+   },
+   {
+    "ply": 60,
+    "move_no": 31,
+    "color": "white",
+    "san": "Re8",
+    "uci": "e1e8",
+    "best_san": "Rd1",
+    "eval_before": "+0.0",
+    "eval_after": "-0.1",
+    "cp_before": 0.0,
+    "cp_after": -5.0,
+    "ep_best": 0.5,
+    "ep_played": 0.4954,
+    "loss": 0.0046,
+    "second_ep": 0.5,
+    "legal": 24,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "31. Re8 Bh6 32. Rc8 Bc1 33. b3 Bf4"
+   },
+   {
+    "ply": 61,
+    "move_no": 31,
+    "color": "black",
+    "san": "Bd6",
+    "uci": "f8d6",
+    "best_san": "Bh6",
+    "eval_before": "-0.1",
+    "eval_after": "+0.5",
+    "cp_before": -7.0,
+    "cp_after": 47.0,
+    "ep_best": 0.5064,
+    "ep_played": 0.4568,
+    "loss": 0.0496,
+    "second_ep": 0.5064,
+    "legal": 19,
+    "sacrifice": false,
+    "class": "good",
+    "reasons": [],
+    "pv": "31... Bd6 32. Rg8 Ke6 33. Rg7 Nd8 34. Kf1"
+   },
+   {
+    "ply": 62,
+    "move_no": 32,
+    "color": "white",
+    "san": "Rg8",
+    "uci": "e8g8",
+    "best_san": "Rg8",
+    "eval_before": "+0.5",
+    "eval_after": "+0.5",
+    "cp_before": 47.0,
+    "cp_after": 47.0,
+    "ep_best": 0.5432,
+    "ep_played": 0.5432,
+    "loss": 0.0,
+    "second_ep": 0.5276,
+    "legal": 25,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "32. Rg8 Ke6 33. Rg7 Ne7 34. h4 f5"
+   },
+   {
+    "ply": 63,
+    "move_no": 32,
+    "color": "black",
+    "san": "Bf4",
+    "uci": "d6f4",
+    "best_san": "Ne5",
+    "eval_before": "+0.4",
+    "eval_after": "+0.5",
+    "cp_before": 42.0,
+    "cp_after": 50.0,
+    "ep_best": 0.4614,
+    "ep_played": 0.4541,
+    "loss": 0.0073,
+    "second_ep": 0.4614,
+    "legal": 24,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "32... Bf4 33. Rg7 b5 34. h4 b4 35. h5"
+   },
+   {
+    "ply": 64,
+    "move_no": 33,
+    "color": "white",
+    "san": "Rg7",
+    "uci": "g8g7",
+    "best_san": "Rg7",
+    "eval_before": "+0.6",
+    "eval_after": "+0.6",
+    "cp_before": 60.0,
+    "cp_after": 60.0,
+    "ep_best": 0.555,
+    "ep_played": 0.555,
+    "loss": 0.0,
+    "second_ep": 0.5395,
+    "legal": 23,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "33. Rg7 b5 34. h4 c4 35. h5 Bc1"
+   },
+   {
+    "ply": 65,
+    "move_no": 33,
+    "color": "black",
+    "san": "b6",
+    "uci": "b7b6",
+    "best_san": "b5",
+    "eval_before": "+0.5",
+    "eval_after": "+0.6",
+    "cp_before": 51.0,
+    "cp_after": 61.0,
+    "ep_best": 0.4532,
+    "ep_played": 0.4441,
+    "loss": 0.0091,
+    "second_ep": 0.4532,
+    "legal": 26,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "33... b6 34. h4 b5 35. h5 a6 36. Kf1"
+   },
+   {
+    "ply": 66,
+    "move_no": 34,
+    "color": "white",
+    "san": "h4",
+    "uci": "h3h4",
+    "best_san": "h4",
+    "eval_before": "+0.6",
+    "eval_after": "+0.6",
+    "cp_before": 64.0,
+    "cp_after": 64.0,
+    "ep_best": 0.5586,
+    "ep_played": 0.5586,
+    "loss": 0.0,
+    "second_ep": 0.5559,
+    "legal": 23,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "34. h4 b5 35. Kf1 a6 36. h5 c4"
+   },
+   {
+    "ply": 67,
+    "move_no": 34,
+    "color": "black",
+    "san": "b5",
+    "uci": "b6b5",
+    "best_san": "Ke6",
+    "eval_before": "+0.6",
+    "eval_after": "+0.8",
+    "cp_before": 63.0,
+    "cp_after": 75.0,
+    "ep_best": 0.4423,
+    "ep_played": 0.4314,
+    "loss": 0.0109,
+    "second_ep": 0.4423,
+    "legal": 25,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "34... b5 35. Kf1 a6 36. Ke2 c4 37. Kd1"
+   },
+   {
+    "ply": 68,
+    "move_no": 35,
+    "color": "white",
+    "san": "Rb7",
+    "uci": "g7b7",
+    "best_san": "Kg2",
+    "eval_before": "+0.8",
+    "eval_after": "+0.2",
+    "cp_before": 76.0,
+    "cp_after": 21.0,
+    "ep_best": 0.5695,
+    "ep_played": 0.5193,
+    "loss": 0.0502,
+    "second_ep": 0.5695,
+    "legal": 23,
+    "sacrifice": false,
+    "class": "inaccuracy",
+    "reasons": [],
+    "pv": "35. Rb7 b4 36. Rb5 Bd6 37. cxb4 Nxb4"
+   },
+   {
+    "ply": 69,
+    "move_no": 35,
+    "color": "black",
+    "san": "b4",
+    "uci": "b5b4",
+    "best_san": "b4",
+    "eval_before": "+0.2",
+    "eval_after": "+0.2",
+    "cp_before": 23.0,
+    "cp_after": 23.0,
+    "ep_best": 0.4788,
+    "ep_played": 0.4788,
+    "loss": 0.0,
+    "second_ep": 0.4224,
+    "legal": 27,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "35... b4 36. Rb5 Bd6 37. cxb4 Nxb4 38. Ra5"
+   },
+   {
+    "ply": 70,
+    "move_no": 36,
+    "color": "white",
+    "san": "Rb5",
+    "uci": "b7b5",
+    "best_san": "Rb5",
+    "eval_before": "+0.3",
+    "eval_after": "+0.3",
+    "cp_before": 30.0,
+    "cp_after": 30.0,
+    "ep_best": 0.5276,
+    "ep_played": 0.5276,
+    "loss": 0.0,
+    "second_ep": 0.5276,
+    "legal": 21,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "36. Rb5 Bd6 37. cxb4 Nxb4 38. Ra5 Nd3"
+   },
+   {
+    "ply": 71,
+    "move_no": 36,
+    "color": "black",
+    "san": "Bd6",
+    "uci": "f4d6",
+    "best_san": "Bd6",
+    "eval_before": "+0.3",
+    "eval_after": "+0.3",
+    "cp_before": 32.0,
+    "cp_after": 32.0,
+    "ep_best": 0.4706,
+    "ep_played": 0.4706,
+    "loss": 0.0,
+    "second_ep": 0.3619,
+    "legal": 26,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "36... Bd6 37. cxb4 Nxb4 38. Ra5 Nd3 39. b3"
+   },
+   {
+    "ply": 72,
+    "move_no": 37,
+    "color": "white",
+    "san": "cxb4",
+    "uci": "c3b4",
+    "best_san": "cxb4",
+    "eval_before": "+0.3",
+    "eval_after": "+0.3",
+    "cp_before": 29.0,
+    "cp_after": 29.0,
+    "ep_best": 0.5267,
+    "ep_played": 0.5267,
+    "loss": 0.0,
+    "second_ep": 0.5046,
+    "legal": 17,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "37. cxb4 Nxb4 38. Ra5 Nd3 39. b3 Bb8"
+   },
+   {
+    "ply": 73,
+    "move_no": 37,
+    "color": "black",
+    "san": "Nxb4",
+    "uci": "c6b4",
+    "best_san": "Nxb4",
+    "eval_before": "+0.3",
+    "eval_after": "+0.3",
+    "cp_before": 28.0,
+    "cp_after": 28.0,
+    "ep_best": 0.4742,
+    "ep_played": 0.4742,
+    "loss": 0.0,
+    "second_ep": 0.2658,
+    "legal": 23,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "37... Nxb4 38. Ra5 Nd3 39. b3 Bb8 40. Ra4"
+   },
+   {
+    "ply": 74,
+    "move_no": 38,
+    "color": "white",
+    "san": "Ra5",
+    "uci": "b5a5",
+    "best_san": "Ra5",
+    "eval_before": "+0.3",
+    "eval_after": "+0.3",
+    "cp_before": 28.0,
+    "cp_after": 28.0,
+    "ep_best": 0.5258,
+    "ep_played": 0.5258,
+    "loss": 0.0,
+    "second_ep": 0.5083,
+    "legal": 15,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "38. Ra5 Nd3 39. b3 Bb8 40. Ra4 Nf4"
+   },
+   {
+    "ply": 75,
+    "move_no": 38,
+    "color": "black",
+    "san": "Nd3",
+    "uci": "b4d3",
+    "best_san": "Nd3",
+    "eval_before": "+0.3",
+    "eval_after": "+0.3",
+    "cp_before": 28.0,
+    "cp_after": 28.0,
+    "ep_best": 0.4742,
+    "ep_played": 0.4742,
+    "loss": 0.0,
+    "second_ep": 0.4678,
+    "legal": 21,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "38... Nd3 39. b3 Bb8 40. Ra4 Kg6 41. Kf1"
+   },
+   {
+    "ply": 76,
+    "move_no": 39,
+    "color": "white",
+    "san": "b3",
+    "uci": "b2b3",
+    "best_san": "b3",
+    "eval_before": "+0.3",
+    "eval_after": "+0.3",
+    "cp_before": 26.0,
+    "cp_after": 26.0,
+    "ep_best": 0.5239,
+    "ep_played": 0.5239,
+    "loss": 0.0,
+    "second_ep": 0.512,
+    "legal": 16,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "39. b3 Bb8 40. Ra4 Nf4 41. Ra6 Ng6"
+   },
+   {
+    "ply": 77,
+    "move_no": 39,
+    "color": "black",
+    "san": "Be5",
+    "uci": "d6e5",
+    "best_san": "Bb8",
+    "eval_before": "+0.2",
+    "eval_after": "+1.3",
+    "cp_before": 17.0,
+    "cp_after": 133.0,
+    "ep_best": 0.4844,
+    "ep_played": 0.38,
+    "loss": 0.1044,
+    "second_ep": 0.4844,
+    "legal": 22,
+    "sacrifice": false,
+    "class": "mistake",
+    "reasons": [],
+    "pv": "39... Be5 40. Rxa7 Bd4 41. Kf1 Nxf2 42. a4"
+   },
+   {
+    "ply": 78,
+    "move_no": 40,
+    "color": "white",
+    "san": "Rxa7",
+    "uci": "a5a7",
+    "best_san": "Rxa7",
+    "eval_before": "+1.4",
+    "eval_after": "+1.4",
+    "cp_before": 135.0,
+    "cp_after": 135.0,
+    "ep_best": 0.6218,
+    "ep_played": 0.6218,
+    "loss": 0.0,
+    "second_ep": 0.5919,
+    "legal": 15,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "40. Rxa7 Nc1 41. Kf1 Bd4 42. Ra4 Bc3"
+   },
+   {
+    "ply": 79,
+    "move_no": 40,
+    "color": "black",
+    "san": "Bd4",
+    "uci": "e5d4",
+    "best_san": "Bd4",
+    "eval_before": "+1.4",
+    "eval_after": "+1.4",
+    "cp_before": 143.0,
+    "cp_after": 143.0,
+    "ep_best": 0.3713,
+    "ep_played": 0.3713,
+    "loss": 0.0,
+    "second_ep": 0.3451,
+    "legal": 22,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "40... Bd4 41. Kf1 Nxf2 42. Ra8 Kg4 43. a4"
+   },
+   {
+    "ply": 80,
+    "move_no": 41,
+    "color": "white",
+    "san": "a4",
+    "uci": "a2a4",
+    "best_san": "Kf1",
+    "eval_before": "+1.4",
+    "eval_after": "+0.1",
+    "cp_before": 141.0,
+    "cp_after": 9.0,
+    "ep_best": 0.627,
+    "ep_played": 0.5083,
+    "loss": 0.1187,
+    "second_ep": 0.627,
+    "legal": 20,
+    "sacrifice": false,
+    "class": "mistake",
+    "reasons": [],
+    "pv": "41. a4 c4 42. Ra5+ Ke4 43. bxc4 Bxf2+"
+   },
+   {
+    "ply": 81,
+    "move_no": 41,
+    "color": "black",
+    "san": "Kg4",
+    "uci": "f5g4",
+    "best_san": "c4",
+    "eval_before": "+0.2",
+    "eval_after": "+2.3",
+    "cp_before": 17.0,
+    "cp_after": 226.0,
+    "ep_best": 0.4844,
+    "ep_played": 0.3032,
+    "loss": 0.1812,
+    "second_ep": 0.4844,
+    "legal": 20,
+    "sacrifice": false,
+    "class": "miss",
+    "reasons": [
+     "opponent's last move lost 0.12; this gives 0.18 back"
+    ],
+    "pv": "41... Kg4 42. Kf1 f5 43. a5 f4 44. Rd7"
+   },
+   {
+    "ply": 82,
+    "move_no": 42,
+    "color": "white",
+    "san": "Rg7+",
+    "uci": "a7g7",
+    "best_san": "Kf1",
+    "eval_before": "+2.8",
+    "eval_after": "+1.8",
+    "cp_before": 277.0,
+    "cp_after": 180.0,
+    "ep_best": 0.735,
+    "ep_played": 0.6599,
+    "loss": 0.0751,
+    "second_ep": 0.735,
+    "legal": 17,
+    "sacrifice": false,
+    "class": "inaccuracy",
+    "reasons": [],
+    "pv": "42. Rg7+ Kf3 43. h5 Nxf2 44. a5 f5"
+   },
+   {
+    "ply": 83,
+    "move_no": 42,
+    "color": "black",
+    "san": "Kf3",
+    "uci": "g4f3",
+    "best_san": "Kf3",
+    "eval_before": "+1.9",
+    "eval_after": "+1.9",
+    "cp_before": 186.0,
+    "cp_after": 186.0,
+    "ep_best": 0.3352,
+    "ep_played": 0.3352,
+    "loss": 0.0,
+    "second_ep": 0.2819,
+    "legal": 6,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "42... Kf3 43. h5 Nxf2 44. a5 f5 45. Rd7"
+   },
+   {
+    "ply": 84,
+    "move_no": 43,
+    "color": "white",
+    "san": "Rg3+",
+    "uci": "g7g3",
+    "best_san": "Rg3+",
+    "eval_before": "+2.4",
+    "eval_after": "+2.4",
+    "cp_before": 244.0,
+    "cp_after": 244.0,
+    "ep_best": 0.7106,
+    "ep_played": 0.7106,
+    "loss": 0.0,
+    "second_ep": 0.6591,
+    "legal": 19,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "43. Rg3+ Ke4 44. Kf1 f5 45. h5 f4"
+   },
+   {
+    "ply": 85,
+    "move_no": 43,
+    "color": "black",
+    "san": "Ke2",
+    "uci": "f3e2",
+    "best_san": "Ke4",
+    "eval_before": "+3.5",
+    "eval_after": "+4.2",
+    "cp_before": 345.0,
+    "cp_after": 418.0,
+    "ep_best": 0.2192,
+    "ep_played": 0.1767,
+    "loss": 0.0425,
+    "second_ep": 0.2192,
+    "legal": 3,
+    "sacrifice": false,
+    "class": "good",
+    "reasons": [],
+    "pv": "43... Ke2 44. Re3+ Kd2 45. a5 f5 46. a6"
+   },
+   {
+    "ply": 86,
+    "move_no": 44,
+    "color": "white",
+    "san": "Rxd3",
+    "uci": "g3d3",
+    "best_san": "Re3+",
+    "eval_before": "+4.2",
+    "eval_after": "-0.2",
+    "cp_before": 417.0,
+    "cp_after": -16.0,
+    "ep_best": 0.8228,
+    "ep_played": 0.4853,
+    "loss": 0.3375,
+    "second_ep": 0.8228,
+    "legal": 16,
+    "sacrifice": true,
+    "class": "blunder",
+    "reasons": [],
+    "pv": "44. Rxd3 Kxd3 45. a5 Ke4 46. Kg2 Kd5"
+   },
+   {
+    "ply": 87,
+    "move_no": 44,
+    "color": "black",
+    "san": "Kxd3",
+    "uci": "e2d3",
+    "best_san": "Kxd3",
+    "eval_before": "-0.2",
+    "eval_after": "-0.2",
+    "cp_before": -18.0,
+    "cp_after": -18.0,
+    "ep_best": 0.5166,
+    "ep_played": 0.5166,
+    "loss": 0.0,
+    "second_ep": 0.1107,
+    "legal": 10,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "44... Kxd3 45. a5 Ke4 46. Kg2 Kd5 47. Kf3"
+   },
+   {
+    "ply": 88,
+    "move_no": 45,
+    "color": "white",
+    "san": "a5",
+    "uci": "a4a5",
+    "best_san": "a5",
+    "eval_before": "-0.1",
+    "eval_after": "-0.1",
+    "cp_before": -15.0,
+    "cp_after": -15.0,
+    "ep_best": 0.4862,
+    "ep_played": 0.4862,
+    "loss": 0.0,
+    "second_ep": 0.4752,
+    "legal": 7,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "45. a5 Ke4 46. Kg2 Kd5 47. Kf3 Kc6"
+   },
+   {
+    "ply": 89,
+    "move_no": 45,
+    "color": "black",
+    "san": "c4",
+    "uci": "c5c4",
+    "best_san": "Ke4",
+    "eval_before": "-0.1",
+    "eval_after": "+0.3",
+    "cp_before": -13.0,
+    "cp_after": 34.0,
+    "ep_best": 0.512,
+    "ep_played": 0.4687,
+    "loss": 0.0432,
+    "second_ep": 0.512,
+    "legal": 13,
+    "sacrifice": false,
+    "class": "good",
+    "reasons": [],
+    "pv": "45... c4 46. bxc4 Kxc4 47. h5 f5 48. h6"
+   },
+   {
+    "ply": 90,
+    "move_no": 46,
+    "color": "white",
+    "san": "bxc4",
+    "uci": "b3c4",
+    "best_san": "bxc4",
+    "eval_before": "+0.4",
+    "eval_after": "+0.4",
+    "cp_before": 36.0,
+    "cp_after": 36.0,
+    "ep_best": 0.5331,
+    "ep_played": 0.5331,
+    "loss": 0.0,
+    "second_ep": 0.0336,
+    "legal": 8,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "46. bxc4 Kxc4 47. h5 f5 48. h6 Kb5"
+   },
+   {
+    "ply": 91,
+    "move_no": 46,
+    "color": "black",
+    "san": "Kxc4",
+    "uci": "d3c4",
+    "best_san": "Kxc4",
+    "eval_before": "+0.4",
+    "eval_after": "+0.4",
+    "cp_before": 36.0,
+    "cp_after": 36.0,
+    "ep_best": 0.4669,
+    "ep_played": 0.4669,
+    "loss": 0.0,
+    "second_ep": 0.466,
+    "legal": 16,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "46... Kxc4 47. h5 f5 48. h6 Kb5 49. Kg2"
+   },
+   {
+    "ply": 92,
+    "move_no": 47,
+    "color": "white",
+    "san": "h5",
+    "uci": "h4h5",
+    "best_san": "h5",
+    "eval_before": "+0.4",
+    "eval_after": "+0.4",
+    "cp_before": 37.0,
+    "cp_after": 37.0,
+    "ep_best": 0.534,
+    "ep_played": 0.534,
+    "loss": 0.0,
+    "second_ep": 0.5212,
+    "legal": 6,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "47. h5 Kb5 48. h6 f5 49. Kg2 Kxa5"
+   },
+   {
+    "ply": 93,
+    "move_no": 47,
+    "color": "black",
+    "san": "Kb5",
+    "uci": "c4b5",
+    "best_san": "f5",
+    "eval_before": "+0.4",
+    "eval_after": "+0.4",
+    "cp_before": 36.0,
+    "cp_after": 38.0,
+    "ep_best": 0.4669,
+    "ep_played": 0.4651,
+    "loss": 0.0018,
+    "second_ep": 0.4669,
+    "legal": 17,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "47... Kb5 48. h6 f5 49. Kg2 Be5 50. Kh3"
+   },
+   {
+    "ply": 94,
+    "move_no": 48,
+    "color": "white",
+    "san": "Kg2",
+    "uci": "g1g2",
+    "best_san": "Kg2",
+    "eval_before": "+0.4",
+    "eval_after": "+0.4",
+    "cp_before": 38.0,
+    "cp_after": 38.0,
+    "ep_best": 0.5349,
+    "ep_played": 0.5349,
+    "loss": 0.0,
+    "second_ep": 0.534,
+    "legal": 6,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "48. Kg2 f5 49. h6 Kxa5 50. Kg3 Be5+"
+   },
+   {
+    "ply": 95,
+    "move_no": 48,
+    "color": "black",
+    "san": "Kxa5",
+    "uci": "b5a5",
+    "best_san": "f5",
+    "eval_before": "+0.3",
+    "eval_after": "+0.3",
+    "cp_before": 29.0,
+    "cp_after": 33.0,
+    "ep_best": 0.4733,
+    "ep_played": 0.4697,
+    "loss": 0.0037,
+    "second_ep": 0.4733,
+    "legal": 17,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "48... Kxa5 49. Kg3 f5 50. Kf4 Kb6 51. Kxf5"
+   },
+   {
+    "ply": 96,
+    "move_no": 49,
+    "color": "white",
+    "san": "Kf3",
+    "uci": "g2f3",
+    "best_san": "h6",
+    "eval_before": "+0.3",
+    "eval_after": "+0.2",
+    "cp_before": 27.0,
+    "cp_after": 20.0,
+    "ep_best": 0.5248,
+    "ep_played": 0.5184,
+    "loss": 0.0064,
+    "second_ep": 0.5248,
+    "legal": 10,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "49. Kf3 f5 50. Kf4 Bxf2 51. h6 Kb5"
+   },
+   {
+    "ply": 97,
+    "move_no": 49,
+    "color": "black",
+    "san": "Kb5",
+    "uci": "a5b5",
+    "best_san": "Kb6",
+    "eval_before": "+0.1",
+    "eval_after": "+0.1",
+    "cp_before": 14.0,
+    "cp_after": 15.0,
+    "ep_best": 0.4871,
+    "ep_played": 0.4862,
+    "loss": 0.0009,
+    "second_ep": 0.4871,
+    "legal": 15,
+    "sacrifice": false,
+    "class": "excellent",
+    "reasons": [],
+    "pv": "49... Kb5 50. Ke4 Bxf2 51. h6 f5+ 52. Kd5"
+   },
+   {
+    "ply": 98,
+    "move_no": 50,
+    "color": "white",
+    "san": "Ke4",
+    "uci": "f3e4",
+    "best_san": "h6",
+    "eval_before": "+0.1",
+    "eval_after": "+0.1",
+    "cp_before": 5.0,
+    "cp_after": 5.0,
+    "ep_best": 0.5046,
+    "ep_played": 0.5046,
+    "loss": 0.0,
+    "second_ep": 0.5046,
+    "legal": 7,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "50. Ke4 Bxf2 51. h6 f5+ 52. Kd5 Be1"
+   },
+   {
+    "ply": 99,
+    "move_no": 50,
+    "color": "black",
+    "san": "Bxf2",
+    "uci": "d4f2",
+    "best_san": "Bxf2",
+    "eval_before": "+0.0",
+    "eval_after": "+0.0",
+    "cp_before": 1.0,
+    "cp_after": 1.0,
+    "ep_best": 0.4991,
+    "ep_played": 0.4991,
+    "loss": 0.0,
+    "second_ep": 0.4936,
+    "legal": 18,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "50... Bxf2 51. h6 f5+ 52. Kxf5 Be3 53. h7"
+   },
+   {
+    "ply": 100,
+    "move_no": 51,
+    "color": "white",
+    "san": "Kf5",
+    "uci": "e4f5",
+    "best_san": "h6",
+    "eval_before": "+0.0",
+    "eval_after": "+0.0",
+    "cp_before": 0.0,
+    "cp_after": 0.0,
+    "ep_best": 0.5,
+    "ep_played": 0.5,
+    "loss": 0.0,
+    "second_ep": 0.5,
+    "legal": 6,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "51. Kf5 Be3 52. Kxf6 Kc4 53. Kg7 Kc5"
+   },
+   {
+    "ply": 101,
+    "move_no": 51,
+    "color": "black",
+    "san": "Be3",
+    "uci": "f2e3",
+    "best_san": "Be3",
+    "eval_before": "+0.0",
+    "eval_after": "+0.0",
+    "cp_before": 0.0,
+    "cp_after": 0.0,
+    "ep_best": 0.5,
+    "ep_played": 0.5,
+    "loss": 0.0,
+    "second_ep": 0.5,
+    "legal": 17,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "51... Be3 52. Kxf6 Kc4 53. Kg7 Kd3 54. h6"
+   },
+   {
+    "ply": 102,
+    "move_no": 52,
+    "color": "white",
+    "san": "Kxf6",
+    "uci": "f5f6",
+    "best_san": "Kxf6",
+    "eval_before": "+0.0",
+    "eval_after": "+0.0",
+    "cp_before": 0.0,
+    "cp_after": 0.0,
+    "ep_best": 0.5,
+    "ep_played": 0.5,
+    "loss": 0.0,
+    "second_ep": 0.5,
+    "legal": 6,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "52. Kxf6 Kc4 53. Kg6 Kd4 54. h6 Bxh6"
+   },
+   {
+    "ply": 103,
+    "move_no": 52,
+    "color": "black",
+    "san": "Kc5",
+    "uci": "b5c5",
+    "best_san": "Kc5",
+    "eval_before": "+0.0",
+    "eval_after": "+0.0",
+    "cp_before": 0.0,
+    "cp_after": 0.0,
+    "ep_best": 0.5,
+    "ep_played": 0.5,
+    "loss": 0.0,
+    "second_ep": 0.5,
+    "legal": 19,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "52... Kc5 53. Kg6 Bc1 54. Kg7 Kd5 55. Kf8"
+   },
+   {
+    "ply": 104,
+    "move_no": 53,
+    "color": "white",
+    "san": "Kg6",
+    "uci": "f6g6",
+    "best_san": "Kg6",
+    "eval_before": "+0.0",
+    "eval_after": "+0.0",
+    "cp_before": 0.0,
+    "cp_after": 0.0,
+    "ep_best": 0.5,
+    "ep_played": 0.5,
+    "loss": 0.0,
+    "second_ep": 0.5,
+    "legal": 8,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "53. Kg6 Bc1 54. h6 Bxh6 55. Kxh6 Kd6"
+   },
+   {
+    "ply": 105,
+    "move_no": 53,
+    "color": "black",
+    "san": "Kd5",
+    "uci": "c5d5",
+    "best_san": "Kd5",
+    "eval_before": "+0.0",
+    "eval_after": "+0.0",
+    "cp_before": 0.0,
+    "cp_after": 0.0,
+    "ep_best": 0.5,
+    "ep_played": 0.5,
+    "loss": 0.0,
+    "second_ep": 0.5,
+    "legal": 16,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "53... Kd5 54. h6 Bxh6 55. Kxh6 Ke4 56. Kg7"
+   },
+   {
+    "ply": 106,
+    "move_no": 54,
+    "color": "white",
+    "san": "h6",
+    "uci": "h5h6",
+    "best_san": "Kh7",
+    "eval_before": "+0.0",
+    "eval_after": "+0.0",
+    "cp_before": 0.0,
+    "cp_after": 0.0,
+    "ep_best": 0.5,
+    "ep_played": 0.5,
+    "loss": 0.0,
+    "second_ep": 0.5,
+    "legal": 6,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "54. h6 Bxh6 55. Kxh6 Kd4 56. Kg7 Kd3"
+   },
+   {
+    "ply": 107,
+    "move_no": 54,
+    "color": "black",
+    "san": "Bxh6",
+    "uci": "e3h6",
+    "best_san": "Ke4",
+    "eval_before": "+0.0",
+    "eval_after": "+0.0",
+    "cp_before": 0.0,
+    "cp_after": 0.0,
+    "ep_best": 0.5,
+    "ep_played": 0.5,
+    "loss": 0.0,
+    "second_ep": 0.5,
+    "legal": 19,
+    "sacrifice": false,
+    "class": "best",
+    "reasons": [],
+    "pv": "54... Bxh6 55. Kxh6 Ke4 56. Kh5 Kd3 57. Kg6"
+   }
+  ]
+ },
+ "land": [
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  96,
+  97,
+  98,
+  99,
+  100,
+  100.5,
+  101.0,
+  101.5,
+  102.0,
+  103.0,
+  103.5,
+  104.0,
+  105.0,
+  106.0,
+  106.5,
+  107.0,
+  108.0,
+  108.5,
+  109.0,
+  110.0,
+  111.0,
+  112.0
+ ],
+ "shots": [
+  {
+   "name": "opening",
+   "dur": 15.4,
+   "cam": {
+    "keys": [
+     {
+      "t": 0,
+      "ease": "linear",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.706,
+      "span_v": 10.706,
+      "rot": 0.0
+     },
+     {
+      "t": 0.35,
+      "ease": "linear",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.706,
+      "span_v": 10.706,
+      "rot": 0.0
+     },
+     {
+      "t": 0.44,
+      "ease": "outCubic",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.385,
+      "span_v": 10.385,
+      "rot": 0.0
+     },
+     {
+      "t": 1,
+      "ease": "inOutSine",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.385,
+      "span_v": 10.385,
+      "rot": 0.0
+     }
+    ],
+    "drift": {
+     "rot": 0,
+     "zoom": 0
+    }
+   },
+   "cues": [
+    {
+     "do": "punch",
+     "at": 4.5,
+     "strength": 0.05,
+     "tau": 0.12,
+     "xy": [
+      540,
+      434
+     ]
+    },
+    {
+     "do": "ply",
+     "n": 0,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 5.5
+    },
+    {
+     "do": "text",
+     "at": 6.4,
+     "for": 4.0,
+     "text": "Three minutes each.",
+     "hl": [
+      "Three",
+      "minutes"
+     ],
+     "hl_color": "yellow",
+     "size": 66,
+     "y": 288
+    },
+    {
+     "do": "ply",
+     "n": 1,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 6.5
+    },
+    {
+     "do": "ply",
+     "n": 2,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 7.5
+    },
+    {
+     "do": "ply",
+     "n": 3,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 8.5
+    },
+    {
+     "do": "ply",
+     "n": 4,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 9.5
+    },
+    {
+     "do": "ply",
+     "n": 5,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 10.5
+    },
+    {
+     "do": "text",
+     "at": 11.4,
+     "for": 3.8,
+     "text": "Hikaru plays the Caro-Kann.",
+     "hl": [
+      "Caro-Kann"
+     ],
+     "hl_color": "book",
+     "size": 56,
+     "y": 288
+    },
+    {
+     "do": "ply",
+     "n": 6,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 11.5
+    },
+    {
+     "do": "ply",
+     "n": 7,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 12.5
+    },
+    {
+     "do": "ply",
+     "n": 8,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 13.5
+    },
+    {
+     "do": "ply",
+     "n": 9,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 14.5
+    }
+   ]
+  },
+  {
+   "name": "alien gambit",
+   "dur": 2.6,
+   "cam": {
+    "keys": [
+     {
+      "t": 0,
+      "ease": "linear",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.385,
+      "span_v": 10.385,
+      "rot": 0.0
+     },
+     {
+      "t": 0.23,
+      "ease": "inCubic",
+      "at": [
+       5.394444444444445,
+       0.814
+      ],
+      "span": 5.7,
+      "span_v": 5.7,
+      "rot": -2.0
+     },
+     {
+      "t": 1,
+      "ease": "outCubic",
+      "at": [
+       5.394444444444445,
+       0.814
+      ],
+      "span": 5.985,
+      "span_v": 5.985,
+      "rot": 0.6
+     }
+    ],
+    "drift": {
+     "rot": 0,
+     "zoom": 0
+    }
+   },
+   "cues": [
+    {
+     "do": "ply",
+     "n": 10,
+     "dur": 0.6,
+     "ticker": false,
+     "sync": "beat",
+     "kick": 1.3,
+     "slam": true,
+     "at": 0.0
+    },
+    {
+     "do": "flash",
+     "at": 0.6,
+     "color": [
+      0.55,
+      1.0,
+      0.45
+     ],
+     "strength": 0.32,
+     "tau": 0.16
+    },
+    {
+     "do": "punch",
+     "at": 0.6,
+     "strength": 0.1,
+     "sq": "f7"
+    },
+    {
+     "do": "leak",
+     "at": 0.6,
+     "dur": 3,
+     "color": "excellent",
+     "strength": 0.45
+    },
+    {
+     "do": "ply",
+     "n": 11,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 2.1
+    }
+   ]
+  },
+  {
+   "name": "middlegame",
+   "dur": 73.2,
+   "cam": {
+    "keys": [
+     {
+      "t": 0,
+      "ease": "linear",
+      "at": [
+       5.394444444444445,
+       0.814
+      ],
+      "span": 5.985,
+      "span_v": 5.985,
+      "rot": 0.6
+     },
+     {
+      "t": 0.012,
+      "ease": "inOutCubic",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.385,
+      "span_v": 10.385,
+      "rot": 0.0
+     },
+     {
+      "t": 0.5,
+      "ease": "inOutSine",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.261,
+      "span_v": 10.261,
+      "rot": 0.0
+     },
+     {
+      "t": 1,
+      "ease": "inOutSine",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.385,
+      "span_v": 10.385,
+      "rot": 0.0
+     }
+    ],
+    "drift": {
+     "rot": 0,
+     "zoom": 0
+    }
+   },
+   "cues": [
+    {
+     "do": "ply",
+     "n": 12,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 0.5
+    },
+    {
+     "do": "text",
+     "at": 0.8,
+     "for": 3.8,
+     "text": "A whole knight for a pawn.",
+     "hl": [
+      "knight"
+     ],
+     "hl_color": [
+      0.52,
+      1.0,
+      0.36
+     ],
+     "size": 58,
+     "y": 288
+    },
+    {
+     "do": "ply",
+     "n": 13,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 1.5
+    },
+    {
+     "do": "ply",
+     "n": 14,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 2.5
+    },
+    {
+     "do": "ply",
+     "n": 15,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 3.5
+    },
+    {
+     "do": "ply",
+     "n": 16,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 4.5
+    },
+    {
+     "do": "text",
+     "at": 5.2,
+     "for": 4.2,
+     "text": "The engine hates it.",
+     "hl": [
+      "hates"
+     ],
+     "hl_color": "blunder",
+     "size": 66,
+     "y": 288
+    },
+    {
+     "do": "ply",
+     "n": 17,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 5.5
+    },
+    {
+     "at": 6,
+     "do": "punch",
+     "strength": 0.014,
+     "tau": 0.12
+    },
+    {
+     "do": "ply",
+     "n": 18,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 6.5
+    },
+    {
+     "do": "ply",
+     "n": 19,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 7.5
+    },
+    {
+     "do": "ply",
+     "n": 20,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 8.5
+    },
+    {
+     "do": "ply",
+     "n": 21,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 9.5
+    },
+    {
+     "do": "ply",
+     "n": 22,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 10.5
+    },
+    {
+     "do": "ply",
+     "n": 23,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 11.5
+    },
+    {
+     "do": "ply",
+     "n": 24,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 12.5
+    },
+    {
+     "do": "ply",
+     "n": 25,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 13.5
+    },
+    {
+     "at": 14,
+     "do": "punch",
+     "strength": 0.014,
+     "tau": 0.12
+    },
+    {
+     "do": "ply",
+     "n": 26,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 14.5
+    },
+    {
+     "do": "ply",
+     "n": 27,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 15.5
+    },
+    {
+     "do": "ply",
+     "n": 28,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 16.5
+    },
+    {
+     "do": "text",
+     "at": 17.2,
+     "for": 4.2,
+     "text": "But the gap is closing.",
+     "hl": [
+      "closing"
+     ],
+     "hl_color": [
+      0.52,
+      1.0,
+      0.36
+     ],
+     "size": 62,
+     "y": 288
+    },
+    {
+     "do": "ply",
+     "n": 29,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 17.5
+    },
+    {
+     "do": "ply",
+     "n": 30,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 18.5
+    },
+    {
+     "do": "ply",
+     "n": 31,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 19.5
+    },
+    {
+     "do": "ply",
+     "n": 32,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 20.5
+    },
+    {
+     "do": "ply",
+     "n": 33,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 21.5
+    },
+    {
+     "at": 22,
+     "do": "punch",
+     "strength": 0.014,
+     "tau": 0.12
+    },
+    {
+     "do": "ply",
+     "n": 34,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 22.5
+    },
+    {
+     "do": "ply",
+     "n": 35,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 23.5
+    },
+    {
+     "do": "ply",
+     "n": 36,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 24.5
+    },
+    {
+     "do": "ply",
+     "n": 37,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 25.5
+    },
+    {
+     "do": "ply",
+     "n": 38,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 26.5
+    },
+    {
+     "do": "ply",
+     "n": 39,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 27.5
+    },
+    {
+     "do": "ply",
+     "n": 40,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 28.5
+    },
+    {
+     "do": "ply",
+     "n": 41,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 29.5
+    },
+    {
+     "at": 30,
+     "do": "punch",
+     "strength": 0.014,
+     "tau": 0.12
+    },
+    {
+     "do": "ply",
+     "n": 42,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 30.5
+    },
+    {
+     "do": "ply",
+     "n": 43,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 31.5
+    },
+    {
+     "do": "text",
+     "at": 32.3,
+     "for": 5.3,
+     "text": "Equal. Against Hikaru.",
+     "hl": [
+      "Equal"
+     ],
+     "hl_color": [
+      0.52,
+      1.0,
+      0.36
+     ],
+     "size": 66,
+     "y": 288
+    },
+    {
+     "do": "ply",
+     "n": 44,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 32.5
+    },
+    {
+     "do": "ply",
+     "n": 45,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 33.5
+    },
+    {
+     "do": "ply",
+     "n": 46,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 34.5
+    },
+    {
+     "do": "ply",
+     "n": 47,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 35.5
+    },
+    {
+     "do": "ply",
+     "n": 48,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 36.5
+    },
+    {
+     "do": "ply",
+     "n": 49,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 37.5
+    },
+    {
+     "at": 38,
+     "do": "punch",
+     "strength": 0.014,
+     "tau": 0.12
+    },
+    {
+     "do": "ply",
+     "n": 50,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 38.5
+    },
+    {
+     "do": "ply",
+     "n": 51,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 39.5
+    },
+    {
+     "do": "ply",
+     "n": 52,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 40.5
+    },
+    {
+     "do": "ply",
+     "n": 53,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 41.5
+    },
+    {
+     "do": "ply",
+     "n": 54,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 42.5
+    },
+    {
+     "do": "text",
+     "at": 43.2,
+     "for": 4.4,
+     "text": "Rook vs bishop and knight.",
+     "hl": [
+      "Rook"
+     ],
+     "hl_color": "yellow",
+     "size": 58,
+     "y": 288
+    },
+    {
+     "do": "ply",
+     "n": 55,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 43.5
+    },
+    {
+     "do": "ply",
+     "n": 56,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 44.5
+    },
+    {
+     "do": "ply",
+     "n": 57,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 45.5
+    },
+    {
+     "at": 46,
+     "do": "punch",
+     "strength": 0.014,
+     "tau": 0.12
+    },
+    {
+     "do": "ply",
+     "n": 58,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 46.5
+    },
+    {
+     "do": "ply",
+     "n": 59,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 47.5
+    },
+    {
+     "do": "ply",
+     "n": 60,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 48.5
+    },
+    {
+     "do": "ply",
+     "n": 61,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 49.5
+    },
+    {
+     "do": "ply",
+     "n": 62,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 50.5
+    },
+    {
+     "do": "ply",
+     "n": 63,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 51.5
+    },
+    {
+     "do": "ply",
+     "n": 64,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 52.5
+    },
+    {
+     "do": "ply",
+     "n": 65,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 53.5
+    },
+    {
+     "at": 54,
+     "do": "punch",
+     "strength": 0.014,
+     "tau": 0.12
+    },
+    {
+     "do": "ply",
+     "n": 66,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 54.5
+    },
+    {
+     "do": "ply",
+     "n": 67,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 55.5
+    },
+    {
+     "do": "ply",
+     "n": 68,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 56.5
+    },
+    {
+     "do": "ply",
+     "n": 69,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 57.5
+    },
+    {
+     "do": "ply",
+     "n": 70,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 58.5
+    },
+    {
+     "do": "ply",
+     "n": 71,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 59.5
+    },
+    {
+     "do": "text",
+     "at": 60.3,
+     "for": 4.5,
+     "text": "Hikaru has less time.",
+     "hl": [
+      "less",
+      "time"
+     ],
+     "hl_color": [
+      1.0,
+      0.7,
+      0.18
+     ],
+     "size": 66,
+     "y": 288
+    },
+    {
+     "do": "ply",
+     "n": 72,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 60.5
+    },
+    {
+     "do": "ply",
+     "n": 73,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 61.5
+    },
+    {
+     "at": 62,
+     "do": "punch",
+     "strength": 0.014,
+     "tau": 0.12
+    },
+    {
+     "do": "ply",
+     "n": 74,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 62.5
+    },
+    {
+     "do": "ply",
+     "n": 75,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 63.5
+    },
+    {
+     "do": "ply",
+     "n": 76,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 64.5
+    },
+    {
+     "do": "ply",
+     "n": 77,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 65.5
+    },
+    {
+     "do": "ply",
+     "n": 78,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 66.5
+    },
+    {
+     "do": "ply",
+     "n": 79,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 67.5
+    },
+    {
+     "do": "ply",
+     "n": 80,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 68.5
+    },
+    {
+     "do": "ply",
+     "n": 81,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 69.5
+    },
+    {
+     "at": 70,
+     "do": "punch",
+     "strength": 0.014,
+     "tau": 0.12
+    },
+    {
+     "do": "text",
+     "at": 70.2,
+     "for": 3.4,
+     "text": "Wait…",
+     "hl": [
+      "Wait"
+     ],
+     "hl_color": "yellow",
+     "size": 84,
+     "y": 288
+    },
+    {
+     "do": "ply",
+     "n": 82,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 70.5
+    },
+    {
+     "do": "ply",
+     "n": 83,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 71.5
+    },
+    {
+     "do": "ply",
+     "n": 84,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 72.5
+    }
+   ]
+  },
+  {
+   "name": "he is winning",
+   "dur": 4.8,
+   "cam": {
+    "keys": [
+     {
+      "t": 0,
+      "ease": "linear",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.385,
+      "span_v": 10.385,
+      "rot": 0.0
+     },
+     {
+      "t": 0.9,
+      "ease": "inOutSine",
+      "at": [
+       4.162,
+       4.602
+      ],
+      "span": 9.937,
+      "span_v": 9.937,
+      "rot": 0.0
+     },
+     {
+      "t": 1,
+      "ease": "linear",
+      "at": [
+       4.162,
+       4.602
+      ],
+      "span": 9.937,
+      "span_v": 9.937,
+      "rot": 0.0
+     }
+    ],
+    "drift": {
+     "rot": 0,
+     "zoom": 0
+    }
+   },
+   "cues": [
+    {
+     "do": "ply",
+     "n": 85,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 0.3
+    },
+    {
+     "do": "punch",
+     "at": 0.8,
+     "strength": 0.05,
+     "tau": 0.14
+    },
+    {
+     "do": "ply",
+     "n": 86,
+     "dur": 0.9,
+     "ticker": false,
+     "sync": "beat",
+     "kick": 1.2,
+     "slam": true,
+     "ease": "inOutCubic",
+     "at": 3.9
+    }
+   ]
+  },
+  {
+   "name": "the win is gone",
+   "dur": 2.6,
+   "cam": {
+    "keys": [
+     {
+      "t": 0,
+      "ease": "linear",
+      "at": [
+       4.162,
+       4.602
+      ],
+      "span": 9.937,
+      "span_v": 9.937,
+      "rot": 0.0
+     },
+     {
+      "t": 1,
+      "ease": "inOutCubic",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.385,
+      "span_v": 10.385,
+      "rot": 0.0
+     }
+    ],
+    "drift": {
+     "rot": 0,
+     "zoom": 0
+    }
+   },
+   "cues": [
+    {
+     "do": "flash",
+     "at": 0,
+     "color": "red",
+     "strength": 0.5,
+     "tau": 0.2
+    },
+    {
+     "do": "punch",
+     "at": 0,
+     "strength": 0.08,
+     "sq": "d3"
+    },
+    {
+     "do": "ply",
+     "n": 87,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 0.5
+    },
+    {
+     "do": "ply",
+     "n": 88,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 1.5
+    },
+    {
+     "do": "ply",
+     "n": 89,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 2.5
+    }
+   ]
+  },
+  {
+   "name": "time scramble",
+   "dur": 13.4,
+   "cam": {
+    "keys": [
+     {
+      "t": 0,
+      "ease": "linear",
+      "at": [
+       4.231,
+       4.346
+      ],
+      "span": 10.385,
+      "span_v": 10.385,
+      "rot": 0.0
+     },
+     {
+      "t": 0.1,
+      "ease": "inOutCubic",
+      "at": [
+       4.5,
+       4.786
+      ],
+      "span": 9.643,
+      "span_v": 9.643,
+      "rot": 0.0
+     },
+     {
+      "t": 0.62,
+      "ease": "linear",
+      "at": [
+       4.5,
+       4.786
+      ],
+      "span": 9.643,
+      "span_v": 9.643,
+      "rot": 0.0
+     },
+     {
+      "t": 1,
+      "ease": "inOutSine",
+      "at": [
+       4.65,
+       4.31
+      ],
+      "span": 8.766,
+      "span_v": 8.766,
+      "rot": 0.0
+     }
+    ],
+    "drift": {
+     "rot": 0,
+     "zoom": 0
+    }
+   },
+   "cues": [
+    {
+     "do": "ply",
+     "n": 90,
+     "dur": 0.5,
+     "ticker": false,
+     "at": 0.9
+    },
+    {
+     "do": "ply",
+     "n": 91,
+     "dur": 0.36,
+     "ticker": false,
+     "at": 1.54
+    },
+    {
+     "do": "ply",
+     "n": 92,
+     "dur": 0.36,
+     "ticker": false,
+     "at": 2.04
+    },
+    {
+     "at": 2.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 93,
+     "dur": 0.36,
+     "ticker": false,
+     "at": 2.54
+    },
+    {
+     "do": "ply",
+     "n": 94,
+     "dur": 0.36,
+     "ticker": false,
+     "at": 3.04
+    },
+    {
+     "at": 3.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 95,
+     "dur": 0.5,
+     "ticker": false,
+     "at": 3.9
+    },
+    {
+     "at": 4.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 96,
+     "dur": 0.36,
+     "ticker": false,
+     "at": 4.54
+    },
+    {
+     "do": "ply",
+     "n": 97,
+     "dur": 0.36,
+     "ticker": false,
+     "at": 5.04
+    },
+    {
+     "at": 5.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 98,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 5.9
+    },
+    {
+     "at": 6.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 99,
+     "dur": 0.5,
+     "ticker": false,
+     "at": 6.9
+    },
+    {
+     "at": 7.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 100,
+     "dur": 0.36,
+     "ticker": false,
+     "at": 7.54
+    },
+    {
+     "do": "ply",
+     "n": 101,
+     "dur": 0.36,
+     "ticker": false,
+     "at": 8.04
+    },
+    {
+     "at": 8.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 102,
+     "dur": 0.5,
+     "ticker": false,
+     "at": 8.9
+    },
+    {
+     "at": 9.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 103,
+     "dur": 0.36,
+     "ticker": false,
+     "at": 9.54
+    },
+    {
+     "do": "ply",
+     "n": 104,
+     "dur": 0.36,
+     "ticker": false,
+     "at": 10.04
+    },
+    {
+     "at": 10.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 105,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 10.9
+    },
+    {
+     "at": 11.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 106,
+     "dur": 0.5,
+     "ticker": false,
+     "sync": "beat",
+     "at": 11.9
+    },
+    {
+     "at": 12.4,
+     "do": "punch",
+     "strength": 0.016,
+     "tau": 0.1
+    },
+    {
+     "do": "ply",
+     "n": 107,
+     "dur": 0.7,
+     "ticker": false,
+     "sync": "beat",
+     "kick": 1.0,
+     "at": 12.7
+    }
+   ]
+  },
+  {
+   "name": "draw",
+   "dur": 16,
+   "cam": {
+    "keys": [
+     {
+      "t": 0,
+      "ease": "linear",
+      "at": [
+       4.65,
+       4.31
+      ],
+      "span": 8.766,
+      "span_v": 8.766,
+      "rot": 0.0
+     },
+     {
+      "t": 0.35,
+      "ease": "inOutSine",
+      "at": [
+       4.5,
+       4.786
+      ],
+      "span": 9.643,
+      "span_v": 9.643,
+      "rot": 0.0
+     },
+     {
+      "t": 1,
+      "ease": "linear",
+      "at": [
+       4.5,
+       4.786
+      ],
+      "span": 9.643,
+      "span_v": 9.643,
+      "rot": 0.0
+     }
+    ],
+    "drift": {
+     "rot": 0,
+     "zoom": 0
+    }
+   },
+   "cues": [
+    {
+     "do": "flash",
+     "at": 0,
+     "color": "white",
+     "strength": 0.6,
+     "tau": 0.18
+    },
+    {
+     "do": "punch",
+     "at": 0,
+     "strength": 0.07,
+     "tau": 0.14
+    },
+    {
+     "do": "punch",
+     "at": 8,
+     "strength": 0.05,
+     "tau": 0.12,
+     "xy": [
+      877,
+      1323
+     ]
+    }
+   ]
+  }
+ ]
+}

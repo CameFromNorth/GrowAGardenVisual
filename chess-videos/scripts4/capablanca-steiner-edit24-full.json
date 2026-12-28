@@ -1,0 +1,174 @@
+{
+ "id": "capablanca-steiner-edit24-full",
+ "title": "Jose Raul Capablanca vs Herman Steiner -- cut to edit24-full (private song)",
+ "fen": "r2q2r1/pp2n1kp/2p1pp2/4p2Q/4P2N/2PP4/P1P3PP/R4RK1 w - - 0 17",
+ "orientation": "white",
+ "bpm": 100.778,
+ "seed": 9,
+ "eval_start": {"cp": 37.0, "label": "+0.4"},
+ "music_fit": {"start": 4.660452463383412, "drop": 28.46316918988088, "sparse_sfx": true, "as_mastered": true, "constant_gain": true},
+ "song": {"file": "music_in/segments/seg_24.wav", "hit_requested": 28.46, "hit_beat_time": 28.4632, "hit2_requested": 15.35, "hit2_beat_time": 15.3533, "window_start": 4.660452463383412, "first_beat": 4.6605, "window_end": null, "hard_stop": null, "detected_tempo": 100.778},
+ "build_info": {"story": {"key": 32, "crit": 31, "crit_pop": false, "early_pops": [], "winner_white": true, "m0": 48, "breath": 4, "last_gap": 1, "aux_mode": "accent", "pop_after": 2.0, "anchor": [13, -18], "aux_score": 2}, "fit": {"pre": 40, "total": 66, "crit_seg": 0, "find": 4, "T": 16, "rev": 6}, "beats": {"hook": 3, "crit": 36, "find": 36, "drop": 40, "mate": 56, "review": 60, "end": 66}, "tiers": {"0": "beat", "1": "beat", "2": "beat", "3": "beat", "4": "beat", "5": "beat", "6": "beat", "7": "beat", "8": "beat", "9": "beat", "10": "beat", "11": "beat", "12": "beat", "13": "beat", "14": "beat", "15": "beat", "16": "beat", "17": "beat", "18": "beat", "19": "beat", "20": "beat", "21": "beat", "22": "beat", "23": "beat", "24": "beat", "25": "beat", "26": "beat", "27": "beat", "28": "beat", "29": "beat", "30": "beat"}, "morphs": [], "aux_mode": "accent", "aux": 18, "spare_bars": 0, "compact_review": false, "full_game": true, "names_beats": 1, "hook_beats": 3, "engine_from": null},
+ "game": {"white": "Jose Raul Capablanca", "black": "Herman Steiner", "white_short": "CAPABLANCA", "black_short": "STEINER", "event": "Los Angeles 1933", "result": "1-0", "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "moves": ["e4", "e5", "Nf3", "Nc6", "Nc3", "Nf6", "Bb5", "Bb4", "O-O", "O-O", "d3", "d6", "Bg5", "Bxc3", "bxc3", "Ne7", "Nh4", "c6", "Bc4", "Be6", "Bxf6", "gxf6", "Bxe6", "fxe6", "Qg4+", "Kf7", "f4", "Rg8", "Qh5+", "Kg7", "fxe5", "dxe5", "Rxf6", "Kxf6", "Rf1+", "Nf5", "Nxf5", "exf5", "Rxf5+", "Ke7", "Qf7+", "Kd6", "Rf6+", "Kc5", "Qxb7", "Qb6", "Rxc6+", "Qxc6", "Qb4#"], "classes": [{"ply": 0, "move_no": 1, "color": "white", "san": "e4", "uci": "e2e4", "best_san": "e4", "eval_before": "+0.4", "eval_after": "+0.4", "cp_before": 37.0, "cp_after": 37.0, "ep_best": 0.534, "ep_played": 0.534, "loss": 0.0, "second_ep": 0.523, "legal": 20, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4"}, {"ply": 1, "move_no": 1, "color": "black", "san": "e5", "uci": "e7e5", "best_san": "e5", "eval_before": "+0.3", "eval_after": "+0.3", "cp_before": 26.0, "cp_after": 26.0, "ep_best": 0.4761, "ep_played": 0.4761, "loss": 0.0, "second_ep": 0.466, "legal": 20, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "1... e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4"}, {"ply": 2, "move_no": 2, "color": "white", "san": "Nf3", "uci": "g1f3", "best_san": "Nf3", "eval_before": "+0.3", "eval_after": "+0.3", "cp_before": 28.0, "cp_after": 28.0, "ep_best": 0.5258, "ep_played": 0.5258, "loss": 0.0, "second_ep": 0.5175, "legal": 29, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Be7"}, {"ply": 3, "move_no": 2, "color": "black", "san": "Nc6", "uci": "b8c6", "best_san": "Nc6", "eval_before": "+0.3", "eval_after": "+0.3", "cp_before": 29.0, "cp_after": 29.0, "ep_best": 0.4733, "ep_played": 0.4733, "loss": 0.0, "second_ep": 0.4596, "legal": 29, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "2... Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nxc6"}, {"ply": 4, "move_no": 3, "color": "white", "san": "Nc3", "uci": "b1c3", "best_san": "Bb5", "eval_before": "+0.3", "eval_after": "+0.1", "cp_before": 29.0, "cp_after": 11.0, "ep_best": 0.5267, "ep_played": 0.5101, "loss": 0.0165, "second_ep": 0.5267, "legal": 27, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "3. Nc3 Nf6 4. d4 exd4 5. Nxd4 Bb4"}, {"ply": 5, "move_no": 3, "color": "black", "san": "Nf6", "uci": "g8f6", "best_san": "Nf6", "eval_before": "+0.1", "eval_after": "+0.1", "cp_before": 10.0, "cp_after": 10.0, "ep_best": 0.4908, "ep_played": 0.4908, "loss": 0.0, "second_ep": 0.4678, "legal": 31, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "3... Nf6 4. d4 exd4 5. Nxd4 Bb4 6. Nxc6"}, {"ply": 6, "move_no": 4, "color": "white", "san": "Bb5", "uci": "f1b5", "best_san": "d4", "eval_before": "+0.1", "eval_after": "+0.1", "cp_before": 8.0, "cp_after": 6.0, "ep_best": 0.5074, "ep_played": 0.5055, "loss": 0.0018, "second_ep": 0.5074, "legal": 29, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "4. Bb5 Nd4 5. Nxd4 exd4 6. e5 dxc3"}, {"ply": 7, "move_no": 4, "color": "black", "san": "Bb4", "uci": "f8b4", "best_san": "Nd4", "eval_before": "+0.0", "eval_after": "+0.2", "cp_before": 3.0, "cp_after": 19.0, "ep_best": 0.4972, "ep_played": 0.4825, "loss": 0.0147, "second_ep": 0.4972, "legal": 28, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "4... Bb4 5. O-O O-O 6. d3 Bxc3 7. bxc3"}, {"ply": 8, "move_no": 5, "color": "white", "san": "O-O", "uci": "e1g1", "best_san": "O-O", "eval_before": "+0.2", "eval_after": "+0.2", "cp_before": 18.0, "cp_after": 18.0, "ep_best": 0.5166, "ep_played": 0.5166, "loss": 0.0, "second_ep": 0.4982, "legal": 32, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "5. O-O O-O 6. d3 Bxc3 7. bxc3 d6"}, {"ply": 9, "move_no": 5, "color": "black", "san": "O-O", "uci": "e8g8", "best_san": "O-O", "eval_before": "+0.2", "eval_after": "+0.2", "cp_before": 23.0, "cp_after": 23.0, "ep_best": 0.4788, "ep_played": 0.4788, "loss": 0.0, "second_ep": 0.4568, "legal": 32, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "5... O-O 6. d3 Bxc3 7. bxc3 d6 8. Bg5"}, {"ply": 10, "move_no": 6, "color": "white", "san": "d3", "uci": "d2d3", "best_san": "d3", "eval_before": "+0.1", "eval_after": "+0.1", "cp_before": 15.0, "cp_after": 15.0, "ep_best": 0.5138, "ep_played": 0.5138, "loss": 0.0, "second_ep": 0.5083, "legal": 29, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "6. d3 Bxc3 7. bxc3 d6 8. Re1 a6"}, {"ply": 11, "move_no": 6, "color": "black", "san": "d6", "uci": "d7d6", "best_san": "Bxc3", "eval_before": "+0.1", "eval_after": "+0.2", "cp_before": 15.0, "cp_after": 25.0, "ep_best": 0.4862, "ep_played": 0.477, "loss": 0.0092, "second_ep": 0.4862, "legal": 29, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "6... d6 7. Ne2 Ne7 8. c3 Ba5 9. Ba4"}, {"ply": 12, "move_no": 7, "color": "white", "san": "Bg5", "uci": "c1g5", "best_san": "Ne2", "eval_before": "+0.2", "eval_after": "+0.2", "cp_before": 23.0, "cp_after": 16.0, "ep_best": 0.5212, "ep_played": 0.5147, "loss": 0.0064, "second_ep": 0.5212, "legal": 33, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "7. Bg5 Ne7 8. Bxf6 gxf6 9. d4 Kh8"}, {"ply": 13, "move_no": 7, "color": "black", "san": "Bxc3", "uci": "b4c3", "best_san": "Ne7", "eval_before": "+0.2", "eval_after": "+0.2", "cp_before": 18.0, "cp_after": 19.0, "ep_best": 0.4834, "ep_played": 0.4825, "loss": 0.0009, "second_ep": 0.4834, "legal": 32, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "7... Bxc3 8. bxc3 Ne7 9. Bxf6 gxf6 10. d4"}, {"ply": 14, "move_no": 8, "color": "white", "san": "bxc3", "uci": "b2c3", "best_san": "bxc3", "eval_before": "+0.2", "eval_after": "+0.2", "cp_before": 17.0, "cp_after": 17.0, "ep_best": 0.5156, "ep_played": 0.5156, "loss": 0.0, "second_ep": 0.4724, "legal": 35, "sacrifice": false, "class": "book", "reasons": ["position on a lichess opening line"], "pv": "8. bxc3 Ne7 9. Bxf6 gxf6 10. d4 Ng6"}, {"ply": 15, "move_no": 8, "color": "black", "san": "Ne7", "uci": "c6e7", "best_san": "Ne7", "eval_before": "+0.2", "eval_after": "+0.2", "cp_before": 16.0, "cp_after": 16.0, "ep_best": 0.4853, "ep_played": 0.4853, "loss": 0.0, "second_ep": 0.4733, "legal": 29, "sacrifice": false, "class": "best", "reasons": [], "pv": "8... Ne7 9. Bxf6 gxf6 10. Nh4 Ng6 11. Nf5"}, {"ply": 16, "move_no": 9, "color": "white", "san": "Nh4", "uci": "f3h4", "best_san": "Bxf6", "eval_before": "+0.2", "eval_after": "+0.2", "cp_before": 23.0, "cp_after": 20.0, "ep_best": 0.5212, "ep_played": 0.5184, "loss": 0.0028, "second_ep": 0.5212, "legal": 35, "sacrifice": false, "class": "excellent", "reasons": [], "pv": "9. Nh4 Ng6 10. Nxg6 fxg6 11. Bc4+ Kh8"}, {"ply": 17, "move_no": 9, "color": "black", "san": "c6", "uci": "c7c6", "best_san": "Ng6", "eval_before": "+0.2", "eval_after": "+0.4", "cp_before": 17.0, "cp_after": 42.0, "ep_best": 0.4844, "ep_played": 0.4614, "loss": 0.0229, "second_ep": 0.4844, "legal": 29, "sacrifice": false, "class": "good", "reasons": [], "pv": "9... c6 10. Bc4 d5 11. Bb3 Qd6 12. Qf3"}, {"ply": 18, "move_no": 10, "color": "white", "san": "Bc4", "uci": "b5c4", "best_san": "Bc4", "eval_before": "+0.4", "eval_after": "+0.4", "cp_before": 43.0, "cp_after": 43.0, "ep_best": 0.5395, "ep_played": 0.5395, "loss": 0.0, "second_ep": 0.5166, "legal": 34, "sacrifice": false, "class": "best", "reasons": [], "pv": "10. Bc4 d5 11. Bb3 a5 12. a4 dxe4"}, {"ply": 19, "move_no": 10, "color": "black", "san": "Be6", "uci": "c8e6", "best_san": "Ng6", "eval_before": "+0.4", "eval_after": "+2.3", "cp_before": 36.0, "cp_after": 226.0, "ep_best": 0.4669, "ep_played": 0.3032, "loss": 0.1637, "second_ep": 0.4669, "legal": 31, "sacrifice": false, "class": "mistake", "reasons": [], "pv": "10... Be6 11. Bxf6 gxf6 12. Bxe6 fxe6 13. Qg4+"}, {"ply": 20, "move_no": 11, "color": "white", "san": "Bxf6", "uci": "g5f6", "best_san": "Bxf6", "eval_before": "+2.2", "eval_after": "+2.2", "cp_before": 223.0, "cp_after": 223.0, "ep_best": 0.6945, "ep_played": 0.6945, "loss": 0.0, "second_ep": 0.5303, "legal": 34, "sacrifice": false, "class": "best", "reasons": [], "pv": "11. Bxf6 gxf6 12. Bxe6 fxe6 13. Qg4+ Kh8"}, {"ply": 21, "move_no": 11, "color": "black", "san": "gxf6", "uci": "g7f6", "best_san": "gxf6", "eval_before": "+2.3", "eval_after": "+2.3", "cp_before": 230.0, "cp_after": 230.0, "ep_best": 0.3001, "ep_played": 0.3001, "loss": 0.0, "second_ep": 0.2864, "legal": 33, "sacrifice": false, "class": "best", "reasons": [], "pv": "11... gxf6 12. Bxe6 fxe6 13. Qg4+ Kh8 14. Qxe6"}, {"ply": 22, "move_no": 12, "color": "white", "san": "Bxe6", "uci": "c4e6", "best_san": "Bxe6", "eval_before": "+2.3", "eval_after": "+2.3", "cp_before": 229.0, "cp_after": 229.0, "ep_best": 0.6991, "ep_played": 0.6991, "loss": 0.0, "second_ep": 0.5839, "legal": 28, "sacrifice": false, "class": "best", "reasons": [], "pv": "12. Bxe6 fxe6 13. Qg4+ Kh8 14. Qxe6 Ng6"}, {"ply": 23, "move_no": 12, "color": "black", "san": "fxe6", "uci": "f7e6", "best_san": "fxe6", "eval_before": "+2.2", "eval_after": "+2.2", "cp_before": 221.0, "cp_after": 221.0, "ep_best": 0.3071, "ep_played": 0.3071, "loss": 0.0, "second_ep": 0.1431, "legal": 26, "sacrifice": false, "class": "best", "reasons": [], "pv": "12... fxe6 13. Qg4+ Kh8 14. Qxe6 Qc7 15. a4"}, {"ply": 24, "move_no": 13, "color": "white", "san": "Qg4+", "uci": "d1g4", "best_san": "Qg4+", "eval_before": "+2.2", "eval_after": "+2.2", "cp_before": 218.0, "cp_after": 218.0, "ep_best": 0.6906, "ep_played": 0.6906, "loss": 0.0, "second_ep": 0.5794, "legal": 24, "sacrifice": false, "class": "best", "reasons": [], "pv": "13. Qg4+ Kh8 14. Qxe6 Qc7 15. g3 Rae8"}, {"ply": 25, "move_no": 13, "color": "black", "san": "Kf7", "uci": "g8f7", "best_san": "Kf7", "eval_before": "+1.9", "eval_after": "+1.9", "cp_before": 193.0, "cp_after": 193.0, "ep_best": 0.3295, "ep_played": 0.3295, "loss": 0.0, "second_ep": 0.3063, "legal": 3, "sacrifice": false, "class": "best", "reasons": [], "pv": "13... Kf7 14. f4 Ng6 15. f5 Nxh4 16. fxe6+"}, {"ply": 26, "move_no": 14, "color": "white", "san": "f4", "uci": "f2f4", "best_san": "Rab1", "eval_before": "+2.1", "eval_after": "+1.9", "cp_before": 211.0, "cp_after": 185.0, "ep_best": 0.685, "ep_played": 0.664, "loss": 0.021, "second_ep": 0.685, "legal": 33, "sacrifice": false, "class": "good", "reasons": [], "pv": "14. f4 Ng6 15. f5 Nxh4 16. Qxh4 Ke7"}, {"ply": 27, "move_no": 14, "color": "black", "san": "Rg8", "uci": "f8g8", "best_san": "Ng6", "eval_before": "+2.0", "eval_after": "+4.3", "cp_before": 205.0, "cp_after": 433.0, "ep_best": 0.3198, "ep_played": 0.1688, "loss": 0.151, "second_ep": 0.3198, "legal": 28, "sacrifice": false, "class": "mistake", "reasons": [], "pv": "14... Rg8 15. Qh5+ Kg7 16. fxe5 dxe5 17. Rxf6"}, {"ply": 28, "move_no": 15, "color": "white", "san": "Qh5+", "uci": "g4h5", "best_san": "Qh5+", "eval_before": "+4.1", "eval_after": "+4.1", "cp_before": 406.0, "cp_after": 406.0, "ep_best": 0.8168, "ep_played": 0.8168, "loss": 0.0, "second_ep": 0.6615, "legal": 35, "sacrifice": false, "class": "best", "reasons": [], "pv": "15. Qh5+ Kg7 16. fxe5 dxe5 17. Rxf6 Kxf6"}, {"ply": 29, "move_no": 15, "color": "black", "san": "Kg7", "uci": "f7g7", "best_san": "Ng6", "eval_before": "+4.3", "eval_after": "+4.5", "cp_before": 432.0, "cp_after": 446.0, "ep_best": 0.1693, "ep_played": 0.1622, "loss": 0.0071, "second_ep": 0.1693, "legal": 4, "sacrifice": false, "class": "excellent", "reasons": [], "pv": "15... Kg7 16. fxe5 f5 17. exf5 Nxf5 18. Nxf5+"}, {"ply": 30, "move_no": 16, "color": "white", "san": "fxe5", "uci": "f4e5", "best_san": "fxe5", "eval_before": "+4.6", "eval_after": "+4.6", "cp_before": 461.0, "cp_after": 461.0, "ep_best": 0.8452, "ep_played": 0.8452, "loss": 0.0, "second_ep": 0.7764, "legal": 36, "sacrifice": false, "class": "best", "reasons": [], "pv": "16. fxe5 f5 17. exf5 Nxf5 18. Nxf5+ exf5"}, {"ply": 31, "move_no": 16, "color": "black", "san": "dxe5", "uci": "d6e5", "best_san": "f5", "eval_before": "+4.6", "eval_after": "+4.7", "cp_before": 459.0, "cp_after": 466.0, "ep_best": 0.1558, "ep_played": 0.1524, "loss": 0.0034, "second_ep": 0.1558, "legal": 29, "sacrifice": false, "class": "excellent", "reasons": [], "pv": "16... dxe5 17. Rxf6 Kxf6 18. Rf1+ Nf5 19. exf5"}, {"ply": 32, "move_no": 17, "color": "white", "san": "Rxf6", "uci": "f1f6", "best_san": "Rxf6", "eval_before": "+4.9", "eval_after": "+4.9", "cp_before": 490.0, "cp_after": 490.0, "ep_best": 0.8587, "ep_played": 0.8587, "loss": 0.0, "second_ep": 0.7525, "legal": 37, "sacrifice": true, "class": "brilliant", "reasons": ["sacrifice: material +0 -> -4 after the best reply; best non-sacrificing alternative EP 0.752"], "pv": "17. Rxf6 Kxf6 18. Rf1+ Nf5 19. exf5 Ke7"}, {"ply": 33, "move_no": 17, "color": "black", "san": "Kxf6", "uci": "g7f6", "best_san": "Kxf6", "eval_before": "+5.2", "eval_after": "+5.2", "cp_before": 518.0, "cp_after": 518.0, "ep_best": 0.1293, "ep_played": 0.1293, "loss": 0.0, "second_ep": 0.079, "legal": 29, "sacrifice": false, "class": "best", "reasons": [], "pv": "17... Kxf6 18. Rf1+ Nf5 19. exf5 Ke7 20. Qxh7+"}, {"ply": 34, "move_no": 18, "color": "white", "san": "Rf1+", "uci": "a1f1", "best_san": "Rf1+", "eval_before": "+5.3", "eval_after": "+5.3", "cp_before": 534.0, "cp_after": 534.0, "ep_best": 0.8772, "ep_played": 0.8772, "loss": 0.0, "second_ep": 0.5686, "legal": 30, "sacrifice": false, "class": "great", "reasons": ["only good move: next best EP 0.569 vs 0.877"], "pv": "18. Rf1+ Nf5 19. exf5 Kg7 20. fxe6 Kh8"}, {"ply": 35, "move_no": 18, "color": "black", "san": "Nf5", "uci": "e7f5", "best_san": "Nf5", "eval_before": "+5.3", "eval_after": "+5.3", "cp_before": 528.0, "cp_after": 528.0, "ep_best": 0.1252, "ep_played": 0.1252, "loss": 0.0, "second_ep": 0.0, "legal": 2, "sacrifice": true, "class": "best", "reasons": [], "pv": "18... Nf5 19. exf5 Qd7 20. d4 exf5 21. Nxf5"}, {"ply": 36, "move_no": 19, "color": "white", "san": "Nxf5", "uci": "h4f5", "best_san": "exf5", "eval_before": "+5.3", "eval_after": "+4.0", "cp_before": 534.0, "cp_after": 397.0, "ep_best": 0.8772, "ep_played": 0.8118, "loss": 0.0654, "second_ep": 0.8772, "legal": 33, "sacrifice": false, "class": "inaccuracy", "reasons": [], "pv": "19. Nxf5 exf5 20. Rxf5+ Ke7 21. Qf7+ Kd6"}, {"ply": 37, "move_no": 19, "color": "black", "san": "exf5", "uci": "e6f5", "best_san": "exf5", "eval_before": "+3.7", "eval_after": "+3.7", "cp_before": 371.0, "cp_after": 371.0, "ep_best": 0.2033, "ep_played": 0.2033, "loss": 0.0, "second_ep": 0.1043, "legal": 31, "sacrifice": false, "class": "best", "reasons": [], "pv": "19... exf5 20. Rxf5+ Ke6 21. Qf7+ Kd6 22. Rf6+"}, {"ply": 38, "move_no": 20, "color": "white", "san": "Rxf5+", "uci": "f1f5", "best_san": "Rxf5+", "eval_before": "+3.9", "eval_after": "+3.9", "cp_before": 389.0, "cp_after": 389.0, "ep_best": 0.8073, "ep_played": 0.8073, "loss": 0.0, "second_ep": 0.3024, "legal": 33, "sacrifice": false, "class": "best", "reasons": [], "pv": "20. Rxf5+ Ke6 21. Qf7+ Kd6 22. Rf6+ Qxf6"}, {"ply": 39, "move_no": 20, "color": "black", "san": "Ke7", "uci": "f6e7", "best_san": "Ke7", "eval_before": "+3.9", "eval_after": "+3.9", "cp_before": 390.0, "cp_after": 390.0, "ep_best": 0.1922, "ep_played": 0.1922, "loss": 0.0, "second_ep": 0.1882, "legal": 3, "sacrifice": false, "class": "best", "reasons": [], "pv": "20... Ke7 21. Qf7+ Kd6 22. Rf6+ Qxf6 23. Qxf6+"}, {"ply": 40, "move_no": 21, "color": "white", "san": "Qf7+", "uci": "h5f7", "best_san": "Qf7+", "eval_before": "+4.0", "eval_after": "+4.0", "cp_before": 400.0, "cp_after": 400.0, "ep_best": 0.8135, "ep_played": 0.8135, "loss": 0.0, "second_ep": 0.2819, "legal": 32, "sacrifice": false, "class": "great", "reasons": ["only good move: next best EP 0.282 vs 0.813"], "pv": "21. Qf7+ Kd6 22. Rf6+ Qxf6 23. Qxf6+ Kd7"}, {"ply": 41, "move_no": 21, "color": "black", "san": "Kd6", "uci": "e7d6", "best_san": "Kd6", "eval_before": "+4.1", "eval_after": "+4.1", "cp_before": 409.0, "cp_after": 409.0, "ep_best": 0.1815, "ep_played": 0.1815, "loss": 0.0, "second_ep": null, "legal": 1, "sacrifice": false, "class": "forced", "reasons": ["only legal move"], "pv": "21... Kd6 22. Rf6+ Qxf6 23. Qxf6+ Kd7 24. Qf7+"}, {"ply": 42, "move_no": 22, "color": "white", "san": "Rf6+", "uci": "f5f6", "best_san": "Rf6+", "eval_before": "+3.9", "eval_after": "+3.9", "cp_before": 394.0, "cp_after": 394.0, "ep_best": 0.8101, "ep_played": 0.8101, "loss": 0.0, "second_ep": 0.2434, "legal": 35, "sacrifice": false, "class": "great", "reasons": ["only good move: next best EP 0.243 vs 0.810"], "pv": "22. Rf6+ Qxf6 23. Qxf6+ Kd7 24. Qf7+ Kd6"}, {"ply": 43, "move_no": 22, "color": "black", "san": "Kc5", "uci": "d6c5", "best_san": "Qxf6", "eval_before": "+4.1", "eval_after": "+4.7", "cp_before": 409.0, "cp_after": 473.0, "ep_best": 0.1815, "ep_played": 0.1491, "loss": 0.0324, "second_ep": 0.1815, "legal": 2, "sacrifice": false, "class": "good", "reasons": [], "pv": "22... Kc5 23. Qxb7 Qb6 24. Rxc6+ Kb5+ 25. Rxb6+"}, {"ply": 44, "move_no": 23, "color": "white", "san": "Qxb7", "uci": "f7b7", "best_san": "Qxb7", "eval_before": "+4.9", "eval_after": "+4.9", "cp_before": 487.0, "cp_after": 487.0, "ep_best": 0.8573, "ep_played": 0.8573, "loss": 0.0, "second_ep": 0.5, "legal": 36, "sacrifice": false, "class": "best", "reasons": [], "pv": "23. Qxb7 Qb6 24. Rxc6+ Kb5+ 25. Rxb6+ axb6"}, {"ply": 45, "move_no": 23, "color": "black", "san": "Qb6", "uci": "d8b6", "best_san": "Qb6", "eval_before": "+5.0", "eval_after": "+5.0", "cp_before": 499.0, "cp_after": 499.0, "ep_best": 0.1374, "ep_played": 0.1374, "loss": 0.0, "second_ep": 0.0, "legal": 29, "sacrifice": false, "class": "best", "reasons": [], "pv": "23... Qb6 24. Rxc6+ Kb5+ 25. Rxb6+ axb6 26. a4+"}, {"ply": 46, "move_no": 24, "color": "white", "san": "Rxc6+", "uci": "f6c6", "best_san": "Rxc6+", "eval_before": "+5.0", "eval_after": "+5.0", "cp_before": 505.0, "cp_after": 505.0, "ep_best": 0.8652, "ep_played": 0.8652, "loss": 0.0, "second_ep": 0.2516, "legal": 36, "sacrifice": false, "class": "great", "reasons": ["only good move: next best EP 0.252 vs 0.865"], "pv": "24. Rxc6+ Kb5+ 25. Rxb6+ axb6 26. a4+ Ka5"}, {"ply": 47, "move_no": 24, "color": "black", "san": "Qxc6", "uci": "b6c6", "best_san": "Kb5+", "eval_before": "+5.0", "eval_after": "M1", "cp_before": 500.0, "cp_after": 10000.0, "ep_best": 0.1369, "ep_played": 0.0, "loss": 0.1369, "second_ep": 0.1369, "legal": 2, "sacrifice": false, "class": "mistake", "reasons": [], "pv": "24... Qxc6 25. Qb4#"}, {"ply": 48, "move_no": 25, "color": "white", "san": "Qb4#", "uci": "b7b4", "best_san": "Qb4#", "eval_before": "M1", "eval_after": "#", "cp_before": 10000.0, "cp_after": 10000.0, "ep_best": 1.0, "ep_played": 1.0, "loss": 0.0, "second_ep": 0.8185, "legal": 29, "sacrifice": false, "class": "best", "reasons": ["checkmate"], "pv": "25. Qb4#"}]},
+ "shots": [
+  {"name": "hook: flash-forward to the key move", "dur": 3, "dim": 0.15, "transition": "flash", "flash": 0.25,
+   "cam": {"keys": [{"t": 0, "at": [5.0, 4.6], "span": 7.8, "span_v": 7.8, "rot": -8, "ease": "inOutSine"},
+                    {"t": 1, "at": [5.0, 4.3], "span": 7.0, "span_v": 7.0, "rot": -3, "ease": "outCubic"}], "drift": {"rot": 0.4, "zoom": 0}},
+   "cues": [
+    {"at": -0.084, "do": "eval", "cp": 490.0, "label": "+4.9", "of_ply": 32},
+    {"at": -0.084, "do": "text", "text": "Capablanca sacrificed the ROOK…", "hl": ["ROOK…"], "hl_color": "brilliant", "for": 2.7840000000000003, "size": 76, "instant": true},
+    {"at": 0.0, "do": "kick", "strength": 0.6},
+    {"at": 0.0, "do": "glow", "sq": "f1", "color": [0.1, 0.74, 0.68], "intensity": 0.8, "for": 1.2},
+    {"at": 0.6, "do": "ply", "n": 32, "dur": 1.4, "style": "fly", "ease": "inQuart", "kick": 1.1, "pill": true, "sync": "beat"},
+    {"at": 2.0, "do": "flash", "color": "white", "strength": 0.55, "tau": 0.14},
+    {"at": 2.0, "do": "punch", "strength": 0.11, "sq": "f6"},
+    {"at": 2.0, "do": "leak", "color": "brilliant", "dur": 2, "strength": 0.5}
+   ]
+  },
+  {"name": "rewind to move 1", "dur": 1, "dim": 0.0, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": [5.0, 4.3], "span": 7.0, "span_v": 7.0, "rot": -3, "ease": "inOutSine"},
+                    {"t": 1, "at": [4.0, 3.636], "span": 9.818, "span_v": 9.818, "rot": 0.0, "ease": "inOutCubic"}], "drift": {"rot": 0, "zoom": 0}},
+   "cues": [
+    {"at": 0.0, "do": "clear"},
+    {"at": 0.0, "do": "ticker_hide"},
+    {"at": 0.1, "do": "goto", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "dur": 0.8},
+    {"at": 0.4, "do": "eval", "cp": 37.0, "label": "+0.4", "of_ply": 0},
+    {"at": 0.5, "do": "text", "text": "Capablanca vs Steiner", "hl": ["Capablanca", "Steiner"], "hl_color": "yellow", "for": 4.3, "size": 60, "glow": false},
+    {"at": 0.9, "do": "text", "text": "Los Angeles · 1933", "for": 3.9, "size": 44, "y": 410, "pop": false}
+   ]
+  },
+  {"name": "book moves", "dur": 15.5, "dim": 0.0, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": [4.0, 3.636], "span": 9.818, "span_v": 9.818, "rot": 0.0, "ease": "inOutSine"},
+                    {"t": 1, "at": [4.0, 3.636], "span": 9.441, "span_v": 9.441, "rot": -2.0, "ease": "inOutSine"}], "drift": {"rot": 0, "zoom": 0}},
+   "cues": [
+    {"at": 0.5, "do": "ply", "n": 0, "dur": 0.5},
+    {"at": 1.5, "do": "ply", "n": 1, "dur": 0.5},
+    {"at": 2.5, "do": "ply", "n": 2, "dur": 0.5},
+    {"at": 3.5, "do": "ply", "n": 3, "dur": 0.5},
+    {"at": 4.0, "do": "punch", "strength": 0.018, "tau": 0.1},
+    {"at": 4.1, "do": "text", "text": "Four Knights Game.", "hl": ["Game."], "hl_color": "book", "for": 11.9, "size": 70},
+    {"at": 4.5, "do": "ply", "n": 4, "dur": 0.5},
+    {"at": 5.5, "do": "ply", "n": 5, "dur": 0.5},
+    {"at": 6.5, "do": "ply", "n": 6, "dur": 0.5},
+    {"at": 7.5, "do": "ply", "n": 7, "dur": 0.5},
+    {"at": 8.0, "do": "punch", "strength": 0.018, "tau": 0.1},
+    {"at": 8.5, "do": "ply", "n": 8, "dur": 0.5},
+    {"at": 9.5, "do": "ply", "n": 9, "dur": 0.5},
+    {"at": 10.5, "do": "ply", "n": 10, "dur": 0.5},
+    {"at": 11.5, "do": "ply", "n": 11, "dur": 0.5},
+    {"at": 12.0, "do": "punch", "strength": 0.018, "tau": 0.1},
+    {"at": 12.5, "do": "ply", "n": 12, "dur": 0.5},
+    {"at": 13.5, "do": "ply", "n": 13, "dur": 0.5, "sync": "beat", "kick": 1.0},
+    {"at": 14.0, "do": "flash", "color": "white", "strength": 0.32, "tau": 0.16},
+    {"at": 14.0, "do": "punch", "strength": 0.09, "sq": "c3"},
+    {"at": 14.0, "do": "leak", "color": "great", "dur": 1.5, "strength": 0.4},
+    {"at": 14.5, "do": "ply", "n": 14, "dur": 0.5}
+   ]
+  },
+  {"name": "middlegame", "dur": 11.5, "dim": 0.0, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": [4.0, 3.636], "span": 9.441, "span_v": 9.441, "rot": -2.0, "ease": "inOutSine"},
+                    {"t": 1, "at": [4.04, 3.596], "span": 9.262, "span_v": 9.262, "rot": 1.5, "ease": "inOutSine"}], "drift": {"rot": 0, "zoom": 0}},
+   "cues": [
+    {"at": 0.0, "do": "ply", "n": 15, "dur": 0.5},
+    {"at": 0.5, "do": "punch", "strength": 0.018, "tau": 0.1},
+    {"at": 0.8, "do": "text", "text": "Now every move gets a verdict.", "hl": ["verdict."], "hl_color": "yellow", "for": 5.5, "size": 68},
+    {"at": 1.0, "do": "ply", "n": 16, "dur": 0.5},
+    {"at": 2.0, "do": "ply", "n": 17, "dur": 0.5},
+    {"at": 3.0, "do": "ply", "n": 18, "dur": 0.5},
+    {"at": 4.0, "do": "ply", "n": 19, "dur": 0.5, "pill": true},
+    {"at": 4.5, "do": "punch", "strength": 0.018, "tau": 0.1},
+    {"at": 5.0, "do": "ply", "n": 20, "dur": 0.5},
+    {"at": 6.0, "do": "ply", "n": 21, "dur": 0.5},
+    {"at": 7.0, "do": "ply", "n": 22, "dur": 0.5},
+    {"at": 8.0, "do": "ply", "n": 23, "dur": 0.5},
+    {"at": 8.5, "do": "punch", "strength": 0.018, "tau": 0.1},
+    {"at": 9.0, "do": "ply", "n": 24, "dur": 0.5},
+    {"at": 10.0, "do": "ply", "n": 25, "dur": 0.5},
+    {"at": 11.0, "do": "ply", "n": 26, "dur": 0.5}
+   ]
+  },
+  {"name": "the engine judges", "dur": 4.0, "dim": 0.0, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": [4.085, 3.595], "span": 9.262, "span_v": 9.262, "rot": 1.5, "ease": "inOutSine"},
+                    {"t": 1, "at": [4.304, 3.537], "span": 8.766, "span_v": 8.766, "rot": 2.5, "ease": "inOutSine"}], "drift": {"rot": 0, "zoom": 0}},
+   "cues": [
+    {"at": 0.5, "do": "ply", "n": 27, "dur": 0.5, "pill": true},
+    {"at": 1.0, "do": "punch", "strength": 0.018, "tau": 0.1},
+    {"at": 1.5, "do": "ply", "n": 28, "dur": 0.5},
+    {"at": 2.5, "do": "ply", "n": 29, "dur": 0.5},
+    {"at": 3.5, "do": "ply", "n": 30, "dur": 0.5}
+   ]
+  },
+  {"name": "the critical move, then a breath", "dur": 5, "dim": 0.1, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": [4.09, 3.546], "span": 8.766, "span_v": 8.766, "rot": 2.5, "ease": "inOutSine"},
+                    {"t": 1, "at": [4.993, 4.089], "span": 7.2, "span_v": 7.2, "rot": -1.5, "ease": "inOutSine"}], "drift": {"rot": 0, "zoom": 0}},
+   "cues": [
+    {"at": 0.0, "do": "ply", "n": 31, "dur": 1.0, "kick": 0.9, "sync": "downbeat"},
+    {"at": 1.0, "do": "punch", "strength": 0.05, "sq": "e5"},
+    {"at": 1.0, "do": "riser", "dur": 4},
+    {"at": 4.0, "do": "ply", "n": 32, "dur": 1.0, "style": "fly", "ease": "inCubic", "kick": 1.4, "pill": true, "slam": true, "sync": "drop", "glow_from": 0.7}
+   ]
+  },
+  {"name": "key move on the drop", "dur": 2, "dim": 0.15, "transition": "flash", "flash": 0.9,
+   "cam": {"preset": "impact", "at": [5.5, 2.45], "span": [5.6, 3.8], "span_v": [5.6, 3.8], "rot": [-6, -2]},
+   "cues": [
+    {"at": 0.0, "do": "punch", "strength": 0.14, "sq": "f6"},
+    {"at": 0.0, "do": "leak", "color": "brilliant", "dur": 3, "strength": 0.6},
+    {"at": 0.0, "do": "sweep", "angle": 35, "dur": 1.2, "intensity": 0.5},
+    {"at": 0.0, "do": "pop", "text": "BRILLIANT", "kind": "brilliant", "for": 2.6, "sync": "drop", "sub": "ROOK SACRIFICE"},
+    {"at": 0.4, "do": "ply", "n": 33, "dur": 0.6, "sync": "beat", "knock": {"speed": 8, "grow": 1.8}},
+    {"at": 1.4, "do": "ply", "n": 34, "dur": 0.6, "sync": "beat", "pill": true, "kick": 0.8}
+   ]
+  },
+  {"name": "the mating sequence", "dur": 14, "dim": 0.2, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": [4.0, 3.636], "span": 9.441, "span_v": 9.441, "rot": 3, "ease": "inOutSine"},
+                    {"t": 1, "at": [3.775, 3.561], "span": 8.926, "span_v": 8.926, "rot": 5, "ease": "inOutSine"}], "drift": {"rot": 0, "zoom": 0}},
+   "cues": [
+    {"at": 0.4, "do": "ply", "n": 35, "dur": 0.6, "sync": "beat"},
+    {"at": 1.4, "do": "ply", "n": 36, "dur": 0.6, "sync": "beat"},
+    {"at": 2.4, "do": "ply", "n": 37, "dur": 0.6, "sync": "beat"},
+    {"at": 3.4, "do": "ply", "n": 38, "dur": 0.6, "sync": "beat", "kick": 0.8},
+    {"at": 4.4, "do": "ply", "n": 39, "dur": 0.6, "sync": "beat"},
+    {"at": 5.4, "do": "ply", "n": 40, "dur": 0.6, "sync": "beat", "pill": true, "pill_side": "right", "kick": 0.8},
+    {"at": 6.4, "do": "ply", "n": 41, "dur": 0.6, "sync": "beat"},
+    {"at": 7.4, "do": "ply", "n": 42, "dur": 0.6, "sync": "beat", "pill": true, "pill_side": "right", "kick": 0.8},
+    {"at": 8.4, "do": "ply", "n": 43, "dur": 0.6, "sync": "beat"},
+    {"at": 9.4, "do": "ply", "n": 44, "dur": 0.6, "sync": "beat"},
+    {"at": 10.4, "do": "ply", "n": 45, "dur": 0.6, "sync": "beat"},
+    {"at": 11.4, "do": "ply", "n": 46, "dur": 0.6, "sync": "beat", "pill": true, "kick": 0.8},
+    {"at": 12.4, "do": "ply", "n": 47, "dur": 0.6, "sync": "beat", "knock": {"speed": 8, "grow": 1.8}},
+    {"at": 13.4, "do": "ply", "n": 48, "dur": 0.6, "sync": "downbeat", "kick": 1.2}
+   ]
+  },
+  {"name": "checkmate", "dur": 4, "dim": 0.2, "transition": "cut",
+   "cam": {"keys": [{"t": 0, "at": [2.5, 3.5], "span": 4.6, "span_v": 4.6, "rot": 6, "ease": "inOutSine"},
+                    {"t": 1, "at": [2.461, 2.994], "span": 6.4, "span_v": 6.4, "rot": 2, "ease": "outCubic"}], "drift": {"rot": 0, "zoom": 0}},
+   "cues": [
+    {"at": 0.0, "do": "flash", "color": "white", "strength": 0.7, "tau": 0.18},
+    {"at": 0.0, "do": "punch", "strength": 0.1, "sq": "c5"},
+    {"at": 0.0, "do": "pop", "text": "CHECKMATE", "kind": "mate", "for": 3.8, "y": 470, "sync": "downbeat"},
+    {"at": 0.0, "do": "sfx", "name": "mate"},
+    {"at": 0.0, "do": "leak", "color": "best", "dur": 3, "strength": 0.4},
+    {"at": 0.6, "do": "mark", "sq": ["c4", "d4", "b5", "d5"], "stagger": 0.3, "for": 3.0}
+   ]
+  },
+  {"name": "engine review", "dur": 4, "dim": 0.65, "transition": "cut", "dim_fade": 0.8,
+   "cam": {"keys": [{"t": 0, "at": [2.461, 2.994], "span": 6.4, "span_v": 6.4, "rot": 2, "ease": "inOutSine"},
+                    {"t": 1, "at": [4.0, 3.636], "span": 9.818, "span_v": 9.818, "rot": -1.5, "ease": "inOutSine"}], "drift": {"rot": 0, "zoom": 0}},
+   "cues": [
+    {"at": 0.0, "do": "ticker_hide"},
+    {"at": 0.0, "do": "clear", "what": ["badges", "glows", "marks"]},
+    {"at": 0.0, "do": "evalbar", "show": false, "fade": 0.3},
+    {"at": 0.3, "do": "recap", "for": 4.5, "y": 1000, "footer": "Los Angeles 1933  ·  Stockfish 17  ·  CamefromXegave"}
+   ]
+  },
+  {"name": "loop back to the hook", "dur": 2, "dim": 0.15, "transition": "cut", "dim_fade": 1.5,
+   "cam": {"keys": [{"t": 0, "at": [4.0, 3.636], "span": 9.818, "span_v": 9.818, "rot": -1.5, "ease": "inOutSine"},
+                    {"t": 1, "at": [5.0, 4.6], "span": 7.8, "span_v": 7.8, "rot": -8, "ease": "inOutCubic"}], "drift": {"rot": 0, "zoom": 0}},
+   "cues": [
+    {"at": 0.0, "do": "goto", "fen": "r2q2r1/pp2n1kp/2p1pp2/4p2Q/4P2N/2PP4/P1P3PP/R4RK1 w - - 0 17", "dur": 1.6, "ease": "inOutCubic"},
+    {"at": 0.2, "do": "evalbar", "show": true, "fade": 0.4},
+    {"at": 1.0, "do": "eval", "cp": 490.0, "label": "+4.9", "of_ply": 32}
+   ]
+  }
+ ]
+}

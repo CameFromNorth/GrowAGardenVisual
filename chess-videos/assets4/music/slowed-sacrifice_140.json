@@ -1,0 +1,65 @@
+{
+ "file": "slowed-sacrifice_140.wav",
+ "name": "slowed-sacrifice_140",
+ "preset": "slowed",
+ "drop_style": "drift",
+ "bpm": 140.0,
+ "seed": 6,
+ "root_midi": 30,
+ "scale": "harm",
+ "swing": 0.081,
+ "drive": 2.621,
+ "structure": [
+  [
+   "intro",
+   11
+  ],
+  [
+   "build",
+   3
+  ],
+  [
+   "drop",
+   6
+  ],
+  [
+   "end",
+   1
+  ]
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "bar": 0,
+   "t": 0.0,
+   "bars": 11
+  },
+  {
+   "name": "build",
+   "bar": 11,
+   "t": 18.8571,
+   "bars": 3
+  },
+  {
+   "name": "drop",
+   "bar": 14,
+   "t": 24.0,
+   "bars": 6
+  },
+  {
+   "name": "end",
+   "bar": 20,
+   "t": 34.2857,
+   "bars": 1
+  }
+ ],
+ "drop_time": 24.0,
+ "drop_beat": 56,
+ "build_time": 18.8571,
+ "end_hit_time": 34.2857,
+ "duration": 38.5,
+ "lufs": -14.0,
+ "peak_dbfs": -6.19,
+ "true_peak_dbtp": -3.71,
+ "note": "Original synthesized track (engine4/music4.py). Ground-truth grid for QA only; the sync pipeline analyses the audio itself."
+}

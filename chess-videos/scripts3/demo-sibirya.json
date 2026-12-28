@@ -1,0 +1,455 @@
+{
+  "id": "demo-sibirya",
+  "title": "Sibirya Tuzağı: Atı Ver, Matı Al!",
+  "description": "Smith-Morra Gambiti'nde beyaz h3 ile atımızı kovalıyor. Atı kurtarmak yerine Ad4! oynuyoruz: beyazın vezirine saldırıyoruz, asıl hedefimiz ise h2. Beyaz atı alsa da, vezirini kaçırsa da sonuç aynı. Ders: tek hamleyle iki tehdit yaratmak.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#sibiryatuzağı",
+    "#smithmorra",
+    "#sicilyasavunması",
+    "#satrançtuzakları",
+    "#mat",
+    "#satrançdersi",
+    "#chesstraps"
+  ],
+  "orientation": "black",
+  "header": "Sibirya Tuzağı",
+  "start_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "notes": "Stil 3 demo, converted by hand from scripts/17-sibirya-tuzagi.json. Lines verified with python-chess, claims with Stockfish (tools/validate3.py). Alt hooks: 'Atımızı kovaladılar. Kaçmadık.' / 'Smith-Morra oynayanların korkulu rüyası' / 'Atı alırsan mat, almazsan vezir gider'. Delivers: entertainment + education.",
+  "hook": {
+    "fen": "r1b1kb1r/ppqp1ppp/4p3/8/2BNP1n1/2N4P/PP2QPP1/R1B2RK1 b kq - 0 10",
+    "last_move": "f3d4",
+    "title": "Atı ver, matı al",
+    "beats": [
+      {
+        "caption": "Beyaz atımızı aldı.",
+        "say": "Beyaz atımızı aldı.",
+        "actions": [
+          {
+            "type": "glow",
+            "square": "d4",
+            "color": "target",
+            "at": 0.3
+          }
+        ],
+        "dim": true
+      },
+      {
+        "caption": "Ama bir hamle sonra oyun bitti.",
+        "highlight": [
+          "oyun bitti."
+        ],
+        "say": "Ama bir hamle sonra, oyun bitti!",
+        "actions": [
+          {
+            "type": "move",
+            "uci": "c7h2",
+            "badge": "mate",
+            "burst": true,
+            "at": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Sicilya'ya karşı Smith-Morra Gambiti.",
+      "say": "Sicilya savunmasına karşı beyaz, Smit Morra gambitiyle bir piyon veriyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "e4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "c5"
+        },
+        {
+          "type": "move",
+          "san": "d4"
+        },
+        {
+          "type": "move",
+          "san": "cxd4"
+        },
+        {
+          "type": "move",
+          "san": "c3"
+        }
+      ]
+    },
+    {
+      "tag": "AÇILIŞ",
+      "caption": "Piyonu alıyoruz, taşlar oyuna giriyor.",
+      "say": "Biz piyonu alıyoruz. İki taraf da taşlarını hızla oyuna sokuyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "dxc3",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Nxc3"
+        },
+        {
+          "type": "move",
+          "san": "Nc6"
+        },
+        {
+          "type": "move",
+          "san": "Nf3"
+        },
+        {
+          "type": "move",
+          "san": "e6"
+        },
+        {
+          "type": "move",
+          "san": "Bc4"
+        },
+        {
+          "type": "move",
+          "san": "Qc7"
+        }
+      ]
+    },
+    {
+      "caption": "Beyaz rok atıyor, atımız g4'e sıçrıyor.",
+      "say": "Beyaz kısa rok atıp vezirini e ikiye getiriyor. Atımız da ge dörde sıçrıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "O-O",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "san": "Nf6"
+        },
+        {
+          "type": "move",
+          "san": "Qe2"
+        },
+        {
+          "type": "move",
+          "san": "Ng4"
+        }
+      ]
+    },
+    {
+      "tag": "SALDIRI",
+      "caption": "Beyaz h3 ile atımızı kovalıyor.",
+      "say": "Beyaz, he üç piyonuyla atımızı kovalıyor.",
+      "actions": [
+        {
+          "type": "move",
+          "san": "h3",
+          "at": 0.05
+        },
+        {
+          "type": "line",
+          "from": "h3",
+          "to": "g4",
+          "color": "threat"
+        },
+        {
+          "type": "glow",
+          "square": "g4",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "caption": "",
+      "say": "İlk akla gelen, atı geri çekmek. Değil mi?",
+      "actions": [
+        {
+          "type": "card",
+          "text": "Atı geri çekelim, değil mi?",
+          "tag": "İlk akla gelen",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "KİLİT HAMLE",
+      "caption": "Hayır! Öbür at d4'e sıçrıyor.",
+      "highlight": [
+        "d4'e sıçrıyor."
+      ],
+      "say": "Hayır! Öbür atımız de dörde sıçrıyor.",
+      "verify": {
+        "best": "Nd4",
+        "at": "start",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c6d4",
+          "badge": "brilliant",
+          "burst": true,
+          "at": 0.25
+        }
+      ]
+    },
+    {
+      "tag": "VEZİRE SALDIRI",
+      "caption": "Beyazın vezirine saldırıyor.",
+      "say": "Beyazın vezirine saldırıyor.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "d4",
+          "to": "e2",
+          "color": "threat",
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "tag": "ASIL HEDEF",
+      "caption": "Ama asıl hedef h2 karesi.",
+      "highlight": [
+        "h2 karesi."
+      ],
+      "say": "Ama asıl hedef başka: he iki karesi. Vezir de at da oraya bakıyor.",
+      "actions": [
+        {
+          "type": "clear",
+          "what": "lines",
+          "at": 0.0
+        },
+        {
+          "type": "glow",
+          "square": "h2",
+          "color": "target",
+          "at": 0.25
+        },
+        {
+          "type": "line",
+          "from": "c7",
+          "to": "h2",
+          "color": "threat",
+          "at": 0.55
+        },
+        {
+          "type": "line",
+          "from": "g4",
+          "to": "h2",
+          "color": "threat"
+        }
+      ]
+    },
+    {
+      "tag": "BEKÇİ",
+      "caption": "Bu kareyi f3'teki at koruyor.",
+      "say": "Bu kareyi şimdilik fe üçteki at koruyor.",
+      "actions": [
+        {
+          "type": "line",
+          "from": "f3",
+          "to": "h2",
+          "color": "defend",
+          "at": 0.3
+        }
+      ]
+    },
+    {
+      "tag": "TUZAK",
+      "caption": "Beyaz atımızı alırsa...",
+      "say": "Beyaz atımızı alırsa,",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "f3d4",
+          "at": 0.2
+        }
+      ],
+      "dim": true
+    },
+    {
+      "tag": "MAT",
+      "caption": "Bekçi gitti: vezir h2'ye, mat!",
+      "highlight": [
+        "mat!"
+      ],
+      "say": "bekçi gitti. Vezirimiz he ikiye gelir ve mat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c7h2",
+          "badge": "mate",
+          "burst": true,
+          "at": 0.3
+        },
+        {
+          "type": "line",
+          "from": "g4",
+          "to": "h2",
+          "color": "defend"
+        }
+      ]
+    },
+    {
+      "tag": "İKİNCİ YOL",
+      "caption": "Peki beyaz g4'teki atı alırsa?",
+      "say": "Peki beyaz, ge dörtteki atı alırsa?",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r1b1kb1r/ppqp1ppp/4p3/8/2BnP1n1/2N2N1P/PP2QPP1/R1B2RK1 w kq - 1 10",
+          "last_move": "c6d4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "h3g4",
+          "at": 0.6
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "Atımız vezirini alır, şah!",
+      "highlight": [
+        "vezirini alır,"
+      ],
+      "say": "Atımız vezirini alır, üstelik şah!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d4e2",
+          "badge": "great",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "tag": "KAZANÇ",
+      "caption": "İki at verdik, vezir bizim.",
+      "say": "Beyaz atı geri alır. İki at verdik ama karşılığında vezir bizim.",
+      "verify": {
+        "eval_min": 2.0,
+        "for": "black",
+        "at": "end"
+      },
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c4e2",
+          "at": 0.0
+        }
+      ]
+    },
+    {
+      "tag": "ÜÇÜNCÜ YOL",
+      "caption": "Vezirini kaçırsa bile...",
+      "say": "Beyaz vezirini kaçırsa bile,",
+      "actions": [
+        {
+          "type": "rewind",
+          "fen": "r1b1kb1r/ppqp1ppp/4p3/8/2BnP1n1/2N2N1P/PP2QPP1/R1B2RK1 w kq - 1 10",
+          "last_move": "c6d4",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "e2d1",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "tag": "ŞAH",
+      "caption": "At f3'ü alır, şah! Vezir geri alır.",
+      "say": "atımız fe üçü alır, şah! Vezir de geri alır.",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "d4f3",
+          "at": 0.0
+        },
+        {
+          "type": "move",
+          "uci": "d1f3"
+        }
+      ]
+    },
+    {
+      "tag": "AYNI TUZAK",
+      "caption": "Bekçi yine yok. Yine mat!",
+      "highlight": [
+        "Yine mat!"
+      ],
+      "say": "Ama bekçi yine yok. Vezir he ikiye, yine mat!",
+      "actions": [
+        {
+          "type": "move",
+          "uci": "c7h2",
+          "badge": "mate",
+          "burst": true,
+          "at": 0.3
+        },
+        {
+          "type": "line",
+          "from": "g4",
+          "to": "h2",
+          "color": "defend"
+        }
+      ]
+    },
+    {
+      "tag": "DERS",
+      "caption": "Bir hamlede iki tehdit: vezir ve mat.",
+      "highlight": [
+        "iki tehdit:"
+      ],
+      "say": "Bir hamlede iki tehdit. Hem vezir, hem mat.",
+      "verify": {
+        "fen": "r1b1kb1r/ppqp1ppp/2n1p3/8/2B1P1n1/2N2N1P/PP2QPP1/R1B2RK1 b kq - 0 9",
+        "best": "Nd4",
+        "unique_margin": 2.0
+      },
+      "actions": [
+        {
+          "type": "set_position",
+          "style": "fade",
+          "fen": "r1b1kb1r/ppqp1ppp/4p3/8/2BnP1n1/2N2N1P/PP2QPP1/R1B2RK1 w kq - 1 10",
+          "last_move": "c6d4",
+          "at": 0.0
+        },
+        {
+          "type": "line",
+          "from": "d4",
+          "to": "e2",
+          "color": "threat",
+          "at": 0.3
+        },
+        {
+          "type": "line",
+          "from": "c7",
+          "to": "h2",
+          "color": "threat",
+          "at": 0.6
+        },
+        {
+          "type": "burst",
+          "square": "d4",
+          "color": "target",
+          "at": 0.15
+        }
+      ]
+    }
+  ]
+}

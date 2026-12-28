@@ -1,0 +1,190 @@
+{
+  "id": "07-philidor-mirasi",
+  "title": "Boğmaca Mat: Tek Atla Şahı Köşede Boğmak",
+  "description": "Siyah arka yatayımıza göz dikmişken bir at ve bir vezirle dört hamlede mat. Çifte şah, vezir fedası ve boğmaca mat bir arada. Ders: çifte şah şahı köşeye iter, vezir fedası onu kendi kalesiyle hapseder.",
+  "hashtags": [
+    "#satranç",
+    "#chess",
+    "#shorts",
+    "#boğmacamat",
+    "#philidor",
+    "#vezirfedası",
+    "#çifteşah",
+    "#mat",
+    "#satrançdersi",
+    "#smotheredmate"
+  ],
+  "orientation": "white",
+  "header": "Philidor'un Mirası",
+  "start_fen": "r6k/6pp/1q6/6N1/2Q5/8/5PPP/6K1 w - - 0 1",
+  "notes": "Stil 3, hand-written from scripts/07-philidor-mirasi.json and content/plan.json (philidor-mirasi): mate in 4 (Stockfish), Qg8+ not unique so no 'tek hamle' wording; side lines 1.Qg8+? Kxg8 and 2...Kf8 3.Qf7# from the plan. Alt hooks: 'Vezirini feda et, atınla mat et!' / 'Siyah bizi mat etmek üzere. Önce biz davranabilir miyiz?' / 'Satrancın en güzel matlarından biri: boğmaca mat.' Delivers: entertainment (queen sacrifice) + education (double check / smothered mate).",
+  "hook": {
+    "fen": "6rk/6pp/1q5N/8/8/8/5PPP/6K1 w - - 0 4",
+    "last_move": "a8g8",
+    "title": "Tek atla mat",
+    "beats": [
+      {
+        "caption": "Vezirimizi verdik, kale aldı.",
+        "say": "Vezirimizi verdik, kale aldı.",
+        "actions": [
+          {"type": "glow", "square": "g8", "color": "target", "at": 0.3}
+        ],
+        "dim": true
+      },
+      {
+        "tag": "BOĞMACA MAT",
+        "caption": "Şimdi tek bir at, şahı boğuyor!",
+        "highlight": ["şahı boğuyor!"],
+        "say": "Şimdi tek bir at, şahı boğuyor!",
+        "actions": [
+          {"type": "move", "uci": "h6f7", "badge": "mate", "burst": true, "at": 0.3}
+        ]
+      }
+    ]
+  },
+  "beats": [
+    {
+      "caption": "En başından bakalım.",
+      "say": "En başından bakalım."
+    },
+    {
+      "tag": "TEHLİKE",
+      "caption": "Siyahın veziri ve kalesi arka yatayımıza bakıyor.",
+      "say": "Siyahın veziri ve kalesi, arka yatayımıza göz dikmiş.",
+      "actions": [
+        {"type": "line", "from": "b6", "to": "b1", "color": "threat", "at": 0.2},
+        {"type": "line", "from": "a8", "to": "a1", "color": "threat", "at": 0.5}
+      ]
+    },
+    {
+      "tag": "YANLIŞ YOL",
+      "caption": "Hemen vezirle g8'e şah çekersek?",
+      "say": "Hemen vezirle ge sekize şah çekersek?",
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "move", "uci": "c4g8", "badge": "blunder", "at": 0.3}
+      ]
+    },
+    {
+      "caption": "Şah alır, vezir boşa gider.",
+      "say": "Şah alır ve vezir boşa gider.",
+      "actions": [
+        {"type": "move", "uci": "h8g8", "at": 0.1}
+      ]
+    },
+    {
+      "tag": "ÖNCE AT",
+      "caption": "Geri dönelim: önce at f7'ye, şah!",
+      "highlight": ["önce at"],
+      "say": "Geri dönelim. Önce at, fe yediye gidiyor. Şah!",
+      "actions": [
+        {"type": "rewind", "fen": "r6k/6pp/1q6/6N1/2Q5/8/5PPP/6K1 w - - 0 1", "at": 0.0},
+        {"type": "move", "uci": "g5f7", "at": 0.4}
+      ]
+    },
+    {
+      "caption": "Şahın kaçabileceği tek kare var: g8.",
+      "say": "Şahın kaçabileceği tek kare var, ge sekiz.",
+      "actions": [
+        {"type": "glow", "square": "g8", "color": "target", "at": 0.2},
+        {"type": "move", "uci": "h8g8", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "ÇİFTE ŞAH",
+      "caption": "At h6'ya: çifte şah!",
+      "highlight": ["çifte şah!"],
+      "say": "At he altıya! Hem at, hem vezir şah çekiyor. Çifte şah!",
+      "actions": [
+        {"type": "move", "uci": "f7h6", "badge": "great", "at": 0.1},
+        {"type": "line", "from": "h6", "to": "g8", "color": "threat", "at": 0.4},
+        {"type": "line", "from": "c4", "to": "g8", "color": "threat", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "YAN YOL",
+      "caption": "Şah f8'e kaçarsa...",
+      "say": "Şah fe sekize kaçarsa,",
+      "actions": [
+        {"type": "move", "uci": "g8f8", "at": 0.2}
+      ],
+      "dim": true
+    },
+    {
+      "tag": "MAT",
+      "caption": "...vezir f7'ye gelir, mat!",
+      "highlight": ["mat!"],
+      "say": "vezir fe yediye gelir ve mat!",
+      "actions": [
+        {"type": "move", "uci": "c4f7", "badge": "mate", "at": 0.2}
+      ]
+    },
+    {
+      "caption": "Bu yüzden şah köşeye dönüyor.",
+      "say": "İşte bu yüzden siyah şah, köşeye dönüyor.",
+      "actions": [
+        {"type": "rewind", "fen": "r5k1/6pp/1q5N/8/2Q5/8/5PPP/6K1 b - - 3 2", "last_move": "f7h6", "at": 0.0},
+        {"type": "move", "uci": "g8h8", "at": 0.5}
+      ]
+    },
+    {
+      "caption": "",
+      "say": "Şimdi ne yaparsın? Şahın etrafına iyi bak.",
+      "actions": [
+        {"type": "card", "text": "Şahın etrafına bak. Şimdi ne yaparsın?", "tag": "Düşün", "at": 0.0},
+        {"type": "glow", "squares": ["g7", "h7"], "color": "target", "at": 0.4}
+      ]
+    },
+    {
+      "tag": "VEZİR FEDASI",
+      "caption": "Vezirimizi g8'de feda ediyoruz, şah!",
+      "highlight": ["feda ediyoruz,"],
+      "say": "Vezir ge sekize, şah! Vezirimizi feda ediyoruz!",
+      "verify": {"mate_in": 2, "at": "start"},
+      "actions": [
+        {"type": "clear", "what": "all", "at": 0.0},
+        {"type": "move", "uci": "c4g8", "badge": "brilliant", "burst": true, "at": 0.1}
+      ]
+    },
+    {
+      "tag": "AT KORUYOR",
+      "caption": "Şah alamaz, g8'i at koruyor.",
+      "say": "Şah alamaz, çünkü ge sekizi at koruyor.",
+      "actions": [
+        {"type": "line", "from": "h6", "to": "g8", "color": "defend", "at": 0.3}
+      ]
+    },
+    {
+      "tag": "ZORUNLU",
+      "caption": "Kale almak zorunda ve şahını hapsediyor.",
+      "say": "Kale almak zorunda. Ve kendi şahının son kaçış karesini kapatıyor.",
+      "verify": {"mate_in": 1, "at": "end"},
+      "actions": [
+        {"type": "move", "uci": "a8g8", "at": 0.15},
+        {"type": "glow", "squares": ["g8", "g7", "h7"], "color": "target", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "BOĞMACA MAT",
+      "caption": "At f7'ye: boğmaca mat!",
+      "highlight": ["boğmaca mat!"],
+      "say": "At fe yediye. Boğmaca mat!",
+      "actions": [
+        {"type": "move", "uci": "h6f7", "badge": "mate", "burst": true, "at": 0.1},
+        {"type": "glow", "squares": ["g8", "g7", "h7"], "color": "target", "at": 0.6}
+      ]
+    },
+    {
+      "tag": "PHILIDOR'UN MİRASI",
+      "caption": "Bu kalıba Philidor'un mirası denir.",
+      "highlight": ["Philidor'un mirası"],
+      "say": "Bu kalıba, Filidor'un mirası denir."
+    },
+    {
+      "tag": "DERS",
+      "caption": "Çifte şah iter, feda hapseder, at bitirir.",
+      "highlight": ["at bitirir."],
+      "say": "Çifte şah köşeye iter, vezir fedası hapseder, at da işi bitirir."
+    }
+  ]
+}
