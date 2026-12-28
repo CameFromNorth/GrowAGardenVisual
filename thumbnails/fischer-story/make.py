@@ -90,10 +90,17 @@ def c(photo, fp):                       # the face large on the left, two words
     return img
 
 
+def d(photo, fp):                       # his own words, as on the channel's most watched short
+    img = plate(photo, 1040, -150, 120, fade="right")
+    bar(img, W - 64 - 110, 216, 110)
+    lines(img, [("\u201cI HATE", font(fp, 150), WHITE), ("CHESS.\u201d", font(fp, 150), RED)], W - 60, 270, align="right", gap=.98)
+    return img
+
+
 if __name__ == "__main__":
     photo, fp, out = sys.argv[1], sys.argv[2], Path(sys.argv[3])
     out.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("a_then-gone", a), ("b_one-man-vs-ussr", b), ("c_he-just-quit", c)):
+    for name, fn in (("a_then-gone", a), ("b_one-man-vs-ussr", b), ("c_he-just-quit", c), ("d_i-hate-chess", d)):
         im = fn(photo, fp)
         im.save(out / f"{name}.jpg", quality=93, subsampling=0)
         im.resize((320, 180), Image.LANCZOS).save(out / f"{name}_phone.jpg", quality=90)   # how it looks in the feed
