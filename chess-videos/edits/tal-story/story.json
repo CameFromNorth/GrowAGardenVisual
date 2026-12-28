@@ -1,0 +1,861 @@
+[
+ {
+  "chapter": "ch0",
+  "title": "moscow",
+  "kicker": "1992",
+  "beats": [
+   {
+    "picture": "shot:ward",
+    "screen": [
+     "a month before he died, he left the hospital.",
+     "he wanted to play chess."
+    ],
+    "say": "A month before he died, he left the hospital. He wanted to play chess."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he faced the world champion."
+    ],
+    "say": "Across the board sat the champion of the world."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he gave him a knight."
+    ],
+    "say": "And he gave him a knight."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "who was he?",
+     "why would a dying man do this?"
+    ],
+    "say": "But who was this man? And why would a dying man leave his bed, to give away a knight?"
+   }
+  ]
+ },
+ {
+  "chapter": "ch1",
+  "title": "riga",
+  "kicker": "1936 - 1959",
+  "beats": [
+   {
+    "picture": "card",
+    "screen": [
+     "riga, 1936 | mikhail tal"
+    ],
+    "say": "His name was Mikhail Tal, and he was born in Riga."
+   },
+   {
+    "picture": "shot:boy_king",
+    "screen": [
+     "he watched his father,",
+     "a doctor, play chess."
+    ],
+    "say": "As a boy, he watched his father, a doctor, play chess."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he was often ill, even as a child."
+    ],
+    "say": "He was often ill, even as a child."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "but he played against anybody."
+    ],
+    "say": "But he played against anybody, just for the joy of it."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "at twenty: soviet champion."
+    ],
+    "say": "At twenty, he was the champion of the Soviet Union."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "1959: vasily smyslov,",
+     "once the world champion."
+    ],
+    "say": "In nineteen fifty-nine, he played Vasily Smyslov, who had been champion of the world."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "eight players. one chance at the title."
+    ],
+    "say": "Eight players were fighting for one chance at the title."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "a pawn attacked his bishop."
+    ],
+    "say": "And a pawn attacked his bishop."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he left it there."
+    ],
+    "say": "He just left it there."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "so the pawn took it."
+    ],
+    "say": "So the pawn took it."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he just kept coming."
+    ],
+    "say": "But he did not stop, he just kept coming."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "then his queen was attacked."
+    ],
+    "say": "Then his queen was attacked."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he gave her away, too."
+    ],
+    "say": "And he gave her away, too."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "if the rook takes her, it is mate."
+    ],
+    "say": "If the rook takes her, there is no way out."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "black took her one move later.",
+     "it did not help."
+    ],
+    "say": "First he gave a check, and then he took her. It did not help."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "six moves later, he resigned."
+    ],
+    "say": "Six moves later, he resigned."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "somebody asked him:",
+     "were his sacrifices correct?"
+    ],
+    "say": "They say that somebody asked him if his sacrifices were correct."
+   },
+   {
+    "picture": "shot:knight",
+    "screen": [
+     "there are two kinds of sacrifices:",
+     "correct ones, and mine."
+    ],
+    "say": "There are two kinds of sacrifices, he answered. Correct ones, and mine."
+   }
+  ]
+ },
+ {
+  "chapter": "ch2",
+  "title": "the title",
+  "kicker": "1960",
+  "beats": [
+   {
+    "picture": "card",
+    "screen": [
+     "moscow, 1960 | the title",
+     "moscow, 1960 | botvinnik - tal"
+    ],
+    "say": "In nineteen sixty, he played for the title of world champion."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "mikhail botvinnik, twice his age."
+    ],
+    "say": "The champion was Mikhail Botvinnik, an engineer, and twice his age."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "for him, chess was a science."
+    ],
+    "say": "For Botvinnik, chess was a science."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "a knight, in front of a pawn."
+    ],
+    "say": "And in game six, the young man put a knight right in front of a pawn."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "the pawn took it."
+    ],
+    "say": "And the pawn took it."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "a whole knight, for one pawn."
+    ],
+    "say": "A whole knight, and all he had for it was one pawn."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "the sacrifice was wrong.",
+     "there was a way out."
+    ],
+    "say": "The sacrifice was wrong. There was a way out."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "his clock was running."
+    ],
+    "say": "But his clock was running, and everybody was watching."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "a computer finds it in a second.",
+     "in 1960, there was no computer to ask."
+    ],
+    "say": "Today, a computer finds it in a second. In nineteen sixty, there was no computer to ask."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he had to take this pawn."
+    ],
+    "say": "He only had to take this little pawn."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he took the queen."
+    ],
+    "say": "But he took the queen."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "that was the mistake."
+    ],
+    "say": "And that was the mistake."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "the crowd got so loud",
+     "that they moved the game to a closed room."
+    ],
+    "say": "The crowd got so loud that the referees moved the game to a closed room."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "it was quiet in there.",
+     "but the champion was lost."
+    ],
+    "say": "It was quiet in there, but the champion was lost."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "the champion resigned."
+    ],
+    "say": "On move forty-seven, the champion resigned."
+   },
+   {
+    "picture": "card",
+    "screen": [
+     "a few weeks later | mikhail tal",
+     "moscow, 1960 | world champion",
+     "world champion | 23 years old",
+     "until then | the youngest ever"
+    ],
+    "say": "A few weeks later, Mikhail Tal was the champion of the world. He was twenty-three, and nobody that young had ever done it."
+   }
+  ]
+ },
+ {
+  "chapter": "ch3",
+  "title": "the patient",
+  "kicker": "1961 - 1962",
+  "beats": [
+   {
+    "picture": "card",
+    "screen": [
+     "1961 | the rematch"
+    ],
+    "say": "One year later, he had to play Botvinnik again."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "his kidneys were sick."
+    ],
+    "say": "This time, his kidneys were sick."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "his doctors said: wait a month."
+    ],
+    "say": "His doctors told him to wait a month."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he did not wait."
+    ],
+    "say": "He did not wait."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he lost the title."
+    ],
+    "say": "He lost the match, and he lost the title."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he never played for it again."
+    ],
+    "say": "He had been the champion for one year, and he would never play for the title again."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "people blamed his kidneys.",
+     "he said botvinnik played better."
+    ],
+    "say": "People said it was his kidneys. He said that Botvinnik had simply played better."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "1962: he fell ill again,",
+     "in the middle of a tournament."
+    ],
+    "say": "The next year, he fell ill in the middle of a tournament, far from home."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "another player came to visit."
+    ],
+    "say": "Another player came to visit him in the hospital."
+   },
+   {
+    "picture": "shot:visit",
+    "screen": [
+     "bobby fischer, nineteen."
+    ],
+    "say": "It was Bobby Fischer, and he was nineteen."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "they played chess by the bed."
+    ],
+    "say": "And right there by the bed, they played a game of chess."
+   }
+  ]
+ },
+ {
+  "chapter": "ch4",
+  "title": "the hippo",
+  "kicker": "1964",
+  "beats": [
+   {
+    "picture": "card",
+    "screen": [
+     "1964 | the hippo"
+    ],
+    "say": "This is a story that he told himself."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he saw a sacrifice."
+    ],
+    "say": "He was in the middle of a game, and he saw a sacrifice."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "this knight, for this pawn."
+    ],
+    "say": "This knight, for this little pawn."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "there was too much to count."
+    ],
+    "say": "He tried to count all the moves, and there were too many."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "then he remembered",
+     "a children's poem."
+    ],
+    "say": "And then he remembered a line from a poem for children."
+   },
+   {
+    "picture": "shot:knight",
+    "screen": [
+     "how do you pull a hippo",
+     "out of a swamp?"
+    ],
+    "say": "How hard it is, to pull a hippopotamus out of a swamp."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he thought about ropes.",
+     "ladders. a helicopter."
+    ],
+    "say": "So he thought about ropes, and ladders, and even a helicopter."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "it did not work.",
+     "he let the hippo drown."
+    ],
+    "say": "Nothing worked, so he gave up, and let the hippopotamus drown."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he could not count it. he trusted it."
+    ],
+    "say": "He still could not count it all, but it felt right."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "then he just played the move."
+    ],
+    "say": "Then he just played the move."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "the newspaper wrote:",
+     "he thought for forty minutes,"
+    ],
+    "say": "The next day, the newspaper wrote that he had thought for forty minutes,"
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "and calculated everything."
+    ],
+    "say": "and that he had calculated everything."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he won the game.",
+     "the hippo did not."
+    ],
+    "say": "He won the game. The hippopotamus did not make it."
+   }
+  ]
+ },
+ {
+  "chapter": "ch5",
+  "title": "the obituary",
+  "kicker": "1969",
+  "beats": [
+   {
+    "picture": "card",
+    "screen": [
+     "1969 | the operation",
+     "1969 | one kidney left"
+    ],
+    "say": "In nineteen sixty-nine, the doctors took out one of his kidneys."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "a magazine wrote his obituary,",
+     "just in case."
+    ],
+    "say": "It was so dangerous, that a chess magazine wrote his obituary, just in case."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he lived.",
+     "and he got to read it."
+    ],
+    "say": "But he lived, and somebody showed it to him."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "the only man, he joked,",
+     "who corrected his own obituary."
+    ],
+    "say": "He joked that he was the only man who ever read his own obituary, and corrected it."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "in and out of hospital.",
+     "and in between, he played."
+    ],
+    "say": "From now on, he was in and out of hospital, and in between, he played."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "a few weeks later, he was back."
+    ],
+    "say": "A few weeks after the operation, he was back at the board."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "and he was attacking again."
+    ],
+    "say": "And he was attacking again."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "his queen, for a knight."
+    ],
+    "say": "And then, he gave his queen for a knight."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "one pawn, and it was over."
+    ],
+    "say": "One little pawn, and it was over."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "if the king goes here: mate."
+    ],
+    "say": "If the king goes here, it is checkmate."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "somebody in the crowd said:",
+     "not bad for a dead man."
+    ],
+    "say": "And somebody in the crowd said, not bad, for a dead man."
+   },
+   {
+    "picture": "card",
+    "screen": [
+     "1973 | the run",
+     "1973 - 1974 | 95 games",
+     "95 games | 0 losses",
+     "1973 - 1974 | a record",
+     "it stood for | 44 years"
+    ],
+    "say": "A few years later, he played ninety-five games in a row, and he did not lose a single one. At the top, that record stood for forty-four years."
+   }
+  ]
+ },
+ {
+  "chapter": "ch6",
+  "title": "still here",
+  "kicker": "1979 - 1988",
+  "beats": [
+   {
+    "picture": "card",
+    "screen": [
+     "1979 | home",
+     "the city where he was born | riga"
+    ],
+    "say": "In nineteen seventy-nine, he came home to Riga, to play."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he was forty-two.",
+     "seventeen games. none lost."
+    ],
+    "say": "He was forty-two. He played seventeen games there, and he did not lose one."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he threw his knight into the fire."
+    ],
+    "say": "And here, he threw his knight into the fire."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he left a rook behind."
+    ],
+    "say": "He left the rook behind, and went for the king."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "and he won the tournament."
+    ],
+    "say": "And he won the tournament, far ahead of everybody else."
+   },
+   {
+    "picture": "card",
+    "screen": [
+     "nine years later | 1988",
+     "canada, 1988 | world blitz"
+    ],
+    "say": "In nineteen eighty-eight, some of the best players in the world met in Canada, to play blitz."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "kasparov was there.",
+     "karpov was there."
+    ],
+    "say": "Kasparov was there, and Karpov was there."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "both were knocked out."
+    ],
+    "say": "And both of them were knocked out."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "the winner was fifty-one years old."
+    ],
+    "say": "The winner was fifty-one years old."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "it was tal."
+    ],
+    "say": "It was the man with one kidney."
+   }
+  ]
+ },
+ {
+  "chapter": "ch7",
+  "title": "the last knight",
+  "kicker": "1992",
+  "beats": [
+   {
+    "picture": "card",
+    "screen": [
+     "spring | 1992",
+     "spring 1992 | barcelona"
+    ],
+    "say": "In the spring of nineteen ninety-two, he played in Barcelona."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he was very ill."
+    ],
+    "say": "He was very ill, and he played anyway."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "in the last round, he won."
+    ],
+    "say": "But in the last round, he attacked, and he won."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "his last long game was a win."
+    ],
+    "say": "The last long game of his life was a win."
+   },
+   {
+    "picture": "card",
+    "screen": [
+     "may 1992 | moscow",
+     "may 1992 | he was dying."
+    ],
+    "say": "By May, he was in a hospital in Moscow, and he was dying."
+   },
+   {
+    "picture": "shot:ward",
+    "screen": [
+     "there was a blitz tournament in moscow.",
+     "so he got up, and went."
+    ],
+    "say": "But across the city, there was a blitz tournament. So he got up, and he went."
+   },
+   {
+    "picture": "shot:empty",
+    "screen": [
+     "some say the nurses",
+     "found an empty bed."
+    ],
+    "say": "Some say that the nurses found an empty bed."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "some say a doctor let him go."
+    ],
+    "say": "Some say that a doctor let him go."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "garry kasparov was there,",
+     "the champion of the world."
+    ],
+    "say": "Garry Kasparov was there, the champion of the world."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "kasparov said he looked terrible.",
+     "but tal was still tal."
+    ],
+    "say": "Kasparov said later that he looked terrible. But Mikhail Tal was still Mikhail Tal."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "in blitz there is no time to think."
+    ],
+    "say": "In blitz, there is almost no time to think."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "then he gave him a knight."
+    ],
+    "say": "And then, he gave him a knight."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "was it correct?",
+     "no. it was a mistake."
+    ],
+    "say": "Was the sacrifice correct? No, it was a mistake."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "kasparov was winning.",
+     "but he had to find the moves."
+    ],
+    "say": "Now Kasparov was winning, but he had to find the moves."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "he looked, and his time ran out."
+    ],
+    "say": "He looked, and he looked, and then his time ran out."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "the only game kasparov lost there."
+    ],
+    "say": "It was the only game that Kasparov lost in that tournament."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "the man from the hospital",
+     "finished third."
+    ],
+    "say": "And the man from the hospital finished third."
+   },
+   {
+    "picture": "shot:empty",
+    "screen": [
+     "one month later,",
+     "he died."
+    ],
+    "say": "One month later, in a hospital in Moscow, he died."
+   },
+   {
+    "picture": "card",
+    "screen": [
+     "1936 - 1992 | 55 years old"
+    ],
+    "say": "He was fifty-five years old."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "why did he leave the hospital?"
+    ],
+    "say": "So why would a dying man leave the hospital, to play chess?"
+   },
+   {
+    "picture": "shot:ward",
+    "screen": [
+     "in there, he was a patient."
+    ],
+    "say": "Maybe because in there, he was only a patient."
+   },
+   {
+    "picture": "board",
+    "screen": [
+     "at the board, he was mikhail tal."
+    ],
+    "say": "And at the board, he was Mikhail Tal."
+   },
+   {
+    "picture": "shot:knight",
+    "screen": [
+     "there are two kinds of sacrifices."
+    ],
+    "say": "There are two kinds of sacrifices."
+   },
+   {
+    "picture": "card",
+    "screen": [
+     "this one was his."
+    ],
+    "say": "And this one was his."
+   }
+  ]
+ }
+]
