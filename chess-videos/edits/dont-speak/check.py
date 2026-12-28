@@ -51,13 +51,14 @@ def beats(b):
     A, o, _ = BT.onsets()
     print("landings (frame = first frame that shows the piece on its square):")
     prev, bad = None, 0
+    line = np.polyfit(np.arange(len(P.BEATS)), P.BEATS, 1)
     for what, k in [("the queen falls (picture)", P.FALL)] + [(P.label(m), m["land"]) for m in b.moves] + [("26.Qxe4 (not played)", P.GHOST[0]), ("26...Rxh2# (not played)", P.GHOST[1])]:
         t = P.t_of(k)
         f = next(i for i in range(P.NF) if P.b_of((i + .5) / P.FPS) >= k)
         song = P.SONG_IN + f / P.FPS               # when this frame comes on
         q, st = BT.nearest(A, o, P.SONG_IN + t, .035)
         cy = BT.nearest(A, BT.onsets.cymbal, P.SONG_IN + t, .035)[1]
-        grid = P.LASTHIT + (k - 52) * P.T              # the steady beat: a landing may not sit between two of them
+        grid = float(np.polyval(line, k))             # the steady beat: a landing may not sit between two of them
         e = 1000 * (song - q)
         gap = "" if prev is None or t < prev else "%.2f s" % (t - prev)
         ok = abs(e) <= 33.4 and k == int(k) and abs(q - grid) <= .035 and max(st, cy) >= 3.5
@@ -69,12 +70,19 @@ def beats(b):
     print("  strongest beats of the stretch (strength, beat):", [(round(float(q), 1), k) for q, k in all_[:8]])
     land = sorted(((at[m["land"]], P.label(m)) for m in b.moves), reverse=True)
     print("  strongest landings:", [(round(float(q), 1), k) for q, k in land[:6]])
-    assert all_[0][1] == P.QXD and at[P.RC3] >= all_[7][0]     # the rook falls on the hardest stroke of all, the queen is offered on one of the hardest eight
-    print("  beats without a landing since the drummer leaves them out:", {k: round(float(at[k]), 1) for k in range(11, 41) if k not in P.LAND})
+    assert land[0][1] == "24.Qxd2" and at[P.QXD] == max(at[k] for k in range(P.LAND[0], P.GHOST[1] + 1))       # the rook falls on the hardest stroke between the first move and the mate
+    print("  beats between two landings:", sorted(set(np.diff(P.LAND).tolist())))
+    assert set(np.diff(P.LAND).tolist()) <= {1, 2}
     d = np.diff([P.t_of(m["land"]) for m in b.moves])
     print("  shortest time between two moves %.3f s; flagged: %d" % (d.min(), bad))
     assert d.min() >= .5 and not bad
-    print("  song %.3f-%.3f s" % (P.SONG_IN, P.SONG_IN + P.DUR))
+    import librosa                                      # the cut does not touch a sung word at either end
+    v, sr = librosa.load(str(P.BUILD / "voice.flac"), sr=None)
+    db = lambda t, d: float(20 * np.log10(np.sqrt((v[int(t * sr):int((t + d) * sr)] ** 2).mean()) + 1e-9))
+    end = P.SONG_IN + P.DUR
+    lead, first, last = db(P.SONG_IN, .06), db(P.SONG_IN + .15, .15), db(end - .10, .10)
+    print("  song %.3f-%.3f s | singer alone: first 60 ms %.0f dB (the end of the note before), title word %.0f dB, last 100 ms %.0f dB" % (P.SONG_IN, end, lead, first, last))
+    assert lead < first - 6 and last < first - 12
 
 
 def wiki(moves_):
@@ -252,7 +260,7 @@ def files():
     mix = pcm(F["song"])
     src, _ = librosa.load(str(P.SONG), sr=48000, mono=False)
     src = src.T.astype(np.float64)
-    for t0 in (0.5, 8, 16, 24, 32, 39):
+    for t0 in (0.5, 7, 14, 21, 28, 35):
         a = mix[int(t0 * 48000):int((t0 + 2) * 48000)].mean(1)
         c0 = int((P.SONG_IN + t0) * 48000)
         best = max((float(np.dot(a, src[c0 + o:c0 + o + len(a)].mean(1))), o) for o in range(-400, 401))

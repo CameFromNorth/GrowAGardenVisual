@@ -1,4 +1,6 @@
-"""Measures the song: onsets (bass drum 35-130 Hz + snare 1.2-4.5 kHz) next to every beat of the film, level per second, how it ends.  Run from chess-videos/."""
+"""Measures the song: onsets (bass drum 35-130 Hz + snare 1.2-4.5 kHz) next to every beat of the film, level per second, where the singer begins and ends.  Run from chess-videos/.
+
+The strokes are measured in band.flac, the song without the singer (separate.py): in the full mix the consonants of the singer look like snare strokes."""
 import sys
 from pathlib import Path
 
@@ -15,7 +17,7 @@ def onsets():
     import librosa
     from scipy.signal import butter, sosfiltfilt
     A = P.SONG_IN - 1
-    y, _ = librosa.load(str(P.SONG), sr=SR, offset=A, duration=P.DUR + 1.5)
+    y, _ = librosa.load(str(P.BUILD / "band.flac"), sr=SR, offset=A, duration=P.DUR + 1.5)
 
     def env(a, b):
         x = sosfiltfilt(butter(3, [a, b], "band", fs=SR, output="sos"), y)
@@ -42,6 +44,10 @@ if __name__ == "__main__":
         q, s = nearest(A, o, t, .05)
         h, hs = nearest(A, o, t + P.T / 2, .05)
         print("%2d  %.3f  onset %+4.0f ms  strength %5.1f | half beat %5.1f" % (k, t, 1000 * (q - t), s, hs), "<- move" if k in P.LAND else "")
-    db = lambda t, d: round(float(20 * np.log10(np.sqrt((y[int((t - A) * SR):int((t - A + d) * SR)] ** 2).mean()) + 1e-9)), 1)
-    print("dB rms per second:", [db(P.SONG_IN + i, 1) for i in range(int(P.DUR) + 1)])
-    print("around the end, every 0.25 s:", {round(float(t), 2): db(t, .1) for t in np.arange(154.5, 159, .25)})
+    import librosa
+    y, _ = librosa.load(str(P.SONG), sr=SR)
+    v, _ = librosa.load(str(P.BUILD / "voice.flac"), sr=SR)
+    db = lambda z, t, d: round(float(20 * np.log10(np.sqrt((z[int(t * SR):int((t + d) * SR)] ** 2).mean()) + 1e-9)), 1)
+    print("song, dB rms per second:", [db(y, P.SONG_IN + i, min(1, P.DUR - i)) for i in range(int(np.ceil(P.DUR)))])
+    print("singer alone at the start:", {round(float(t), 2): round(db(v, t, .04)) for t in np.arange(P.SONG_IN, P.SONG_IN + .4, .04)})
+    print("singer alone at the end:", {round(float(t), 2): round(db(v, t, .05)) for t in np.arange(205.8, 207.2, .05)})

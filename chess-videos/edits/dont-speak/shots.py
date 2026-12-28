@@ -104,7 +104,7 @@ class Hook:
 
     @classmethod
     def cam(cls, i):
-        u = P.b_of(i / P.FPS) / 5.0
+        u = P.b_of(i / P.FPS) / 4.0
         t = (.03, 0, 1.70 - .03 * u)
         an, D = math.radians(-6 + 8 * u), 9.7 - .8 * u
         return dict(o=(t[0] + D * math.sin(an), -D * math.cos(an), 2.35 - .1 * u), t=t, fov=FOV)

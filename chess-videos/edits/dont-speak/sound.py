@@ -14,7 +14,7 @@ from engine2 import audio as A                          # noqa: E402
 from engine4.audio4 import SFX_GAIN, SFX_MARGIN_LU, k_power, short_term  # noqa: E402
 
 SR = A.SR
-FADE_IN, FADE_OUT = .010, .05                           # the last note has died away
+FADE_IN, FADE_OUT = .010, .05                           # the last sung note is over
 SLUG = P.SLUG
 
 
@@ -50,7 +50,7 @@ def events():
         if m["rook"]:
             ev.append((t + .05, .5 * A.s_tock(rng)))
     import render as R
-    for cut, before, after in R.DIVES[:-1]:                                             # the last cut lies in the echo of the song: silent
+    for cut, before, after in R.DIVES[:-1]:                                             # the last cut lies under the singer's last note: silent
         ev.append((P.t_of(cut) - .55 * .62, whoosh(rng)))
     for e in R.EVENTS:
         ev.append((P.t_of(e[1]) - .24, .7 * whoosh(rng, .5, .48)))
@@ -76,7 +76,7 @@ def build():
     n = int(round(P.DUR * SR))
     y, _ = librosa.load(str(P.SONG), sr=SR, mono=False, offset=P.SONG_IN, duration=P.DUR + .5)
     y = (np.stack([y, y]) if y.ndim == 1 else y).T[:n].astype(np.float64)
-    gain = A.CEIL_DBTP - 2.2 - A._true_peak_db(y)       # one number for the whole song; the rest is room for the blows
+    gain = A.CEIL_DBTP - 2.85 - A._true_peak_db(y)       # one number for the whole song; the rest is room for the blows
     mus = y * 10 ** (gain / 20)
     a, f = int(FADE_IN * SR), int(FADE_OUT * SR)
     mus[:a] *= np.linspace(0, 1, a)[:, None]

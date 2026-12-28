@@ -9,6 +9,7 @@ for k in pawn knight bishop rook queen king; do [ -e $B/mesh/$k.ply ] || ln -s .
 $PH Shy --spp 12 --size 720x1280
 $PH Last --spp 10 --size 720x1280
 $PH Hook --spp 12 --size 720x1280
+[ -e $B/band.flac ] || .venv/bin/python edits/dont-speak/separate.py ${VOC_MODEL:?path of UVR-MDX-NET-Voc_FT.onnx, see separate.py}
 .venv/bin/python edits/dont-speak/check.py
 edits/dont-speak/full.sh ${1:-2}
 .venv/bin/python edits/dont-speak/sound.py finals

@@ -28,21 +28,21 @@ DARK = dict(white=.085, grey=.022, wall=.026, note=(560, 118))           # the b
 # (scene, first beat, last beat, thrown out at the end?, [(words, x, baseline, largest size, ink, side it comes from, beats after the first one)])
 LEFT, WIDE = 64, 940                                    # left edge of the type and its largest width: 60 px of margin and more
 SCRIPT = [
-    ("hook", -9, 5, False, [("rubinstein gave", LEFT, 248, 226, BLACK_INK, 0, 0), ("his queen.", LEFT, 480, 240, RED_INK, 0, 0), ("then a rook.", LEFT, 700, 226, BLACK_INK, 0, 0)]),
-    ("hook", -9, 5, False, [("akiba rubinstein, 1907", LEFT + 6, 784, 44, BLACK_INK, 0, 0)]),
-    ("shy", 5.12, 9, False, [("he was a shy man.", LEFT, 236, 226, BLACK_INK, 1, 0), ("he let the pieces talk.", LEFT, 400, 226, BLACK_INK, -1, .3)]),
-    ("board", 9.08, 14.6, True, [("he learned chess late,", LEFT, 342, 200, BLACK_INK, 1, 0), ("as a teenager.", LEFT, 520, 200, BLACK_INK, -1, .3)]),
-    ("board", 14.95, 20.6, True, [("he gave up", LEFT, 324, 200, BLACK_INK, 1, 0), ("his studies to play.", LEFT, 516, 200, BLACK_INK, -1, .3)]),
-    ("board", 20.95, 24.6, True, [("lodz, 1907.", LEFT, 324, 200, BLACK_INK, 1, 0), ("he played black.", LEFT, 516, 200, BLACK_INK, -1, .2)]),
-    ("board", 24.95, 28.6, True, [("his bishops aimed", LEFT, 342, 200, BLACK_INK, 1, 0), ("at the white king.", LEFT, 520, 200, BLACK_INK, -1, .2)]),
-    ("board", 28.95, 31.6, True, [("his queen", LEFT, 324, 200, BLACK_INK, 1, 0), ("came closer.", LEFT, 516, 200, BLACK_INK, -1, 0)]),
-    ("board", 31.95, 34.6, True, [("he gave", LEFT, 340, 150, BLACK_INK, 1, 0), ("his queen.", LEFT, 524, 150, RED_INK, -1, 0)]),
-    ("board", 34.95, 38.6, True, [("then", LEFT, 340, 200, BLACK_INK, 1, 0), ("a rook.", LEFT, 524, 180, RED_INK, -1, 0)]),
+    ("hook", -9, 4, False, [("rubinstein gave", LEFT, 248, 226, BLACK_INK, 0, 0), ("his queen.", LEFT, 480, 240, RED_INK, 0, 0), ("then a rook.", LEFT, 700, 226, BLACK_INK, 0, 0)]),
+    ("hook", -9, 4, False, [("akiba rubinstein, 1907", LEFT + 6, 784, 44, BLACK_INK, 0, 0)]),
+    ("shy", 4.1, 8, False, [("he was a shy man.", LEFT, 236, 226, BLACK_INK, 1, 0), ("he let the pieces talk.", LEFT, 400, 226, BLACK_INK, -1, .3)]),
+    ("board", 8.06, 11.8, True, [("he learned chess late,", LEFT, 342, 200, BLACK_INK, 1, 0), ("as a teenager.", LEFT, 520, 200, BLACK_INK, -1, .3)]),
+    ("board", 11.95, 14.85, True, [("he gave up", LEFT, 324, 200, BLACK_INK, 1, 0), ("his studies to play.", LEFT, 516, 200, BLACK_INK, -1, .3)]),
+    ("board", 14.95, 17.85, True, [("lodz, 1907.", LEFT, 324, 200, BLACK_INK, 1, 0), ("he played black.", LEFT, 516, 200, BLACK_INK, -1, .2)]),
+    ("board", 17.95, 21.1, True, [("his bishops aimed", LEFT, 342, 200, BLACK_INK, 1, 0), ("at the white king.", LEFT, 520, 200, BLACK_INK, -1, .2)]),
+    ("board", 21.2, 23.92, True, [("his queen", LEFT, 324, 200, BLACK_INK, 1, 0), ("came closer.", LEFT, 516, 200, BLACK_INK, -1, 0)]),
+    ("board", 23.95, 27.7, True, [("he gave", LEFT, 340, 150, BLACK_INK, 1, 0), ("his queen.", LEFT, 524, 150, RED_INK, -1, 0)]),
+    ("board", 27.95, 31.7, True, [("then", LEFT, 340, 200, BLACK_INK, 1, 0), ("a rook.", LEFT, 524, 180, RED_INK, -1, 0)]),
     ("board", P.KEY - .05, P.C1, False, [("white", LEFT, 236, 226, BLACK_INK, 1, 0), ("resigned.", LEFT, 422, 220, BLACK_INK, -1, 0), ("mate was coming.", LEFT + 4, 560, 84, BLACK_INK, 1, .2)]),
     ("dark", P.C1 + .10, P.C2, False, [("if the queen takes:", LEFT, 300, 150, CHALK, 1, 0)]),
     ("dark", P.GHOST[1], P.C2, False, [("mate.", LEFT, 530, 280, (.74, .020), 1, 0)]),
     ("last", P.C2, P.C3, False, [("he was quiet.", LEFT + 6, 330, 200, BLACK_INK, 0, 0), ("the board was not.", LEFT + 6, 520, 200, BLACK_INK, 0, .1)]),
-    ("last", P.C2 + .3, P.C3, False, [("CamefromXegave", LEFT + 8, 1764, 36, (.10, .10), 0, 0)]),
+    ("last", P.C2 + .1, P.C3, False, [("CamefromXegave", LEFT + 8, 1764, 36, (.10, .10), 0, 0)]),
 ]
 COME, GO = .28, .28                                     # beats: about .22 s
 
@@ -71,20 +71,21 @@ def words(scene, b):
 
 
 # giants behind the board: the piece that is given: (kind, rises from beat, tips on beat, x, px per unit)
-GIANTS = [("queen", 31.6, 34.2, 890, 262), ("rook", 34.8, 38.2, 890, 312)]
+GIANTS = [("queen", 23.6, 27.3, 890, 262), ("rook", 27.8, 31.3, 890, 312)]
 
 # ---- camera events on the board: they arrive with a landing, hold, and pull back to the whole board -------------------------------------
 # (start, arrival, leave, back, [(beat, (file, rank) from Black's left and from the top, zoom)], tilt, a hit stops dead; "top": the wall and its words stand still)
 EVENTS = [
-    (12.59, 13.0, 13.16, 13.60, [(12.59, (2.75, 3.5), 1.50)], .0, "hit top"),                # 16.Nxe5
-    (23.59, 24.0, 24.18, 24.65, [(23.59, (3.9, 3.5), 1.17)], .0, "hit top"),                 # 19...Bb6+: the bishop and the king it checks
-    (26.59, 27.0, 27.18, 27.62, [(26.59, (2.85, 3.5), 1.52)], .0, "hit top"),                # 20...Ng4
-    (28.59, 29.0, 29.18, 29.62, [(28.59, (2.75, 3.5), 1.30)], .0, "hit top"),                # 21...Qh4
-    (31.59, 32.0, 32.16, 32.55, [(31.59, (3.55, 3.5), 1.20)], .0, "hit top"),                # 22...Rxc3, the queen stays where she is
-    (32.59, 33.0, 33.35, 33.90, [(32.59, (2.52, 2.45), 1.62)], .0, "hit top"),               # 23.gxh4
-    (34.59, 35.0, 35.14, 35.52, [(34.59, (3.55, 3.5), 1.20)], .0, "hit top"),                # 23...Rd2
-    (35.59, 36.0, 36.30, 36.85, [(35.59, (3.1, 2.45), 1.55)], .0, "hit top"),                # 24.Qxd2
+    (10.59, 11.00, 11.16, 11.60, [(10.59, (2.75, 3.5), 1.50)], .0, "hit top"),                # 16.Nxe5
+    (17.59, 18.00, 18.18, 18.65, [(17.59, (3.9, 3.5), 1.17)], .0, "hit top"),                 # 19...Bb6+: the bishop and the king it checks
+    (19.59, 20.00, 20.18, 20.62, [(19.59, (2.85, 3.5), 1.52)], .0, "hit top"),                # 20...Ng4
+    (21.59, 22.00, 22.18, 22.62, [(21.59, (2.75, 3.5), 1.30)], .0, "hit top"),                # 21...Qh4
+    (23.59, 24.00, 24.16, 24.55, [(23.59, (3.55, 3.5), 1.20)], .0, "hit top"),                # 22...Rxc3, the queen stays where she is
+    (25.59, 26.00, 26.35, 26.90, [(25.59, (2.52, 2.45), 1.62)], .0, "hit top"),               # 23.gxh4
+    (27.59, 28.00, 28.14, 28.52, [(27.59, (3.55, 3.5), 1.20)], .0, "hit top"),                # 23...Rd2
+    (28.59, 29.00, 29.30, 29.85, [(28.59, (3.1, 2.45), 1.55)], .0, "hit top"),                # 24.Qxd2
 ]
+
 MID = (P.SHY[1], P.C1)                                  # the game: busier camera, more light
 
 # ---- dives: the camera falls into a black piece and comes out of it in the next picture ------------------------------------------------
@@ -208,7 +209,7 @@ class Show:
                     kick += (-1) ** i * .0125 * (clamp((d + .05) / .05) if d < 0 else math.exp(-d / .15))
         q = min(b, P.KEY)                               # the camera does not drift any more once the last move is on the board
         if b < P.DARK[0]:
-            seg = [(9, 15, 1.0, 1.035), (15, 21, 1.0, 1.035), (21, 25, 1.0, 1.03), (25, 32, 1.0, 1.04), (32, 40, 1.0, 1.035)]
+            seg = [(8, 12, 1.0, 1.035), (12, 15, 1.0, 1.03), (15, 18, 1.0, 1.03), (18, 24, 1.0, 1.04), (24, 34, 1.0, 1.035)]
             for q0, q1, z0, z1 in seg:
                 if q0 <= b < q1:
                     z *= z0 + (z1 - z0) * (b - q0) / (q1 - q0)
@@ -328,7 +329,7 @@ class Show:
                 k = np.clip((np.arange(H, dtype=np.float32)[:, None] - 566) / 40, 0, 1)
                 self.Y *= k
                 self.Y += G * (1 - k)
-            if b < 24:                                  # nothing red yet
+            if b < 18:                                  # nothing red yet
                 self.X[:] = self.Y
             else:
                 _planeblur(R, self.X, M)
@@ -339,7 +340,7 @@ class Show:
         # the light of the window wanders over wall and board
         u = (b - 5) * 1.6
         if MID[0] <= b < MID[1]:
-            C = np.diag([.25, .25, 1.0]) @ self.cam(b).mat() @ np.array([[2.48, 0, -1500 + 86 * (b - 10)], [0, 2.48, -640 + 30 * (b - 10)], [0, 0, 1.0]])
+            C = np.diag([.25, .25, 1.0]) @ self.cam(b).mat() @ np.array([[2.48, 0, -1500 + 86 * (b - 8)], [0, 2.48, -640 + 30 * (b - 8)], [0, 0, 1.0]])
             w = cv2.warpAffine(self._window(), C[:2].astype(np.float32), (W // 4, H // 4), borderValue=0)
             w = np.maximum(w, cv2.warpAffine(self._window(), (C @ [[1, 0, 860], [0, 1, 40], [0, 0, 1]])[:2].astype(np.float32), (W // 4, H // 4), borderValue=0))
             d = np.zeros_like(w)
